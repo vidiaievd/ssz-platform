@@ -15,10 +15,15 @@ export interface WordSoundRemark {
   symbols: string[];
 }
 
-/** A sound as a reading shows it: IPA (`''` where the lexicon's readings differ) and its score. */
+/**
+ * A sound as a reading shows it: IPA (`''` where the lexicon's readings differ), its score and
+ * where Azure heard it (ms from the start of the recording; plan 95, step 3).
+ */
 export interface NamedSound {
   symbol: string;
   accuracy: number;
+  startMs: number;
+  durationMs: number;
 }
 
 /** The `sound` atom of a family (plan 86 Q5): the language's inventory and the family in it. */
@@ -52,9 +57,14 @@ export function transcriptionOf(alignment: WordAlignment): string {
   return alignment.status === 'aligned' ? alignment.sounds.map((s) => s.ipa ?? '?').join('') : '';
 }
 
-/** The word's sounds with their scores; null when they could not be named against the lexicon. */
+/** The word's sounds with their scores and times; null when they could not be named against the lexicon. */
 export function namedSoundsOf(alignment: WordAlignment): NamedSound[] | null {
   return alignment.status === 'aligned'
-    ? alignment.sounds.map((s) => ({ symbol: s.ipa ?? '', accuracy: s.accuracy }))
+    ? alignment.sounds.map((s) => ({
+        symbol: s.ipa ?? '',
+        accuracy: s.accuracy,
+        startMs: s.startMs,
+        durationMs: s.durationMs,
+      }))
     : null;
 }

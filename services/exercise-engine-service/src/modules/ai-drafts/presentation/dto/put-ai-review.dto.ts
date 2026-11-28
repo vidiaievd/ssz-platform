@@ -78,6 +78,17 @@ export class PronouncedPhonemeDto {
   @Min(0)
   @Max(100)
   accuracy!: number;
+
+  /** ms from the start of the take (plan 95, step 3); absent from an older ai-service. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  startMs?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  durationMs?: number;
 }
 
 export class PronouncedWordDto {
@@ -200,7 +211,16 @@ export function toHearings(dto: ReadingHearingDto): PromptHearing[] {
             text: w.text,
             accuracy: w.accuracy,
             error: w.error,
-            ...(w.phonemes ? { phonemes: w.phonemes.map((ph) => ({ symbol: ph.symbol, accuracy: ph.accuracy })) } : {}),
+            ...(w.phonemes
+              ? {
+                  phonemes: w.phonemes.map((ph) => ({
+                    symbol: ph.symbol,
+                    accuracy: ph.accuracy,
+                    ...(ph.startMs !== undefined ? { startMs: ph.startMs } : {}),
+                    ...(ph.durationMs !== undefined ? { durationMs: ph.durationMs } : {}),
+                  })),
+                }
+              : {}),
           })),
         }
       : null,

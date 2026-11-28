@@ -175,11 +175,11 @@ describe('voice feedback (domain)', () => {
     it('names the sounds of each aligned word and remarks on the weak family, pointing at the sound atom', () => {
       const feedback = toVoiceFeedback([{ passageIndex: 0, heard: heardAs(['hei']) }, hearing(measured([true, false]))], 'nb');
       expect(feedback.words![2]!.phonemes).toEqual([
-        { symbol: 'ç', accuracy: 12 },
-        { symbol: 'ɛ', accuracy: 90 },
-        { symbol: 'n', accuracy: 90 },
-        { symbol: 'ə', accuracy: 90 },
-        { symbol: 'r', accuracy: 90 },
+        { symbol: 'ç', accuracy: 12, startMs: 0, durationMs: 80 },
+        { symbol: 'ɛ', accuracy: 90, startMs: 80, durationMs: 80 },
+        { symbol: 'n', accuracy: 90, startMs: 160, durationMs: 80 },
+        { symbol: 'ə', accuracy: 90, startMs: 240, durationMs: 80 },
+        { symbol: 'r', accuracy: 90, startMs: 320, durationMs: 80 },
       ]);
       expect(feedback.items).toEqual([
         {
