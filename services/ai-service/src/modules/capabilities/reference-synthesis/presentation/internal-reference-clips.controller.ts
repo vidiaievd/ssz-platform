@@ -64,19 +64,20 @@ export class InternalReferenceClipsController {
   @Post('word')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Speak one word alone with a named voice (a minimal-pairs clip)',
+    summary: 'Speak one word alone with a named voice (a minimal-pairs clip, a trainer reference)',
     description:
-      'Synthesizes the word on its own — no carrier sentence, no toneme check — with the voice asked for ' +
-      '(`reference_synthesis`) and hears it back (`reference_check`); kept when Azure hears that word at 60 or ' +
-      'better (plan 86, step 4z.2). Which contrast a voice may speak is the kernel pack\'s `checkedVoices`, not ' +
-      'decided here. The platform pays (surface `authoring`). Every outcome is a 200: `ok`, `rejected` (heard as ' +
-      'another word), `refused` (`not_a_word`; `not_available` — switched off, or the voice is not bound) or ' +
-      '`failed`. Nothing is stored here.',
+      'Synthesizes the word on its own — no carrier sentence — with the voice asked for (`reference_synthesis`) ' +
+      'and hears it back (`reference_check`); kept when Azure hears that word at 60 or better (plan 86, step 4z.2). ' +
+      "The clip's sounds come back timed and named by the lexicon (`clip.sounds`, ms of the WAV as synthesized; " +
+      'null when not named — plan 95, step 1). With `checkTone` (plan 95 Q4) the stressed vowel\'s F0 is measured ' +
+      "against the lexicon's toneme and a clip that says the other one is `rejected` `tone_mismatch`. Without it, " +
+      "which contrast a voice may speak is the kernel pack's `checkedVoices`, not decided here. The platform pays " +
+      '(surface `authoring`). Every outcome is a 200: `ok`, `rejected`, `refused` or `failed`. Nothing is stored here.',
   })
   @ApiOkResponse({ type: WordClipResponseDto })
   async word(@Body() body: WordClipRequestDto): Promise<WordClipResponseDto> {
     const outcome = await this.commandBus.execute<MakeWordClipCommand, WordClipOutcome>(
-      new MakeWordClipCommand({ language: body.language, word: body.word, voice: body.voice }),
+      new MakeWordClipCommand({ language: body.language, word: body.word, voice: body.voice, checkTone: body.checkTone }),
     );
     return toWordClipResponse(outcome);
   }
