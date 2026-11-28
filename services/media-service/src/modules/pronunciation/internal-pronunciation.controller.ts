@@ -17,9 +17,12 @@ import {
   PronounceClipResponseDto,
   ReferenceClipDto,
   ReferenceClipResponseDto,
+  WordReferenceRequestDto,
+  WordReferenceResponseDto,
 } from './dto/pronounce.dto.js';
 import { PronunciationClipService } from './pronunciation-clip.service.js';
 import { ReferenceClipService } from './reference-clip.service.js';
+import { WordReferenceService } from './word-reference.service.js';
 
 // Service-to-service only: @Public() exempts the route from the global JWT guard,
 // InternalAuthGuard demands 'x-internal-token'. Not routed by the gateway.
@@ -33,6 +36,7 @@ export class InternalPronunciationController {
   constructor(
     private readonly clips: PronunciationClipService,
     private readonly references: ReferenceClipService,
+    private readonly words: WordReferenceService,
   ) {}
 
   @Post('clip')
@@ -100,6 +104,28 @@ export class InternalPronunciationController {
       throw new UnprocessableEntityException(result.error);
     }
 
+    return result.value;
+  }
+
+  @Post('word-reference')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: "The pronunciation trainer's reference of a word (exercise-engine)",
+    description:
+      'The word alone, said by the language\'s configured voice (`WORD_REFERENCE_VOICES`, Azure Finn for nb) and ' +
+      "toneme-checked by ai-service against the lexicon (plan 95, Q4). Made once per (language, word, voice) for " +
+      'everyone and kept in `word_reference_clips`; a word that cannot get one is kept as `rejected` / `refused` ' +
+      'too and asked anew only with `retry`. The clip is a WAV with the silence trimmed; `durationMs`, `peaks` and ' +
+      'the sounds\' times are of that clip. The platform pays.',
+  })
+  @ApiResponse({ status: 200, type: WordReferenceResponseDto })
+  @ApiResponse({
+    status: 503,
+    description: 'NOT_AVAILABLE (synthesis switched off), SYNTHESIS_FAILED or ASSET_REJECTED — nothing kept, ask again later',
+  })
+  async wordReference(@Body() dto: WordReferenceRequestDto): Promise<WordReferenceResponseDto> {
+    const result = await this.words.getOrCreate(dto.word, dto.language, { retry: dto.retry === true });
+    if (result.isFail) throw new ServiceUnavailableException(result.error);
     return result.value;
   }
 }

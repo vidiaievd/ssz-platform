@@ -78,6 +78,19 @@ export const envSchema = z.object({
   // voice by voice — up to three synthesize-and-hear rounds, so far longer than a Piper call.
   AI_SERVICE_URL: z.string().default('http://ai-service:3010'),
   AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+  // The voice of the pronunciation trainer's word references, per language (plan 95 Q6 = B: Azure
+  // Finn only). `lang:voice` pairs, comma-separated; a language not listed gets no reference.
+  WORD_REFERENCE_VOICES: z
+    .string()
+    .default('nb:nb-NO-FinnNeural')
+    .transform((value) =>
+      Object.fromEntries(
+        value
+          .split(',')
+          .map((pair) => pair.trim().split(':').map((part) => part.trim()))
+          .filter((parts): parts is [string, string] => parts.length === 2 && parts.every(Boolean)),
+      ),
+    ),
 
   // Orphan recordings (plan 71): a recording no attempt stands on, older than the minimum age.
   // 'dry-run' only logs what it would delete; 'delete' purges (soft-delete + storage objects).
@@ -181,6 +194,8 @@ export interface AppConfig {
     baseUrl: string;
     timeoutMs: number;
   };
+  /** Language → the voice its word references are spoken by (plan 95). */
+  wordReferenceVoices: Record<string, string>;
 }
 
 export default (): AppConfig => {
@@ -259,5 +274,6 @@ export default (): AppConfig => {
       baseUrl: env.AI_SERVICE_URL,
       timeoutMs: env.AI_SERVICE_TIMEOUT_MS,
     },
+    wordReferenceVoices: env.WORD_REFERENCE_VOICES,
   };
 };

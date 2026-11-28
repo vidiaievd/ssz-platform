@@ -138,6 +138,33 @@ model SweepRun {
   @@map("sweep_runs")
 }
 
+// Plan 95, step 2 (Q7): the pronunciation trainer's reference of a word — the word alone, said by a
+// cloud voice and toneme-checked by ai-service, made once per (language, word, voice) for everyone.
+// `status` ok | rejected | refused; a rejection or refusal is kept too, so a word is not paid for
+// again on every ask (asked anew only with `retry`). `sounds` / `peaks` / `duration_ms` describe the
+// stored clip, silence trimmed: sound times are ms from its start. The asset is the platform's,
+// of kind `word_reference_clip` — no orphan sweep lists that kind.
+model WordReferenceClip {
+  id         String   @id @default(uuid())
+  language   String   @db.VarChar(8)
+  word       String   @db.VarChar(64)
+  voice      String   @db.VarChar(64)
+  status     String   @db.VarChar(16)
+  reason     String?  @db.VarChar(32)
+  assetId    String?  @map("asset_id")
+  accuracy   Float?
+  tone       Int?
+  measure    Json?
+  sounds     Json?
+  durationMs Int?     @map("duration_ms")
+  peaks      Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([language, word, voice])
+  @@map("word_reference_clips")
+}
+
 // ─── Admin trail (plan 90, phase 8, step 4) ──────────────────────────────────
 
 /// Every change a platform admin makes here (a sweep run in delete mode), written together with its

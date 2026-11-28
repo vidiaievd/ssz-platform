@@ -6,6 +6,10 @@ import type {
   ReferenceClip,
   ReferenceClipService,
 } from '../../../src/modules/pronunciation/reference-clip.service.js';
+import type {
+  WordReference,
+  WordReferenceService,
+} from '../../../src/modules/pronunciation/word-reference.service.js';
 import { Result } from '../../../src/shared/kernel/result.js';
 
 const CLIP: ReferenceClip = {
@@ -25,6 +29,7 @@ function controller(outcome: Result<ReferenceClip, string>) {
     controller: new InternalPronunciationController(
       {} as PronunciationClipService,
       references as unknown as ReferenceClipService,
+      {} as WordReferenceService,
     ),
   };
 }
@@ -48,5 +53,46 @@ describe('InternalPronunciationController.reference (plan 86, step 13.2c)', () =
     const thrown = await c.reference({ text: 'kjenne' }).catch((e: unknown) => e);
     expect(thrown).toBeInstanceOf(ServiceUnavailableException);
     expect((thrown as ServiceUnavailableException).message).toBe(code);
+  });
+});
+
+describe('InternalPronunciationController.wordReference (plan 95, step 2)', () => {
+  const OK: WordReference = {
+    status: 'ok',
+    language: 'nb',
+    word: 'takk',
+    voice: 'nb-NO-FinnNeural',
+    assetId: '7a1f3c2e-0b4d-4c5e-9f6a-1b2c3d4e5f61',
+    durationMs: 520,
+    peaks: [0, 1],
+    sounds: null,
+    tone: null,
+    accuracy: 97,
+    cached: true,
+  };
+  const build = (outcome: Result<WordReference, string>) => {
+    const words = { getOrCreate: jest.fn().mockResolvedValue(outcome) };
+    const c = new InternalPronunciationController(
+      {} as PronunciationClipService,
+      {} as ReferenceClipService,
+      words as unknown as WordReferenceService,
+    );
+    return { c, words };
+  };
+
+  it('answers the word, a refusal or rejection included, as 200', async () => {
+    const { c, words } = build(Result.ok(OK));
+    await expect(c.wordReference({ language: 'nb', word: 'Takk' })).resolves.toEqual(OK);
+    expect(words.getOrCreate).toHaveBeenCalledWith('Takk', 'nb', { retry: false });
+    const refused = build(Result.ok({ ...OK, status: 'refused', reason: 'tone_ambiguous' } as never));
+    await expect(refused.c.wordReference({ language: 'nb', word: 'kommer', retry: true })).resolves.toMatchObject({
+      status: 'refused',
+    });
+    expect(refused.words.getOrCreate).toHaveBeenCalledWith('kommer', 'nb', { retry: true });
+  });
+
+  it('answers what is not about the word as 503', async () => {
+    const { c } = build(Result.fail('SYNTHESIS_FAILED'));
+    await expect(c.wordReference({ language: 'nb', word: 'takk' })).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });

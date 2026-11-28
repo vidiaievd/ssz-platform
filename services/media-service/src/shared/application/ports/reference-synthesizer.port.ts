@@ -39,6 +39,23 @@ export type ReferenceSynthesis =
   | { status: 'rejected'; tone: 1 | 2 | null; tries: ReferenceTry[] }
   | { status: 'refused'; reason: string };
 
+/** One sound of a word clip, timed by Azure and named by the lexicon (plan 95, step 1). */
+export interface WordAloneSound {
+  /** IPA; empty where the word's readings differ in the sound. */
+  symbol: string;
+  /** ms from the start of the WAV as synthesized — before any trim. */
+  startMs: number;
+  durationMs: number;
+}
+
+/** The F0 measure a toneme was checked by. */
+export interface TonemeMeasure {
+  onset: number;
+  post: number;
+  score: number;
+  tone: 1 | 2 | null;
+}
+
 /** A word spoken alone by a named voice and heard back (plan 86, step 4z.2). */
 export interface WordAloneAudio {
   /** WAV, PCM 16-bit, 16 kHz, mono. */
@@ -47,17 +64,32 @@ export interface WordAloneAudio {
   voice: string;
   /** Azure's 0–100 score of the word, heard back. */
   accuracy: number;
+  /** Null when the sounds could not be named (not in the lexicon, counts differ). */
+  sounds: WordAloneSound[] | null;
+  /** The lexicon's toneme; null when the word carries none or it was not read. */
+  tone: 1 | 2 | null;
+  /** Set when the toneme was checked (`checkTone`). */
+  measure: TonemeMeasure | null;
 }
 
 /**
- * - `ok` — heard back as the word asked for;
- * - `rejected` — heard as another word, or too poorly;
+ * - `ok` — heard back as the word asked for (and, with `checkTone`, saying the lexicon's toneme);
+ * - `rejected` — `reason` `not_heard` (another word, or too poorly); with `checkTone` also
+ *   `not_aligned`, `not_measured`, `tone_unsure`, `tone_mismatch`;
  * - `refused` — nothing was synthesized: `not_a_word`, `not_available` (switched off, or the voice
- *   is not one the bound model has).
+ *   is not one the bound model has); with `checkTone` also `language_not_supported`,
+ *   `not_in_lexicon`, `tone_ambiguous`.
  */
 export type WordAloneSynthesis =
   | { status: 'ok'; clip: WordAloneAudio }
-  | { status: 'rejected'; voice: string; accuracy: number | null }
+  | {
+      status: 'rejected';
+      reason: string;
+      voice: string;
+      accuracy: number | null;
+      tone: 1 | 2 | null;
+      measure: TonemeMeasure | null;
+    }
   | { status: 'refused'; reason: string };
 
 /**
@@ -73,9 +105,10 @@ export interface IReferenceSynthesizer {
   reference(word: string, lang: string): Promise<ReferenceSynthesis>;
 
   /**
-   * The word alone, by the voice asked for, with no toneme check — a `minimal_pairs` clip of a
-   * contrast whose kernel family lists that voice in `checkedVoices` (plan 86, step 4z.3). Throws
-   * like `reference`.
+   * The word alone, by the voice asked for — a `minimal_pairs` clip of a contrast whose kernel
+   * family lists that voice in `checkedVoices` (plan 86, step 4z.3), or with `checkTone` a
+   * pronunciation-trainer reference whose toneme must agree with the lexicon (plan 95 Q4).
+   * Throws like `reference`.
    */
-  wordAlone(word: string, lang: string, voice: string): Promise<WordAloneSynthesis>;
+  wordAlone(word: string, lang: string, voice: string, options?: { checkTone?: boolean }): Promise<WordAloneSynthesis>;
 }
