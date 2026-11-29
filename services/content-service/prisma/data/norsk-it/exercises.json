@@ -718,18 +718,22 @@
         "prompts": {
           "p1": {
             "note": "Modellsvar: «De har femten utviklere, fordelt på tre team.» Godta også: «femten», «15 utviklere», «tre team». Lytt etter «femten» (ikke «femti»).",
+            "model": "De har femten utviklere, fordelt på tre team.",
             "focus": []
           },
           "p2": {
             "note": "Modellsvar: «Ja, de tilbyr hjemmekontor to dager i uka.» Godta også: «to dager i uka», «to dager hjemmefra».",
+            "model": "Ja, de tilbyr hjemmekontor to dager i uka.",
             "focus": []
           },
           "p3": {
             "note": "Modellsvar: «Jeg må snakke og skrive norsk på minst B1-nivå, men engelsk går fint i starten.» Godta også: «B1», «minst B1-nivå».",
+            "model": "Jeg må snakke og skrive norsk på minst B1-nivå, men engelsk går fint i starten.",
             "focus": []
           },
           "p4": {
             "note": "Modellsvar: «Nei, det er fint med kjennskap til skytjenester, men de lærer meg opp underveis.» Godta også: «nei, de lærer meg opp», «kjennskap er nok».",
+            "model": "Nei, det er fint med kjennskap til skytjenester, men de lærer meg opp underveis.",
             "focus": []
           }
         },
@@ -2217,18 +2221,22 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg har jobbet som … i … år, mest med … . Jeg søkte fordi annonsen passet godt med det jeg kan, og jeg liker at dere jobber smidig.» Lytt etter: har jobbet (perfektum) om erfaring, søkte (preteritum), «fordi» + leddsetning.",
+            "model": "Jeg har jobbet som … i … år, mest med … . Jeg søkte fordi annonsen passet godt med det jeg kan, og jeg liker at dere jobber smidig.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Jeg har litt kjennskap til … fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. Jeg ser det som en mulighet.» Lytt etter: ærlig om svakhet + positiv vending; i leddsetningen står «gjerne» foran verbet («noe jeg gjerne vil lære»).",
+            "model": "Jeg har litt kjennskap til … fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. Jeg ser det som en mulighet.",
             "focus": []
           },
           "p3": {
             "note": "Modell: «Jeg trives godt i team. Jeg setter pris på tilbakemelding, selv når den er kritisk, og jeg synes code review er nyttig.» Lytt etter: trives (s-verb), setter pris på.",
+            "model": "Jeg trives godt i team. Jeg setter pris på tilbakemelding, selv når den er kritisk, og jeg synes code review er nyttig.",
             "focus": []
           },
           "p4": {
             "note": "Modell: «Ja, jeg lurte på hvordan en vanlig uke ser ut for teamet. Og kan du si litt om hvor mye kontakt utviklerne har med kundene?» Lytt etter: indirekte, høflig spørsmål (jeg lurte på …, kan du si litt om …) med leddsetningsordstilling.",
+            "model": "Ja, jeg lurte på hvordan en vanlig uke ser ut for teamet. Og kan du si litt om hvor mye kontakt utviklerne har med kundene?",
             "focus": []
           }
         },
@@ -2965,14 +2973,17 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Tusen takk for tilbudet, jeg er veldig interessert. Jeg lurte på om det ville være mulig å se på lønnen en gang til — jeg håpet på noe nærmere 660 000.» Lytt etter: takk, «jeg lurte på om» + leddsetning, «ville det være mulig», «håpet på».",
+            "model": "Tusen takk for tilbudet, jeg er veldig interessert. Jeg lurte på om det ville være mulig å se på lønnen en gang til — jeg håpet på noe nærmere 660 000.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Ja, det høres bra ut. Da takker jeg ja til tilbudet.» Godta også andre høflige måter å akseptere på («Det er greit for meg, tusen takk»).",
+            "model": "Ja, det høres bra ut. Da takker jeg ja til tilbudet.",
             "focus": []
           },
           "p3": {
             "note": "Modell: «Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne 1. oktober?» Lytt etter: myk avvisning («dessverre litt vanskelig») + høflig motforslag med «ville/kunne».",
+            "model": "Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne 1. oktober?",
             "focus": []
           }
         },
@@ -5248,18 +5259,22 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).",
+            "model": "Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Det er ganske annerledes. Her er det …, mens hjemme …» Lytt etter: én konkret forskjell og et bindeord (mens, men, spesielt).",
+            "model": "Det er ganske annerledes. Her er det …, mens hjemme …",
             "focus": []
           },
           "p3": {
             "note": "Modell: «På lørdag gikk jeg en tur, og på søndag så jeg en serie.» Lytt etter: preteritum (gikk, så, var) — helgen er avsluttet.",
+            "model": "På lørdag gikk jeg en tur, og på søndag så jeg en serie.",
             "focus": []
           },
           "p4": {
             "note": "Modell: «Ja, jeg har vært på hytte én gang, i fjor vinter.» / «Nei, det har jeg ikke, men jeg har lyst.» Lytt etter: perfektum i svaret (har vært), preteritum hvis tidspunktet nevnes.",
+            "model": "Ja, jeg har vært på hytte én gang, i fjor vinter. / Nei, det har jeg ikke, men jeg har lyst.",
             "focus": []
           }
         },
@@ -6648,6 +6663,7 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.» Lytt etter: perfektum i oppsummeringen (har lært, har jobbet), bytte til preteritum i episoden (på mandag …, i går …).",
+            "model": "Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.",
             "focus": []
           }
         },
@@ -9419,10 +9435,12 @@
         "prompts": {
           "p1": {
             "note": "Modell: «I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.» Lytt etter: preteritum om i går, presens om i dag, aktiv form («jeg tester», ikke «testes av meg»), ordet blokkering.",
+            "model": "I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?» Lytt etter: blokkeringen sagt kort (ingen lang forklaring), høflig forespørsel med «kunne du» / «jeg lurte på om».",
+            "model": "I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?",
             "focus": []
           }
         },

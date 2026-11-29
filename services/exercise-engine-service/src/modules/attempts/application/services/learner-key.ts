@@ -110,9 +110,9 @@ export interface ReadAloudKey {
   mode: ReadAloudMode;
   /**
    * Per prompt: `read` — the passage (the example is the text itself; the clip, when the
-   * exercise has one, the runner already plays). `monologue` / `dialogue` carry nothing here
-   * until a prompt has a learner-facing example answer (step 1a.3b); the `note` beside it is
-   * the teacher's and never travels.
+   * exercise has one, the runner already plays). `monologue` / `dialogue` — the prompt's
+   * learner-facing example answer (`model`, step 1a.3b), when the author wrote one; the `note`
+   * beside it is the teacher's and never travels.
    */
   prompts: { id: string; label: string; text?: string; model?: string }[];
   /** The rubric lines the author lets learners see; null under `showRubric: 'never'`. */
@@ -287,8 +287,7 @@ function readAloudKey(status: AttemptStatus, content: unknown, expectedAnswers: 
   const prompts = ex.prompts.map((p) => {
     const out: ReadAloudKey['prompts'][number] = { id: p.id, label: p.label };
     if (modelShown && ex.mode === 'read' && p.text.trim() !== '') out.text = p.text;
-    const model = modelOf(p);
-    if (modelShown && ex.mode !== 'read' && model !== '') out.model = model;
+    if (modelShown && ex.mode !== 'read' && p.model.trim() !== '') out.model = p.model;
     return out;
   });
   const rubric =
@@ -310,11 +309,6 @@ function readAloudKey(status: AttemptStatus, content: unknown, expectedAnswers: 
   return { templateCode: 'read_aloud', mode: ex.mode, prompts, rubric };
 }
 
-/** A prompt's learner-facing example answer — the field step 1a.3b adds; absent before it. */
-function modelOf(prompt: object): string {
-  const model = (prompt as { model?: unknown }).model;
-  return typeof model === 'string' ? model.trim() : '';
-}
 
 function shortAnswerKey(status: AttemptStatus, content: unknown, expectedAnswers: unknown): ShortAnswerKey | null {
   // The old one-question form has no model answer of its own to show (plan 51 §8 Q1).

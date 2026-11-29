@@ -84,7 +84,7 @@ function translate(showRefs: tr.ShowRefsPolicy = 'afterGraded', refs = ['Jeg (bo
   return { content: tr.toContent(ex), expectedAnswers: tr.toExpectedAnswers(ex) };
 }
 
-function readAloud(mode: ra.Mode, settings: Partial<ra.Settings> = {}) {
+function readAloud(mode: ra.Mode, settings: Partial<ra.Settings> = {}, model = '') {
   const ex = ra.emptyContent('nb');
   ex.mode = mode;
   const prompt = ra.newPrompt(mode);
@@ -92,6 +92,7 @@ function readAloud(mode: ra.Mode, settings: Partial<ra.Settings> = {}) {
   prompt.label = 'Del 1';
   prompt.text = mode === 'read' ? 'Jeg heter Kari og bor i Bergen.' : '';
   prompt.note = 'Modellsvar: … Lytt etter tonem.';
+  prompt.model = model;
   ex.prompts = [prompt];
   ex.settings = { ...ex.settings, ...settings };
   ex.rubric = ex.rubric.map((c, i) => ({ ...c, studentVisible: i !== 0 }));
@@ -237,6 +238,14 @@ describe('learnerKeyOf — what travels', () => {
     if (k?.templateCode !== 'read_aloud') throw new Error('shape');
     expect(k.prompts[0]).not.toHaveProperty('model');
     expect(key('read_aloud', 'SCORED', readAloud('monologue', { showRubric: 'never' }))).toBeNull();
+  });
+
+  it('read_aloud monologue: the learner-facing model once written (1a.3b), never the note', () => {
+    const k = key('read_aloud', 'NO_REVIEWER', readAloud('monologue', {}, 'Jeg heter Kari og bor i Bergen.'));
+    expect(k).toMatchObject({ prompts: [{ id: 'r1', model: 'Jeg heter Kari og bor i Bergen.' }] });
+    expect(JSON.stringify(k)).not.toContain('Modellsvar');
+    const hidden = key('read_aloud', 'NO_REVIEWER', readAloud('monologue', { showModel: 'never' }, 'Jeg heter Kari.'));
+    expect(JSON.stringify(hidden)).not.toContain('Jeg heter Kari');
   });
 
   it('short_answer: each answerable question with its model and why; old form — nothing', () => {

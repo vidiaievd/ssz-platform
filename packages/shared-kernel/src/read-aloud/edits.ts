@@ -148,6 +148,11 @@ export function setNote(ex: Doc, promptId: string, note: string): Doc {
   return mapPrompt(ex, promptId, (p) => ({ ...p, note }));
 }
 
+/** The learner-facing example answer of a `monologue` / `dialogue` prompt (plan 91, 1a.3b). */
+export function setModel(ex: Doc, promptId: string, model: string): Doc {
+  return mapPrompt(ex, promptId, (p) => ({ ...p, model }));
+}
+
 /** Whether a word of the passage is currently marked — for the step-2 buttons. */
 export function isFocusWord(prompt: Prompt, word: string): boolean {
   return prompt.focus.some((f) => wordKey(f.word) === wordKey(word));
