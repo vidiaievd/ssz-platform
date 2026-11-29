@@ -138,11 +138,18 @@ describe('PronunciationClipService', () => {
         status: 'ok',
         clip: { wav: WAV.toString('base64'), audioMs: 640, voice: 'nb-NO-FinnNeural', accuracy: 98 },
       });
-      expect(ok).toEqual({ status: 'ok', clip: { wav: WAV, audioMs: 640, voice: 'nb-NO-FinnNeural', accuracy: 98 } });
+      expect(ok).toEqual({
+        status: 'ok',
+        clip: { wav: WAV, audioMs: 640, voice: 'nb-NO-FinnNeural', accuracy: 98, sounds: null, tone: null, measure: null },
+      });
+      // An older ai-service named no reason: it rejected only what it did not hear.
       expect(readWordAnswer({ status: 'rejected', voice: 'v', accuracy: null })).toEqual({
         status: 'rejected',
+        reason: 'not_heard',
         voice: 'v',
         accuracy: null,
+        tone: null,
+        measure: null,
       });
       expect(() => readWordAnswer({ status: 'failed', errorCode: 'provider_timeout' })).toThrow('provider_timeout');
     });

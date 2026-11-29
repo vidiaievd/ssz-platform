@@ -80,7 +80,8 @@ describe('PutAiReviewDto reading words with sounds (plan 88, step 5c)', () => {
 
   it('refuses a sound out of range or with stray fields', async () => {
     expect(await reviewErrors(review([{ symbol: 'ç', accuracy: 120 }]))).not.toEqual([]);
-    expect(await reviewErrors(review([{ symbol: 'ç', accuracy: 12, startMs: 0 }]))).not.toEqual([]);
+    // `startMs` / `durationMs` are fields now (plan 95, step 3); anything else is still stray.
+    expect(await reviewErrors(review([{ symbol: 'ç', accuracy: 12, family: 'kj' }]))).not.toEqual([]);
   });
 
   it('hands the sounds on to the command, and leaves a word without them as it came', () => {
@@ -88,5 +89,13 @@ describe('PutAiReviewDto reading words with sounds (plan 88, step 5c)', () => {
     const bare = plainToInstance(PutAiReviewDto, review(undefined));
     expect(toHearings(dto.reading!)[0]!.pronunciation!.words[0]!.phonemes).toEqual([{ symbol: 'ç', accuracy: 12 }]);
     expect(toHearings(bare.reading!)[0]!.pronunciation!.words[0]).not.toHaveProperty('phonemes');
+  });
+
+  it('takes and hands on where each sound is in the take (plan 95, step 3)', async () => {
+    const timed = [{ symbol: 'ç', accuracy: 12, startMs: 40, durationMs: 90 }];
+    expect(await reviewErrors(review(timed))).toEqual([]);
+    expect(await reviewErrors(review([{ symbol: 'ç', accuracy: 12, startMs: -1 }]))).not.toEqual([]);
+    const dto = plainToInstance(PutAiReviewDto, review(timed));
+    expect(toHearings(dto.reading!)[0]!.pronunciation!.words[0]!.phonemes).toEqual(timed);
   });
 });

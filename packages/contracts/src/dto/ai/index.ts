@@ -54,12 +54,19 @@ export interface AiFeedbackItem {
   severity: AiFeedbackSeverity;
 }
 
-/** One sound of a word, as the provider scored it (plan 88, step 5). */
+/** One sound of a word, as the provider scored and timed it (plan 88, step 5; plan 95, step 3). */
 export interface AiFeedbackPhoneme {
   /** IPA of the sound; empty where the word's readings differ in it — timed and scored, not named. */
   symbol: string;
   /** 0–100. */
   accuracy?: number;
+  /**
+   * Where the sound is in the recording, ms from its start — the same clock as the word's
+   * `startMs` (plan 95, step 3: the trainer marks sounds on the learner's wave). Absent from
+   * older answers.
+   */
+  startMs?: number;
+  durationMs?: number;
 }
 
 /** One word of a spoken answer, in the order heard. */

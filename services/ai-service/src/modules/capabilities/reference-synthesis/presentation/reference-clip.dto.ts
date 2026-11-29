@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsString, Length, MaxLength } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 import type { ReferenceClipOutcome } from '../domain/reference-clip.js';
 import type { WordClipOutcome } from '../domain/word-clip.js';
 
@@ -142,6 +142,24 @@ export class WordClipRequestDto {
   @IsString()
   @MaxLength(64)
   voice!: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      "Keep the clip only when its stressed vowel's F0 says the lexicon's toneme (plan 95 Q4, the pronunciation " +
+      'trainer). Words not in the lexicon or with a toneme only the meaning decides are refused before synthesis. ' +
+      'Off by default (the `minimal_pairs` clips).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  checkTone?: boolean;
+}
+
+export class WordClipSoundDto {
+  @ApiProperty({ example: 'ç', description: 'IPA of the sound; empty where the readings differ in it' }) symbol!: string;
+  @ApiProperty({ example: 120, description: 'ms from the start of the WAV as synthesized (before any trim)' })
+  startMs!: number;
+  @ApiProperty({ example: 90 }) durationMs!: number;
 }
 
 export class WordClipDto {
@@ -149,6 +167,16 @@ export class WordClipDto {
   @ApiProperty({ example: 640 }) audioMs!: number;
   @ApiProperty({ example: 'nb-NO-FinnNeural' }) voice!: string;
   @ApiProperty({ example: 98, description: "Azure's 0–100 score of the word, heard back" }) accuracy!: number;
+  @ApiProperty({
+    type: [WordClipSoundDto],
+    nullable: true,
+    description: "The clip's sounds, timed by Azure and named by the lexicon; null when they could not be named",
+  })
+  sounds!: WordClipSoundDto[] | null;
+  @ApiProperty({ type: Number, nullable: true, enum: [1, 2], description: "The lexicon's toneme; null = none or unread" })
+  tone!: 1 | 2 | null;
+  @ApiProperty({ type: TonemeMeasureDto, nullable: true, description: 'The F0 measure, when the toneme was checked' })
+  measure!: TonemeMeasureDto | null;
 }
 
 export class WordClipResponseDto {
@@ -161,7 +189,29 @@ export class WordClipResponseDto {
     description: 'When rejected: the score of the word, null when Azure did not hear it',
   })
   accuracy?: number | null;
-  @ApiPropertyOptional({ enum: ['not_a_word', 'not_available'], description: 'When refused' }) reason?: string;
+  @ApiPropertyOptional({
+    enum: [
+      'not_a_word',
+      'not_available',
+      'language_not_supported',
+      'not_in_lexicon',
+      'tone_ambiguous',
+      'not_heard',
+      'not_aligned',
+      'not_measured',
+      'tone_unsure',
+      'tone_mismatch',
+    ],
+    description:
+      'When refused: `not_a_word`, `not_available`; with `checkTone` also `language_not_supported`, ' +
+      '`not_in_lexicon`, `tone_ambiguous`. When rejected: `not_heard`; with `checkTone` also `not_aligned`, ' +
+      '`not_measured`, `tone_unsure`, `tone_mismatch`',
+  })
+  reason?: string;
+  @ApiPropertyOptional({ type: Number, nullable: true, enum: [1, 2], description: "When rejected: the lexicon's toneme" })
+  tone?: 1 | 2 | null;
+  @ApiPropertyOptional({ type: TonemeMeasureDto, nullable: true, description: 'When rejected after an F0 measure' })
+  measure?: TonemeMeasureDto | null;
   @ApiPropertyOptional({ example: 'provider_timeout', description: 'When failed' }) errorCode?: string;
   @ApiPropertyOptional({ type: [String], description: 'Ledger rows of the calls made' }) aiCallIds?: string[];
 }

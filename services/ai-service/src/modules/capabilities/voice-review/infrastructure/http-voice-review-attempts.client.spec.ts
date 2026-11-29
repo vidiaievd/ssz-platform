@@ -86,8 +86,8 @@ describe('HttpVoiceReviewAttemptsClient.putReading', () => {
           prompt({
             sounds: [
               [
-                { symbol: 'j', accuracy: 95 },
-                { symbol: '', accuracy: 90 },
+                { symbol: 'j', accuracy: 95, startMs: 120, durationMs: 60 },
+                { symbol: '', accuracy: 90, startMs: 180, durationMs: 70 },
               ],
               null,
             ],
@@ -121,9 +121,10 @@ describe('HttpVoiceReviewAttemptsClient.putReading', () => {
         text: 'jeg',
         accuracy: 95,
         error: 'none',
+        // The sounds go to the engine with their times (plan 95, step 3).
         phonemes: [
-          { symbol: 'j', accuracy: 95 },
-          { symbol: '', accuracy: 90 },
+          { symbol: 'j', accuracy: 95, startMs: 120, durationMs: 60 },
+          { symbol: '', accuracy: 90, startMs: 180, durationMs: 70 },
         ],
       },
       { text: 'bor', accuracy: 85, error: 'none' },

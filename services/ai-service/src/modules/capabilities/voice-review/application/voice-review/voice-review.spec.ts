@@ -293,8 +293,8 @@ describe('VoiceReviewHandler', () => {
       const { reading } = writes[0]!;
       if (reading.status !== 'ready') throw new Error('not ready');
       expect(reading.prompts.map((p) => p.sounds)).toEqual([
-        [[{ symbol: 'ç', accuracy: 10 }], null],
-        [[{ symbol: 'ç', accuracy: 10 }], null],
+        [[{ symbol: 'ç', accuracy: 10, startMs: 0, durationMs: 80 }], null],
+        [[{ symbol: 'ç', accuracy: 10, startMs: 0, durationMs: 80 }], null],
       ]);
       expect(reading.remarks.map((r) => [r.itemId, r.sentenceIndex, r.wordIndex, r.word, r.atomRef, r.finding.severity])).toEqual([
         ['p1', 1, 0, 'kjør', { atomType: 'sound', atomId: 'nb:kj' }, 'major'],

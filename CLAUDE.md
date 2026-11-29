@@ -374,6 +374,13 @@ School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, 
 of the exercise's course (`placement.ownerSchoolId`), not the learner's school: a learner of a suspended school keeps
 practising public courses; for staff and for a hand-in "to review" it is `attempt.schoolId`. Probes (no course) untouched.
 Other attempt mutations (`save-draft`, `check-row`, sound sessions …) have no gate; reads stay open.
+Pronunciation trainer (plan 95, step 4; module `pronunciation-trainer`, read_aloud only, the learner's own attempt):
+`GET exercises/:exerciseId/attempts/:attemptId/trainer` → the passage's words; function words are left out unless weak; weak
+first, taken only from the last machine review of this exercise (`mispronunciation` or < 60, plus words remarked on a sound).
+«Сказать» tries are not stored by the server — the screen adds its own. `GET …/trainer/words/:word/reference?itemId=` → only a
+word of that passage (else 422 `WORD_NOT_IN_PASSAGE`); `ok` = signed link to the WAV with its length, peaks and sounds on its
+time axis, `none` = why (the screen keeps the learner's own wave). Synthesis is paid by the platform. A try is `sentence-checks`
+with the word as the sentence. 503 `REFERENCE_UNAVAILABLE` / `PASSAGE_WORDS_UNAVAILABLE` — ask again. Gateway: `location ~ ^/api/v1/exercises/[^/]+/attempts`.
 Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is dropped on `content.exercise.deleted` and on
 `content.exercise.released` (`ExerciseReleasedConsumer`, queue `exercise-engine.content-exercise-released`, prefetch 1, no
 `processed_events` — a repeat drop is harmless; one retry, then the TTL). Without it a publish left grading on the old key.
@@ -396,6 +403,13 @@ Word clips by a cloud voice (plan 86, step 4z.3): `POST internal/media/pronuncia
 150 ms after; `trimSilence` in `infrastructure/audio/wav.ts`, step 4z.6) before encoding. Extra refusals: `NOT_A_WORD` /
 `REFERENCE_REJECTED` → 422, `NOT_AVAILABLE` → 503. Which contrast may use
 which voice is the kernel pack's `ContrastFamily.checkedVoices` (nb `kjsj`: Finn; `tone`: none).
+Word references of the pronunciation trainer (plan 95, step 2): `POST internal/media/pronunciation/word-reference { language, word, retry? }`
+(`x-internal-token`) — the word alone, said by the language's voice (env `WORD_REFERENCE_VOICES`; nb → `nb-NO-FinnNeural`) and
+toneme-checked by ai-service (`checkTone`). Made once per (language, word, voice) for everyone and kept in `word_reference_clips`
+(`media_db`); asset kind `word_reference_clip` is platform-owned (any signed-in user reads it, nobody uploads it, sweeps do not list it).
+Stored as WAV, not mp3 (an encoder delay would shift the sound times); silence trimmed by `trimSilenceAt`; `peaks` (100) and
+`durationMs` come from the trimmed PCM, sound times are shifted by the cut front. Refusals and rejections are kept;
+`NOT_AVAILABLE` / `SYNTHESIS_FAILED` and failures are not (`retry: true` asks again). `playback` of this kind returns the WAV original.
 
 Sweeps in the admin panel (plan 90, phase 8, steps 3–4; module `sweeps`): four passes `orphan_recordings` /
 `superseded_narrations` / `abandoned_uploads` / `orphan_content`, all run through `SweepRunner` (the nightly worker and
@@ -614,6 +628,18 @@ port `IRegistryWriter`, row under `FOR UPDATE`); journal `provider.toggled` / `m
 errorCode, latencyMs, callId, providerCode, providerModelId }`; no reason = `''` in `admin_audit`, `null` in the event); a
 journal failure never takes the answer away (the call is already made and paid) — logged only. Eval runs and runs list: see
 the evals above. Gateway `location`s for these are covered by `/api/v1/admin/ai`, except the two analytics routes below.
+Pronunciation trainer (plan 95): `internal/reference-clips/word` takes `checkTone` (step 1) — the clip's toneme is measured by F0
+and checked against the lexicon for both tonemes; a mismatch is `rejected` (`tone_mismatch` / `tone_unsure` / `not_measured` /
+`not_aligned`), `not_in_lexicon` / `tone_ambiguous` are refused before synthesis. `clip.sounds` carry `startMs` / `durationMs`
+on the WAV before the trim. `internal/pronunciation/passage-words { language, text }` (step 4) → the passage's words with the
+function words marked (same tagger and lexicon as the review). Named sounds of a result (`namedSoundsOf`, one place for
+«Сказать», rehearsal and hand-in review) carry `startMs` / `durationMs` (`AiFeedbackPhoneme`, step 3).
+Take trim (step 13а, `providers/domain/take-trim.ts`): `sentence-checks` cuts a trainer take to its voice before Azure. Not
+media's `trimSilence` (a phone take's room noise is near −50 dB): 20 ms frames over the take's own floor
+(`floor + max(8 dB, 0.35 · contrast)`), voice = a run of ≥ 60 ms (a «stop» click is not voice), margin 150 ms before and
+250 ms after. Every time Azure answers is moved back by `leadMs` (`shiftSpeechResult`) so it matches the media peaks of the
+whole recording; `audioMs` stays the full take. Less than 200 ms of voice → `refused` `no_speech`, Azure is not called and
+the limit is still spent. Applies to every `sentence-checks` (trainer and session takes), not to the hand-in review.
 Explanation language (OPEN-QUESTIONS П-10): every agent explains in the school's `defaultExplanationLanguage`, else the
 learner's `uiLocale` (user-profile `internal/profiles/:userId`), else its own default — one `ExplanationLanguage`
 (`capabilities/application/explanation-language.ts`).

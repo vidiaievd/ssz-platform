@@ -31,7 +31,7 @@ export class SentenceCheckResponseDto {
   @ApiProperty({ enum: ['ok', 'refused', 'failed'] }) status!: string;
   @ApiPropertyOptional({ description: 'ok: `AiFeedback`, passage 0 is the sentence' }) feedback?: unknown;
   @ApiPropertyOptional({
-    enum: ['language_not_supported', 'attempt_limit', 'pool_empty', 'not_available'],
+    enum: ['language_not_supported', 'attempt_limit', 'pool_empty', 'not_available', 'no_speech'],
     description: 'refused',
   })
   reason?: string;

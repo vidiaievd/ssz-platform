@@ -10,6 +10,7 @@ import { hasSoundInventory } from '../../../../pronunciation/domain/sound-invent
 import { weakSounds } from '../../../../pronunciation/domain/weak-sounds.js';
 import { lexicalWord } from '../../../../providers/domain/lexical.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
+import { MIN_SPEECH_MS, shiftSpeechResult, trimTake } from '../../../../providers/domain/take-trim.js';
 import type { SpeechResult } from '../../../../providers/domain/speech-result.js';
 import { RECORDING_AUDIO_SOURCE, type IRecordingAudioSource } from '../../../voice-review/application/ports/recording-audio.source.js';
 import { ExplanationLanguage } from '../../../application/explanation-language.js';
@@ -36,7 +37,8 @@ export const SENTENCE_CHECK_SURFACE = 'pronunciation_drill';
 /**
  * Why no try was made, on purpose: `language_not_supported` (no sound inventory), `attempt_limit`
  * (the learner's tries of this sentence today are spent), `session_limit` (a session's takes are
- * spent, step 14.1), `pool_empty`, `not_available`; with a
+ * spent, step 14.1), `pool_empty`, `not_available`, `no_speech` (plan 95, step 13a: under
+ * `MIN_SPEECH_MS` of voice in the take once its silence is cut — Azure is not asked); with a
  * target (step 13.3) `target_not_scored` (not a sound atom of the language, or its family is not
  * scored in that context — the toneme is `toneme-checks`') and `target_not_in_sentence`.
  * A failure's `errorCode` is the provider's, `gate_unavailable` / `unavailable`, or
@@ -48,6 +50,7 @@ export type SentenceCheckRefusal =
   | 'session_limit'
   | 'pool_empty'
   | 'not_available'
+  | 'no_speech'
   | SoundTargetRefusal;
 
 /** The verdict on the target sound, and whether this take's feedback carries the model's explanation of its miss. */
@@ -105,7 +108,8 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     }
 
     const take = await this.take(request.recordingAssetId);
-    if (!(take instanceof Uint8Array)) return { status: 'failed', errorCode: take.errorCode, aiCallIds: [] };
+    if ('errorCode' in take) return { status: 'failed', errorCode: take.errorCode, aiCallIds: [] };
+    if (take.speechMs !== null && take.speechMs < MIN_SPEECH_MS) return { status: 'refused', reason: 'no_speech', retryAfterMs: null };
 
     const context: CallContext = {
       payer: payerOf(request),
@@ -114,7 +118,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       subject: request.exerciseId ? { exerciseId: request.exerciseId, checkId: randomUUID() } : null,
     };
     const call = await this.gateway.callSpeech(PRACTICE_VOICE.code, context, {
-      audio: { format: 'wav', data: take },
+      audio: { format: 'wav', data: take.wav },
       referenceText: request.sentence,
       language: request.language,
       pronunciation: true,
@@ -122,7 +126,8 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     const calls: GatewayCallOf<unknown>[] = [call];
     if (call.routed.isFail) return notAnswered(call.routed.error, [call.recorded.callId]);
 
-    const heard = call.routed.value.result;
+    // Azure heard the trimmed take; the client draws the whole one (step 13a).
+    const heard = shiftSpeechResult(call.routed.value.result, take.leadMs);
     const scored = heard.pronunciation?.words ?? [];
     const sounds = target ? inContext(target, scored, await this.soundsOf(request, heard)) : await this.soundsOf(request, heard);
     const verdict = target ? judgeSoundTarget(request.language, target, scored, sounds) : null;
@@ -165,8 +170,12 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     }
   }
 
-  /** The take as a speech model hears it, unless missing, not ready or too quiet to be heard. */
-  private async take(assetId: string): Promise<Uint8Array | { errorCode: string }> {
+  /**
+   * The take as a speech model hears it — cut to its voice (plan 95, step 13a), with what was cut
+   * from the front and how much voice is left (null: not judged, sent whole) — unless missing,
+   * not ready or too quiet to be heard.
+   */
+  private async take(assetId: string): Promise<{ wav: Uint8Array; leadMs: number; speechMs: number | null } | { errorCode: string }> {
     let audio;
     try {
       audio = await this.recordings.fetch(assetId);
@@ -181,7 +190,8 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       this.logger.warn(`Take ${assetId} inaudible: voice ${level!.speechDb} dBFS, ${level!.contrastDb} dB over its noise`);
       return { errorCode: 'recording_inaudible' };
     }
-    return audio.wav;
+    const trimmed = trimTake(audio.wav);
+    return trimmed ? trimmed : { wav: audio.wav, leadMs: 0, speechMs: null };
   }
 }
 

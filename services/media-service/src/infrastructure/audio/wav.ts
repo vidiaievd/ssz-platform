@@ -102,7 +102,15 @@ export interface TrimOptions {
  * format, and a clip with no sound at all, is returned as it is.
  */
 export function trimSilence(pcm: Pcm, options: TrimOptions = {}): Pcm {
-  if (pcm.bitsPerSample !== 16) return pcm;
+  return trimSilenceAt(pcm, options).pcm;
+}
+
+/**
+ * `trimSilence`, and how much was cut from the front (`cutMs`, exact to the sample frame) — what
+ * times measured on the untrimmed clip move by (plan 95, step 2: the reference's sounds).
+ */
+export function trimSilenceAt(pcm: Pcm, options: TrimOptions = {}): { pcm: Pcm; cutMs: number } {
+  if (pcm.bitsPerSample !== 16) return { pcm, cutMs: 0 };
   const { thresholdOfPeak = 0.003, leadMs = 100, tailMs = 150 } = options;
   const frameBytes = pcm.channels * 2;
   const frames = Math.floor(pcm.data.length / frameBytes);
@@ -116,7 +124,7 @@ export function trimSilence(pcm: Pcm, options: TrimOptions = {}): Pcm {
 
   let peak = 0;
   for (let f = 0; f < frames; f += 1) peak = Math.max(peak, level(f));
-  if (peak === 0) return pcm;
+  if (peak === 0) return { pcm, cutMs: 0 };
   const threshold = peak * thresholdOfPeak;
 
   let first = 0;
@@ -126,5 +134,8 @@ export function trimSilence(pcm: Pcm, options: TrimOptions = {}): Pcm {
 
   const from = Math.max(0, first - Math.round((pcm.sampleRate * leadMs) / 1000));
   const to = Math.min(frames, last + 1 + Math.round((pcm.sampleRate * tailMs) / 1000));
-  return { ...pcm, data: pcm.data.subarray(from * frameBytes, to * frameBytes) };
+  return {
+    pcm: { ...pcm, data: pcm.data.subarray(from * frameBytes, to * frameBytes) },
+    cutMs: (from / pcm.sampleRate) * 1000,
+  };
 }

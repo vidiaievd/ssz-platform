@@ -29,6 +29,8 @@ export function readSoundTake(outcome: SoundTakeOutcome): TakeReading {
       return { kind: 'stop', reason: outcome.reason };
     }
     if (outcome.reason === 'session_limit') return { kind: 'stop', reason: 'take_limit' };
+    // No voice once the silence is cut (plan 95, step 13a): a silent take, as `recording_inaudible`.
+    if (outcome.reason === 'no_speech') return NOT_MEASURED;
     // `target_not_*` and `language_not_supported` are the plan's own fault — the material was
     // checked against the same rules; the take is not the learner's miss.
     return { kind: 'retry', reason: outcome.reason };

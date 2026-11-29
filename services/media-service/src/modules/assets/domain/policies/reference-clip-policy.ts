@@ -18,3 +18,23 @@ export function isReferenceClip(entityType: string | null | undefined): boolean 
 export function referenceClipKey(lang: string, word: string): string {
   return `${lang.toLowerCase()}:${word.trim().toLowerCase()}`;
 }
+
+// The pronunciation trainer's reference of a word (plan 95, step 2): the word alone, by a cloud
+// voice, toneme-checked by ai-service. Like a reference clip it is the platform's, made once for
+// everyone, read by any authenticated user once READY and listed by no orphan sweep; the table
+// `word_reference_clips` points at it. `entityId` is its key (`wordReferenceKey`).
+export const WORD_REFERENCE_CLIP = 'word_reference_clip';
+
+/** A kind only the platform's synthesis makes: nobody uploads one. */
+export function isPlatformClip(entityType: string | null | undefined): boolean {
+  return entityType === REFERENCE_CLIP || entityType === WORD_REFERENCE_CLIP;
+}
+
+/** The word as it is kept: trimmed, NFC, lower case — one reference whatever its case as written. */
+export function normalizeReferenceWord(word: string): string {
+  return word.trim().normalize('NFC').toLowerCase();
+}
+
+export function wordReferenceKey(lang: string, word: string, voice: string): string {
+  return `${lang.toLowerCase()}:${normalizeReferenceWord(word)}:${voice}`;
+}

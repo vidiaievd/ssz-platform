@@ -164,6 +164,25 @@ describe('SentenceCheckHandler (plan 86, step 6g)', () => {
     expect(await down.run()).toEqual({ status: 'failed', errorCode: 'unavailable', aiCallIds: ['speech-1'] });
   });
 
+  it('sends Azure the take cut to its voice and moves its times back onto the whole take (plan 95, step 13a)', async () => {
+    // 4.1 s, the voice only from 1.0 to 1.6 s — the take of 29.11 that lost the word.
+    const wav = levelledWav([{ ms: 1_000, dbfs: -62 }, { ms: 600, dbfs: -20 }, { ms: 2_500, dbfs: -62 }]);
+    const { run, speech } = setup({ audio: { kind: 'ready', wav } as RecordingAudio });
+    const outcome = await run();
+    const sent = speech[0]!.request.audio.data;
+    expect(sent.length).toBeLessThan(wav.length / 3);
+    expect(outcome.status).toBe('ok');
+    // Azure said 0 ms on the trimmed take, whose first 150 ms are the kept lead.
+    if (outcome.status === 'ok') expect(outcome.feedback.words![0]!.startMs).toBe(850);
+  });
+
+  it('refuses a take with too little voice as no_speech, without a paid call', async () => {
+    const wav = levelledWav([{ ms: 1_500, dbfs: -62 }, { ms: 180, dbfs: -20 }, { ms: 1_400, dbfs: -62 }]);
+    const { run, speech } = setup({ audio: { kind: 'ready', wav } as RecordingAudio });
+    expect(await run()).toEqual({ status: 'refused', reason: 'no_speech', retryAfterMs: null });
+    expect(speech).toHaveLength(0);
+  });
+
   it('keeps the words when the sounds cannot be measured', async () => {
     const sounds = { of: async () => { throw new Error('lexicon down'); } } as unknown as PassageSounds;
     const outcome = await setup({ sounds }).run();

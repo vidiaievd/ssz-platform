@@ -143,6 +143,24 @@ describe('GetPlaybackHandler', () => {
     });
   });
 
+  it('plays a word reference of the trainer as its stored WAV, even once an mp3 exists (plan 95)', async () => {
+    const asset = MediaAssetEntity.create({
+      ownerId: '00000000-0000-0000-0000-000000000000',
+      mimeType: 'audio/wav',
+      sizeBytes: 18_000,
+      entityType: 'word_reference_clip',
+      entityId: 'nb:takk:nb-NO-FinnNeural',
+      sizeLimits: SIZE_LIMITS,
+    }).value;
+    asset.markUploaded();
+    const { handler } = makeHandler(
+      [asset],
+      [{ assetId: asset.id, variantType: 'mp3', storageKey: 'k/variants/mp3.mp3', mimeType: 'audio/mpeg' }],
+    );
+    const [out] = await handler.execute(new GetPlaybackQuery([asset.id]));
+    expect(out).toMatchObject({ mimeType: 'audio/wav', url: `https://minio/${asset.storageKey.value}` });
+  });
+
   it('falls back to the original before processing is done', async () => {
     const asset = recording('uploaded');
     const { handler } = makeHandler([asset]);

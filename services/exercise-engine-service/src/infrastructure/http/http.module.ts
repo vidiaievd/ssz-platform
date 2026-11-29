@@ -17,6 +17,8 @@ import { HttpEntitlementsClient } from './http-entitlements-client.js';
 import { HttpReviewPolicyReader } from './http-review-policy-reader.js';
 import { HttpPrecheckSettingsReader } from './http-precheck-settings-reader.js';
 import { HttpAiPrecheckClient } from './http-ai-precheck-client.js';
+import { PASSAGE_WORDS, WORD_REFERENCES } from '../../shared/application/ports/pronunciation-trainer.port.js';
+import { HttpPassageWordsClient, HttpWordReferencesClient } from './http-pronunciation-trainer.clients.js';
 import { ExerciseDefinitionCache } from '../cache/exercise-definition-cache.js';
 import { ExercisePlacementCache } from '../cache/exercise-placement-cache.js';
 import { CachedContentClient } from '../cache/cached-content-client.js';
@@ -72,6 +74,12 @@ import { ProbeAwareContentClient } from '../../modules/probes/infrastructure/con
     { provide: PRECHECK_SETTINGS_READER, useExisting: HttpPrecheckSettingsReader },
     HttpAiPrecheckClient,
     { provide: AI_PRECHECK_CLIENT, useExisting: HttpAiPrecheckClient },
+
+    // Plan 95, step 4: the pronunciation trainer's words and references.
+    HttpPassageWordsClient,
+    { provide: PASSAGE_WORDS, useExisting: HttpPassageWordsClient },
+    HttpWordReferencesClient,
+    { provide: WORD_REFERENCES, useExisting: HttpWordReferencesClient },
   ],
   exports: [
     CONTENT_CLIENT,
@@ -82,6 +90,8 @@ import { ProbeAwareContentClient } from '../../modules/probes/infrastructure/con
     REVIEW_POLICY_READER,
     PRECHECK_SETTINGS_READER,
     AI_PRECHECK_CLIENT,
+    PASSAGE_WORDS,
+    WORD_REFERENCES,
     // Exported so the events consumer (Step 19) can call invalidate() on exercise delete.
     ExerciseDefinitionCache,
   ],

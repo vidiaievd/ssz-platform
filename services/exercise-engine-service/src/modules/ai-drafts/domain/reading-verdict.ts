@@ -32,10 +32,13 @@ export interface PronouncedWord {
   phonemes?: PronouncedPhoneme[];
 }
 
-/** One sound of a word read aloud, 0–100. */
+/** One sound of a word read aloud, 0–100; where it is in the take, when ai-service timed it (plan 95, step 3). */
 export interface PronouncedPhoneme {
   symbol: string;
   accuracy: number;
+  /** ms from the start of the take, the clock of the word's own times. */
+  startMs?: number;
+  durationMs?: number;
 }
 
 /** Pronunciation scores, 0–100 — feedback only, never part of the verdict (plan 82 §2.3). */

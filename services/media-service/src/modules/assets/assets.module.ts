@@ -69,6 +69,7 @@ import { QUEUE_AUDIO_PROCESSING, QUEUE_IMAGE_PROCESSING } from '../../infrastruc
   ],
   exports: [
     MEDIA_ASSET_REPOSITORY,
+    AssetPurger,
     SweepOrphanRecordingsService,
     SweepSupersededNarrationsService,
     SweepAbandonedUploadsService,

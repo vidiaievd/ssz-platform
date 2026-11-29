@@ -42,6 +42,7 @@ describe('readSoundTake', () => {
     ['not measured', ok({ atomId: 'nb:kj', measured: false, reason: 'word_not_heard', passed: false, weakest: null, explained: false })],
     ['no target in the answer', ok(null)],
     ['a silent take', { status: 'failed', errorCode: 'recording_inaudible', aiCallIds: [] } as SoundTakeOutcome],
+    ['no voice once trimmed (plan 95, step 13a)', { status: 'refused', reason: 'no_speech', retryAfterMs: null } as SoundTakeOutcome],
     ['an unreadable take', { status: 'failed', errorCode: 'recording_unreadable', aiCallIds: [] } as SoundTakeOutcome],
   ])('%s → measures nothing', (_name, outcome) => {
     expect(readSoundTake(outcome)).toEqual({ kind: 'verdict', verdict: { measured: false } });

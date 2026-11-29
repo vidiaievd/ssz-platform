@@ -78,7 +78,8 @@ export class LearnerReadingPromptDto {
     additionalProperties: true,
     description:
       'Pronunciation scores 0–100 `{ accuracy, fluency, completeness, prosody, words: [{ text, accuracy, error, phonemes? }] }` — ' +
-      '`phonemes` `[{ symbol (IPA, empty where unnamed), accuracy }]` where the sounds were named (plan 88); ' +
+      '`phonemes` `[{ symbol (IPA, empty where unnamed), accuracy, startMs?, durationMs? }]` where the sounds were named ' +
+        '(plan 88; times in ms of the take, plan 95); ' +
       'feedback only, never part of the verdict. Null unless the plan has the pronunciation level.',
   })
   pronunciation!: unknown;
