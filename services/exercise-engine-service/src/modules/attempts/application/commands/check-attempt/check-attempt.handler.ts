@@ -76,6 +76,13 @@ export const AI_PRACTICE_FEATURE = 'ai.practice';
 /** The plan's name for the monthly ceiling per learner on that key. */
 const PLAN_LEARNER_LIMIT = 'perLearnerMonthlyCredits';
 
+/**
+ * Checks per (learner, exercise) for a learner without a school (plan 91, step 1a.2) — the
+ * school setting's default, since nobody sets one for them. Their month is bounded by their
+ * own plan's `ai.practice` credits, which ai-service's gate holds.
+ */
+export const SELF_STUDY_PER_EXERCISE_LIMIT = 3;
+
 export type CheckAttemptError =
   | { code: 'ATTEMPT_NOT_FOUND' }
   | { code: 'FORBIDDEN' }
@@ -102,11 +109,9 @@ export type CheckNotAsked =
   | 'template_not_supported';
 
 type AccessRefusal =
-  /** No school behind the attempt: the rehearsal is a school's (plan 84). */
-  | 'no_school'
   /** The school has not switched it on (organization-service `ai-precheck`). */
   | 'disabled'
-  /** The school's plan has no `ai.practice`. */
+  /** The payer's plan — the school's, or the learner's own without a school — has no `ai.practice`. */
   | 'not_entitled'
   /** The setting or the plan could not be read. */
   | 'access_unknown';
@@ -168,7 +173,8 @@ type Access = { limits: PrecheckLimits } | { refusal: AccessRefusal };
  * only a model can read before hand-in (`writing_task`, `short_answer`, `read_aloud` in `read`
  * mode), ai-service rehearses the draft with the school as payer — if the school switched it
  * on and its plan has `ai.practice` — within the school's limits, the monthly one lowered to
- * the plan's.
+ * the plan's. A learner without a school rehearses on their own plan's `ai.practice` (plan 91,
+ * step 1a.2), three checks per exercise.
  *
  * Nothing that counts moves (§3, rules 1–2): the attempt stays in progress, no card is rated,
  * and nothing about the attempt is published. The one write is the self-check budget on the
@@ -266,7 +272,7 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
     if (subject === null) return notAsked('template_not_supported');
 
     const asked = await this.ai.precheck({
-      schoolId: attempt.schoolId!,
+      schoolId: attempt.schoolId,
       userId: attempt.userId,
       exerciseId: attempt.exerciseId,
       attemptId: attempt.id,
@@ -305,7 +311,7 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
    * can only narrow the plan's. ai-service's gate still checks the plan and the pool itself.
    */
   private async accessOf(attempt: Attempt): Promise<Access> {
-    if (attempt.schoolId === null) return { refusal: 'no_school' };
+    if (attempt.schoolId === null) return this.ownPlanAccess(attempt.userId);
 
     let settings;
     try {
@@ -326,6 +332,22 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
       limits: {
         perExercise: settings.perExerciseLimit,
         perLearnerMonthlyCredits: lowerOf(settings.perLearnerMonthlyCredits, feature.value.limits[PLAN_LEARNER_LIMIT] ?? null),
+      },
+    };
+  }
+
+  /**
+   * A learner without a school rehearses on their own plan (plan 91, step 1a.2): `ai.practice`
+   * of the `user` payer, within the plan's own monthly ceiling when it sets one.
+   */
+  private async ownPlanAccess(userId: string): Promise<Access> {
+    const feature = await this.entitlements.feature({ type: 'user', id: userId }, AI_PRACTICE_FEATURE);
+    if (feature.isFail) return { refusal: 'access_unknown' };
+    if (!feature.value.enabled) return { refusal: 'not_entitled' };
+    return {
+      limits: {
+        perExercise: SELF_STUDY_PER_EXERCISE_LIMIT,
+        perLearnerMonthlyCredits: feature.value.limits[PLAN_LEARNER_LIMIT] ?? null,
       },
     };
   }

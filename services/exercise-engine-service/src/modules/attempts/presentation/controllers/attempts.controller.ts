@@ -540,7 +540,7 @@ export class AttemptsController {
     status: 403,
     description:
       'Not your attempt; or `PRECHECK_NOT_AVAILABLE` — the template has no self-check and the school ' +
-      'offers no model check (reason: no_school | disabled | not_entitled)',
+      'offers no model check (reason: disabled | not_entitled)',
   })
   @ApiResponse({ status: 404, description: 'Attempt not found' })
   @ApiResponse({ status: 409, description: '`NOT_IN_PROGRESS` — handed in, returned or abandoned' })

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { microCredits } from '../../../ledger/domain/credits.js';
 import { PRECHECK_SURFACE } from '../application/precheck/precheck-limits.js';
+import type { Payer } from '../../../access/domain/payer.js';
 import type { IPracticeUsageReader, PracticeUsage } from '../application/ports/practice-usage.reader.js';
 
 /** Served by the (payer_id, actor_user_id, surface, created_at) index. */
@@ -9,10 +10,10 @@ import type { IPracticeUsageReader, PracticeUsage } from '../application/ports/p
 export class PrismaPracticeUsageReader implements IPracticeUsageReader {
   constructor(private readonly prisma: PrismaService) {}
 
-  async usage(query: { schoolId: string; userId: string; exerciseId: string; from: Date; to: Date }): Promise<PracticeUsage> {
+  async usage(query: { payer: Payer; userId: string; exerciseId: string; from: Date; to: Date }): Promise<PracticeUsage> {
     const learner = {
-      payerType: 'workspace' as const,
-      payerId: query.schoolId,
+      payerType: query.payer.type,
+      payerId: query.payer.id,
       actorUserId: query.userId,
       surface: PRECHECK_SURFACE,
     };

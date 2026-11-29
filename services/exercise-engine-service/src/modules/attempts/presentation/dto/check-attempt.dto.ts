@@ -22,7 +22,7 @@ export class CheckAiOutcomeDto {
     description:
       'refused (by ai-service): unaskable | exercise_limit | learner_limit | pool_empty | not_available | ' +
       'template_not_supported. not_asked (by the engine): key_settles — the key alone settles the draft; ' +
-      'no_school | disabled | not_entitled | access_unknown — no model for this school; template_not_supported.',
+      'disabled | not_entitled | access_unknown — no model for this school (or, without a school, on the learner’s own plan); template_not_supported.',
     example: 'exercise_limit',
   })
   reason?: string;
