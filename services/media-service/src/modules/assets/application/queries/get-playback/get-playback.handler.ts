@@ -9,6 +9,7 @@ import type { IStorageService } from '../../../../../shared/application/ports/st
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
 import type { AppConfig } from '../../../../../config/configuration.js';
 import { SPEECH_VARIANT } from '../../../domain/policies/recording-policy.js';
+import { WORD_REFERENCE_CLIP } from '../../../domain/policies/reference-clip-policy.js';
 
 // The variant every browser plays; the opus one is the smaller but Safari is not sure of it.
 const PLAYBACK_VARIANT = 'mp3';
@@ -39,7 +40,12 @@ export class GetPlaybackHandler implements IQueryHandler<GetPlaybackQuery, Asset
         variantType: speech ? SPEECH_VARIANT : PLAYBACK_VARIANT,
       },
     });
-    const variantOf = new Map(variants.map((v) => [v.assetId, v]));
+    // A word reference of the trainer (plan 95) is played as stored: its waveform and sounds are
+    // timed on that WAV, and an mp3 encoder's delay would move the sound under them.
+    const asStored = new Set(assets.filter((a) => a.entityType === WORD_REFERENCE_CLIP).map((a) => a.id));
+    const variantOf = new Map(
+      variants.filter((v) => speech || !asStored.has(v.assetId)).map((v) => [v.assetId, v]),
+    );
     // A recogniser fed the original container would refuse it — no fallback for speech.
     const served = speech ? assets.filter((a) => variantOf.has(a.id)) : assets;
     if (served.length === 0) return [];

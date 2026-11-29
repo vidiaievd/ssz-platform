@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '../../config/configuration.js';
 import { PassageSounds } from './application/passage-sounds.js';
 import { PassageVariants } from './application/passage-variants.js';
+import { PassageWords } from './application/passage-words.js';
 import { TextWordStresses } from './application/text-word-stresses.js';
 import { WORD_STRESS_CACHE } from './application/ports/word-stress.cache.js';
 import { PITCH_TRACKER } from './application/ports/pitch-tracker.js';
@@ -12,6 +13,7 @@ import { PrismaPronunciationLexiconReader } from './infrastructure/persistence/p
 import { RedisWordStressCache } from './infrastructure/cache/redis-word-stress.cache.js';
 import { HttpPitchTracker } from './infrastructure/pitch/http-pitch-tracker.js';
 import { HttpPosTagger } from './infrastructure/tagger/http-pos-tagger.js';
+import { InternalPassageWordsController } from './presentation/internal-passage-words.controller.js';
 import { InternalWordStressesController } from './presentation/internal-word-stresses.controller.js';
 
 /**
@@ -21,7 +23,7 @@ import { InternalWordStressesController } from './presentation/internal-word-str
  * Plan 86, step 5b: the lexicon's word stresses under any text, for the prosody layer.
  */
 @Module({
-  controllers: [InternalWordStressesController],
+  controllers: [InternalWordStressesController, InternalPassageWordsController],
   providers: [
     { provide: PRONUNCIATION_LEXICON_READER, useClass: PrismaPronunciationLexiconReader },
     {
@@ -37,6 +39,7 @@ import { InternalWordStressesController } from './presentation/internal-word-str
     { provide: WORD_STRESS_CACHE, useClass: RedisWordStressCache },
     PassageVariants,
     PassageSounds,
+    PassageWords,
     TextWordStresses,
   ],
   exports: [PRONUNCIATION_LEXICON_READER, PITCH_TRACKER, PassageVariants, PassageSounds],
