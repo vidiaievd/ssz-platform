@@ -69,7 +69,8 @@ export type AiSentenceCheckOutcome =
   | { status: 'ok'; feedback: AiFeedback; aiCallIds: string[] }
   | {
       status: 'refused';
-      reason: 'language_not_supported' | 'attempt_limit' | 'pool_empty' | 'not_available';
+      /** `no_speech` (plan 95, step 13a): no voice in the take once its silence is cut — Azure not asked. */
+      reason: 'language_not_supported' | 'attempt_limit' | 'pool_empty' | 'not_available' | 'no_speech';
       retryAfterMs: number | null;
     }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };

@@ -120,6 +120,7 @@ export type SoundTakeOutcome =
         | 'session_limit'
         | 'pool_empty'
         | 'not_available'
+        | 'no_speech'
         | 'target_not_scored'
         | 'target_not_in_sentence';
       retryAfterMs: number | null;
