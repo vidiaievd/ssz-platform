@@ -107,3 +107,106 @@ describe('GetPreflightHandler — a course built from modules', () => {
     );
   });
 });
+
+// Plan 91, step 1a.3d: a free-form exercise without an answer for the learner to compare with
+// is flagged where a learner without a school can arrive — a public container, or a module of
+// a public course — and nowhere else.
+describe('GetPreflightHandler — free-form work a learner without a school takes', () => {
+  const MODULE_VERSION = 'module-v1';
+  const EXERCISE_ID = 'ex-1';
+
+  function makeModuleHandler(opts: { visibility: string; heldByPublicCourse: boolean }) {
+    const model = () => ({
+      findMany: jest.fn().mockResolvedValue([]),
+      groupBy: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn().mockResolvedValue(null),
+    });
+    const findFirst = jest.fn().mockResolvedValue(opts.heldByPublicCourse ? { id: 'ci-c' } : null);
+    const prisma: Record<string, ReturnType<typeof model> & Record<string, jest.Mock>> = {
+      containerVersion: {
+        ...model(),
+        findUnique: jest.fn().mockResolvedValue({
+          id: MODULE_VERSION,
+          containerId: 'module-1',
+          container: {
+            containerType: 'MODULE',
+            levelSystem: 'SINGLE',
+            ownerSchoolId: null,
+            visibility: opts.visibility,
+          },
+        }),
+      },
+      containerItem: {
+        ...model(),
+        findMany: jest
+          .fn()
+          .mockResolvedValue([
+            { id: 'ci-1', itemType: 'EXERCISE', itemId: EXERCISE_ID, sectionId: null },
+          ]),
+        findFirst,
+      },
+      exerciseInstruction: {
+        ...model(),
+        findMany: jest.fn().mockResolvedValue([{ exerciseId: EXERCISE_ID }]),
+      },
+      exercise: {
+        ...model(),
+        // The audio layer asks with an OR on the audio flag; the editorial query does not.
+        findMany: jest.fn().mockImplementation((args: { where: { OR?: unknown } }) =>
+          Promise.resolve(
+            args.where.OR
+              ? []
+              : [
+                  {
+                    id: EXERCISE_ID,
+                    content: {},
+                    expectedAnswers: { model: '' },
+                    draftContent: null,
+                    draftExpectedAnswers: null,
+                    draftUpdatedAt: null,
+                    targetLanguage: 'nb',
+                    template: { code: 'writing_task' },
+                  },
+                ],
+          ),
+        ),
+      },
+    };
+    const prismaProxy = new Proxy(prisma, {
+      get: (target, name: string) => (target[name] ??= model()),
+    });
+    const handler = new GetPreflightHandler(
+      prismaProxy as never,
+      { getCourseTeachers: jest.fn().mockResolvedValue([]) } as never,
+      { guideFor: jest.fn() } as never,
+    );
+    return { handler, findFirst };
+  }
+
+  const warningCodes = async (handler: GetPreflightHandler) =>
+    (await handler.execute(new GetPreflightQuery(MODULE_VERSION))).warnings.map((w) => w.ruleCode);
+
+  it('flags a writing task with no example answer in a public module, once', async () => {
+    const { handler, findFirst } = makeModuleHandler({ visibility: 'PUBLIC', heldByPublicCourse: false });
+    const codes = await warningCodes(handler);
+
+    expect(codes).toContain('SELF_STUDY_NO_KEY');
+    // The template's own warning says the same thing and is dropped.
+    expect(codes).not.toContain('WRITINGTASK_EX_NO_MODEL');
+    // Public on its own: no need to look for a holding course.
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+
+  it('flags it in a private module of a public course', async () => {
+    const { handler } = makeModuleHandler({ visibility: 'PRIVATE', heldByPublicCourse: true });
+    expect(await warningCodes(handler)).toContain('SELF_STUDY_NO_KEY');
+  });
+
+  it('keeps to the template warning where no learner without a school arrives', async () => {
+    const { handler } = makeModuleHandler({ visibility: 'SCHOOL_PRIVATE', heldByPublicCourse: false });
+    const codes = await warningCodes(handler);
+
+    expect(codes).not.toContain('SELF_STUDY_NO_KEY');
+    expect(codes).toContain('WRITINGTASK_EX_NO_MODEL');
+  });
+});
