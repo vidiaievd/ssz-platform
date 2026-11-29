@@ -10,6 +10,7 @@ import { StartAttemptHandler } from '../../src/modules/attempts/application/comm
 import { SubmitAnswerHandler } from '../../src/modules/attempts/application/commands/submit-answer/submit-answer.handler.js';
 import { AbandonAttemptHandler } from '../../src/modules/attempts/application/commands/abandon-attempt/abandon-attempt.handler.js';
 import { GetAttemptByIdHandler } from '../../src/modules/attempts/application/queries/get-attempt-by-id/get-attempt-by-id.handler.js';
+import { GetLearnerKeyHandler } from '../../src/modules/attempts/application/queries/get-learner-key/get-learner-key.handler.js';
 import { ListUserAttemptsHandler } from '../../src/modules/attempts/application/queries/list-user-attempts/list-user-attempts.handler.js';
 import { ATTEMPT_REPOSITORY } from '../../src/modules/attempts/domain/repositories/attempt.repository.js';
 import { CONTENT_CLIENT } from '../../src/shared/application/ports/content-client.port.js';
@@ -115,7 +116,7 @@ describe('AttemptsController (integration)', () => {
       providers: [
         StartAttemptHandler, SubmitAnswerHandler, AbandonAttemptHandler,
         ReviewContextResolver,
-        GetAttemptByIdHandler, ListUserAttemptsHandler,
+        GetAttemptByIdHandler, GetLearnerKeyHandler, ListUserAttemptsHandler,
         { provide: ATTEMPT_REPOSITORY, useValue: mockRepo },
         { provide: CONTENT_CLIENT, useValue: mockContentClient },
         { provide: ORGANIZATION_CLIENT, useValue: mockOrganizationClient },

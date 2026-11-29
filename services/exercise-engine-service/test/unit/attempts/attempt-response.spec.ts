@@ -280,3 +280,11 @@ describe('toAttemptDto — the segments of a dictation attempt (plan 68 §3.4)',
     expect(dto.segmentStates).toEqual([]);
   });
 });
+
+describe('toAttemptDto — the learner key (plan 91, 1a.3a)', () => {
+  it('carries the key it is given, and null without one', () => {
+    const key = { templateCode: 'writing_task' as const, model: 'Hei', points: [], rubric: null };
+    expect(toAttemptDto(attempt({ status: 'NO_REVIEWER' as AttemptStatus }), key).key).toEqual(key);
+    expect(toAttemptDto(attempt()).key).toBeNull();
+  });
+});

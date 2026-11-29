@@ -88,4 +88,14 @@ export class SubmitAnswerResponseDto {
       'and only once the exercise is finished — one clip covers the whole set.',
   })
   audioTranscript?: AudioTranscriptDto;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description:
+      'The author\'s answer, when this hand-in already opens it (plan 91, 1a.3a): NO_REVIEWER or a ' +
+      'machine verdict under `afterGraded`, any hand-in under `afterSubmit` / `onClose`. Same shape as ' +
+      '`key` on `GET …/attempts/:id`; absent otherwise.',
+  })
+  key?: object;
 }

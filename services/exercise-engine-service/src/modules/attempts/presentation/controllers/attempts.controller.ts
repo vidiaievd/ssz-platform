@@ -87,6 +87,8 @@ import type {
 } from '../../application/commands/reveal-answers/reveal-answers.handler.js';
 import type { AbandonAttemptError } from '../../application/commands/abandon-attempt/abandon-attempt.handler.js';
 import { GetAttemptByIdQuery } from '../../application/queries/get-attempt-by-id/get-attempt-by-id.query.js';
+import { GetLearnerKeyQuery } from '../../application/queries/get-learner-key/get-learner-key.query.js';
+import type { LearnerKey } from '../../application/services/learner-key.js';
 import type { GetAttemptByIdError } from '../../application/queries/get-attempt-by-id/get-attempt-by-id.handler.js';
 import { GetProbeHistoryQuery } from '../../application/queries/get-probe-history/get-probe-history.query.js';
 import type {
@@ -135,7 +137,7 @@ import type { Attempt, AttemptStatus } from '../../domain/entities/attempt.entit
  * are withheld for GRADED. `submittedAnswer` carries no such risk — it is the learner's
  * own input.
  */
-export function toAttemptDto(attempt: Attempt): AttemptResponseDto {
+export function toAttemptDto(attempt: Attempt, key: LearnerKey | null = null): AttemptResponseDto {
   const isPractice = attempt.checkMode === 'PRACTICE';
   const pending = attempt.pendingAiVerdict();
 
@@ -237,6 +239,9 @@ export function toAttemptDto(attempt: Attempt): AttemptResponseDto {
             countsAt: pending.countsAt?.toISOString() ?? null,
           },
     aiFirst: attempt.aiFirst,
+    // The author's answer once the author's settings open it (plan 91, 1a.3a). Read only by
+    // `GET …/attempts/:id`, which fetches the exercise for it; the list leaves it null.
+    key,
   };
 }
 
@@ -1028,7 +1033,8 @@ export class AttemptsController {
       throw new ForbiddenException('Not your attempt');
     }
 
-    return toAttemptDto(result.value);
+    const key: LearnerKey | null = await this.queryBus.execute(new GetLearnerKeyQuery(result.value));
+    return toAttemptDto(result.value, key);
   }
 
   @Get()
@@ -1056,7 +1062,7 @@ export class AttemptsController {
     );
 
     return {
-      items: result.items.map(toAttemptDto),
+      items: result.items.map((attempt) => toAttemptDto(attempt)),
       total: result.total,
       limit: result.limit,
       offset: result.offset,

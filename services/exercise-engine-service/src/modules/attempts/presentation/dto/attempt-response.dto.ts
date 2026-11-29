@@ -319,6 +319,22 @@ export class AttemptResponseDto {
       'waits for `provisionalVerdict`, then for the teacher\'s (OQ-110).',
   })
   aiFirst!: boolean;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    description:
+      'The author\'s answer for one of the six free-form templates (plan 91, 1a.3a), by `templateCode`: ' +
+      '`writing_task` { model, points, rubric }, `error_correction` { items[{ id, wrong, corrected, ' +
+      'alternatives, fixes[{ wrong, fix, type, note }] }] }, `translate_*` { items[{ id, source, target, ' +
+      'alternatives, why }] }, `read_aloud` { mode, prompts[{ id, label, text?, model? }], rubric }, ' +
+      '`short_answer` { questions[{ id, prompt, model, why }] }. Opens by the author\'s `showModel` / ' +
+      '`showRefs`: `afterGraded` on SCORED or NO_REVIEWER, `afterSubmit` / `onClose` once handed in ' +
+      '(ROUTED_FOR_REVIEW too), `never` — null. Null while in progress or RETURNED. Only on the read of ' +
+      'one attempt and in the submit answer; null in lists.',
+  })
+  key!: object | null;
 }
 
 export class ListAttemptsResponseDto {
