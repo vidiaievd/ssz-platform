@@ -48,6 +48,12 @@ import { SaveDraftCommand } from '../../application/commands/save-draft/save-dra
 import type { SaveDraftError, SaveDraftResult } from '../../application/commands/save-draft/save-draft.handler.js';
 import { SaveDraftRequestDto, SaveDraftResponseDto } from '../dto/save-draft.dto.js';
 import { SelfCheckCommand } from '../../application/commands/self-check/self-check.command.js';
+import { SelfRateCommand } from '../../application/commands/self-rate/self-rate.command.js';
+import type {
+  SelfRateError,
+  SelfRateResult,
+} from '../../application/commands/self-rate/self-rate.handler.js';
+import { SelfRatingRequestDto, SelfRatingResponseDto } from '../dto/self-rating.dto.js';
 import { CheckAttemptCommand } from '../../application/commands/check-attempt/check-attempt.command.js';
 import type {
   CheckAttemptError,
@@ -242,6 +248,8 @@ export function toAttemptDto(attempt: Attempt, key: LearnerKey | null = null): A
     // The author's answer once the author's settings open it (plan 91, 1a.3a). Read only by
     // `GET …/attempts/:id`, which fetches the exercise for it; the list leaves it null.
     key,
+    selfRating: attempt.selfRating,
+    selfRatedAt: attempt.selfRatedAt?.toISOString() ?? null,
   };
 }
 
@@ -524,6 +532,54 @@ export class AttemptsController {
     }
 
     return result.value;
+  }
+
+  @Post(':attemptId/self-rating')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'The learner rates free-form work nobody reviews (plan 91, 1a.3c)',
+    description:
+      'Only on the learner\'s own NO_REVIEWER attempt, once. The attempt stays NO_REVIEWER and ' +
+      'unscored; the rating reaches memory as 90 / 70 / 0 (`exercise.attempt.completed` with ' +
+      '`selfRated: true`), progress is not touched.',
+  })
+  @ApiResponse({ status: 200, type: SelfRatingResponseDto })
+  @ApiResponse({ status: 400, description: 'Rating is not GOOD, HARD or AGAIN' })
+  @ApiResponse({ status: 403, description: 'Not your attempt' })
+  @ApiResponse({ status: 404, description: 'Attempt not found' })
+  @ApiResponse({
+    status: 409,
+    description:
+      '`ALREADY_RATED` { rating, ratedAt } — rated before; `NOT_SELF_RATABLE` { status } — the ' +
+      'attempt is not NO_REVIEWER (in progress, or a teacher / model rules on it)',
+  })
+  async selfRate(
+    @Param('exerciseId') _exerciseId: string,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Body() dto: SelfRatingRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<SelfRatingResponseDto> {
+    const result: Result<SelfRateResult, SelfRateError> = await this.commandBus.execute(
+      new SelfRateCommand(attemptId, user.userId, dto.rating),
+    );
+    if (result.isOk) return result.value;
+
+    const err = result.error;
+    if (err.code === 'ATTEMPT_NOT_FOUND') throw new NotFoundException('Attempt not found');
+    if (err.code === 'FORBIDDEN') throw new ForbiddenException('Not your attempt');
+    if (err.code === 'ALREADY_RATED') {
+      throw new ConflictException({
+        message: 'This attempt is already rated',
+        code: 'ALREADY_RATED',
+        rating: err.rating,
+        ratedAt: err.ratedAt.toISOString(),
+      });
+    }
+    throw new ConflictException({
+      message: 'Only work nobody reviews is rated by the learner',
+      code: 'NOT_SELF_RATABLE',
+      status: err.status,
+    });
   }
 
   @Post(':attemptId/check')

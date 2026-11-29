@@ -335,6 +335,19 @@ export class AttemptResponseDto {
       'one attempt and in the submit answer; null in lists.',
   })
   key!: object | null;
+
+  @ApiPropertyOptional({
+    enum: ['GOOD', 'HARD', 'AGAIN'],
+    nullable: true,
+    description:
+      'The learner\'s own rating of work nobody reviews (plan 91, 1a.3c), once given by ' +
+      '`POST …/self-rating`. Null until then, and on every other status — a NO_REVIEWER attempt with ' +
+      'a null here is waiting for the learner\'s rating.',
+  })
+  selfRating!: 'GOOD' | 'HARD' | 'AGAIN' | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '2026-11-29T12:00:00.000Z' })
+  selfRatedAt!: string | null;
 }
 
 export class ListAttemptsResponseDto {

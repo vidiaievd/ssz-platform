@@ -149,6 +149,19 @@ export interface ExerciseAttemptCompletedPayload {
    */
   revisesVerdict?: boolean;
   /**
+   * Additive (plan 91, step 1a.3c) — the learner rated free-form work nobody reviews
+   * themselves, after reading the author's answer beside their own: GOOD / HARD / AGAIN as
+   * `score` 90 / 70 / 0, `completed: true`, `passed` = not AGAIN. The attempt itself stays
+   * `NO_REVIEWER` and unscored.
+   *
+   * Memory hears it as it would a teacher's verdict — the exercise card (or a `read_aloud`'s
+   * prompts through `gapResults`) and its targets, unclamped — with one exception (W2): a
+   * success on a rule card (`GRAMMAR_ATOM`) is written as HARD, since a self-rating is softer
+   * than a check. Progress does not hear it: the hand-in was counted when the work closed,
+   * and a learner does not mark their own work. Absent on everything else.
+   */
+  selfRated?: boolean;
+  /**
    * Additive (plan 66, decision Q2-B) — the exercise was delivered in a way that hands part
    * of the answer over, so a success proves one step less than its form says.
    *

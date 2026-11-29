@@ -260,6 +260,13 @@ model Attempt {
   // practice there is, and to explain an attempt whose times precede its arrival.
   recordedOffline Boolean @default(false) @map("recorded_offline")
 
+  // ── The learner's own rating ────────────────────────────────────────────
+  // Free-form work nobody reviews (`NO_REVIEWER`) is closed by the learner: they compare their
+  // answer with the author's and say how it went — GOOD / HARD / AGAIN (plan 91, step 1a.3c).
+  // Once only: the rating reaches memory, and a second one would rate the same answer twice.
+  selfRating  String?   @map("self_rating")
+  selfRatedAt DateTime? @map("self_rated_at") @db.Timestamptz
+
   // ── Teacher review ──────────────────────────────────────────────────────
   // Free-form attempts stop at ROUTED_FOR_REVIEW, where the only verdict left is a
   // person's. What that person decided lives here.

@@ -1801,3 +1801,127 @@ describe('ExerciseAttemptedConsumer — an attempt worked offline (VoxOrd offlin
     expect(ratedPayload(publisher)).not.toHaveProperty('recordedOffline');
   });
 });
+
+// Plan 91, step 1a.3c — the learner's own rating of work nobody reviews (W2).
+describe('ExerciseAttemptedConsumer — self-rating', () => {
+  /** Cards named by what they stand for, so a review can be traced to its card. */
+  function tracedConsumer() {
+    return makeConsumer({
+      commandBusExecute: (cmd: unknown) => {
+        if (cmd instanceof IntroduceCardCommand) {
+          return Promise.resolve(
+            Result.ok({
+              id: `${cmd.contentType}:${cmd.contentId}`,
+              state: 'NEW',
+              userId: USER_ID,
+              reps: 0,
+              lastReviewedAt: null,
+            }),
+          );
+        }
+        if (cmd instanceof ReviewCardCommand) {
+          return Promise.resolve(Result.ok({ id: cmd.cardId, state: 'REVIEW', userId: USER_ID }));
+        }
+        return Promise.resolve(Result.ok({}));
+      },
+    });
+  }
+
+  const selfRated = (score: number, extra: object = {}) =>
+    envelope({
+      userId: USER_ID,
+      exerciseId: EXERCISE_ID,
+      score,
+      timeSpentSeconds: 300,
+      completed: true,
+      passed: score > 0,
+      selfRated: true,
+      templateCode: 'writing_task',
+      modality: 'production',
+      practicedAtoms: [{ atomType: 'vocabulary_item', atomId: 'word-1' }],
+      targets: [{ atomType: 'grammar_rule_atom', atomId: 'atom-1', role: 'focus' }],
+      ...extra,
+    });
+
+  const ratingsOf = (commandBus: { execute: { mock: { calls: unknown[][] } } }) =>
+    Object.fromEntries(
+      commandBus.execute.mock.calls
+        .map((c) => c[0])
+        .filter((c): c is ReviewCardCommand => c instanceof ReviewCardCommand)
+        .map((c) => [c.cardId, c.rating]),
+    );
+
+  it('rates the exercise card unclamped and a rule card one step softer on GOOD', async () => {
+    const { consumer, commandBus } = tracedConsumer();
+    await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90)));
+
+    expect(ratingsOf(commandBus)).toEqual({
+      [`EXERCISE:${EXERCISE_ID}`]: 'GOOD',
+      'VOCABULARY_WORD:word-1': 'GOOD',
+      'GRAMMAR_ATOM:atom-1': 'HARD',
+    });
+  });
+
+  it('lets an admitted miss through as a lapse, on the rule card too', async () => {
+    const { consumer, commandBus } = tracedConsumer();
+    await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(0)));
+
+    // FREE_PRODUCTION would lift a machine's AGAIN on writing to HARD; the learner's own is kept.
+    expect(ratingsOf(commandBus)).toEqual({
+      [`EXERCISE:${EXERCISE_ID}`]: 'AGAIN',
+      'VOCABULARY_WORD:word-1': 'AGAIN',
+      'GRAMMAR_ATOM:atom-1': 'AGAIN',
+    });
+  });
+
+  it('keeps HARD as HARD everywhere', async () => {
+    const { consumer, commandBus } = tracedConsumer();
+    await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(70)));
+
+    expect(new Set(Object.values(ratingsOf(commandBus)))).toEqual(new Set(['HARD']));
+  });
+
+  it('leaves progress alone and marks the rating record as the learner\'s', async () => {
+    const { consumer, commandBus, publisher } = tracedConsumer();
+    const channel = makeChannel();
+    await (consumer as any).handleMessage(channel, makeMsg(selfRated(90)));
+
+    const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+    expect(calls.some((c) => c instanceof UpsertProgressCommand)).toBe(false);
+    expect(ratedPayload(publisher)?.selfRated).toBe(true);
+    expect(channel.ack).toHaveBeenCalledTimes(1);
+  });
+
+  it('rates a read_aloud prompt by prompt, not the exercise', async () => {
+    const { consumer, commandBus } = tracedConsumer();
+    await (consumer as any).handleMessage(
+      makeChannel(),
+      makeMsg(
+        selfRated(90, {
+          templateCode: 'read_aloud',
+          targets: undefined,
+          gapResults: [
+            { gapKey: 'p1', correct: true, score: 90 },
+            { gapKey: 'p2', correct: true, score: 90 },
+          ],
+        }),
+      ),
+    );
+
+    const ratings = ratingsOf(commandBus);
+    expect(ratings).not.toHaveProperty(`EXERCISE:${EXERCISE_ID}`);
+    const gapCards = Object.entries(ratings).filter(([id]) => id.startsWith('EXERCISE_GAP:'));
+    expect(gapCards).toHaveLength(2);
+    expect(gapCards.every(([, rating]) => rating === 'GOOD')).toBe(true);
+  });
+
+  it('changes nothing for a rating that is not the learner\'s', async () => {
+    const { consumer, commandBus } = tracedConsumer();
+    await (consumer as any).handleMessage(
+      makeChannel(),
+      makeMsg(selfRated(90, { selfRated: undefined, reviewOutcome: 'approved' })),
+    );
+    // A teacher's 90 on a rule card stays GOOD.
+    expect(ratingsOf(commandBus)['GRAMMAR_ATOM:atom-1']).toBe('GOOD');
+  });
+});

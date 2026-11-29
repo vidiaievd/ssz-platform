@@ -234,6 +234,11 @@ export interface AttemptRatedPayload {
    */
   reviewedBy?: 'teacher' | 'ai' | null;
   /**
+   * Forwarded from the engine (plan 91, step 1a.3c): the rating above is the learner's own,
+   * given on free-form work nobody reviews. Absent on everything else.
+   */
+  selfRated?: boolean;
+  /**
    * Which kind of card was rated — `EXERCISE`, `EXERCISE_GAP`, `VOCABULARY_WORD`, and
    * from plan 63 phase 5 `GRAMMAR_ATOM`.
    *
