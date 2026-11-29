@@ -14,8 +14,13 @@
  * written by prisma/tools/norsk_it_units.py, and the course's 04_oppgaver.md
  * is rendered from it. Only leksjoner listed in `levels` are seeded.
  *
- * exercises.pending.json (listening on the lesson narration, dictation) is
- * NOT read here: those tasks wait for audio.
+ * Listening tasks borrow the narration of their sub-lesson (`audio.source:
+ * 'lesson'`): the data names the lesson by `lessonKey`, resolved here to a
+ * `lessonRef`, and the transcript is the narration script of the lesson body —
+ * exactly what the synthesizer reads. The clip is found at read time, so a task
+ * plays once the lesson is narrated (POST internal/courses/:id/narration, plan
+ * 74). Re-seeding keeps a narration token already in the body. Dictations wait
+ * for a clip with timecodes in exercises.pending.json, which is NOT read here.
  *
  * Every unit carries graded speaking (read_aloud) and an essay (writing_task,
  * mode essay), reviewed by a teacher through the review queue; the author
@@ -35,6 +40,7 @@ import { join } from 'node:path';
 import { PrismaClient, Prisma } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { v5 as uuidv5 } from 'uuid';
+import { keepNarration, resolveLessonAudio } from './lesson-audio.js';
 import { linkModulesToCanDo, type ModuleLink } from './can-do-links.js';
 import {
   linkPracticedAtoms,
@@ -605,7 +611,11 @@ async function seedLesson(key: string): Promise<void> {
     },
   });
   const variantId = id('lesson-variant', key);
-  const body = readBody('lessons', key, meta.title);
+  const existing = await prisma.lessonContentVariant.findUnique({
+    where: { id: variantId },
+    select: { bodyMarkdown: true },
+  });
+  const body = keepNarration(readBody('lessons', key, meta.title), existing?.bodyMarkdown ?? null);
   await prisma.lessonContentVariant.upsert({
     where: { id: variantId },
     update: { bodyMarkdown: body, displayTitle: meta.title, displayDescription: meta.description, status: 'PUBLISHED' },
@@ -906,7 +916,14 @@ async function seedTextSpans(key: string): Promise<number> {
 // Free-form tasks take longer than a minute; the course home sums these.
 const DURATION: Record<string, number> = { read_aloud: 300, writing_task: 900 };
 
-async function seedExercise(ex: ExerciseDef, templateId: string): Promise<void> {
+// Listening tasks name their sub-lesson by key; see lesson-audio.ts.
+const lessonForAudio = (key: string) =>
+  lessonMeta[key] === undefined
+    ? undefined
+    : { lessonId: id('lesson', key), variantId: id('lesson-variant', key), body: readBody('lessons', key, lessonMeta[key].title) };
+
+async function seedExercise(def: ExerciseDef, templateId: string): Promise<void> {
+  const ex = { ...def, content: resolveLessonAudio(def.content, TARGET_LANG, lessonForAudio) };
   const exerciseId = id('exercise', ex.key);
   await prisma.exercise.upsert({
     where: { id: exerciseId },

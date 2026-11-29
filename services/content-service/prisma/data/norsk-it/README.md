@@ -6,10 +6,15 @@ Content files consumed by `prisma/seed-norsk-it.ts`.
 Same as `../norsk-b1/`: `lessons/<key>.md`, `grammar/<num>.md`, `vocab.json`
 (per text sub-lesson), `exercises.json` (text keys `1A`… and grammar keys `1`…).
 
-`exercises.pending.json` has the same format and is **not seeded**: listening
-tasks on the lesson narration (`content.audio.lessonKey`) and dictations
-(`content.audio.assetId` empty). They move to `exercises.json` when the
-leksjon is narrated and the clips exist.
+Listening tasks borrow the narration of their sub-lesson: `content.audio`
+has `source: 'lesson'` and `lessonKey`, which the seed resolves to a
+`lessonRef` and a transcript (`prisma/lesson-audio.ts`). They are seeded
+before the lesson is narrated and play once it is (plan 74 batch
+`POST internal/courses/:id/narration`). Re-seeding keeps the narration token
+in the lesson body.
+
+`exercises.pending.json` has the same format and is **not seeded**: dictations
+(`content.audio.assetId` empty) wait for a clip with timecodes.
 
 ## Source of truth
 - Texts, grammar: the Markdown course in `docs/courses/norsk_it/` (git-ignored);
@@ -22,12 +27,12 @@ leksjon is narrated and the clips exist.
 ```
 python3 prisma/tools/norsk_it_units.py
 python3 ../../.claude/skills/language-course-design/scripts/seed_to_md.py prisma/data/norsk-it ../../docs/courses/norsk_it
-for t in short-answer multiple-choice multiple-choice-group match-pairs writing-task sentence-schema; do
+for t in short-answer multiple-choice multiple-choice-group match-pairs writing-task sentence-schema listening; do
   npx tsx prisma/tools/check-$t.ts --file norsk-it; done        # 0 blockers, 0 leaks
 npx tsx prisma/seed-norsk-it.ts
 ```
 
 ## Status
-Leksjon 1–3: 12 texts, 3 grammar lessons, 80 exercises seeded, 15 waiting for
-audio (12 listening + 3 dictations). Leksjoner 4–14 are added to `levels` in
+Leksjon 1–3: 12 texts, 3 grammar lessons, 92 exercises seeded (one listening
+task per text, plan 91 step 1a.6), 3 dictations waiting for a clip. Leksjoner 4–14 are added to `levels` in
 the seed as they are converted.
