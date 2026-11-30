@@ -14,7 +14,6 @@ import {
   CONTENT_CLIENT,
   type IContentClient,
 } from '../../../../shared/application/ports/content-client.port.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { GetDueCardsQuery } from './get-due-cards.query.js';
 
 @QueryHandler(GetDueCardsQuery)
@@ -26,7 +25,6 @@ export class GetDueCardsHandler implements IQueryHandler<GetDueCardsQuery, DueCa
     @Inject(SRS_SCHEDULER) private readonly scheduler: ISrsScheduler,
     @Inject(SRS_LIMITS_POLICY) private readonly limitsPolicy: ISrsLimitsPolicy,
     @Inject(CLOCK) private readonly clock: IClock,
-    private readonly dueQueue: RedisDueQueueService,
     @Inject(CONTENT_CLIENT) private readonly contentClient: IContentClient,
   ) {}
 
@@ -88,36 +86,17 @@ export class GetDueCardsHandler implements IQueryHandler<GetDueCardsQuery, DueCa
     });
   }
 
+  /**
+   * Straight from the database: one indexed query on (userId, dueAt, state).
+   *
+   * The due queue used to be a Redis sorted set filled on a miss with the cards due at that
+   * moment, first `limit` of them, and kept for an hour. A card whose due time came later
+   * (a learning step a few minutes on), a card past the first page and a card created
+   * meanwhile were all missing from it for that hour, while the counters, read from the
+   * database, said they were due (plan 91, finding 1.8-32).
+   */
   private async fetchCards(query: GetDueCardsQuery, now: Date) {
-    // Try Redis cache first.
-    const cachedIds = await this.dueQueue.getDueCardIds(
-      query.userId,
-      now,
-      query.limit,
-      query.track,
-    );
-
-    if (cachedIds !== null) {
-      const cards = await Promise.all(cachedIds.map((id) => this.repo.findById(id)));
-      // A card suspended behind the cache's back (a purged school's, plan 90, Q11) never comes
-      // due from a stale list: the database query leaves SUSPENDED out, so does this path.
-      const present = cards.filter(
-        (c): c is NonNullable<typeof c> => c !== null && c.state !== 'SUSPENDED',
-      );
-      return present.map((c) => toReviewCardDto(c, this.scheduler.predictIntervals(c, now)));
-    }
-
-    // Cache miss: query DB and populate the cache lazily.
     const cards = await this.repo.findDueCards(query.userId, query.limit, now, query.track);
-
-    if (cards.length > 0) {
-      await this.dueQueue.populate(
-        query.userId,
-        cards.map((c) => ({ id: c.id, dueAt: c.dueAt })),
-        query.track,
-      );
-    }
-
     return cards.map((c) => toReviewCardDto(c, this.scheduler.predictIntervals(c, now)));
   }
 }

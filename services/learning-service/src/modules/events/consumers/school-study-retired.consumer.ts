@@ -5,7 +5,6 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import { CONTENT_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
-import { RedisDueQueueService } from '../../srs/infrastructure/cache/redis-due-queue.service.js';
 
 const QUEUE = 'learning-service.school-study-retired';
 const ROUTING_KEY = CONTENT_EVENT_TYPES.SCHOOL_STUDY_RETIRED;
@@ -30,8 +29,7 @@ function stringList(value: unknown): string[] | null {
  * Cards on them — exercise, gap (`<exerciseId>#<gapKey>`) and word cards — become `SUSPENDED`.
  * **The history stays**: the FSRS state, reps and lapses are kept, the cards just stop coming due
  * (a start would answer 404 or 409 `SCHOOL_NOT_ACTIVE`). Written straight to the table, with no
- * `srs.card.suspended` event per card — no learner chose this. The users' cached due queues are
- * dropped after the commit. Cards the school's closing paused (`study_paused`) lose that mark, so
+ * `srs.card.suspended` event per card — no learner chose this. Cards the school's closing paused (`study_paused`) lose that mark, so
  * nothing brings them back. Idempotent by its filter and by `processed_events`.
  */
 @Injectable()
@@ -44,7 +42,6 @@ export class SchoolStudyRetiredConsumer implements OnModuleInit, OnModuleDestroy
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<AppConfig>,
-    private readonly dueQueue: RedisDueQueueService,
   ) {}
 
   onModuleInit(): void {
@@ -137,7 +134,6 @@ export class SchoolStudyRetiredConsumer implements OnModuleInit, OnModuleDestroy
       });
 
       const userIds = [...new Set(users.map((r) => r.user_id))];
-      for (const userId of userIds) await this.dueQueue.invalidate(userId);
       this.logger.log(
         `School ${schoolId} study retired: ${users.length} card(s) of ${userIds.length} learner(s) suspended ` +
           `(${exerciseIds.length} exercise(s), ${wordIds.length} word(s) asked)`,

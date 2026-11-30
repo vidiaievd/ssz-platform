@@ -1,7 +1,6 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
 import { SRS_REPOSITORY, type ISrsRepository } from '../../domain/repositories/srs-repository.interface.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { PruneGapCardsCommand } from './prune-gap-cards.command.js';
 
 /**
@@ -17,14 +16,10 @@ import { PruneGapCardsCommand } from './prune-gap-cards.command.js';
 export class PruneGapCardsHandler implements ICommandHandler<PruneGapCardsCommand, number> {
   private readonly logger = new Logger(PruneGapCardsHandler.name);
 
-  constructor(
-    @Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository,
-    private readonly dueQueue: RedisDueQueueService,
-  ) {}
+  constructor(@Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository) {}
 
   async execute(cmd: PruneGapCardsCommand): Promise<number> {
     const learners = await this.repo.deleteGapCardsExcept(cmd.exerciseId, cmd.itemKeys);
-    for (const userId of learners) await this.dueQueue.invalidate(userId);
 
     if (learners.length > 0) {
       this.logger.log(

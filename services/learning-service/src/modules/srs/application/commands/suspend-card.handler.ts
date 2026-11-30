@@ -10,7 +10,6 @@ import {
 } from '../errors/srs-application.errors.js';
 import { toReviewCardDto, type ReviewCardDto } from '../dto/srs.dto.js';
 import { Result } from '../../../../shared/kernel/result.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { SuspendCardCommand } from './suspend-card.command.js';
 
 @CommandHandler(SuspendCardCommand)
@@ -23,7 +22,6 @@ export class SuspendCardHandler
     @Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository,
     @Inject(LEARNING_EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
     @Inject(CLOCK) private readonly clock: IClock,
-    private readonly dueQueue: RedisDueQueueService,
   ) {}
 
   async execute(cmd: SuspendCardCommand): Promise<Result<ReviewCardDto, SrsApplicationError>> {
@@ -33,8 +31,6 @@ export class SuspendCardHandler
 
     card.suspend(this.clock.now());
     await this.repo.save(card);
-    // Remove from the due queue — suspended cards should not appear.
-    await this.dueQueue.invalidate(cmd.userId);
 
     this.logger.log(`Card ${card.id} suspended by user ${cmd.userId}`);
 

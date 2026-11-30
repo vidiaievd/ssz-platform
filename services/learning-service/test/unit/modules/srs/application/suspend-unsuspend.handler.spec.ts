@@ -11,7 +11,6 @@ import { ReviewCard } from '../../../../../src/modules/srs/domain/entities/revie
 import type { ISrsRepository } from '../../../../../src/modules/srs/domain/repositories/srs-repository.interface.js';
 import type { IEventPublisher } from '../../../../../src/shared/application/ports/event-publisher.port.js';
 import type { IClock } from '../../../../../src/shared/application/ports/clock.port.js';
-import type { RedisDueQueueService } from '../../../../../src/modules/srs/infrastructure/cache/redis-due-queue.service.js';
 
 const NOW      = new Date('2026-04-29T10:00:00Z');
 const USER_ID  = 'c3254eb9-3fb3-4559-9dbf-2cea12f40ed5';
@@ -34,31 +33,26 @@ function makeDeps(card: ReviewCard | null) {
   } as any;
   const publisher: IEventPublisher = { publish: jest.fn<() => Promise<void>>().mockResolvedValue(undefined) };
   const clock: IClock = { now: () => NOW };
-  const dueQueue = {
-    invalidate: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    upsert:     jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  } as unknown as RedisDueQueueService;
-  return { repo, publisher, clock, dueQueue };
+  return { repo, publisher, clock };
 }
 
 describe('SuspendCardHandler', () => {
-  it('suspends card, invalidates due queue, publishes event', async () => {
+  it('suspends card, publishes event', async () => {
     const card = makeCard();
-    const { repo, publisher, clock, dueQueue } = makeDeps(card);
-    const handler = new SuspendCardHandler(repo, publisher, clock, dueQueue);
+    const { repo, publisher, clock } = makeDeps(card);
+    const handler = new SuspendCardHandler(repo, publisher, clock);
 
     const result = await handler.execute(new SuspendCardCommand(USER_ID, card.id));
 
     expect(result.isOk).toBe(true);
     expect(result.value.state).toBe('SUSPENDED');
     expect(repo.save).toHaveBeenCalledTimes(1);
-    expect(dueQueue.invalidate).toHaveBeenCalledWith(USER_ID);
     expect(publisher.publish).toHaveBeenCalledWith('learning.srs.card.suspended', expect.any(Object));
   });
 
   it('returns SrsCardNotFoundError when card does not exist', async () => {
-    const { repo, publisher, clock, dueQueue } = makeDeps(null);
-    const handler = new SuspendCardHandler(repo, publisher, clock, dueQueue);
+    const { repo, publisher, clock } = makeDeps(null);
+    const handler = new SuspendCardHandler(repo, publisher, clock);
     const result = await handler.execute(new SuspendCardCommand(USER_ID, 'missing'));
     expect(result.isFail).toBe(true);
     expect(result.error).toBeInstanceOf(SrsCardNotFoundError);
@@ -66,8 +60,8 @@ describe('SuspendCardHandler', () => {
 
   it('returns SrsCardUnauthorizedError when card belongs to another user', async () => {
     const card = makeCard(OTHER_ID);
-    const { repo, publisher, clock, dueQueue } = makeDeps(card);
-    const handler = new SuspendCardHandler(repo, publisher, clock, dueQueue);
+    const { repo, publisher, clock } = makeDeps(card);
+    const handler = new SuspendCardHandler(repo, publisher, clock);
     const result = await handler.execute(new SuspendCardCommand(USER_ID, card.id));
     expect(result.isFail).toBe(true);
     expect(result.error).toBeInstanceOf(SrsCardUnauthorizedError);
@@ -75,25 +69,24 @@ describe('SuspendCardHandler', () => {
 });
 
 describe('UnsuspendCardHandler', () => {
-  it('unsuspends card, adds to due queue, publishes event', async () => {
+  it('unsuspends card, publishes event', async () => {
     const card = makeCard();
     card.suspend(NOW);
     card.clearDomainEvents();
-    const { repo, publisher, clock, dueQueue } = makeDeps(card);
-    const handler = new UnsuspendCardHandler(repo, publisher, clock, dueQueue);
+    const { repo, publisher, clock } = makeDeps(card);
+    const handler = new UnsuspendCardHandler(repo, publisher, clock);
 
     const result = await handler.execute(new UnsuspendCardCommand(USER_ID, card.id));
 
     expect(result.isOk).toBe(true);
     expect(result.value.state).toBe('REVIEW');
     expect(repo.save).toHaveBeenCalledTimes(1);
-    expect(dueQueue.upsert).toHaveBeenCalledWith(USER_ID, card.id, expect.any(Date), 'lexis');
     expect(publisher.publish).toHaveBeenCalledWith('learning.srs.card.suspended', expect.any(Object));
   });
 
   it('returns SrsCardNotFoundError when card does not exist', async () => {
-    const { repo, publisher, clock, dueQueue } = makeDeps(null);
-    const handler = new UnsuspendCardHandler(repo, publisher, clock, dueQueue);
+    const { repo, publisher, clock } = makeDeps(null);
+    const handler = new UnsuspendCardHandler(repo, publisher, clock);
     const result = await handler.execute(new UnsuspendCardCommand(USER_ID, 'missing'));
     expect(result.isFail).toBe(true);
     expect(result.error).toBeInstanceOf(SrsCardNotFoundError);

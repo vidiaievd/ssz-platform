@@ -54,23 +54,21 @@ function setup(cards: ReviewCard[], seen: string[] = [], earlierDays = 0) {
     flaggedDays: jest.fn((_u: string, _t: string, _a: string, _from: Date, _before: Date) => Promise.resolve(earlierDays)),
     recentFlags: jest.fn(() => Promise.resolve([])),
   };
-  const dueQueue = { upsert: jest.fn(() => Promise.resolve()) };
   const commandBus = { execute: jest.fn(() => Promise.resolve(Result.ok({}))) };
   const handler = new ApplyFlaggedAtomsHandler(
     repo as never,
     flags,
     { now: () => NOW },
-    dueQueue as never,
     commandBus as never,
   );
   const run = (p: ExerciseFeedbackAtomsFlaggedPayload) => handler.execute(new ApplyFlaggedAtomsCommand(p));
-  return { run, repo, flags, recorded, dueQueue, commandBus };
+  return { run, repo, flags, recorded, commandBus };
 }
 
 describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
   it('pulls a card due later to within a day, without rating it (rule 2)', async () => {
     const far = card('atom-far', 20);
-    const { run, repo, commandBus, dueQueue } = setup([far]);
+    const { run, repo, commandBus } = setup([far]);
 
     const outcomes = await run(payload('ai_precheck', [['atom-far', false]]));
 
@@ -80,8 +78,6 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
     expect(far.state).toBe('NEW');
     expect(repo.save).toHaveBeenCalledWith(far);
     expect(commandBus.execute).not.toHaveBeenCalled();
-    // A shadow card stays out of the cached due queue.
-    expect(dueQueue.upsert).not.toHaveBeenCalled();
   });
 
   it('takes the voice check’s signal as a model’s: pulled, never rated (plan 88, step 5c.3)', async () => {

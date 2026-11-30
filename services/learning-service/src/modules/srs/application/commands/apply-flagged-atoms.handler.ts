@@ -9,7 +9,6 @@ import {
   type IAtomFlagLog,
 } from '../../domain/repositories/atom-flag-log.interface.js';
 import { ATOM_CARD_TYPES, SHADOW_CONTENT_TYPES, type ReviewCard } from '../../domain/entities/review-card.entity.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { CLOCK, type IClock } from '../../../../shared/application/ports/clock.port.js';
 import { ApplyFlaggedAtomsCommand } from './apply-flagged-atoms.command.js';
 import { ReviewCardCommand } from './review-card.command.js';
@@ -64,7 +63,6 @@ export class ApplyFlaggedAtomsHandler implements ICommandHandler<ApplyFlaggedAto
     @Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository,
     @Inject(ATOM_FLAG_LOG) private readonly flags: IAtomFlagLog,
     @Inject(CLOCK) private readonly clock: IClock,
-    private readonly dueQueue: RedisDueQueueService,
     private readonly commandBus: CommandBus,
   ) {}
 
@@ -136,10 +134,6 @@ export class ApplyFlaggedAtomsHandler implements ICommandHandler<ApplyFlaggedAto
   private async pull(card: ReviewCard, now: Date): Promise<void> {
     card.pullDueTo(new Date(now.getTime() + DAY_MS), now);
     await this.repo.save(card);
-    // A shadow card is kept out of the cached due queue, as `ReviewCardHandler` keeps it.
-    if (!SHADOW_CONTENT_TYPES.includes(card.contentType)) {
-      await this.dueQueue.upsert(card.userId, card.id, card.dueAt, card.track);
-    }
   }
 
   /**
