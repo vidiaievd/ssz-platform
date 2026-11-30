@@ -14,7 +14,7 @@ Quality rules for every closed item: .claude/skills/language-course-design/refer
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
-                             errors, gap, listen, match, mc, noun, order, other, rg, sa, schema, speak,
+                             errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
                              sync_lessons, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -91,19 +91,28 @@ def patch_unit1(ex, pend):
 
     # 1C — indirect speech is the topic of leksjon 6: replaced by the order of the interview
     drop('1C', 'it-1c-ind')
-    after('1C', 'it-1c-rg', order(
-        'it-1c-order', 'Расставьте события собеседования в том порядке, в каком они идут в тексте 1C.',
-        'Tekst 1C — Jobbintervjuet.', [
-            'Silje ringer og inviterer Taras til intervju.',
-            'Taras møter opp på kontoret fem minutter før avtalt tid.',
-            'Silje ber ham fortelle om bakgrunnen sin.',
-            'Hun spør hvordan han stiller seg til å lære om sky.',
-            'Taras forteller hvordan han har jobbet med databaser.',
-            'De snakker om teamarbeid og tilbakemelding.',
-            'Taras spør om en vanlig uke og om kontakten med kundene.',
-            'Silje sier at de gir beskjed i løpet av uka.',
-        ], 'Først invitasjonen og oppmøtet, så spørsmålene i den rekkefølgen Silje stiller dem: bakgrunn, sky, '
-           'databaser, team og tilbakemelding. Til slutt spør Taras selv, og Silje forteller om veien videre.'))
+    # 1C — the order of the interview, as «what comes first / last» (text_order is graded in the browser only and
+    # never reaches progress or SRS — plan 91, finding 1.8-21)
+    after('1C', 'it-1c-rg', mc(
+        'it-1c-order', 'Hva skjer først? — 1C', 'Выберите, что в тексте 1C происходит раньше (или позже) остальных.',
+        'Velg det som skjer først — eller sist — i teksten.', [
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
+             ['Silje ber Taras fortelle om bakgrunnen sin.', 'Silje ringer og inviterer Taras til intervju.',
+              'Taras forteller hvordan han har jobbet med databaser.'], 1,
+             'Først kommer invitasjonen på telefon, så selve intervjuet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
+             ['Taras forteller hvordan han har jobbet med databaser.',
+              'Silje spør hvordan han stiller seg til å lære om sky.', 'De snakker om teamarbeid og tilbakemelding.'], 1,
+             'Silje spør om sky før de snakker om databaser og om teamet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
+             ['Taras møter opp på kontoret fem minutter før avtalt tid.',
+              'Taras spør om en vanlig uke og om kontakten med kundene.', 'Silje ber Taras fortelle om bakgrunnen sin.'], 1,
+             'Taras stiller sine egne spørsmål mot slutten av intervjuet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
+             ['De snakker om teamarbeid og tilbakemelding.', 'Silje sier at de gir beskjed i løpet av uka.',
+              'Silje spør hvordan han stiller seg til å lære om sky.'], 1,
+             'Til slutt forteller Silje om veien videre: de gir beskjed i løpet av uka.'),
+        ], kind='reading'))
     replace('1C', 'it-1c-gap', gap('it-1c-gap', RU_GAP, [
         ('Silje tar imot Taras med et fast [håndtrykk].', 'Нужно слово со значением «рукопожатие».'),
         ('Taras setter pris på [tilbakemelding], selv når den er kritisk.', 'Нужно слово со значением «обратная связь».'),
@@ -928,17 +937,29 @@ def unit3():
             ('Hvor mange endringer blir teamet enige om?', [['én', 'en endring', 'bare en']],
              'Bare én konkret endring, for å klare å følge den opp.', '«… ikke ti, bare én.»', 'ikke ti, bare én'),
         ]),
-        order('it-3d-order', 'Расставьте события в том порядке, в каком они идут в тексте 3D.',
-              'Tekst 3D — Sprint-planlegging og retrospektiv.', [
-                  'Kristian presenterer de viktigste sakene for sprinten.',
-                  'Taras ber om å gå gjennom kravene før teamet estimerer.',
-                  'Mohammed anslår at testingen tar tre dager.',
-                  'Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
-                  'I retrospektivet starter Silje med det som gikk bra.',
-                  'Mohammed sier at feilene ble oppdaget litt sent.',
-                  'Teamet blir enige om én konkret endring til neste sprint.',
-              ], 'Først planleggingen: saker, krav, estimat, valg av oppgaver. Så retrospektivet i slutten av sprinten: '
-                 'det som gikk bra, det som kunne vært bedre, og én endring.'),
+        mc('it-3d-order', 'Hva skjer først? — 3D', 'Выберите, что в тексте 3D происходит раньше (или позже) остальных.',
+           'Velg det som skjer først — eller sist — i teksten.', [
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
+                ['Mohammed anslår at testingen tar tre dager.',
+                 'Kristian presenterer de viktigste sakene for sprinten.',
+                 'Taras ber om å gå gjennom kravene før teamet estimerer.'], 1,
+                'Planleggingen begynner med at Kristian presenterer sakene.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
+                ['Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
+                 'Taras ber om å gå gjennom kravene før teamet estimerer.',
+                 'Mohammed anslår at testingen tar tre dager.'], 1,
+                'Kravene gås gjennom før estimatet, og oppgavene velges til slutt.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
+                ['I retrospektivet starter Silje med det som gikk bra.',
+                 'Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
+                 'Mohammed anslår at testingen tar tre dager.'], 0,
+                'Retrospektivet er i slutten av sprinten, etter planleggingen.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
+                ['Mohammed sier at feilene ble oppdaget litt sent.',
+                 'I retrospektivet starter Silje med det som gikk bra.',
+                 'Teamet blir enige om én konkret endring til neste sprint.'], 2,
+                'Retrospektivet ender med én konkret endring til neste sprint.'),
+           ], kind='reading'),
         gap('it-3d-gap', RU_GAP, [
             ('«Godt [poeng],» sier Silje etter forslaget fra Mohammed.', 'Нужно слово «замечание, довод».'),
             ('Kravene til API-et er litt [uklare] for Taras.', 'Нужно прилагательное «неясный» во мн. числе.'),

@@ -2304,58 +2304,141 @@
     },
     {
       "key": "it-1c-order",
-      "template": "text_order",
-      "instruction": "Расставьте события собеседования в том порядке, в каком они идут в тексте 1C.",
+      "template": "multiple_choice",
+      "instruction": "Выберите, что в тексте 1C происходит раньше (или позже) остальных.",
       "content": {
-        "kind": "sentences",
-        "context": "Tekst 1C — Jobbintervjuet.",
-        "items": [
+        "title": "Hva skjer først? — 1C",
+        "instruction": "Velg det som skjer først — eller sist — i teksten.",
+        "questions": [
           {
-            "id": "a",
-            "text": "Silje ringer og inviterer Taras til intervju."
+            "id": "q1",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Silje ber Taras fortelle om bakgrunnen sin.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje ringer og inviterer Taras til intervju.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Taras forteller hvordan han har jobbet med databaser.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "b",
-            "text": "Taras møter opp på kontoret fem minutter før avtalt tid."
+            "id": "q2",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Taras forteller hvordan han har jobbet med databaser.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje spør hvordan han stiller seg til å lære om sky.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "De snakker om teamarbeid og tilbakemelding.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "c",
-            "text": "Silje ber ham fortelle om bakgrunnen sin."
+            "id": "q3",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Taras møter opp på kontoret fem minutter før avtalt tid.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras spør om en vanlig uke og om kontakten med kundene.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Silje ber Taras fortelle om bakgrunnen sin.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "d",
-            "text": "Hun spør hvordan han stiller seg til å lære om sky."
-          },
-          {
-            "id": "e",
-            "text": "Taras forteller hvordan han har jobbet med databaser."
-          },
-          {
-            "id": "f",
-            "text": "De snakker om teamarbeid og tilbakemelding."
-          },
-          {
-            "id": "g",
-            "text": "Taras spør om en vanlig uke og om kontakten med kundene."
-          },
-          {
-            "id": "h",
-            "text": "Silje sier at de gir beskjed i løpet av uka."
+            "id": "q4",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "De snakker om teamarbeid og tilbakemelding.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje sier at de gir beskjed i løpet av uka.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Silje spør hvordan han stiller seg til å lære om sky.",
+                "fixed": false
+              }
+            ]
           }
-        ]
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
       },
       "expectedAnswers": {
-        "order": [
-          "a",
-          "b",
-          "c",
-          "d",
-          "e",
-          "f",
-          "g",
-          "h"
-        ],
-        "explanation": "Først invitasjonen og oppmøtet, så spørsmålene i den rekkefølgen Silje stiller dem: bakgrunn, sky, databaser, team og tilbakemelding. Til slutt spør Taras selv, og Silje forteller om veien videre."
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Først kommer invitasjonen på telefon, så selve intervjuet.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Silje spør om sky før de snakker om databaser og om teamet.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "Taras stiller sine egne spørsmål mot slutten av intervjuet.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "Til slutt forteller Silje om veien videre: de gir beskjed i løpet av uka.",
+            "options": {}
+          }
+        }
       }
     },
     {
@@ -11157,53 +11240,141 @@
     },
     {
       "key": "it-3d-order",
-      "template": "text_order",
-      "instruction": "Расставьте события в том порядке, в каком они идут в тексте 3D.",
+      "template": "multiple_choice",
+      "instruction": "Выберите, что в тексте 3D происходит раньше (или позже) остальных.",
       "content": {
-        "kind": "sentences",
-        "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
-        "items": [
+        "title": "Hva skjer først? — 3D",
+        "instruction": "Velg det som skjer først — eller sist — i teksten.",
+        "questions": [
           {
-            "id": "a",
-            "text": "Kristian presenterer de viktigste sakene for sprinten."
+            "id": "q1",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Kristian presenterer de viktigste sakene for sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Taras ber om å gå gjennom kravene før teamet estimerer.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "b",
-            "text": "Taras ber om å gå gjennom kravene før teamet estimerer."
+            "id": "q2",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras ber om å gå gjennom kravene før teamet estimerer.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "c",
-            "text": "Mohammed anslår at testingen tar tre dager."
+            "id": "q3",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "I retrospektivet starter Silje med det som gikk bra.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "d",
-            "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten."
-          },
-          {
-            "id": "e",
-            "text": "I retrospektivet starter Silje med det som gikk bra."
-          },
-          {
-            "id": "f",
-            "text": "Mohammed sier at feilene ble oppdaget litt sent."
-          },
-          {
-            "id": "g",
-            "text": "Teamet blir enige om én konkret endring til neste sprint."
+            "id": "q4",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mohammed sier at feilene ble oppdaget litt sent.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "I retrospektivet starter Silje med det som gikk bra.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Teamet blir enige om én konkret endring til neste sprint.",
+                "fixed": false
+              }
+            ]
           }
-        ]
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
       },
       "expectedAnswers": {
-        "order": [
-          "a",
-          "b",
-          "c",
-          "d",
-          "e",
-          "f",
-          "g"
-        ],
-        "explanation": "Først planleggingen: saker, krav, estimat, valg av oppgaver. Så retrospektivet i slutten av sprinten: det som gikk bra, det som kunne vært bedre, og én endring."
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Planleggingen begynner med at Kristian presenterer sakene.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Kravene gås gjennom før estimatet, og oppgavene velges til slutt.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Retrospektivet er i slutten av sprinten, etter planleggingen.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "c",
+            "why": "Retrospektivet ender med én konkret endring til neste sprint.",
+            "options": {}
+          }
+        }
       }
     },
     {
