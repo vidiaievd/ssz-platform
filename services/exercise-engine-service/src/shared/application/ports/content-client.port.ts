@@ -113,6 +113,11 @@ export interface ExercisePlacement {
   ownerSchoolId: string | null;
   /** Who authored the course — the only thing a personal course says about whose it is. */
   ownerUserId: string | null;
+  /**
+   * Who may read the course (plan 91, finding 1.8-2). Absent from a content-service older
+   * than the field — read as "not public", which keeps the fallback it always had.
+   */
+  visibility?: 'public' | 'school_private' | 'shared' | 'private';
 }
 
 export class ContentClientError extends Error {

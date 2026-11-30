@@ -19,6 +19,16 @@ const MAX_PLACEMENTS = 8;
 /** How long an exercise's name may be before the queue row starts wrapping. */
 const TITLE_MAX = 120;
 
+/** The course's visibility as the wire carries it — the `@map` value, not Prisma's member name. */
+export type PlacementVisibility = 'public' | 'school_private' | 'shared' | 'private';
+
+const VISIBILITY_ON_WIRE: Record<string, PlacementVisibility> = {
+  PUBLIC: 'public',
+  SCHOOL_PRIVATE: 'school_private',
+  SHARED: 'shared',
+  PRIVATE: 'private',
+};
+
 export interface ExercisePlacementResult {
   containerId: string;
   containerTitle: string;
@@ -32,6 +42,13 @@ export interface ExercisePlacementResult {
    * learner's school group and their tutor's group (plan 59 §3, phase 3.2).
    */
   ownerUserId: string;
+  /**
+   * Who may read the course. A public course makes nobody a learner of the school that owns
+   * it: the engine falls back to `ownerSchoolId` only for a course that is not public
+   * (plan 91, finding 1.8-2 — a publisher's course put every learner without a school into
+   * the publisher's review queue and onto its AI pool).
+   */
+  visibility: PlacementVisibility;
 }
 
 interface ContainerRow {
@@ -40,6 +57,7 @@ interface ContainerRow {
   containerType: string;
   ownerSchoolId: string | null;
   ownerUserId: string;
+  visibility: string;
 }
 
 /** One placement, walked to the top: the course it ends at and the module it started in. */
@@ -111,6 +129,8 @@ export class GetExercisePlacementHandler implements IQueryHandler<
       exerciseTitle: this.titleOf(exercise),
       ownerSchoolId: chain.root.ownerSchoolId,
       ownerUserId: chain.root.ownerUserId,
+      // An unknown member reads as the narrowest, so it never opens the fallback wider.
+      visibility: VISIBILITY_ON_WIRE[chain.root.visibility] ?? 'private',
     };
   }
 
@@ -159,6 +179,7 @@ export class GetExercisePlacementHandler implements IQueryHandler<
         containerType: true,
         ownerSchoolId: true,
         ownerUserId: true,
+        visibility: true,
       },
     });
   }
