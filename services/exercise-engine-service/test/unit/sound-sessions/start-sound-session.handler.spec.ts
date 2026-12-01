@@ -322,7 +322,7 @@ describe('StartSoundSessionHandler — an open session', () => {
     ['another sound chosen', () => ({ probe: probeOf(chosenKj), state: startState(chosenKj), language: 'nb', atomId: 'nb:sj' })],
     ['a sound chosen over a planned session', () => ({ probe: probeOf(plan), state: startState(plan), language: 'nb', atomId: 'nb:kj' })],
     ['no state on it', () => ({ probe: probeOf(plan), state: null, language: 'nb', atomId: null })],
-    ['it is over but not handed in (1.8-41)', () => ({ probe: probeOf(plan), state: stopSession(startState(plan), 'stopped').state, language: 'nb', atomId: null })],
+    ['it is over and another sound is chosen (1.8-41)', () => ({ probe: probeOf(chosenKj), state: stopSession(startState(chosenKj), 'stopped').state, language: 'nb', atomId: 'nb:sj' })],
   ])('is handed in as it stands and a new one begun when %s', async (_name, make) => {
     const { probe, state, language, atomId } = make();
     const open = attemptOf('attempt-open', probe.id, state);
@@ -365,6 +365,15 @@ describe('StartSoundSessionHandler — an open session', () => {
     const { handler, commandBus } = setup({ open: [open], probes: [probe], drill });
     const result = await handler.execute(new StartSoundSessionCommand(USER, 'nb', atomId));
     expect(result.isFail).toBe(true);
+    expect(commandBus.execute).not.toHaveBeenCalled();
+  });
+
+  it('a session that is over but not handed in is handed back for its hand-in (1.8-41)', async () => {
+    const probe = probeOf(plan);
+    const open = attemptOf('attempt-open', probe.id, stopSession(startState(plan), 'stopped').state);
+    const { handler, commandBus } = setup({ open: [open], probes: [probe] });
+    const result = await handler.execute(new StartSoundSessionCommand(USER, 'nb', null));
+    expect(result.value).toMatchObject({ attemptId: 'attempt-open', resumed: true, phase: 'done' });
     expect(commandBus.execute).not.toHaveBeenCalled();
   });
 

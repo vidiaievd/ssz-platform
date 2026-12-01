@@ -73,8 +73,9 @@ const cspRand: Rand = () => randomInt(0, 2 ** 32) / 2 ** 32;
  * A pronunciation session, begun or resumed (plan 86, step 13.4c, Q27 A).
  *
  * One open session per learner. An open one is handed back as it stands when it can go on — its
- * probe alive, the same language, and, when the learner chose a sound, that sound — and is
- * set aside otherwise: a session nobody can finish only blocks the next. Set aside is handed in as it
+ * probe alive, the same language, and, when the learner chose a sound, that sound — or is over
+ * and waits for its hand-in (the client opens it at «Сдать», plan 91 1.8-41); otherwise it is
+ * set aside: a session nobody can finish only blocks the next. Set aside is handed in as it
  * stands — the same hand-in as the learner's «Сдать», so what was measured reaches the cards — and
  * abandoned only when the hand-in refuses (an expired probe, no state). A session left at its end
  * screen used to be abandoned here and its ratings lost (plan 91, 1.8-41).
@@ -202,7 +203,6 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
           probe.userId === command.userId &&
           plan !== null &&
           state !== null &&
-          state.phase !== 'done' &&
           plan.language === language &&
           (command.atomId === null || (plan.basis === 'chosen' && plan.sounds[0]?.atomId === command.atomId));
         if (fits) {
