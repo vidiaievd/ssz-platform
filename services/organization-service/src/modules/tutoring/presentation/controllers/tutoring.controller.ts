@@ -27,13 +27,11 @@ import { RemoveStudentCommand } from '../../application/commands/remove-student/
 import { GetSoloWorkspaceQuery } from '../../../schools/application/queries/get-solo-workspace/get-solo-workspace.query.js';
 import { ProvisionSoloWorkspaceCommand } from '../../../schools/application/commands/provision-solo-workspace/provision-solo-workspace.command.js';
 import { GetMyGroupQuery } from '../../application/queries/get-my-group/get-my-group.query.js';
-import { GetMyTutorQuery } from '../../application/queries/get-my-tutor/get-my-tutor.query.js';
 import { CreateTutoringGroupRequestDto } from '../dto/create-tutoring-group.request.dto.js';
 import { UpdateTutoringGroupRequestDto } from '../dto/update-tutoring-group.request.dto.js';
 import {
   CreateTutoringGroupResponseDto,
   TutoringGroupResponseDto,
-  TutoringGroupSummaryResponseDto,
   TutoringWorkspaceResponseDto,
 } from '../dto/tutoring-group.response.dto.js';
 
@@ -111,14 +109,6 @@ export class TutoringController {
   @ApiResponse({ status: 404, description: 'Group not found' })
   async deleteGroup(@CurrentUser() user: JwtPayload): Promise<void> {
     await this.commandBus.execute(new DeleteTutoringGroupCommand(user.sub));
-  }
-
-  @Get('my-tutor')
-  @ApiOperation({ summary: "Student: get info about their tutor's group" })
-  @ApiResponse({ status: 200, type: TutoringGroupSummaryResponseDto })
-  @ApiResponse({ status: 404, description: 'Not enrolled with any tutor' })
-  async getMyTutor(@CurrentUser() user: JwtPayload): Promise<TutoringGroupSummaryResponseDto> {
-    return this.queryBus.execute(new GetMyTutorQuery(user.sub));
   }
 
   @Delete('group/students/:userId')

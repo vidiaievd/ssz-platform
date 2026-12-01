@@ -17,7 +17,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
-import { Public } from '../../../../common/decorators/public.decorator.js';
 import { Roles } from '../../../../common/decorators/roles.decorator.js';
 import type { JwtPayload } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 import { SendInvitationCommand } from '../../../schools/application/commands/send-invitation/send-invitation.command.js';
@@ -30,15 +29,12 @@ import { ListSchoolInvitationsQuery } from '../../../schools/application/queries
 import { MemberRole } from '../../../schools/domain/value-objects/member-role.vo.js';
 import type { SchoolInvitation } from '../../../schools/domain/entities/school-invitation.entity.js';
 import { InvitationNotFoundException } from '../../../schools/domain/exceptions/invitation-not-found.exception.js';
-import { AcceptTutoringInvitationCommand } from '../../application/commands/accept-invitation/accept-invitation.command.js';
 import { ResendTutoringInvitationCommand } from '../../application/commands/resend-invitation/resend-tutoring-invitation.command.js';
 import { RevokeTutoringInvitationCommand } from '../../application/commands/revoke-invitation/revoke-tutoring-invitation.command.js';
 import { ListPendingInvitationsQuery } from '../../application/queries/list-pending-invitations/list-pending-invitations.query.js';
-import { GetTutoringInvitationPreviewQuery } from '../../application/queries/get-invitation-preview/get-tutoring-invitation-preview.query.js';
 import { SendTutoringInvitationRequestDto } from '../dto/send-invitation.request.dto.js';
 import {
   SendTutoringInvitationResponseDto,
-  TutoringInvitationPreviewResponseDto,
   TutoringInvitationResponseDto,
   ResendTutoringInvitationResponseDto,
 } from '../dto/tutoring-group.response.dto.js';
@@ -168,33 +164,6 @@ export class TutoringInvitationsController {
 
     await this.commandBus.execute(
       new RevokeTutoringInvitationCommand(user.sub, invitationId),
-    );
-  }
-
-  @Get('invitations/:token')
-  @Public()
-  @ApiOperation({ summary: 'Preview tutoring invitation details by token — no authentication required (§5.6)' })
-  @ApiResponse({ status: 200, type: TutoringInvitationPreviewResponseDto })
-  @ApiResponse({ status: 404, description: 'Token not found or invalid signature' })
-  async previewInvitation(
-    @Param('token') token: string,
-  ): Promise<TutoringInvitationPreviewResponseDto> {
-    return this.queryBus.execute(new GetTutoringInvitationPreviewQuery(token));
-  }
-
-  @Post('invitations/:token/accept')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Accept a tutoring invitation by token' })
-  @ApiResponse({ status: 204 })
-  @ApiResponse({ status: 403, description: 'Token invalid or email mismatch' })
-  @ApiResponse({ status: 410, description: 'Invitation expired or revoked' })
-  @ApiResponse({ status: 404, description: 'Invitation not found' })
-  async acceptInvitation(
-    @CurrentUser() user: JwtPayload,
-    @Param('token') token: string,
-  ): Promise<void> {
-    await this.commandBus.execute(
-      new AcceptTutoringInvitationCommand(user.sub, user.email, token),
     );
   }
 

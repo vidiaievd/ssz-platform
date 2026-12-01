@@ -15,13 +15,3 @@ export interface TutoringGroupDto {
   updatedAt: Date;
   students: TutoringStudentDto[];
 }
-
-export interface TutoringGroupSummaryDto {
-  id: string;
-  tutorId: string;
-  name?: string;
-  description?: string;
-  avatarUrl?: string;
-  studentCount: number;
-  createdAt: Date;
-}
