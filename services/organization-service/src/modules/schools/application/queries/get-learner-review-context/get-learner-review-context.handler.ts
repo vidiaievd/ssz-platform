@@ -15,6 +15,12 @@ export interface LearnerReviewContextResult {
   schoolStatus: SchoolStatus | null;
 }
 
+/** What the group tie-break reads of a learner's active group membership. */
+interface GroupMembershipRow {
+  addedAt: Date;
+  group: { id: string; courseId: string | null; schoolId: string };
+}
+
 /**
  * Which workspace a learner's work belongs to, and which group inside it.
  *
@@ -35,7 +41,7 @@ export class GetLearnerReviewContextHandler
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(query: GetLearnerReviewContextQuery): Promise<LearnerReviewContextResult> {
-    const memberships = await (this.prisma as any).schoolGroupMember.findMany({
+    const memberships = await this.prisma.schoolGroupMember.findMany({
       where: {
         userId: query.userId,
         role: 'student',
@@ -62,10 +68,12 @@ export class GetLearnerReviewContextHandler
     // No group is not the same as no workspace. A learner on a school's roster but
     // outside every group is the row oversight already describes (plan 44 §0.4), and
     // it only exists if the work carries the school.
-    const rosterRows = await (this.prisma as any).schoolMember.findMany({
+    // Typed on purpose (plan 91, finding 1.8-34): through `as any` the roster was asked for
+    // `role: 'student'`, which is not a `MemberRole` — every learner outside a group got a 500.
+    const rosterRows = await this.prisma.schoolMember.findMany({
       where: {
         userId: query.userId,
-        role: 'student',
+        role: 'STUDENT',
         status: 'active',
         school: { deletedAt: null },
       },
@@ -75,11 +83,11 @@ export class GetLearnerReviewContextHandler
     if (rosterRows.length === 0) return { schoolId: null, groupId: null, groupName: null, schoolStatus: null };
 
     const preferred = query.preferredSchoolId
-      ? rosterRows.find((r: any) => r.schoolId === query.preferredSchoolId)
+      ? rosterRows.find((r) => r.schoolId === query.preferredSchoolId)
       : undefined;
     const chosen =
       preferred ??
-      rosterRows.reduce((latest: any, r: any) => (r.joinedAt > latest.joinedAt ? r : latest));
+      rosterRows.reduce((latest, r) => (r.joinedAt > latest.joinedAt ? r : latest));
 
     return { schoolId: chosen.schoolId, groupId: null, groupName: null, schoolStatus: chosen.school.status as SchoolStatus };
   }
@@ -94,10 +102,10 @@ export class GetLearnerReviewContextHandler
    * tutor needs: their tutor's own course names no school and is tied to no group, so
    * without it the tutor's homework lands in the school's queue.
    */
-  private async pickGroup(
-    memberships: any[],
+  private async pickGroup<M extends GroupMembershipRow>(
+    memberships: M[],
     query: GetLearnerReviewContextQuery,
-  ): Promise<any> {
+  ): Promise<M> {
     const byCourse = query.courseId
       ? memberships.find((m) => m.group.courseId === query.courseId)
       : undefined;
@@ -123,7 +131,7 @@ export class GetLearnerReviewContextHandler
   /** Which of these groups that person teaches today — the same window reviewers use. */
   private async groupsTaughtBy(teacherId: string, groupIds: string[]): Promise<Set<string>> {
     const now = new Date();
-    const rows = await (this.prisma as any).groupTeacher.findMany({
+    const rows = await this.prisma.groupTeacher.findMany({
       where: {
         userId: teacherId,
         groupId: { in: groupIds },
@@ -134,6 +142,6 @@ export class GetLearnerReviewContextHandler
       },
       select: { groupId: true },
     });
-    return new Set<string>(rows.map((r: any) => r.groupId));
+    return new Set<string>(rows.map((r) => r.groupId));
   }
 }

@@ -216,4 +216,19 @@ describe('GetLearnerReviewContextHandler', () => {
       new GetLearnerReviewContextHandler(onRoster as never).execute(new GetLearnerReviewContextQuery(USER_ID)),
     ).resolves.toMatchObject({ schoolId: SCHOOL_ID, schoolStatus: 'suspended' });
   });
+
+  // Plan 91, finding 1.8-34: the roster was asked for `role: 'student'` — not a `MemberRole`,
+  // so Prisma threw and every learner outside a group got a 500. The stub cannot validate an
+  // enum, so the filters are pinned here; the handler is typed against Prisma for the rest.
+  it('asks the groups for the student group role and the roster for the STUDENT member role', async () => {
+    const prisma = makePrismaStub([]);
+    const handler = new GetLearnerReviewContextHandler(prisma as never);
+
+    await handler.execute(new GetLearnerReviewContextQuery(USER_ID));
+
+    const groupWhere = (prisma.schoolGroupMember.findMany.mock.calls[0] as any[])[0].where;
+    const rosterWhere = (prisma.schoolMember.findMany.mock.calls[0] as any[])[0].where;
+    expect(groupWhere).toMatchObject({ userId: USER_ID, role: 'student', status: 'active' });
+    expect(rosterWhere).toMatchObject({ userId: USER_ID, role: 'STUDENT', status: 'active' });
+  });
 });
