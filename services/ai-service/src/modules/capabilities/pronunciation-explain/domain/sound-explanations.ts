@@ -82,10 +82,38 @@ export function verifyExplanations(count: number): (data: unknown) => string | n
   };
 }
 
+/**
+ * The labels the sound notes of `pronunciation_explain@2` carry (English, whatever the language
+ * of the texts under them). One place for the prompt that writes them and the reader that strips
+ * them: a model that echoes «How to say it: …» into a Russian remark shows the learner the
+ * prompt's English (plan 91, 1.8-37).
+ */
+export const SOUND_NOTE_LABELS = {
+  description: 'What it is',
+  howTo: 'How to say it',
+  commonError: 'Usual mistake of speakers of Russian and Ukrainian',
+  ukNote: 'Where Ukrainian speakers differ',
+  drill: 'Drill',
+  carrierWords: 'Practice words',
+} as const;
+
+const escaped = (label: string) => label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ECHOED_LABEL = new RegExp(
+  `^(?:${Object.values(SOUND_NOTE_LABELS).map(escaped).join('|')})\\s*:\\s*`,
+  'i',
+);
+
+/** A remark without a note label the model copied in front of it. */
+function withoutEchoedLabel(text: string): string {
+  const trimmed = text.trim();
+  const stripped = trimmed.replace(ECHOED_LABEL, '').trim();
+  return stripped === '' ? trimmed : stripped;
+}
+
 /** The verified answer, explanations in the order of the remarks. */
 export function readExplanations(data: unknown, count: number): SoundExplanations {
   const answer = data as RawExplanations;
   const explanations = new Array<string>(count);
-  for (const item of answer.items) explanations[item.index] = item.explanation.trim();
-  return { explanations, summary: answer.summary.trim() };
+  for (const item of answer.items) explanations[item.index] = withoutEchoedLabel(item.explanation);
+  return { explanations, summary: withoutEchoedLabel(answer.summary) };
 }

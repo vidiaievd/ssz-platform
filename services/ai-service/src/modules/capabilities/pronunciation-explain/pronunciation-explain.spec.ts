@@ -111,6 +111,19 @@ describe('pronunciation_explain', () => {
         summary: 'Підсумок',
       });
     });
+
+    it('drops a note label the model copied in front of a remark (plan 91, 1.8-37)', () => {
+      const answer = {
+        items: [item(0, 'How to say it: Поднимите середину языка.'), item(1, 'drill : Скажите «й».'), item(2, 'Губы: не округлять.')],
+        summary: 'What it is: Звук kj.',
+      };
+      expect(readExplanations(answer, 3)).toEqual({
+        explanations: ['Поднимите середину языка.', 'Скажите «й».', 'Губы: не округлять.'],
+        summary: 'Звук kj.',
+      });
+      // A label alone is kept rather than leaving the remark blank.
+      expect(readExplanations({ items: [item(0, 'Drill:')], summary: 'S' }, 1).explanations).toEqual(['Drill:']);
+    });
   });
 
   describe('pronunciation_explain@2 (plan 86, step 9.2)', () => {

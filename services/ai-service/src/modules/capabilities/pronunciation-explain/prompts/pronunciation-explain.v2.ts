@@ -2,7 +2,12 @@ import type { GatewayRequest } from '../../../gateway/application/model-router.j
 import { familyOf } from '../../../pronunciation/domain/sound-inventory.js';
 import { languageName } from '../../review-draft/domain/comment-language.js';
 import type { SoundBaseEntry } from '../domain/sound-base.js';
-import { explanationsSchema, verifyExplanations, type ExplainSoundsInput } from '../domain/sound-explanations.js';
+import {
+  explanationsSchema,
+  SOUND_NOTE_LABELS,
+  verifyExplanations,
+  type ExplainSoundsInput,
+} from '../domain/sound-explanations.js';
 import { familiesAsked, inventoryLines } from './pronunciation-explain.v1.js';
 
 /**
@@ -26,7 +31,7 @@ export function pronunciationExplainRequestV2(input: ExplainSoundsInput): Gatewa
     'Rules:',
     `- \`items\`: one explanation for every remark, by its \`index\`, in ${explain}, addressed to the learner, one`,
     '  or two short sentences: how to make the sound in this word — tongue, lips, voice, length — from the',
-    '  sound notes below, "How to say it" first where a sound has it. Say nothing about the language\'s',
+    `  sound notes below, "${SOUND_NOTE_LABELS.howTo}" first where a sound has it. Say nothing about the language's`,
     '  pronunciation the notes do not say.',
     '- Never say or guess what the learner actually said ("you said k", "it sounded like …"), and give no score',
     '  or mark: say what the right sound is and how to make it.',
@@ -77,12 +82,12 @@ function baseLines(entry: SoundBaseEntry): string[] {
     const value = text?.trim();
     if (value) lines.push(`  ${label}: ${oneLine(value)}`);
   };
-  field('What it is', entry.description);
-  field('How to say it', entry.howTo);
-  field('Usual mistake of speakers of Russian and Ukrainian', entry.commonError);
-  field('Where Ukrainian speakers differ', entry.ukNote);
-  field('Drill', entry.drill);
-  if (entry.carrierWords.length > 0) lines.push(`  Practice words: ${entry.carrierWords.join(', ')}`);
+  field(SOUND_NOTE_LABELS.description, entry.description);
+  field(SOUND_NOTE_LABELS.howTo, entry.howTo);
+  field(SOUND_NOTE_LABELS.commonError, entry.commonError);
+  field(SOUND_NOTE_LABELS.ukNote, entry.ukNote);
+  field(SOUND_NOTE_LABELS.drill, entry.drill);
+  if (entry.carrierWords.length > 0) lines.push(`  ${SOUND_NOTE_LABELS.carrierWords}: ${entry.carrierWords.join(', ')}`);
   // Nothing but the language line: the base has no text for this family yet.
   return lines.length > 1 ? lines : [];
 }
