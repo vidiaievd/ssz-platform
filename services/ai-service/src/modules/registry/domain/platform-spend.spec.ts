@@ -1,5 +1,12 @@
 import type { ModelFeatures, SpeechFeatures } from '../../providers/domain/model-features.js';
-import { buildPlatformSpend, resolveSpendPeriod, type SpendPeriod, type SpendRegistry, type SpendRow } from './platform-spend.js';
+import {
+  buildPlatformSpend,
+  resolveSpendPeriod,
+  type LostAttemptRow,
+  type SpendPeriod,
+  type SpendRegistry,
+  type SpendRow,
+} from './platform-spend.js';
 import type { AiModel, AiProvider } from './registry.types.js';
 
 const NOW = new Date('2026-11-14T15:30:00.000Z');
@@ -127,6 +134,20 @@ function row(overrides: Partial<SpendRow>): SpendRow {
   };
 }
 
+function lostRow(overrides: Partial<LostAttemptRow>): LostAttemptRow {
+  return {
+    day: '2026-11-08',
+    modelId: 'm-g',
+    capability: 'practice',
+    currency: 'USD',
+    attempts: 1,
+    billed: 1,
+    unpriced: 0,
+    costMicros: 0n,
+    ...overrides,
+  };
+}
+
 describe('buildPlatformSpend', () => {
   const days = period('2026-11-07', '2026-11-09');
 
@@ -232,5 +253,61 @@ describe('buildPlatformSpend', () => {
       { currency: 'EUR', amount: '2.500000' },
       { currency: 'USD', amount: '1.000000' },
     ]);
+  });
+
+  describe('lost attempts (plan 96, П-20)', () => {
+    it('sums the failed attempts per model and capability, apart from what the payers paid', () => {
+      const spend = buildPlatformSpend(
+        days,
+        // The fallback answered the call; the primary's cut answer is the platform's.
+        [row({ modelId: 'm-idle', providerId: 'p-g', capability: 'practice', fallbackCalls: 1, costMicros: 300n, microCredits: 300_000n })],
+        registry,
+        [
+          lostRow({ attempts: 2, billed: 2, costMicros: 1_250n }),
+          // A timeout: no answer, no price.
+          lostRow({ currency: null, attempts: 3, billed: 0 }),
+          lostRow({ capability: 'student_assist', costMicros: 750n }),
+        ],
+      );
+
+      expect(spend.totals).toMatchObject({
+        calls: 1,
+        cost: [{ currency: 'USD', amount: '0.000300' }],
+        credits: '0.300000',
+        lost: { attempts: 6, billed: 3, unpriced: 0, cost: [{ currency: 'USD', amount: '0.002000' }] },
+      });
+      const gemini = spend.models.find((m) => m.modelId === 'm-g')!;
+      expect(gemini).toMatchObject({ calls: 0, cost: [], lost: { attempts: 6, billed: 3 } });
+      expect(gemini.byCapability.map((c) => [c.capability, c.calls, c.lost.attempts, c.lost.cost])).toEqual([
+        ['practice', 0, 5, [{ currency: 'USD', amount: '0.001250' }]],
+        ['student_assist', 0, 1, [{ currency: 'USD', amount: '0.000750' }]],
+      ]);
+      const fallback = spend.models.find((m) => m.modelId === 'm-idle')!;
+      expect(fallback).toMatchObject({ calls: 1, lost: { attempts: 0, billed: 0, unpriced: 0, cost: [] } });
+    });
+
+    it('counts a billed attempt without a price apart from money', () => {
+      const spend = buildPlatformSpend(days, [], registry, [lostRow({ currency: null, billed: 1, unpriced: 1 })]);
+      expect(spend.totals.lost).toEqual({ attempts: 1, billed: 1, unpriced: 1, cost: [] });
+    });
+
+    it('lists a model gone from the registry by its losses alone', () => {
+      const spend = buildPlatformSpend(days, [], registry, [lostRow({ modelId: 'm-gone', costMicros: 10n })]);
+      expect(spend.models.find((m) => m.modelId === 'm-gone')).toMatchObject({
+        model: null,
+        provider: null,
+        calls: 0,
+        lost: { attempts: 1, cost: [{ currency: 'USD', amount: '0.000010' }] },
+      });
+    });
+
+    it('leaves the daily figures to what the payers paid', () => {
+      const spend = buildPlatformSpend(days, [], registry, [lostRow({ costMicros: 10n })]);
+      expect(spend.daily[1]).toEqual({ day: '2026-11-08', calls: 0, cost: [], byModel: [] });
+    });
+
+    it('is zero without failed attempts', () => {
+      expect(buildPlatformSpend(days, [row({})], registry).totals.lost).toEqual({ attempts: 0, billed: 0, unpriced: 0, cost: [] });
+    });
   });
 });

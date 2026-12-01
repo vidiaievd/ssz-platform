@@ -664,6 +664,12 @@ back — kept or refused (cut at the output limit) — adds `usage`, `costMicros
 with no answer (timeout, 503) carries neither; a skipped model has `latencyMs: null`. The payer pays for an answer that served
 only: a call whose every model failed is written with `usage: null` and cost 0 — the refused answer's price is the platform's
 loss, on its attempt. Rows before plan 96 carry only `role`, `modelId`, `outcome`, `reason`.
+Platform loss in `admin/ai/spend` (plan 96, step 3): every usage block (`totals`, each model, each `byCapability`) has
+`lost { attempts, billed, unpriced, cost[] }` — failed attempts (`outcome: 'error'`) of calls of any outcome, counted on the
+attempt's own model (a primary that failed before its fallback answered; a model with losses only is listed with zero calls),
+by the call's day and capability. `billed` = an answer came back and was refused (the attempt has `costMicros`), `unpriced` =
+billed with no price; money is never in `cost` and never in `daily`. Read by a second `$queryRaw` over
+`jsonb_array_elements(attempts)` (`ISpendReader.lostAttempts`).
 Providers, breakers, model test (plan 90, phase 7, part 2): `PUT admin/ai/providers/:id { enabled, reason }` and
 `PUT admin/ai/models/:id/status { status, reason }` (`super`, reason ≤ 500, same value → 200 without a write or journal row;
 port `IRegistryWriter`, row under `FOR UPDATE`); journal `provider.toggled` / `model.status_changed` (targetType `provider` /

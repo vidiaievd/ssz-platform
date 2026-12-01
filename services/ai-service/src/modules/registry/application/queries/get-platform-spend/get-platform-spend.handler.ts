@@ -8,7 +8,8 @@ import { GetPlatformSpendQuery } from './get-platform-spend.query.js';
 
 /**
  * The platform's AI spend per model for a period (plan 90, phase 7, step 2): the ledger grouped by
- * day, model and capability, named from the registry, with the models bound now listed even when idle.
+ * day, model and capability, named from the registry, with the models bound now listed even when idle,
+ * plus the failed attempts on the calls' routes — the platform's loss (plan 96, П-20).
  */
 @QueryHandler(GetPlatformSpendQuery)
 export class GetPlatformSpendHandler implements IQueryHandler<GetPlatformSpendQuery, PlatformSpend> {
@@ -19,12 +20,13 @@ export class GetPlatformSpendHandler implements IQueryHandler<GetPlatformSpendQu
   ) {}
 
   async execute({ period }: GetPlatformSpendQuery): Promise<PlatformSpend> {
-    const [rows, models, providers, bindings] = await Promise.all([
+    const [rows, lost, models, providers, bindings] = await Promise.all([
       this.spend.rows(period.start, period.end),
+      this.spend.lostAttempts(period.start, period.end),
       this.registry.listModels({}, new Date()),
       this.registry.listProviders(),
       this.bindings.list(),
     ]);
-    return buildPlatformSpend(period, rows, { models, providers, bindings });
+    return buildPlatformSpend(period, rows, { models, providers, bindings }, lost);
   }
 }

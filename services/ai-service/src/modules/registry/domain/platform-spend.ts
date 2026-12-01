@@ -72,6 +72,24 @@ export interface SpendRow {
   microCredits: bigint;
 }
 
+/**
+ * Failed attempts on calls' routes (plan 96, П-20), grouped like `SpendRow` but by the attempt's own
+ * model: a primary that failed before its fallback answered is that primary's loss.
+ */
+export interface LostAttemptRow {
+  day: string;
+  modelId: string;
+  capability: string;
+  /** Null when the attempt carries no price: no answer came back, or the model had no price. */
+  currency: string | null;
+  attempts: number;
+  /** Attempts the provider answered (and so billed) before the answer was refused — cut, malformed. */
+  billed: number;
+  /** Billed attempts on a model with no price in effect: their money is unknown, not zero. */
+  unpriced: number;
+  costMicros: bigint;
+}
+
 export interface Money {
   currency: string;
   /** Decimal string with six places — never a float. */
@@ -93,6 +111,22 @@ export interface SpendUsage {
   cost: Money[];
   /** What the calls charged their payers, in platform credits. */
   credits: string;
+  /** What failed attempts cost the platform; never charged to a payer. */
+  lost: LostSpend;
+}
+
+/**
+ * The platform's loss (plan 96, П-20): attempts that failed on a call's route, whatever the call's
+ * outcome. Their money is not in `cost` — the payer pays for an answer that served only.
+ */
+export interface LostSpend {
+  attempts: number;
+  /** The provider answered and billed, but the answer was refused (cut at the output limit, malformed). */
+  billed: number;
+  /** Billed attempts on a model with no price in effect. */
+  unpriced: number;
+  /** One entry per currency; empty when no failed attempt was priced. */
+  cost: Money[];
 }
 
 export interface SpendBinding {
@@ -139,7 +173,12 @@ export interface SpendRegistry {
   bindings: { capability: string; primaryModelId: string; fallbackModelId: string | null }[];
 }
 
-export function buildPlatformSpend(period: SpendPeriod, rows: SpendRow[], registry: SpendRegistry): PlatformSpend {
+export function buildPlatformSpend(
+  period: SpendPeriod,
+  rows: SpendRow[],
+  registry: SpendRegistry,
+  lost: LostAttemptRow[] = [],
+): PlatformSpend {
   const models = new Map(registry.models.map((m) => [m.id, m]));
   const providers = new Map(registry.providers.map((p) => [p.id, p]));
 
@@ -153,16 +192,21 @@ export function buildPlatformSpend(period: SpendPeriod, rows: SpendRow[], regist
   const perModel = new Map<string, { tally: Tally; providerId: string | null; byCapability: Map<string, Tally> }>();
   const perDay = new Map<string, { tally: Tally; byModel: Map<string, Tally> }>();
 
+  const modelEntry = (modelId: string, providerId: string | null) => {
+    let model = perModel.get(modelId);
+    if (!model) {
+      model = { tally: new Tally(), providerId, byCapability: new Map() };
+      perModel.set(modelId, model);
+    }
+    model.providerId ??= providerId;
+    return model;
+  };
+
   for (const row of rows) {
     totals.add(row);
 
-    let model = perModel.get(row.modelId);
-    if (!model) {
-      model = { tally: new Tally(), providerId: row.providerId, byCapability: new Map() };
-      perModel.set(row.modelId, model);
-    }
+    const model = modelEntry(row.modelId, row.providerId);
     model.tally.add(row);
-    model.providerId ??= row.providerId;
     at(model.byCapability, row.capability).add(row);
 
     let day = perDay.get(row.day);
@@ -172,6 +216,14 @@ export function buildPlatformSpend(period: SpendPeriod, rows: SpendRow[], regist
     }
     day.tally.add(row);
     at(day.byModel, row.modelId).add(row);
+  }
+
+  // A model whose every attempt failed is listed by its losses alone: it served no call.
+  for (const row of lost) {
+    totals.addLost(row);
+    const model = modelEntry(row.modelId, null);
+    model.tally.addLost(row);
+    at(model.byCapability, row.capability).addLost(row);
   }
 
   // A bound model that was not called still shows: "bound, cost nothing" is worth seeing.
@@ -240,6 +292,10 @@ class Tally {
   private characters = 0n;
   private microCredits = 0n;
   private readonly cost = new Map<string, bigint>();
+  private lostAttempts = 0;
+  private lostBilled = 0;
+  private lostUnpriced = 0;
+  private readonly lostCost = new Map<string, bigint>();
 
   add(row: SpendRow): void {
     this.calls += row.calls;
@@ -256,10 +312,15 @@ class Tally {
     if (row.currency) this.cost.set(row.currency, (this.cost.get(row.currency) ?? 0n) + row.costMicros);
   }
 
+  addLost(row: LostAttemptRow): void {
+    this.lostAttempts += row.attempts;
+    this.lostBilled += row.billed;
+    this.lostUnpriced += row.unpriced;
+    if (row.currency) this.lostCost.set(row.currency, (this.lostCost.get(row.currency) ?? 0n) + row.costMicros);
+  }
+
   money(): Money[] {
-    return [...this.cost.entries()]
-      .sort(([a], [z]) => a.localeCompare(z))
-      .map(([currency, micros]) => ({ currency, amount: formatMicros(micros) }));
+    return toMoney(this.cost);
   }
 
   /** Order key: USD first (what the platform pays in), then any other money, then calls. */
@@ -283,6 +344,7 @@ class Tally {
       characters: Number(this.characters),
       cost: this.money(),
       credits: formatMicroCredits(this.microCredits),
+      lost: { attempts: this.lostAttempts, billed: this.lostBilled, unpriced: this.lostUnpriced, cost: toMoney(this.lostCost) },
     };
   }
 }
@@ -297,6 +359,12 @@ function byWeight<T extends { weight: [bigint, bigint, number] }>(name: (item: T
     }
     return name(a).localeCompare(name(z));
   };
+}
+
+function toMoney(cost: Map<string, bigint>): Money[] {
+  return [...cost.entries()]
+    .sort(([a], [z]) => a.localeCompare(z))
+    .map(([currency, micros]) => ({ currency, amount: formatMicros(micros) }));
 }
 
 function formatMicros(micros: bigint): string {
