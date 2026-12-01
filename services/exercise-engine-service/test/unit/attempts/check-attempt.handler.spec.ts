@@ -267,6 +267,16 @@ describe('CheckAttemptHandler (plan 84, step 5)', () => {
       expect(result.value.remaining).toEqual({ exercise: 0, learnerCredits: null, learnerChecksApprox: null });
     });
 
+    it('passes the renewal of a spent pool on (plan 96, step 5)', async () => {
+      const { check } = setup({
+        outcome: { status: 'refused', reason: 'pool_empty', detail: null, periodEnd: '2026-12-15T00:00:00.000Z', remaining: null },
+      });
+
+      const result = await check({ text: 'Tekst.' });
+
+      expect(result.value.ai).toEqual({ status: 'refused', reason: 'pool_empty', detail: null, periodEnd: '2026-12-15T00:00:00.000Z' });
+    });
+
     it('reads an ai-service that does not answer as a failed check, not an error', async () => {
       const result = await setup({ outcome: new AiPrecheckClientError(503, 'timeout') }).check({ text: 'Tekst.' });
 

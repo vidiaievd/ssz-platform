@@ -194,16 +194,16 @@ describe('AccessGate', () => {
       expect([...counter.values.values()]).toEqual([4_000_000n]);
     });
 
-    it('refuses with quota_exhausted before any model once the period is spent', async () => {
+    it('refuses with quota_exhausted before any model once the period is spent, saying when it renews (plan 96, step 5)', async () => {
       const { gate } = setup({ feature: TEN, ledgerSpent: 10_000_000n });
-      expect((await gate.check('diagnostic', SCHOOL)).error).toEqual({ kind: 'refused', code: 'quota_exhausted' });
+      expect((await gate.check('diagnostic', SCHOOL)).error).toEqual({ kind: 'refused', code: 'quota_exhausted', periodEnd: TEN.periodEnd });
     });
 
     it('charges a call to the counter it checked, and the next check sees it', async () => {
       const { gate, ledgerReads } = setup({ feature: TEN, ledgerSpent: 9_000_000n });
       const grant = (await gate.check('diagnostic', SCHOOL)).value;
       await gate.charge(grant, '1.000000');
-      expect((await gate.check('diagnostic', SCHOOL)).error).toEqual({ kind: 'refused', code: 'quota_exhausted' });
+      expect((await gate.check('diagnostic', SCHOOL)).error).toMatchObject({ kind: 'refused', code: 'quota_exhausted' });
       expect(ledgerReads).toHaveLength(1);
     });
 
@@ -221,7 +221,7 @@ describe('AccessGate', () => {
       const voice = (await gate.check('practice_voice', SCHOOL)).value;
       expect(voice.quota?.key.capability).toBe('practice');
       await gate.charge(voice, '1.000000');
-      expect((await gate.check('practice', SCHOOL)).error).toEqual({ kind: 'refused', code: 'quota_exhausted' });
+      expect((await gate.check('practice', SCHOOL)).error).toMatchObject({ kind: 'refused', code: 'quota_exhausted' });
       expect(asked).toEqual(['ai.practice', 'ai.practice']);
       expect(counter.values.size).toBe(1);
       expect(ledgerReads).toHaveLength(1);

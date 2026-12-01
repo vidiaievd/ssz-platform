@@ -42,5 +42,11 @@ export class AdmitSoundSessionResponseDto {
   @ApiPropertyOptional({ enum: ['session_limit', 'not_available', 'pool_empty'], description: 'When refused' }) reason?: string;
   @ApiPropertyOptional({ type: Number, nullable: true, description: 'On `session_limit`: ms until the next UTC day' })
   retryAfterMs?: number | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: "On `pool_empty`, when known: when the payer's allowance renews (plan 96, step 5)",
+  })
+  periodEnd?: string;
   @ApiPropertyOptional({ enum: ['gate_unavailable'], description: 'When failed' }) errorCode?: string;
 }

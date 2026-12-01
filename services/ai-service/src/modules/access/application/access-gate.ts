@@ -24,7 +24,8 @@ export interface GateGrant {
 }
 
 export type GateFailure =
-  | { kind: 'refused'; code: RefusalCode }
+  /** `periodEnd` on `quota_exhausted` only: when the spent allowance renews (plan 96, step 5). */
+  | { kind: 'refused'; code: RefusalCode; periodEnd?: Date }
   /** The gate could not read what it must check — the call is refused, not let through. */
   | { kind: 'gate_unavailable' };
 
@@ -81,7 +82,7 @@ export class AccessGate {
     }
 
     const quota = await this.checkQuota(capability, payer, feature);
-    if (quota === 'exhausted') return Result.fail({ kind: 'refused', code: 'quota_exhausted' });
+    if (quota === 'exhausted') return Result.fail({ kind: 'refused', code: 'quota_exhausted', periodEnd: feature.periodEnd });
     return Result.ok({ allowedRegions, feature, quota });
   }
 

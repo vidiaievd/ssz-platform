@@ -49,7 +49,14 @@ export type AiPrecheckRefusal =
 /** ai-service `POST /api/v1/internal/precheck` — every outcome is its 200. */
 export type AiPrecheckOutcome =
   | { status: 'ok'; feedback: AiFeedback; aiCallIds: string[]; remaining: PrecheckRemaining | null }
-  | { status: 'refused'; reason: AiPrecheckRefusal; detail: string | null; remaining: PrecheckRemaining | null }
+  | {
+      status: 'refused';
+      reason: AiPrecheckRefusal;
+      detail: string | null;
+      /** On `pool_empty`, when ai-service knew it: when the payer's allowance renews, ISO (plan 96, step 5). */
+      periodEnd?: string;
+      remaining: PrecheckRemaining | null;
+    }
   | { status: 'failed'; errorCode: string; aiCallIds: string[]; remaining: PrecheckRemaining | null };
 
 /** A learner's take of one sentence of a reading, heard on its own (plan 86, step 6g). */
@@ -73,6 +80,8 @@ export type AiSentenceCheckOutcome =
       /** `no_speech` (plan 95, step 13a): no voice in the take once its silence is cut — Azure not asked. */
       reason: 'language_not_supported' | 'attempt_limit' | 'pool_empty' | 'not_available' | 'no_speech';
       retryAfterMs: number | null;
+      /** On `pool_empty`, when ai-service knew it: when the payer's allowance renews, ISO (plan 96, step 5). */
+      periodEnd?: string;
     }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };
 

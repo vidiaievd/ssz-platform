@@ -36,6 +36,7 @@ export interface SoundSessionBudget {
 
 export type AdmitSoundSessionOutcome =
   | { status: 'admitted'; budget: SoundSessionBudget }
-  | { status: 'refused'; reason: SoundSessionRefusal; retryAfterMs: number | null }
+  /** `periodEnd` on `pool_empty`, when the gate knew it: when the allowance renews, ISO (plan 96, step 5). */
+  | { status: 'refused'; reason: SoundSessionRefusal; retryAfterMs: number | null; periodEnd?: string }
   /** The gate could not read the payer's policy or tariff. */
   | { status: 'failed'; errorCode: 'gate_unavailable' };

@@ -37,6 +37,12 @@ export class SentenceCheckResponseDto {
   reason?: string;
   @ApiPropertyOptional({ type: Number, nullable: true, description: 'attempt_limit: ms until the learner may try this sentence again' })
   retryAfterMs?: number | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: "pool_empty, when known: when the payer's allowance renews — the client hides the check until then (plan 96, step 5)",
+  })
+  periodEnd?: string;
   @ApiPropertyOptional({ example: 'recording_inaudible', description: 'failed: the provider’s code, recording_*, or ai_unavailable' })
   errorCode?: string;
 }

@@ -95,6 +95,13 @@ describe('AdmitSoundSessionHandler (plan 86, step 14.1)', () => {
     expect(begun).toEqual([]);
   });
 
+  it('tells when an empty pool renews, when the gate knows it (plan 96, step 5)', async () => {
+    const periodEnd = new Date('2026-12-15T00:00:00Z');
+    const { admit } = setup(Result.fail({ kind: 'refused', code: 'quota_exhausted', periodEnd, binding: {} as never }));
+    expect(await admit()).toEqual({ status: 'refused', reason: 'pool_empty', retryAfterMs: null, periodEnd: '2026-12-15T00:00:00.000Z' });
+    expect(await admit({ resume: true })).toMatchObject({ budget: { remainingCredits: '0.000000', periodEnd: '2026-12-15T00:00:00.000Z' } });
+  });
+
   it('fails when the gate cannot read the payer', async () => {
     const { admit } = setup(Result.fail({ kind: 'gate_unavailable', binding: {} as never }));
     expect(await admit()).toEqual({ status: 'failed', errorCode: 'gate_unavailable' });

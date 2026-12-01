@@ -3,6 +3,7 @@ import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { AiFeedback } from '@ssz/contracts';
 import type { Payer } from '../../../../access/domain/payer.js';
+import { periodEndOf } from '../../../../access/domain/refusal.js';
 import { AiGateway, type GatewayCallOf, type GatewayFailureOf } from '../../../../gateway/application/ai-gateway.js';
 import type { CallContext } from '../../../../ledger/domain/ai-call.js';
 import { PassageSounds, type WordSounds } from '../../../../pronunciation/application/passage-sounds.js';
@@ -59,7 +60,8 @@ export type SentenceCheckTargetOutcome = TargetVerdict & { explained: boolean };
 export type SentenceCheckOutcome =
   /** `target` only when one was asked for. */
   | { status: 'ok'; feedback: AiFeedback; target?: SentenceCheckTargetOutcome; aiCallIds: string[] }
-  | { status: 'refused'; reason: SentenceCheckRefusal; retryAfterMs: number | null }
+  /** `periodEnd` on `pool_empty`, when the gate knew it: when the allowance renews, ISO (plan 96, step 5). */
+  | { status: 'refused'; reason: SentenceCheckRefusal; retryAfterMs: number | null; periodEnd?: string }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };
 
 /**
@@ -253,7 +255,9 @@ function notAnswered<R>(failure: GatewayFailureOf<R>, aiCallIds: string[]): Sent
     case 'disabled':
       return { status: 'refused', reason: 'not_available', retryAfterMs: null };
     case 'refused':
-      return { status: 'refused', reason: failure.code === 'quota_exhausted' ? 'pool_empty' : 'not_available', retryAfterMs: null };
+      return failure.code === 'quota_exhausted'
+        ? { status: 'refused', reason: 'pool_empty', retryAfterMs: null, ...periodEndOf(failure.periodEnd) }
+        : { status: 'refused', reason: 'not_available', retryAfterMs: null };
     case 'gate_unavailable':
     case 'unavailable':
       return { status: 'failed', errorCode: failure.kind, aiCallIds };

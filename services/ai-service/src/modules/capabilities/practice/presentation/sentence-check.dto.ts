@@ -170,6 +170,12 @@ export class SentenceCheckResponseDto {
   reason?: string;
   @ApiPropertyOptional({ type: Number, nullable: true, description: 'On `attempt_limit`: ms until the learner may try this sentence again' })
   retryAfterMs?: number | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: "On `pool_empty`, when known: when the payer's allowance renews (plan 96, step 5)",
+  })
+  periodEnd?: string;
   @ApiPropertyOptional({ example: 'recording_inaudible', description: 'When failed' }) errorCode?: string;
   @ApiPropertyOptional({ type: [String], description: 'Ledger rows of the calls made' }) aiCallIds?: string[];
 }

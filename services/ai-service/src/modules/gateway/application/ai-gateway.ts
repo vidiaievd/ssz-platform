@@ -27,8 +27,8 @@ import {
 
 export type GatewayFailureOf<R> =
   | RouteFailureOf<R>
-  /** Refused by the access gate before any model. */
-  | { kind: 'refused'; code: RefusalCode; binding: AiBinding; attempts: RouteAttempt[] }
+  /** Refused by the access gate before any model; `periodEnd` on `quota_exhausted` — when the allowance renews. */
+  | { kind: 'refused'; code: RefusalCode; periodEnd?: Date; binding: AiBinding; attempts: RouteAttempt[] }
   /** The gate could not read the payer's policy or tariff; refused, not let through. */
   | { kind: 'gate_unavailable'; binding: AiBinding; attempts: RouteAttempt[] };
 
@@ -37,7 +37,7 @@ export type GatewayFailure = GatewayFailureOf<LlmResult>;
 /** Why a call would stop before any model: the switch or the gate (the first stage of `call`). */
 export type AdmissionFailure =
   | { kind: 'disabled'; binding: AiBinding | null }
-  | { kind: 'refused'; code: RefusalCode; binding: AiBinding }
+  | { kind: 'refused'; code: RefusalCode; periodEnd?: Date; binding: AiBinding }
   | { kind: 'gate_unavailable'; binding: AiBinding };
 
 export interface GatewayCallOf<R> {
@@ -175,7 +175,7 @@ export class AiGateway {
     if (access.isFail) {
       const failure = access.error;
       return Result.fail(
-        failure.kind === 'refused' ? { kind: 'refused', code: failure.code, binding } : { kind: 'gate_unavailable', binding },
+        failure.kind === 'refused' ? { ...failure, binding } : { kind: 'gate_unavailable', binding },
       );
     }
     return Result.ok({ binding, grant: access.value });

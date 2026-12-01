@@ -581,6 +581,9 @@ reads them from the school setting). Output is `AiFeedback` (`packages/contracts
 creates no `attempt.completed` and touches no progress or SRS cards. Entry point in exercise-engine:
 `POST /api/v1/exercises/:exerciseId/attempts/:attemptId/check` `{ draftAnswer }`, which takes the key first and
 calls the model only when the key does not settle the answer.
+Spent pool (plan 96, step 5): the gate's `quota_exhausted` carries the period's end, so `pool_empty` of `precheck`, `sentence-checks` and
+the sound-session door answers `periodEnd` (ISO; absent when unknown); the engine passes it on (`check` → `ai.periodEnd`,
+`sentence-check`, 422 `POOL_EMPTY { periodEnd }` of a session start) and the web hides «Проверить» until then.
 Without a school (plan 91, step 1a.2): `schoolId: null` → payer `user` (the learner), and the ledger usage
 (`PrismaPracticeUsageReader`) is counted under that payer; the engine sends its own limits (3 per exercise).
 Grammar atoms (plan 85): `practice@2` and `review_draft@3` get the learner's atoms ∩ the course catalog and may return an

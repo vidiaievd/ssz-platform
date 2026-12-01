@@ -160,6 +160,13 @@ describe('SentenceCheckHandler (plan 86, step 6g)', () => {
   it('maps an exhausted pool and a provider error', async () => {
     const pool = setup({ routed: Result.fail({ kind: 'refused', code: 'quota_exhausted' }) });
     expect(await pool.run()).toEqual({ status: 'refused', reason: 'pool_empty', retryAfterMs: null });
+    const renewing = setup({ routed: Result.fail({ kind: 'refused', code: 'quota_exhausted', periodEnd: new Date('2026-12-15T00:00:00Z') }) });
+    expect(await renewing.run()).toEqual({
+      status: 'refused',
+      reason: 'pool_empty',
+      retryAfterMs: null,
+      periodEnd: '2026-12-15T00:00:00.000Z',
+    });
     const down = setup({ routed: Result.fail({ kind: 'unavailable' }) });
     expect(await down.run()).toEqual({ status: 'failed', errorCode: 'unavailable', aiCallIds: ['speech-1'] });
   });

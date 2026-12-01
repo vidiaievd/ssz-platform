@@ -31,6 +31,13 @@ export class CheckAiOutcomeDto {
   detail?: string | null;
 
   @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: "pool_empty, when known: when the payer's allowance renews — the client hides the check until then (plan 96, step 5)",
+  })
+  periodEnd?: string;
+
+  @ApiPropertyOptional({
     description: 'failed: the provider’s code, recording_missing | recording_not_ready | …, or ai_unavailable',
     example: 'timeout',
   })

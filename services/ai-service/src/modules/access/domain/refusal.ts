@@ -18,3 +18,8 @@ export const REFUSAL_OUTCOME: Record<RefusalCode, RefusalOutcome> = {
   quota_exhausted: 'refused_quota',
   school_not_active: 'refused_policy',
 };
+
+/** When a spent pool renews, as an answer carries it: absent when the gate did not say (plan 96, step 5). */
+export function periodEndOf(periodEnd: Date | undefined): { periodEnd?: string } {
+  return periodEnd ? { periodEnd: periodEnd.toISOString() } : {};
+}
