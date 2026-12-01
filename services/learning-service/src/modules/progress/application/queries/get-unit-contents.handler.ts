@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
-import { BadRequestException, Inject } from '@nestjs/common';
+import { BadRequestException, Inject, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { GetUnitContentsQuery } from './get-unit-contents.query.js';
 import { PROGRESS_REPOSITORY, type IProgressRepository } from '../../domain/repositories/progress.repository.interface.js';
 import {
@@ -9,6 +9,15 @@ import {
   type ModuleReaderStructureItemRef,
 } from '../../../../shared/application/ports/content-client.port.js';
 import type { UserProgress } from '../../domain/entities/user-progress.entity.js';
+import {
+  ENROLLMENT_REPOSITORY,
+  type IEnrollmentRepository,
+} from '../../../enrollments/domain/repositories/enrollment.repository.interface.js';
+import {
+  ASSIGNMENT_REPOSITORY,
+  type IAssignmentRepository,
+} from '../../../assignments/domain/repositories/assignment.repository.interface.js';
+import { ContentRef } from '../../../../shared/domain/value-objects/content-ref.js';
 
 export type UnitItemStatus = 'locked' | 'available' | 'in_progress' | 'submitted' | 'completed';
 
@@ -43,9 +52,17 @@ export class GetUnitContentsHandler
   constructor(
     @Inject(PROGRESS_REPOSITORY) private readonly progressRepo: IProgressRepository,
     @Inject(CONTENT_CLIENT) private readonly contentClient: IContentClient,
+    @Inject(ENROLLMENT_REPOSITORY) private readonly enrollmentRepo: IEnrollmentRepository,
+    @Inject(ASSIGNMENT_REPOSITORY) private readonly assignmentRepo: IAssignmentRepository,
   ) {}
 
   async execute(query: GetUnitContentsQuery): Promise<UnitContentsResult> {
+    // Plan 91, 1.8-22: the table of contents names lessons and exercises, so it is shown only
+    // to someone who may read the module — never to anyone who knows its id.
+    if (!(await this.mayRead(query.userId, query.moduleId))) {
+      throw new NotFoundException(`Module ${query.moduleId} not found`);
+    }
+
     const structureResult = await this.contentClient.getModuleReaderStructure(query.moduleId);
     if (structureResult.isFail) {
       throw new BadRequestException(
@@ -89,6 +106,37 @@ export class GetUnitContentsHandler
       sections: structure.sections.map((s) => ({ id: s.id, title: s.title, items: s.items.map(toDto) })),
       ungroupedItems: structure.ungroupedItems.map(toDto),
     };
+  }
+
+  /**
+   * Who may read a module's table of contents: whoever content-service lets view the module
+   * (public material, the school's own learners and staff, a share), or a learner who studies
+   * it here — enrolled in the module or in a course that holds it, or given it as an
+   * assignment. The second half covers `private` / `assigned_only` courses, which content
+   * shows to their owner only. Unknown to content → 404; content unreachable → 503.
+   */
+  private async mayRead(userId: string, moduleId: string): Promise<boolean> {
+    const enrollments = await this.enrollmentRepo.findByUser(userId);
+    if (enrollments.some((e) => e.containerId === moduleId)) return true;
+
+    const ref = ContentRef.create('CONTAINER', moduleId);
+    if (ref.isFail) return false;
+    const visibility = await this.contentClient.checkVisibilityForUser(ref.value, userId);
+    if (visibility.isFail) {
+      if (visibility.error.statusCode === 404) return false;
+      throw new ServiceUnavailableException('Content service is unavailable');
+    }
+    if (visibility.value.isVisible) return true;
+
+    const assignments = await this.assignmentRepo.findByAssignee(userId);
+    if (assignments.some((a) => a.deletedAt === null && a.contentRef.id === moduleId)) return true;
+
+    const courseIds = new Set(enrollments.map((e) => e.containerId));
+    for (const courseId of courseIds) {
+      const leaves = await this.contentClient.getCourseLeafItems(courseId);
+      if (leaves.isOk && leaves.value.some((leaf) => leaf.moduleId === moduleId)) return true;
+    }
+    return false;
   }
 
   private resolveStatus(progress: UserProgress | undefined): UnitItemStatus {

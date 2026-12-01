@@ -10,6 +10,9 @@ import { ContentClientError } from '../../../../../src/shared/application/ports/
 import { ContentRef } from '../../../../../src/shared/domain/value-objects/content-ref.js';
 import { Result } from '../../../../../src/shared/kernel/result.js';
 import { UserProgress } from '../../../../../src/modules/progress/domain/entities/user-progress.entity.js';
+import type { IEnrollmentRepository } from '../../../../../src/modules/enrollments/domain/repositories/enrollment.repository.interface.js';
+import type { IAssignmentRepository } from '../../../../../src/modules/assignments/domain/repositories/assignment.repository.interface.js';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 const USER_ID = 'c3254eb9-3fb3-4559-9dbf-2cea12f40ed5';
 const MODULE_ID = 'e6b1e9f0-1234-4a12-9abc-0987654321ab';
@@ -63,9 +66,16 @@ function makeStructure(): ModuleReaderStructureRef {
   };
 }
 
+const COURSE_ID = '44444444-4444-4444-8444-444444444444';
+
 function makeHandler(overrides: Partial<{
   progressRows: UserProgress[];
   structure: ModuleReaderStructureRef;
+  visible: boolean;
+  visibilityError: ContentClientError;
+  enrolledIn: string[];
+  assignedContentIds: string[];
+  courseModules: Record<string, string[]>;
 }> = {}) {
   const progressRepo = {
     findByUserAndContentIds: jest.fn<() => Promise<UserProgress[]>>()
@@ -75,9 +85,36 @@ function makeHandler(overrides: Partial<{
   const contentClient = {
     getModuleReaderStructure: jest.fn<() => Promise<Result<ModuleReaderStructureRef, ContentClientError>>>()
       .mockResolvedValue(Result.ok(overrides.structure ?? makeStructure())),
+    checkVisibilityForUser: jest.fn<() => Promise<Result<unknown, ContentClientError>>>()
+      .mockResolvedValue(
+        overrides.visibilityError
+          ? Result.fail(overrides.visibilityError)
+          : Result.ok({ isVisible: overrides.visible ?? true, title: null }),
+      ),
+    getCourseLeafItems: jest.fn(async (courseId: string) =>
+      Result.ok((overrides.courseModules?.[courseId] ?? []).map((moduleId) => ({
+        ref: ContentRef.fromPersistence('LESSON', LESSON_ID),
+        moduleId,
+        isRequired: true,
+      })))),
   } as unknown as IContentClient;
 
-  return { handler: new GetUnitContentsHandler(progressRepo, contentClient), progressRepo, contentClient };
+  const enrollmentRepo = {
+    findByUser: jest.fn(async () => (overrides.enrolledIn ?? []).map((containerId) => ({ containerId }))),
+  } as unknown as IEnrollmentRepository;
+
+  const assignmentRepo = {
+    findByAssignee: jest.fn(async () => (overrides.assignedContentIds ?? []).map((id) => ({
+      deletedAt: null,
+      contentRef: ContentRef.fromPersistence('CONTAINER', id),
+    }))),
+  } as unknown as IAssignmentRepository;
+
+  return {
+    handler: new GetUnitContentsHandler(progressRepo, contentClient, enrollmentRepo, assignmentRepo),
+    progressRepo,
+    contentClient,
+  };
 }
 
 describe('GetUnitContentsHandler', () => {
@@ -151,5 +188,52 @@ describe('GetUnitContentsHandler', () => {
     await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).rejects.toThrow(
       'Cannot fetch unit structure',
     );
+  });
+
+  // Plan 91, 1.8-22: the table of contents names a module's lessons and exercises.
+  describe('who may read it', () => {
+    it('someone content does not let see the module, not studying it here, gets 404', async () => {
+      const { handler, contentClient } = makeHandler({ visible: false, enrolledIn: [COURSE_ID] });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(contentClient.getModuleReaderStructure).not.toHaveBeenCalled();
+    });
+
+    it('a learner of a course that holds the module reads it, even where content shows it to the owner only', async () => {
+      const { handler } = makeHandler({ visible: false, enrolledIn: [COURSE_ID], courseModules: { [COURSE_ID]: [MODULE_ID] } });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).resolves.toMatchObject({ moduleId: MODULE_ID });
+    });
+
+    it('a learner enrolled in the module itself reads it without asking content', async () => {
+      const { handler, contentClient } = makeHandler({ visible: false, enrolledIn: [MODULE_ID] });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).resolves.toMatchObject({ moduleId: MODULE_ID });
+      expect(contentClient.checkVisibilityForUser).not.toHaveBeenCalled();
+    });
+
+    it('a learner given the module as an assignment reads it', async () => {
+      const { handler } = makeHandler({ visible: false, assignedContentIds: [MODULE_ID] });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).resolves.toMatchObject({ moduleId: MODULE_ID });
+    });
+
+    it('a module content does not know is 404', async () => {
+      const { handler } = makeHandler({ visibilityError: new ContentClientError('not found', 404) });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('content unreachable is 503, never an open door', async () => {
+      const { handler } = makeHandler({ visibilityError: new ContentClientError('down') });
+
+      await expect(handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID))).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    });
   });
 });

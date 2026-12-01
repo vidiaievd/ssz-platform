@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { PrismaModule } from '../../infrastructure/database/prisma.module.js';
 import { AssignmentsModule } from '../assignments/assignments.module.js';
+import { EnrollmentsModule } from '../enrollments/enrollments.module.js';
 import { PROGRESS_REPOSITORY } from './domain/repositories/progress.repository.interface.js';
 import { CLOCK, SystemClock } from '../../shared/application/ports/clock.port.js';
 import { PrismaProgressRepository } from './infrastructure/persistence/prisma-progress.repository.js';
@@ -31,7 +32,7 @@ const QueryHandlers = [
 ];
 
 @Module({
-  imports: [CqrsModule, PrismaModule, AssignmentsModule],
+  imports: [CqrsModule, PrismaModule, AssignmentsModule, EnrollmentsModule],
   controllers: [ProgressController],
   providers: [
     { provide: PROGRESS_REPOSITORY, useClass: PrismaProgressRepository },
