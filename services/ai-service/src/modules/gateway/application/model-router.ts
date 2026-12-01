@@ -4,7 +4,7 @@ import { SchemaGuard } from '../../providers/application/schema-guard.js';
 import { LlmError } from '../../providers/domain/llm-error.js';
 import { LLM_PROVIDERS, type LlmProvider } from '../../providers/domain/llm-provider.port.js';
 import type { LlmRequest } from '../../providers/domain/llm-request.js';
-import type { LlmChunk, LlmResult } from '../../providers/domain/llm-result.js';
+import type { LlmChunk, LlmResult, LlmUsage } from '../../providers/domain/llm-result.js';
 import type { ModelModality } from '../../providers/domain/model-features.js';
 import { SPEECH_ASSESSORS, type SpeechAssessor } from '../../providers/domain/speech-assessor.port.js';
 import type { SpeechRequest } from '../../providers/domain/speech-request.js';
@@ -19,6 +19,7 @@ import { REGISTRY_READER, type IRegistryReader, type ModelForCall } from '../../
 import { llmModelRef, speechModelRef, ttsModelRef } from '../../registry/application/model-ref.js';
 import { providerReadiness } from '../../registry/application/provider-readiness.js';
 import type { AiBinding } from '../../registry/domain/binding.js';
+import { meteredCostMicros, type Metered } from '../../registry/domain/cost.js';
 import type { AiRegion } from '../../registry/domain/registry.types.js';
 import { Result } from '../../../shared/kernel/result.js';
 import { CIRCUIT_BREAKER, type ICircuitBreaker } from './ports/circuit-breaker.port.js';
@@ -80,13 +81,38 @@ export type SkipReason =
   | 'no_adapter'
   | 'breaker_open';
 
+/**
+ * One model of the route, as the ledger keeps it (`ai_calls.attempts`). A called model carries
+ * its time and, if it failed, the provider's message (plan 96, step 2: П-14 — what the primary
+ * does before the fallback answers). An answer that came back carries its tokens and its cost at
+ * the model's price, a refused one too (cut at the output limit) — the platform's loss, never the
+ * payer's (П-20); a failure with no answer (timeout, 503) carries neither.
+ */
 export interface RouteAttempt {
   role: ModelRole;
   modelId: string;
   outcome: 'ok' | 'error' | 'skipped';
   /** Skip reason, or the error code of a failed call. */
   reason: SkipReason | LlmError['code'] | null;
+  /** Null for a model stepped over. */
+  latencyMs: number | null;
+  /** At most `ERROR_MESSAGE_MAX` characters; null unless the call failed. */
+  errorMessage: string | null;
+  /** Tokens of the answer, when one came back (null for a speech or synthesis answer priced otherwise). */
+  usage?: LlmUsage | null;
+  /** The answer's cost in micro-units of `currency`; null when the model has no price. */
+  costMicros?: number | null;
+  currency?: string | null;
 }
+
+/** A provider's message is cut to this; it never carries the request's text. */
+export const ERROR_MESSAGE_MAX = 200;
+
+/** What each kind of answer is priced by — the ledger's row and the router's attempts use the same. */
+export const byTokens = (result: LlmResult): Metered => ({ usage: result.usage, audioMs: null });
+export const byAudio = (result: SpeechResult): Metered => ({ usage: null, audioMs: result.audioMs });
+// The clip's length is not what a synthesis is priced by: it goes on the ledger as characters only.
+export const byCharacters = (result: SynthesisResult): Metered => ({ usage: null, audioMs: null, characters: result.characters });
 
 /** A routed call's answer: `R` is `LlmResult` for a language model, `SpeechResult` for a speech one. */
 export interface Routed<R> {
@@ -191,7 +217,7 @@ export class ModelRouter {
       ...(binding.temperature !== null ? { temperature: binding.temperature } : {}),
     };
     const hear = listener ? hearing(listener) : null;
-    return this.route<LlmResult>(binding, 'llm', constraints, (model) => {
+    return this.route<LlmResult>(binding, 'llm', constraints, byTokens, (model) => {
       const adapter = this.providers.find((p) => p.kind === model.provider.kind);
       const ref = llmModelRef(model);
       if (!adapter || !ref) return null;
@@ -227,7 +253,7 @@ export class ModelRouter {
       if (audioMs !== null && audioMs > model.features.maxAudioSeconds * 1000) return 'audio_too_long';
       return null;
     };
-    return this.route(binding, 'speech', constraints, invoke, fit);
+    return this.route(binding, 'speech', constraints, byAudio, invoke, fit);
   }
 
   /** A text to a synthesis capability's synthesizers (plan 88, step 6b). */
@@ -254,7 +280,7 @@ export class ModelRouter {
       if (characters > model.features.maxCharacters) return 'text_too_long';
       return null;
     };
-    return this.route(binding, 'tts', constraints, invoke, fit);
+    return this.route(binding, 'tts', constraints, byCharacters, invoke, fit);
   }
 
   /**
@@ -284,6 +310,7 @@ export class ModelRouter {
     binding: AiBinding,
     modality: ModelModality,
     constraints: RouteConstraints,
+    meter: (result: R) => Metered,
     invoke: Invoke<R>,
     fit: InputFit | null = null,
   ): Promise<Result<Routed<R>, RouteFailureOf<R>>> {
@@ -298,25 +325,35 @@ export class ModelRouter {
       const skip = await this.skipReason(model, modality, constraints, fit);
       const called = !skip && model ? invoke(model) : null;
       if (!model || !called) {
-        attempts.push({ role, modelId, outcome: 'skipped', reason: skip ?? 'no_adapter' });
+        attempts.push({ role, modelId, outcome: 'skipped', reason: skip ?? 'no_adapter', latencyMs: null, errorMessage: null });
         continue;
       }
 
+      const startedAt = Date.now();
       let answer: Result<R, { error: LlmError; raw: R }>;
       try {
         answer = await called();
       } catch (err) {
         if (!(err instanceof LlmError)) throw err;
-        attempts.push({ role, modelId, outcome: 'error', reason: err.code });
+        attempts.push({ role, modelId, outcome: 'error', reason: err.code, latencyMs: Date.now() - startedAt, errorMessage: shortMessage(err) });
         if (!err.retryable) return Result.fail({ kind: 'error', error: err, model, role, binding, raw: null, attempts });
         await this.breaker.recordFailure(modelId, err.retryAfterMs);
         lastRetryable = { error: err, model, role, raw: null };
         continue;
       }
 
+      const latencyMs = Date.now() - startedAt;
       await this.breaker.recordSuccess(modelId);
       if (answer.isFail) {
-        attempts.push({ role, modelId, outcome: 'error', reason: answer.error.error.code });
+        attempts.push({
+          role,
+          modelId,
+          outcome: 'error',
+          reason: answer.error.error.code,
+          latencyMs,
+          errorMessage: shortMessage(answer.error.error),
+          ...priced(meter(answer.error.raw), model),
+        });
         // An answer cut at the output limit (1.8-48): the model is healthy, the fallback is asked.
         if (answer.error.error.retryable) {
           lastRetryable = { ...answer.error, model, role };
@@ -324,7 +361,7 @@ export class ModelRouter {
         }
         return Result.fail({ kind: 'error', error: answer.error.error, model, role, binding, raw: answer.error.raw, attempts });
       }
-      attempts.push({ role, modelId, outcome: 'ok', reason: null });
+      attempts.push({ role, modelId, outcome: 'ok', reason: null, latencyMs, errorMessage: null, ...priced(meter(answer.value), model) });
       return Result.ok({ result: answer.value, model, role, binding, attempts });
     }
 
@@ -352,6 +389,20 @@ export class ModelRouter {
     if (await this.breaker.isOpen(model.model.id)) return 'breaker_open';
     return null;
   }
+}
+
+function shortMessage(error: LlmError): string {
+  return error.message.length > ERROR_MESSAGE_MAX ? `${error.message.slice(0, ERROR_MESSAGE_MAX - 1)}…` : error.message;
+}
+
+/** An answer's tokens and cost at its model's price, for its attempt. */
+function priced(metered: Metered, model: ModelForCall): Pick<RouteAttempt, 'usage' | 'costMicros' | 'currency'> {
+  const price = model.currentPrice;
+  return {
+    usage: metered.usage,
+    costMicros: price ? meteredCostMicros(metered, price) : null,
+    currency: price?.currency ?? null,
+  };
 }
 
 /**

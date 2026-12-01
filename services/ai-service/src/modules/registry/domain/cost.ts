@@ -54,3 +54,23 @@ function toScaled(value: string): bigint {
   if (!match) throw new Error(`Not a price: "${value}"`);
   return BigInt(match[1]!) * SCALE + BigInt((match[2] ?? '').padEnd(6, '0'));
 }
+
+/** What an answer is priced by: a language model's tokens, a speech model's audio, a synthesizer's characters. */
+export interface Metered {
+  usage: LlmUsage | null;
+  audioMs: number | null;
+  characters?: number | null;
+}
+
+/**
+ * Cost of one answer by what it is priced by, in micro-units of the price's currency; 0 when
+ * nothing was metered (no answer came). The ledger prices a call with it, the router each
+ * attempt (plan 96, step 2).
+ */
+export function meteredCostMicros(metered: Metered, price: AiModelPrice): number {
+  const audioMs = metered.audioMs ?? null;
+  const characters = metered.characters ?? null;
+  if (characters !== null) return synthesisCostMicros(characters, price);
+  if (audioMs !== null) return speechCostMicros(audioMs, metered.usage, price);
+  return metered.usage ? costMicros(metered.usage, price) : 0;
+}

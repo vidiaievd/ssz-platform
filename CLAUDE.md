@@ -658,6 +658,12 @@ UTC days `YYYY-MM-DD`, both ends inclusive, default last 30 days, > 366 or `from
 `cost_micros`, never a float; a call without a price counts in `unpricedCalls` and adds no cost; calls without a model (gate
 refusals) are not counted; a bound model with no calls is a zero row. Spend is read from `ai_calls`, not from analytics
 `ai_usage_daily` (no `audio_ms`, `characters` or money there).
+Route log and the payer (plan 96, step 2; П-14, П-20): each `ai_calls.attempts[]` entry of a called model carries
+`latencyMs` and `errorMessage` (provider's or the schema check's, ≤ 200 chars, never the request's text); an answer that came
+back — kept or refused (cut at the output limit) — adds `usage`, `costMicros` and `currency` at that model's price; a failure
+with no answer (timeout, 503) carries neither; a skipped model has `latencyMs: null`. The payer pays for an answer that served
+only: a call whose every model failed is written with `usage: null` and cost 0 — the refused answer's price is the platform's
+loss, on its attempt. Rows before plan 96 carry only `role`, `modelId`, `outcome`, `reason`.
 Providers, breakers, model test (plan 90, phase 7, part 2): `PUT admin/ai/providers/:id { enabled, reason }` and
 `PUT admin/ai/models/:id/status { status, reason }` (`super`, reason ≤ 500, same value → 200 without a write or journal row;
 port `IRegistryWriter`, row under `FOR UPDATE`); journal `provider.toggled` / `model.status_changed` (targetType `provider` /

@@ -80,6 +80,14 @@ describe('fromGoogleResponse', () => {
     expect(fromGoogleResponse(response([{ text: '' }], reason), 'none', 0).stop).toBe(stop);
   });
 
+  // Plan 96, step 2 (П-20): a cut answer is refused downstream, but it was billed — its tokens,
+  // thinking included, reach the router, which keeps them on the attempt as the platform's loss.
+  it('an answer cut at the output limit keeps its tokens, thinking included', () => {
+    const result = fromGoogleResponse(response([{ text: '{"summary": "Teks' }], FinishReason.MAX_TOKENS), 'native', 15_000);
+    expect(result.stop).toBe('length');
+    expect(result.usage).toEqual({ input: 20, output: 55, cacheRead: 100, cacheWrite: 0 });
+  });
+
   it('a blocked prompt (no candidate at all) is filtered', () => {
     const result = fromGoogleResponse(
       { promptFeedback: { blockReason: BlockedReason.SAFETY }, usageMetadata: { promptTokenCount: 5 } },

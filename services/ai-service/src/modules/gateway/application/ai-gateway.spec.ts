@@ -24,8 +24,8 @@ const at = new Date('2026-10-21T10:00:00Z');
 describe('toRecord', () => {
   it('records an answer from the fallback with its usage', () => {
     const attempts = [
-      { role: 'primary' as const, modelId: 'm0', outcome: 'error' as const, reason: 'rate_limited' as const },
-      { role: 'fallback' as const, modelId: 'm1', outcome: 'ok' as const, reason: null },
+      { role: 'primary' as const, modelId: 'm0', outcome: 'error' as const, reason: 'rate_limited' as const, latencyMs: 40, errorMessage: '429' },
+      { role: 'fallback' as const, modelId: 'm1', outcome: 'ok' as const, reason: null, latencyMs: 20, errorMessage: null, usage, costMicros: null, currency: null },
     ];
     const rec = toRecord('diagnostic', context, Result.ok({ result: raw, model, role: 'fallback', binding, attempts }), 30, at);
     expect(rec).toMatchObject({ outcome: 'ok', usage, model, fallbackUsed: true, promptVersion: 'diagnostic@1', attempts, latencyMs: 30, startedAt: at });
@@ -51,18 +51,36 @@ describe('toRecord', () => {
   });
 
   it('records a binding whose every model was skipped as an unavailable error', () => {
-    const attempts = [{ role: 'primary' as const, modelId: 'm1', outcome: 'skipped' as const, reason: 'provider_disabled' as const }];
+    const attempts = [
+      { role: 'primary' as const, modelId: 'm1', outcome: 'skipped' as const, reason: 'provider_disabled' as const, latencyMs: null, errorMessage: null },
+    ];
     const rec = toRecord('diagnostic', context, Result.fail({ kind: 'unavailable', binding, attempts }), 1, at);
     expect(rec).toMatchObject({ outcome: 'error', errorCode: 'unavailable', model: null, usage: null, attempts });
   });
 
-  it('keeps the usage of an answer that failed the schema — it was billed', () => {
-    const failure = { kind: 'error' as const, error: new LlmError('invalid_response', 'bad'), model, role: 'primary' as const, binding, raw, attempts: [] };
+  // Plan 96, П-20: the payer pays only for an answer that served. The refused answer's tokens
+  // stay on its attempt — the platform's loss, read by the spend report.
+  it('charges the payer nothing for an answer that failed the schema, keeping its tokens on the attempt', () => {
+    const attempts = [
+      {
+        role: 'primary' as const,
+        modelId: 'm1',
+        outcome: 'error' as const,
+        reason: 'invalid_response' as const,
+        latencyMs: 15_000,
+        errorMessage: 'Answer is truncated at the output limit',
+        usage,
+        costMicros: 1200,
+        currency: 'USD',
+      },
+    ];
+    const failure = { kind: 'error' as const, error: new LlmError('invalid_response', 'bad'), model, role: 'primary' as const, binding, raw, attempts };
     expect(toRecord('diagnostic', context, Result.fail(failure), 1, at)).toMatchObject({
       outcome: 'invalid_response',
       errorCode: 'invalid_response',
-      usage,
+      usage: null,
       model,
+      attempts,
     });
   });
 

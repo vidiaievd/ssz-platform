@@ -2,14 +2,18 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AccessGate, type GateGrant } from '../../access/application/access-gate.js';
 import { REFUSAL_OUTCOME, type RefusalCode } from '../../access/domain/refusal.js';
 import { CallRecorder, type CallToRecord, type RecordedCall } from '../../ledger/application/call-recorder.js';
-import type { LlmResult, LlmUsage } from '../../providers/domain/llm-result.js';
+import type { LlmResult } from '../../providers/domain/llm-result.js';
 import type { CallContext } from '../../ledger/domain/ai-call.js';
 import { BINDING_SOURCE, type IBindingSource } from '../../registry/application/ports/binding.source.js';
 import type { AiBinding } from '../../registry/domain/binding.js';
 import { Result } from '../../../shared/kernel/result.js';
 import type { SpeechResult } from '../../providers/domain/speech-result.js';
 import type { SynthesisResult } from '../../providers/domain/synthesis-result.js';
+import type { Metered } from '../../registry/domain/cost.js';
 import {
+  byAudio,
+  byCharacters,
+  byTokens,
   ModelRouter,
   type AnswerListener,
   type GatewayInput,
@@ -58,7 +62,9 @@ export type GatewaySynthesisCall = GatewayCallOf<SynthesisResult>;
  * "disabled" in about a millisecond without reading any payer's policy.
  *
  * The call's credits are charged to the payer's quota after the ledger row is written: the
- * ledger is the truth the counter is rebuilt from, so it goes first.
+ * ledger is the truth the counter is rebuilt from, so it goes first. The payer is charged for an
+ * answer that served only (plan 96, П-20): when every model failed, the row costs nothing and what
+ * the providers billed stays on the attempts — the platform's loss.
  *
  * A voice capability (plan 82, step 8) goes the same way with a recording (`callSpeech`); its
  * ledger row carries the audio it is priced by instead of tokens. A synthesis capability (plan
@@ -176,18 +182,6 @@ export class AiGateway {
   }
 }
 
-/** What an answer is priced by: a language model's tokens, a speech model's audio, a synthesizer's characters. */
-interface Metered {
-  usage: LlmUsage | null;
-  audioMs: number | null;
-  characters?: number | null;
-}
-
-const byTokens = (result: LlmResult): Metered => ({ usage: result.usage, audioMs: null });
-const byAudio = (result: SpeechResult): Metered => ({ usage: null, audioMs: result.audioMs });
-// The clip's length is not what a synthesis is priced by: it goes on the ledger as characters only.
-const byCharacters = (result: SynthesisResult): Metered => ({ usage: null, audioMs: null, characters: result.characters });
-
 /** What the ledger keeps of a routed call to a language model. Exported for tests. */
 export function toRecord(
   capability: string,
@@ -273,12 +267,14 @@ export function recordOf<R>(
         attempts: failure.attempts,
       };
     case 'error':
+      // The payer pays for an answer that served (plan 96, П-20): a call no model answered usefully
+      // costs them nothing, whatever the providers billed. What the platform lost — a refused
+      // answer's tokens and price — is on that attempt in `attempts`, read by the spend report.
       return {
         ...base,
         model: failure.model,
         promptVersion: failure.binding.promptVersion,
-        // A refused answer was still produced and billed; a provider error was not.
-        ...(failure.raw ? metered(failure.raw) : { usage: null }),
+        usage: null,
         outcome: failure.error.code === 'invalid_response' ? 'invalid_response' : 'error',
         errorCode: failure.error.code,
         fallbackUsed: failure.role === 'fallback',
