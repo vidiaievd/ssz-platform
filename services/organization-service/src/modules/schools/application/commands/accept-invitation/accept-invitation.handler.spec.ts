@@ -36,9 +36,11 @@ function makeInvitation(overrides: { targetGroupId?: string | null } = {}): Scho
   });
 }
 
-function makeGroup(overrides: { isDeleted?: boolean; schoolId?: string; isDefault?: boolean; name?: string } = {}): SchoolGroup {
+function makeGroup(
+  overrides: { id?: string; isDeleted?: boolean; schoolId?: string; isDefault?: boolean; name?: string } = {},
+): SchoolGroup {
   return {
-    id: 'g-1',
+    id: overrides.id ?? 'g-1',
     name: overrides.name ?? 'Group A',
     schoolId: overrides.schoolId ?? 's-1',
     isDeleted: overrides.isDeleted ?? false,
@@ -63,7 +65,11 @@ function notices(publish: jest.Mock): Array<Record<string, unknown>> {
 describe('AcceptInvitationHandler', () => {
   let schoolRepo: { findById: jest.Mock<() => Promise<School | null>>; save: jest.Mock<() => Promise<void>> };
   let invitationRepo: { findByToken: jest.Mock<() => Promise<SchoolInvitation | null>>; save: jest.Mock<() => Promise<void>> };
-  let groupRepo: { findById: jest.Mock<() => Promise<SchoolGroup | null>>; saveWithMember: jest.Mock<() => Promise<void>> };
+  let groupRepo: {
+    findById: jest.Mock<() => Promise<SchoolGroup | null>>;
+    findBySchoolId: jest.Mock<() => Promise<SchoolGroup[]>>;
+    saveWithMember: jest.Mock<() => Promise<void>>;
+  };
   let membershipRepo: { findBySchoolAndStudent: jest.Mock<() => Promise<null>>; save: jest.Mock<() => Promise<void>> };
   let eventPublisher: { publish: jest.Mock<() => Promise<void>> };
   let profileService: { getProfileSummary: jest.Mock<() => Promise<null>> };
@@ -75,7 +81,8 @@ describe('AcceptInvitationHandler', () => {
   beforeEach(() => {
     schoolRepo = { findById: jest.fn(), save: jest.fn() };
     invitationRepo = { findByToken: jest.fn(), save: jest.fn() };
-    groupRepo = { findById: jest.fn(), saveWithMember: jest.fn() };
+    groupRepo = { findById: jest.fn(), findBySchoolId: jest.fn(), saveWithMember: jest.fn() };
+    groupRepo.findBySchoolId.mockResolvedValue([]);
     membershipRepo = { findBySchoolAndStudent: jest.fn(), save: jest.fn() };
     eventPublisher = { publish: jest.fn() };
     profileService = { getProfileSummary: jest.fn() };
@@ -215,6 +222,47 @@ describe('AcceptInvitationHandler', () => {
           tutorName: 'Kari Nordmann',
         }),
       ]);
+    });
+
+    // Plan 91, 1.8-52: a workspace has no placement pipeline, so "no group" would be forever.
+    it('an invitation without a group places the learner in the default group, active', async () => {
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation());
+      const defaultGroup = makeGroup({ id: 'g-default', isDefault: true, name: 'My students' });
+      groupRepo.findBySchoolId.mockResolvedValue([makeGroup({ id: 'g-2', name: 'Probe 91' }), defaultGroup]);
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(groupRepo.saveWithMember).toHaveBeenCalledWith(defaultGroup, 'student-1', expect.any(String));
+      expect(membershipRepo.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'active' }));
+      expect(eventPublisher.publish).toHaveBeenCalledWith(expect.objectContaining({ groupId: 'g-default' }));
+      expect(notices(eventPublisher.publish)).toEqual([
+        expect.objectContaining({ eventType: 'school.enrollment.approved', schoolKind: 'SOLO', tutorName: 'Kari Nordmann' }),
+      ]);
+    });
+
+    it.each([
+      ['deleted', makeGroup({ isDeleted: true, name: 'Old' })],
+      ['of another school', makeGroup({ schoolId: 's-other', name: 'Foreign' })],
+    ])('a %s target group falls back to the default group', async (_label, target) => {
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation({ targetGroupId: 'g-1' }));
+      groupRepo.findById.mockResolvedValue(target);
+      const defaultGroup = makeGroup({ id: 'g-default', isDefault: true, name: 'My students' });
+      groupRepo.findBySchoolId.mockResolvedValue([defaultGroup]);
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(groupRepo.saveWithMember).toHaveBeenCalledWith(defaultGroup, 'student-1', expect.any(String));
+      expect(membershipRepo.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'active' }));
+    });
+
+    it('a deleted default group is not used', async () => {
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation());
+      groupRepo.findBySchoolId.mockResolvedValue([makeGroup({ id: 'g-default', isDefault: true, isDeleted: true })]);
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(groupRepo.saveWithMember).not.toHaveBeenCalled();
+      expect(membershipRepo.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'onboarding' }));
     });
 
     it('a tutor without a display name is not named by their id', async () => {
