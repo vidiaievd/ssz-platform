@@ -103,15 +103,15 @@ describe('DeleteAssetHandler', () => {
     expect(result.error).toBe('ASSET_NOT_FOUND');
   });
 
-  it('returns ASSET_ALREADY_DELETED for already-deleted asset', async () => {
+  it('succeeds without touching storage for an already-deleted asset (DELETE is idempotent)', async () => {
     const asset = makeLiveAsset();
     asset.softDelete();
-    const { handler } = makeHandler(asset);
+    const { handler, storage } = makeHandler(asset);
 
     const result = await handler.execute(new DeleteAssetCommand(asset.id, 'owner-1'));
 
-    expect(result.isFail).toBe(true);
-    expect(result.error).toBe('ASSET_ALREADY_DELETED');
+    expect(result.isOk).toBe(true);
+    expect(storage.deleteObject).not.toHaveBeenCalled();
   });
 
   it('still succeeds when storage.deleteObject throws (non-fatal)', async () => {
