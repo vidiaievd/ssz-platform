@@ -4,11 +4,12 @@ import { StartSoundSessionHandler } from '../../../src/modules/sound-sessions/ap
 import { StartSoundSessionCommand } from '../../../src/modules/sound-sessions/application/commands/start-sound-session/start-sound-session.command.js';
 import { StartAttemptCommand } from '../../../src/modules/attempts/application/commands/start-attempt/start-attempt.command.js';
 import { AbandonAttemptCommand } from '../../../src/modules/attempts/application/commands/abandon-attempt/abandon-attempt.command.js';
+import { SubmitSoundSessionCommand } from '../../../src/modules/sound-sessions/application/commands/submit-sound-session/submit-sound-session.command.js';
 import { CreateProbeCommand } from '../../../src/modules/probes/application/commands/create-probe/create-probe.command.js';
 import { ProbeTask } from '../../../src/modules/probes/domain/entities/probe-task.entity.js';
 import { SoundSessionSourceError } from '../../../src/modules/sound-sessions/application/ports/sound-session.ports.js';
 import { planSession, type SessionPlan } from '../../../src/modules/sound-sessions/domain/session-plan.js';
-import { startState, type SessionState } from '../../../src/modules/sound-sessions/domain/session-step.js';
+import { startState, stopSession, type SessionState } from '../../../src/modules/sound-sessions/domain/session-step.js';
 import { readState, toContent } from '../../../src/modules/sound-sessions/domain/sound-session-template.js';
 import { first, material, noRecord } from './fixtures.js';
 import { SoundSessionPayer } from '../../../src/modules/sound-sessions/application/session-payer.js';
@@ -72,6 +73,8 @@ function setup(
     /** The learner's workspace on the roster; 'down' — organization-service away. */
     workspace?: string | null | 'down';
     precheckEnabled?: boolean;
+    /** What the hand-in of a session set aside answers; ok by default. */
+    handIn?: unknown;
   } = {},
 ) {
   const created: ProbeTask[] = [];
@@ -95,6 +98,7 @@ function setup(
       }
       if (command instanceof StartAttemptCommand) return Result.ok({ attemptId: 'attempt-new' });
       if (command instanceof AbandonAttemptCommand) return Result.ok();
+      if (command instanceof SubmitSoundSessionCommand) return over.handIn ?? Result.ok({ attemptId: command.attemptId });
       throw new Error('unexpected command');
     }),
   };
@@ -218,7 +222,7 @@ describe('StartSoundSessionHandler — a new session', () => {
     ['an empty pool', { status: 'refused', reason: 'pool_empty', retryAfterMs: null }, { code: 'POOL_EMPTY' }],
     ['a plan without ai.practice', { status: 'refused', reason: 'not_available', retryAfterMs: null }, { code: 'NOT_AVAILABLE' }],
     ['a gate that cannot read the payer', { status: 'failed', errorCode: 'gate_unavailable' }, { code: 'SOURCE_UNAVAILABLE', source: 'ai', statusCode: 503 }],
-  ])('refused at the door for %s: nothing begun, nothing abandoned', async (_name, admission, error) => {
+  ])('refused at the door for %s: nothing begun, nothing set aside', async (_name, admission, error) => {
     const plan = planSession({ material: material(), learner: noRecord, rand: first }) as SessionPlan;
     const probe = probeOf(plan, { expired: true });
     const open = attemptOf('attempt-open', probe.id, startState(plan));
@@ -318,7 +322,8 @@ describe('StartSoundSessionHandler — an open session', () => {
     ['another sound chosen', () => ({ probe: probeOf(chosenKj), state: startState(chosenKj), language: 'nb', atomId: 'nb:sj' })],
     ['a sound chosen over a planned session', () => ({ probe: probeOf(plan), state: startState(plan), language: 'nb', atomId: 'nb:kj' })],
     ['no state on it', () => ({ probe: probeOf(plan), state: null, language: 'nb', atomId: null })],
-  ])('is abandoned and a new one begun when %s', async (_name, make) => {
+    ['it is over but not handed in (1.8-41)', () => ({ probe: probeOf(plan), state: stopSession(startState(plan), 'stopped').state, language: 'nb', atomId: null })],
+  ])('is handed in as it stands and a new one begun when %s', async (_name, make) => {
     const { probe, state, language, atomId } = make();
     const open = attemptOf('attempt-open', probe.id, state);
     const drill = language === 'sv' ? Result.ok({ ...material(), language: 'sv' }) : undefined;
@@ -327,8 +332,28 @@ describe('StartSoundSessionHandler — an open session', () => {
     const result = await handler.execute(new StartSoundSessionCommand(USER, language, atomId));
     expect(result.isOk).toBe(true);
     expect(result.value).toMatchObject({ attemptId: 'attempt-new', resumed: false });
-    expect(commandsOf(commandBus)).toEqual(['AbandonAttemptCommand', 'CreateProbeCommand', 'StartAttemptCommand']);
-    expect(commandBus.execute.mock.calls[0]![0]).toEqual(new AbandonAttemptCommand('attempt-open', USER));
+    expect(commandsOf(commandBus)).toEqual(['SubmitSoundSessionCommand', 'CreateProbeCommand', 'StartAttemptCommand']);
+    expect(commandBus.execute.mock.calls[0]![0]).toEqual(new SubmitSoundSessionCommand('attempt-open', USER, 'en'));
+  });
+
+  it('is abandoned when the hand-in refuses (an expired probe, no state)', async () => {
+    const probe = probeOf(plan, { expired: true });
+    const open = attemptOf('attempt-open', probe.id, startState(plan));
+    const { handler, commandBus } = setup({
+      open: [open],
+      probes: [probe],
+      handIn: Result.fail({ code: 'SUBMIT_FAILED', detail: 'PROBE_EXPIRED' }),
+    });
+
+    const result = await handler.execute(new StartSoundSessionCommand(USER, 'nb', null));
+    expect(result.value).toMatchObject({ attemptId: 'attempt-new', resumed: false });
+    expect(commandsOf(commandBus)).toEqual([
+      'SubmitSoundSessionCommand',
+      'AbandonAttemptCommand',
+      'CreateProbeCommand',
+      'StartAttemptCommand',
+    ]);
+    expect(commandBus.execute.mock.calls[1]![0]).toEqual(new AbandonAttemptCommand('attempt-open', USER));
   });
 
   it.each<[string, string, unknown]>([
@@ -351,7 +376,7 @@ describe('StartSoundSessionHandler — an open session', () => {
     expect(result.value).toMatchObject({ resumed: true, basis: 'chosen' });
   });
 
-  it('two open sessions: the newest is resumed, the older abandoned', async () => {
+  it('two open sessions: the newest is resumed, the older handed in', async () => {
     const newer = probeOf(plan);
     const older = probeOf(plan);
     const { handler, commandBus } = setup({
@@ -360,6 +385,6 @@ describe('StartSoundSessionHandler — an open session', () => {
     });
     const result = await handler.execute(new StartSoundSessionCommand(USER, 'nb', null));
     expect(result.value).toMatchObject({ attemptId: 'attempt-newer', resumed: true });
-    expect(commandBus.execute.mock.calls.map(([c]) => c)).toEqual([new AbandonAttemptCommand('attempt-older', USER)]);
+    expect(commandBus.execute.mock.calls.map(([c]) => c)).toEqual([new SubmitSoundSessionCommand('attempt-older', USER, 'en')]);
   });
 });
