@@ -44,6 +44,7 @@ import {
 } from '../../../../../shared/application/ports/profile-service.interface.js';
 
 import { StudentSeatGate } from '../../services/student-seat-gate.service.js';
+import { soloTutorName } from '../../services/solo-tutor-name.js';
 import type { AddMemberResult } from '../add-member/add-member.handler.js';
 import type { SeatUsage } from '../../../domain/value-objects/seat-policy.vo.js';
 
@@ -216,22 +217,58 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
 
       await this.membershipRepository.save(membership);
 
-      await this.eventPublisher.publish(
-        new EnrollmentApprovedEvent(randomUUID(), membership.id, school.id, school.name, command.actorId),
-      );
+      const placedIn = membership.status === 'active' ? assignedGroup : null;
 
-      if (assignedGroup && membership.status === 'active') {
+      if (!school.isSolo) {
         await this.eventPublisher.publish(
-          new GroupAssignedEvent(
-            randomUUID(),
-            membership.id,
-            school.id,
-            school.name,
-            command.actorId,
-            assignedGroup.id,
-            assignedGroup.name,
-          ),
+          new EnrollmentApprovedEvent(randomUUID(), membership.id, school.id, school.name, command.actorId),
         );
+        if (placedIn) {
+          await this.eventPublisher.publish(
+            new GroupAssignedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              placedIn.id,
+              placedIn.name,
+            ),
+          );
+        }
+      } else {
+        // A tutor's learner gets one notice, not a school's two (plan 91, 1.8-49): there was no
+        // application to approve and no placement to wait for. The workspace's hidden default
+        // group is never named — it carries the workspace's own name ("My students") — so
+        // only a real group the tutor invited into becomes a "you're in <group>" notice.
+        const tutorName = await soloTutorName(school, this.profileService);
+        if (placedIn && !placedIn.isDefault) {
+          await this.eventPublisher.publish(
+            new GroupAssignedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              placedIn.id,
+              placedIn.name,
+              school.kind,
+              tutorName,
+            ),
+          );
+        } else {
+          await this.eventPublisher.publish(
+            new EnrollmentApprovedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              school.kind,
+              tutorName,
+            ),
+          );
+        }
       }
     }
 

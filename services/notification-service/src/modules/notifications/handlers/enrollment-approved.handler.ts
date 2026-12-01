@@ -20,13 +20,17 @@ export class EnrollmentApprovedHandler implements IMessageHandler<EnrollmentAppr
       recipientId: payload.studentId,
       type: NotificationType.ENROLLMENT_APPROVED,
       channel: NotificationChannel.IN_APP,
-      subject: `Your application to ${payload.schoolName} was accepted — placement in progress`,
+      // A tutor's learner applied for nothing and waits for no placement (plan 91, 1.8-49).
+      subject: payload.schoolKind === 'SOLO'
+        ? payload.tutorName ? `You're now studying with ${payload.tutorName}` : `You're now studying with your tutor`
+        : `Your application to ${payload.schoolName} was accepted — placement in progress`,
       templateKey: 'enrollment_approved',
       templateData: {
         membershipId: payload.membershipId,
         schoolId: payload.schoolId,
         schoolName: payload.schoolName,
         occurredAt: payload.occurredAt,
+        ...(payload.schoolKind === 'SOLO' && { schoolKind: 'SOLO', tutorName: payload.tutorName ?? null }),
       },
     });
   }

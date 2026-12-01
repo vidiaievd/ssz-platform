@@ -12,6 +12,7 @@ import { SeatsExhaustedException } from '../../../domain/exceptions/seats-exhaus
 import type { SeatUsage } from '../../../domain/value-objects/seat-policy.vo.js';
 import { SchoolNotActiveException } from '../../../domain/exceptions/school-not-active.exception.js';
 import { SchoolType } from '../../../domain/value-objects/school-type.vo.js';
+import { SchoolKind } from '../../../domain/value-objects/school-kind.vo.js';
 
 function makeSchool(): School {
   return School.create({ id: 's-1', name: 'Test School', slug: 'test-school', ownerId: 'owner-1' }, 'evt-1');
@@ -35,13 +36,28 @@ function makeInvitation(overrides: { targetGroupId?: string | null } = {}): Scho
   });
 }
 
-function makeGroup(overrides: { isDeleted?: boolean; schoolId?: string } = {}): SchoolGroup {
+function makeGroup(overrides: { isDeleted?: boolean; schoolId?: string; isDefault?: boolean; name?: string } = {}): SchoolGroup {
   return {
     id: 'g-1',
-    name: 'Group A',
+    name: overrides.name ?? 'Group A',
     schoolId: overrides.schoolId ?? 's-1',
     isDeleted: overrides.isDeleted ?? false,
+    isDefault: overrides.isDefault ?? false,
   } as unknown as SchoolGroup;
+}
+
+function makeSoloWorkspace(): School {
+  return School.create(
+    { id: 's-1', name: 'My students', slug: 'solo-owner-1', ownerId: 'owner-1', kind: SchoolKind.SOLO },
+    'evt-1',
+  );
+}
+
+/** The two learner notices a call published, by event type. */
+function notices(publish: jest.Mock): Array<Record<string, unknown>> {
+  return publish.mock.calls
+    .map(([event]) => event as Record<string, unknown>)
+    .filter((e) => e.eventType === 'school.enrollment.approved' || e.eventType === 'school.enrollment.group_assigned');
 }
 
 describe('AcceptInvitationHandler', () => {
@@ -159,6 +175,69 @@ describe('AcceptInvitationHandler', () => {
 
     expect(groupRepo.saveWithMember).not.toHaveBeenCalled();
     expect(membershipRepo.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'onboarding' }));
+  });
+
+  /**
+   * Plan 91, 1.8-49: a tutor's learner applied for nothing and is placed by nobody, and the
+   * workspace's hidden default group carries the workspace's own name ("My students").
+   */
+  describe('a tutor\'s workspace (SOLO)', () => {
+    beforeEach(() => {
+      schoolRepo.findById.mockResolvedValue(makeSoloWorkspace());
+      profileService.getProfileSummary.mockImplementation((async (userId: string) =>
+        userId === 'owner-1' ? { userId, name: 'Kari Nordmann', email: null, avatarUrl: null } : null) as never);
+    });
+
+    it('into the default group: one notice naming the tutor, the group is not named', async () => {
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation({ targetGroupId: 'g-1' }));
+      groupRepo.findById.mockResolvedValue(makeGroup({ isDefault: true, name: 'My students' }));
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(notices(eventPublisher.publish)).toEqual([
+        expect.objectContaining({ eventType: 'school.enrollment.approved', schoolKind: 'SOLO', tutorName: 'Kari Nordmann' }),
+      ]);
+      // The roster still hears about the default group — only the learner's notice is spared.
+      expect(eventPublisher.publish).toHaveBeenCalledWith(expect.any(GroupMemberAddedEvent));
+    });
+
+    it('into a real group: one notice naming the group and the tutor', async () => {
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation({ targetGroupId: 'g-1' }));
+      groupRepo.findById.mockResolvedValue(makeGroup({ name: 'Probe 91' }));
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(notices(eventPublisher.publish)).toEqual([
+        expect.objectContaining({
+          eventType: 'school.enrollment.group_assigned',
+          groupName: 'Probe 91',
+          schoolKind: 'SOLO',
+          tutorName: 'Kari Nordmann',
+        }),
+      ]);
+    });
+
+    it('a tutor without a display name is not named by their id', async () => {
+      profileService.getProfileSummary.mockResolvedValue({ userId: 'owner-1', name: 'owner-1', email: null, avatarUrl: null } as never);
+      invitationRepo.findByToken.mockResolvedValue(makeInvitation());
+
+      await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+      expect(notices(eventPublisher.publish)).toEqual([
+        expect.objectContaining({ eventType: 'school.enrollment.approved', schoolKind: 'SOLO', tutorName: null }),
+      ]);
+    });
+  });
+
+  it('a school still sends both notices, without the tutor fields', async () => {
+    invitationRepo.findByToken.mockResolvedValue(makeInvitation({ targetGroupId: 'g-1' }));
+    groupRepo.findById.mockResolvedValue(makeGroup());
+
+    await handler.execute(new AcceptInvitationCommand('student-1', 'student@example.com', 'tok-1'));
+
+    const sent = notices(eventPublisher.publish);
+    expect(sent.map((e) => e.eventType)).toEqual(['school.enrollment.approved', 'school.enrollment.group_assigned']);
+    expect(sent.every((e) => e.schoolKind === 'SCHOOL' && e.tutorName === null)).toBe(true);
   });
 
   describe('student seats (plan 90, phase 4)', () => {

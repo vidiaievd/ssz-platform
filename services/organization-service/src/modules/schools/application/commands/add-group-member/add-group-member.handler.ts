@@ -18,6 +18,16 @@ import { SchoolNotFoundException } from '../../../domain/exceptions/school-not-f
 import { ForbiddenOperationException } from '../../../domain/exceptions/forbidden-operation.exception.js';
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { GroupMemberAddedEvent } from '../../../domain/events/group-member-added.event.js';
+import { GroupAssignedEvent } from '../../../domain/events/group-assigned.event.js';
+import {
+  SCHOOL_MEMBERSHIP_REPOSITORY,
+  type ISchoolMembershipRepository,
+} from '../../../domain/repositories/school-membership.repository.interface.js';
+import {
+  PROFILE_SERVICE_PORT,
+  type IProfileServicePort,
+} from '../../../../../shared/application/ports/profile-service.interface.js';
+import { soloTutorName } from '../../services/solo-tutor-name.js';
 
 @CommandHandler(AddGroupMemberCommand)
 export class AddGroupMemberHandler implements ICommandHandler<AddGroupMemberCommand> {
@@ -25,6 +35,8 @@ export class AddGroupMemberHandler implements ICommandHandler<AddGroupMemberComm
     @Inject(SCHOOL_REPOSITORY) private readonly schoolRepository: ISchoolRepository,
     @Inject(SCHOOL_GROUP_REPOSITORY) private readonly groupRepository: ISchoolGroupRepository,
     @Inject(EVENT_PUBLISHER) private readonly eventPublisher: IEventPublisher,
+    @Inject(SCHOOL_MEMBERSHIP_REPOSITORY) private readonly membershipRepository: ISchoolMembershipRepository,
+    @Inject(PROFILE_SERVICE_PORT) private readonly profileService: IProfileServicePort,
   ) {}
 
   async execute(command: AddGroupMemberCommand): Promise<void> {
@@ -61,5 +73,29 @@ export class AddGroupMemberHandler implements ICommandHandler<AddGroupMemberComm
         new Date().toISOString(),
       ),
     );
+
+    // A tutor putting a learner into one of their groups is the learner's news (plan 91,
+    // 1.8-49) — a school says it through placement (assign-membership-group), a SOLO
+    // workspace has no placement, so it is said here. Only an active learner: one still in
+    // the pipeline is being placed, and placement announces itself. The hidden default
+    // group is never named.
+    if (school.isSolo && targetRole === MemberRole.STUDENT && !group.isDefault) {
+      const membership = await this.membershipRepository.findBySchoolAndStudent(school.id, command.userId);
+      if (membership?.status === 'active') {
+        await this.eventPublisher.publish(
+          new GroupAssignedEvent(
+            randomUUID(),
+            membership.id,
+            school.id,
+            school.name,
+            command.userId,
+            group.id,
+            group.name,
+            school.kind,
+            await soloTutorName(school, this.profileService),
+          ),
+        );
+      }
+    }
   }
 }

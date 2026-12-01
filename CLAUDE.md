@@ -478,6 +478,11 @@ Language (`InvitationLocaleResolver`): an address with an account — its `uiLoc
 `internal/users/lookup?email=`); a new address — the school's `defaultExplanationLanguage` (event `schoolLanguage`), else the
 owner's / tutor's `uiLocale` (event `ownerId` / `tutorId`), else en. Never throws: a profile failure costs only the language.
 
+Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollment.approved` / `school.enrollment.group_assigned`
+carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
+(«you study with <tutor>») or, for a real target group, `group_assigned`; the hidden default group is never named. A tutor adding an
+active learner to a real group (`add-group-member`) sends `group_assigned`. Clients word SOLO rows by the tutor, never by `schoolName`.
+
 ### 9. Analytics Service (NestJS)
 Analytics for schools/tutors and students. Aggregation, reports, export.
 Follows Clean Architecture.
