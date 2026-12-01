@@ -24,6 +24,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '../generated/prisma/client.js';
 import { Plan, type PlanAudience, type PlanFeature } from '../src/modules/plans/domain/plan.js';
 import { describePlanError } from '../src/modules/plans/domain/plan-errors.js';
+import { touchFreePlanPayers } from '../src/modules/plans/infrastructure/persistence/free-plan-payers.js';
 
 interface SeedPlan {
   code: string;
@@ -113,6 +114,7 @@ async function main(): Promise<void> {
     const featuresDrift = !current || !sameFeatures(current.features, plan.current.features);
     if (featuresDrift && REVISE && existing.status === 'active' && existing.audience === plan.audience) {
       const next = existing.currentVersion + 1;
+      let touched = 0;
       // Same optimistic guard as the admin API: the plan row moves only from the version read.
       await prisma.$transaction(async (tx) => {
         const moved = await tx.plan.updateMany({
@@ -135,8 +137,11 @@ async function main(): Promise<void> {
             },
           },
         });
+        // Payers on the free plan without a subscription read the new version (plan 91, 1.8-1).
+        touched = await touchFreePlanPayers(tx, plan.code, new Date());
       });
-      console.log(`plan ${plan.code} revised from the file: v${existing.currentVersion} → v${next}`);
+      console.log(`plan ${plan.code} revised from the file: v${existing.currentVersion} → v${next}` +
+        (touched > 0 ? ` (${touched} payers without a subscription get a new snapshot)` : ''));
       if (drift.length === 0) continue;
     } else if (featuresDrift) {
       drift.push('features');

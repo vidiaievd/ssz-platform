@@ -7,6 +7,7 @@ import { Result } from '../../../../shared/kernel/result.js';
 import type { IPlanRepository } from '../../application/ports/plan.repository.js';
 import type { Plan, PlanVersion } from '../../domain/plan.js';
 import { featureRows, toPlan, toVersion, versionWithFeatures } from './plan.mapper.js';
+import { touchFreePlanPayers } from './free-plan-payers.js';
 
 // The current version is always the newest: versions only ever go up.
 const withCurrentVersion = { versions: { ...versionWithFeatures, orderBy: { version: 'desc' }, take: 1 } } as const;
@@ -84,6 +85,7 @@ export class PrismaPlanRepository implements IPlanRepository {
               features: { create: featureRows(plan.current.features) },
             },
           });
+          await touchFreePlanPayers(tx, plan.code, new Date());
         }
         await recordAdminAction(tx, audit);
       });
