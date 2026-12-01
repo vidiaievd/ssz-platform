@@ -19,6 +19,9 @@ type ValidateFn = ((data: unknown) => boolean) & { errors?: unknown[] | null };
  *
  * After the schema, the request's own `verify` (if any) has its say, with the same verdict.
  *
+ * An answer cut at the output limit that fails is `invalid_response` marked retryable (plan
+ * 91, 1.8-48): the model was not wrong, it ran out of room, so the router asks the fallback.
+ *
  * On success the result comes back with `output.kind = 'structured'`: a text answer from a
  * `json_mode` / `none` model is parsed here, so callers read one shape.
  */
@@ -51,7 +54,7 @@ export class SchemaGuard {
         data = JSON.parse(result.output.text);
       } catch {
         const reason = result.stop === 'length' ? 'truncated at the output limit' : 'not valid JSON';
-        return Result.fail(new LlmError('invalid_response', `Answer is ${reason}`));
+        return Result.fail(invalid(`Answer is ${reason}`, result));
       }
     }
 
@@ -67,18 +70,13 @@ export class SchemaGuard {
 
     if (!validate(data)) {
       return Result.fail(
-        new LlmError(
-          'invalid_response',
-          `Answer does not match schema "${request.responseSchema!.name}": ${this.ajv.errorsText(validate.errors)}`,
-        ),
+        invalid(`Answer does not match schema "${request.responseSchema!.name}": ${this.ajv.errorsText(validate.errors)}`, result),
       );
     }
 
     const problem = request.responseSchema!.verify?.(data) ?? null;
     if (problem) {
-      return Result.fail(
-        new LlmError('invalid_response', `Answer fails the checks of "${request.responseSchema!.name}": ${problem}`),
-      );
+      return Result.fail(invalid(`Answer fails the checks of "${request.responseSchema!.name}": ${problem}`, result));
     }
 
     return Result.ok({ ...result, output: { kind: 'structured', data } });
@@ -92,4 +90,11 @@ export class SchemaGuard {
     }
     return fn;
   }
+}
+
+/** `invalid_response`; retryable when the answer was cut at the output limit. */
+function invalid(message: string, result: LlmResult): LlmError {
+  const truncated = result.stop === 'length';
+  const said = !truncated || message.includes('truncated') ? message : `${message} (truncated at the output limit)`;
+  return new LlmError('invalid_response', said, { retryable: truncated });
 }

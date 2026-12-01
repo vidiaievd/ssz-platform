@@ -181,6 +181,66 @@ describe('ModelRouter', () => {
     expect(failure.raw?.usage.input).toBeGreaterThan(0);
   });
 
+  describe('an answer cut at the output limit (1.8-48)', () => {
+    const truncated = (kind: ProviderKind): LlmProvider => ({
+      kind,
+      complete: async () => ({
+        output: { kind: 'text', text: '{"ech' },
+        stop: 'length',
+        usage: { input: 900, output: 512, cacheRead: 0, cacheWrite: 0 },
+        providerRequestId: 'cut',
+        latencyMs: 15_000,
+      }),
+      stream: () => {
+        throw new Error('unused');
+      },
+    });
+
+    it('goes to the fallback, without counting against the primary breaker', async () => {
+      const { router, breaker } = setup({
+        binding: binding(),
+        models: [model('primary', { kind: 'anthropic' }), model('fallback')],
+        providers: [truncated('anthropic'), new FakeLlmProvider()],
+      });
+      const routed = await router.call('diagnostic', CALL);
+      expect(routed.isOk).toBe(true);
+      expect(routed.value.role).toBe('fallback');
+      expect(routed.value.attempts.map((a) => [a.role, a.outcome, a.reason])).toEqual([
+        ['primary', 'error', 'invalid_response'],
+        ['fallback', 'ok', null],
+      ]);
+      expect(breaker.failures).toEqual([]);
+      expect(breaker.successes).toEqual(['primary', 'fallback']);
+    });
+
+    it('without a fallback fails as invalid_response and keeps the cut answer for the ledger', async () => {
+      const { router } = setup({
+        binding: binding({ fallbackModelId: null }),
+        models: [model('primary', { kind: 'anthropic' })],
+        providers: [truncated('anthropic')],
+      });
+      const failure = (await router.call('diagnostic', CALL)).error;
+      expect(failure.kind).toBe('error');
+      if (failure.kind !== 'error') return;
+      expect(failure.error.code).toBe('invalid_response');
+      expect(failure.role).toBe('primary');
+      expect(failure.raw?.usage.output).toBe(512);
+    });
+
+    it("reports the fallback's failure when the fallback is cut too", async () => {
+      const { router } = setup({
+        binding: binding(),
+        models: [model('primary', { kind: 'anthropic' }), model('fallback', { kind: 'google' })],
+        providers: [truncated('anthropic'), truncated('google')],
+      });
+      const failure = (await router.call('diagnostic', CALL)).error;
+      if (failure.kind !== 'error') throw new Error(failure.kind);
+      expect(failure.role).toBe('fallback');
+      expect(failure.raw?.providerRequestId).toBe('cut');
+      expect(failure.attempts).toHaveLength(2);
+    });
+  });
+
   it.each([
     ['provider_disabled', model('primary', { enabled: false })],
     ['model_disabled', model('primary', { status: 'disabled' })],

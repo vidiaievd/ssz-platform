@@ -34,11 +34,11 @@ function result(output: LlmOutput, stop: LlmStopReason = 'end'): LlmResult {
   };
 }
 
-function expectInvalid(outcome: ReturnType<SchemaGuard['check']>, fragment: string): void {
+function expectInvalid(outcome: ReturnType<SchemaGuard['check']>, fragment: string, retryable = false): void {
   expect(outcome.isFail).toBe(true);
   expect(outcome.error).toBeInstanceOf(LlmError);
   expect(outcome.error.code).toBe('invalid_response');
-  expect(outcome.error.retryable).toBe(false);
+  expect(outcome.error.retryable).toBe(retryable);
   expect(outcome.error.message).toContain(fragment);
 }
 
@@ -86,8 +86,17 @@ describe('SchemaGuard', () => {
     expectInvalid(guard.check(result({ kind: 'text', text: 'Sure! Here you go.' }), request()), 'not valid JSON');
   });
 
-  it('names truncation when the answer hit the output limit', () => {
-    expectInvalid(guard.check(result({ kind: 'text', text: '{"verdict":"corr' }, 'length'), request()), 'truncated');
+  it('names truncation when the answer hit the output limit, and marks it retryable (1.8-48)', () => {
+    expectInvalid(guard.check(result({ kind: 'text', text: '{"verdict":"corr' }, 'length'), request()), 'truncated', true);
+  });
+
+  it('marks a cut answer that still parses but misses the schema retryable too', () => {
+    const outcome = guard.check(result({ kind: 'structured', data: { verdict: 'correct' } }, 'length'), request());
+    expectInvalid(outcome, 'truncated at the output limit', true);
+  });
+
+  it('keeps a schema miss of a finished answer non-retryable', () => {
+    expectInvalid(guard.check(result({ kind: 'structured', data: { verdict: 'correct' } }), request()), 'score');
   });
 
   it('turns a refusal into `filtered`, not `invalid_response`', () => {

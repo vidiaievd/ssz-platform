@@ -2,7 +2,7 @@ import { LlmError } from '../../domain/llm-error.js';
 import type { LlmMessage, LlmRequest } from '../../domain/llm-request.js';
 import { assistantToolTurn, toolResultsTurn } from '../../domain/llm-turns.js';
 import type { LlmModelRef, ModelFeatures } from '../../domain/model-features.js';
-import { FOREIGN_THOUGHT_SIGNATURE, toGoogleCall } from './google-request.mapper.js';
+import { DEFAULT_THINKING_RESERVE, FOREIGN_THOUGHT_SIGNATURE, toGoogleCall } from './google-request.mapper.js';
 
 const features: ModelFeatures = {
   structuredOutput: 'native',
@@ -55,13 +55,33 @@ describe('toGoogleCall', () => {
     ]);
     expect(params.config).toMatchObject({
       systemInstruction: 'sys',
-      maxOutputTokens: 500,
+      maxOutputTokens: 500 + DEFAULT_THINKING_RESERVE,
+      thinkingConfig: { thinkingBudget: DEFAULT_THINKING_RESERVE },
       temperature: 0.2,
       httpOptions: { timeout: 1000 },
       automaticContinuation: false,
       automaticFunctionCalling: { disable: true },
     });
     expect(params.config?.responseMimeType).toBeUndefined();
+  });
+
+  describe('thinking (1.8-48)', () => {
+    it("caps the thinking at the model's reserve and gives the answer the binding's whole cap on top", () => {
+      const { params } = toGoogleCall(base, model({ thinkingReserve: 1024 }));
+      expect(params.config?.thinkingConfig).toEqual({ thinkingBudget: 1024 });
+      expect(params.config?.maxOutputTokens).toBe(1524);
+    });
+
+    it("never asks for more than the model's maxOutput", () => {
+      const { params } = toGoogleCall({ ...base, maxOutputTokens: 65_000 }, model({ thinkingReserve: 4096 }));
+      expect(params.config?.maxOutputTokens).toBe(65_536);
+    });
+
+    it('a model recorded as not thinking gets no thinking config and the bare cap', () => {
+      const { params } = toGoogleCall(base, model({ thinkingReserve: 0 }));
+      expect(params.config?.thinkingConfig).toBeUndefined();
+      expect(params.config?.maxOutputTokens).toBe(500);
+    });
   });
 
   it('drops temperature for a model that rejects sampling parameters', () => {
