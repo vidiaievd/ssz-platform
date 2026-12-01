@@ -72,6 +72,22 @@ public sealed class EmailNotVerifiedException : DomainException
         : base("Email address is not verified. Please check your inbox.", "EMAIL_NOT_VERIFIED") { }
 }
 
+/// <summary>
+/// The verification link opens a session once, when it confirms the address (plan 91, 1.8-6).
+/// Any later visit, or an account behind 2FA, is sent to sign in instead: the link is not a
+/// password. Codes `EMAIL_ALREADY_VERIFIED` and `SIGN_IN_REQUIRED`.
+/// </summary>
+public sealed class EmailVerificationSignInRequiredException : DomainException
+{
+    private EmailVerificationSignInRequiredException(string message, string code) : base(message, code) { }
+
+    public static EmailVerificationSignInRequiredException AlreadyVerified() =>
+        new("This email address is already verified. Please sign in.", "EMAIL_ALREADY_VERIFIED");
+
+    public static EmailVerificationSignInRequiredException TwoFactor() =>
+        new("Email address verified. Please sign in.", "SIGN_IN_REQUIRED");
+}
+
 public sealed class SelfDeletionNotAllowedException : DomainException
 {
     public SelfDeletionNotAllowedException()

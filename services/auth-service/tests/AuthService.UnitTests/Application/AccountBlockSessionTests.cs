@@ -281,7 +281,8 @@ public sealed class AccountBlockSessionTests
 
         var act = () => VerifyEmailHandler().Handle(new VerifyEmailCommand("link"), default);
 
-        await act.Should().ThrowAsync<AccountBlockedException>();
+        // Plan 91, 1.8-6: a confirmed address is sent to sign in before the block is even looked at.
+        await act.Should().ThrowAsync<EmailVerificationSignInRequiredException>();
         ThenNoSessionWasIssued();
     }
 

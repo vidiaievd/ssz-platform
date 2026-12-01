@@ -256,11 +256,14 @@ public sealed class AuthController(
 
     /// <summary>
     /// Confirm email ownership using the token from the verification email.
-    /// Returns auth tokens on success so the client can log in immediately.
+    /// Returns auth tokens the first time, so the client can log in immediately. A link opened
+    /// again (409 `EMAIL_ALREADY_VERIFIED`) or an account with 2FA (409 `SIGN_IN_REQUIRED`, the
+    /// address is confirmed) gets no session — the client sends the user to sign in.
     /// </summary>
     [HttpPost("email/verify/confirm")]
     [ProducesResponseType(typeof(AuthTokensResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> VerifyEmail(
         [FromBody] VerifyEmailRequest request,
         CancellationToken ct)
