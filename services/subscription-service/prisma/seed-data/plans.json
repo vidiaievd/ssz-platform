@@ -46,7 +46,8 @@
         { "featureKey": "ai.student_assist", "enabled": true, "monthlyCredits": "1000", "limits": { "perLearnerMonthlyCredits": 100 } },
         { "featureKey": "ai.practice", "enabled": true, "monthlyCredits": "1000", "limits": { "perLearnerMonthlyCredits": 100 } },
         { "featureKey": "ai.authoring", "enabled": true, "monthlyCredits": "500", "limits": {} },
-        { "featureKey": "seats.students", "enabled": true, "monthlyCredits": null, "limits": { "max": 30 } }
+        { "featureKey": "seats.students", "enabled": true, "monthlyCredits": null, "limits": { "max": 30 } },
+        { "featureKey": "school.review_ai_policy", "enabled": true, "monthlyCredits": null, "limits": {} }
       ]
     },
     {
