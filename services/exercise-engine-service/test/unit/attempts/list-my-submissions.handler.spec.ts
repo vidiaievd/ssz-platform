@@ -98,6 +98,7 @@ describe('ListMySubmissionsHandler', () => {
         provisional: null,
         aiFirst: false,
         canResubmit: false,
+        selfRating: null,
       },
     ]);
   });
@@ -365,5 +366,41 @@ describe('the "mine" cursor', () => {
     expect(
       decodeMySubmissionsCursor(Buffer.from('not-a-date|att-1').toString('base64url')),
     ).toBeNull();
+  });
+
+  describe('self-closed work (plan 96, step 7)', () => {
+    it('maps NO_REVIEWER to self, with no decision and not yet rated', async () => {
+      const { handler, attempts } = makeHandler([attempt({ status: 'NO_REVIEWER', schoolId: null })]);
+
+      const result = await handler.execute(new ListMySubmissionsQuery(USER, 'self', 50, null));
+
+      expect(attempts.findMySubmissionsPage).toHaveBeenCalledWith(USER, 'self', { limit: 51, after: null });
+      expect(result.items[0]).toMatchObject({
+        status: 'self',
+        decision: null,
+        provisional: null,
+        canResubmit: false,
+        selfRating: null,
+        schoolId: null,
+      });
+    });
+
+    it('carries the learner’s own rating once given', async () => {
+      const { handler } = makeHandler([
+        attempt({
+          status: 'NO_REVIEWER',
+          schoolId: null,
+          selfRating: 'HARD',
+          selfRatedAt: new Date('2026-12-02T10:00:00Z'),
+        }),
+      ]);
+
+      const result = await handler.execute(query());
+
+      expect(result.items[0]?.status).toBe('self');
+      expect(result.items[0]?.selfRating).toBe('HARD');
+      // The answer still never rides along.
+      expect(JSON.stringify(result)).not.toContain('the actual answer');
+    });
   });
 });

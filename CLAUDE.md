@@ -426,6 +426,9 @@ Learner without a school (plan 91, phase 1a):
   refused). The attempt stays `NO_REVIEWER`, unscored; columns `self_rating` / `self_rated_at` (read back as `selfRating` /
   `selfRatedAt`). Raises `exercise.attempt.completed` with `selfRated: true`, score 90 / 70 / 0, `passed` = not AGAIN, dated by
   the hand-in; a `read_aloud` is rated prompt by prompt (`gapResults` of the prompts recorded in this attempt).
+- «Мои работы» (plan 96, П-15): `attempts/mine` and `internal/attempts/review/mine` take `status=self` — `NO_REVIEWER`
+  work (free-form only, no probes), also inside `all`; every row carries `selfRating` (`null` = not rated, and on other
+  statuses). Selection in `infrastructure/persistence/my-submissions.where.ts`.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.

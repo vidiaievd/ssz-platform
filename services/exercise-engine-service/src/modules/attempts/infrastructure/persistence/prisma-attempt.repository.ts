@@ -19,6 +19,7 @@ import { TEMPLATE_CODE as INFORMATION_TRANSFER } from '@ssz/shared-kernel/inform
 import { Attempt } from '../../domain/entities/attempt.entity.js';
 import type { HandlingTimeStat } from '../../domain/value-objects/review-effort-norm.js';
 import { AttemptMapper } from './attempt.mapper.js';
+import { mySubmissionsPageWhere } from './my-submissions.where.js';
 import { OpenAttemptExistsError } from '../../domain/exceptions/attempt.errors.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 
@@ -352,13 +353,6 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     return rows.map(AttemptMapper.toDomain);
   }
 
-  /**
-   * The three buckets as a `where`, or the union of all three for `'all'`.
-   *
-   * `SCORED` alone is not "approved" — a machine score is not a person's decision (the
-   * same reading `deliveredVerdict()` and the decisions journal use) — so it always
-   * carries `reviewedByUserId: { not: null }` alongside it.
-   */
   async findAiDraftedIds(attemptIds: string[]): Promise<Set<string>> {
     if (attemptIds.length === 0) return new Set();
     // Read straight off the drafts table: the drafts module imports this one, so going
@@ -376,46 +370,12 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     return new Set(rows.map((row) => row.attemptId));
   }
 
-  private mySubmissionsWhere(userId: string, status: MySubmissionsStatus) {
-    const base = { userId, submittedAt: { not: null } };
-    // A score somebody delivered: a teacher's signature, or a model's review of the work of
-    // a learner nobody reviews — the one delivery with no signature (plan 79, 2.3).
-    const delivered = {
-      status: 'SCORED' as const,
-      OR: [{ reviewedByUserId: { not: null } }, { reviewedAt: { not: null } }],
-    };
-    if (status === 'pending') return { ...base, status: 'ROUTED_FOR_REVIEW' as const };
-    if (status === 'returned') return { ...base, status: 'RETURNED' as const };
-    if (status === 'approved') return { ...base, ...delivered };
-    return {
-      ...base,
-      OR: [{ status: 'ROUTED_FOR_REVIEW' as const }, { status: 'RETURNED' as const }, delivered],
-    };
-  }
-
   async findMySubmissionsPage(
     userId: string,
     status: MySubmissionsStatus,
     page: { limit: number; after: MySubmissionsCursor | null },
   ): Promise<Attempt[]> {
-    const after = page.after;
-    const bucket = this.mySubmissionsWhere(userId, status);
-    // `bucket` may itself be an `OR` (the `'all'` case, across the three statuses) — nested
-    // under its own `AND` entry rather than spread alongside the keyset's `OR`, so the two
-    // do not collide on the same object key and silently drop one of them.
-    const where = after
-      ? {
-          AND: [
-            bucket,
-            {
-              OR: [
-                { submittedAt: { lt: after.submittedAt } },
-                { submittedAt: after.submittedAt, id: { lt: after.id } },
-              ],
-            },
-          ],
-        }
-      : bucket;
+    const where = mySubmissionsPageWhere(userId, status, page.after);
 
     const rows = await this.prisma.attempt.findMany({
       where,

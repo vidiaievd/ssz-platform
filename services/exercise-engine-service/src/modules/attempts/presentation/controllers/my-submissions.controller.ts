@@ -48,7 +48,8 @@ export class MySubmissionsController {
     summary: 'My submissions that went to a reviewer, newest first',
     description:
       'Every attempt of mine handed to a teacher — or, without a school, to a model — and what became ' +
-      'of it. Never the answer itself, the answer key or per-item notes.',
+      'of it; free-form work nobody reviews as `self`, with my own rating. Never the answer itself, the ' +
+      'answer key or per-item notes.',
   })
   @ApiQuery({ name: 'status', required: false, enum: MY_SUBMISSIONS_STATUSES })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Page size (default 20, max 100)' })
