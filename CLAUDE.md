@@ -467,6 +467,12 @@ journal: `admin_audit` + `outbox` in `media_db` (relay from `@ssz/messaging`), e
 action `media.sweep.deleted`, targetType `media_sweep`, targetId = kind, `after` = report + `runId` (a failed run: `after { error }`).
 The journal is written after the run in its own transaction; a failure is only logged (files are already gone, the answer is 200).
 Gateway: `location /api/v1/admin/media` in all three nginx configs.
+Learner's data archive (plan 96, step 15): `POST internal/media/data-exports?ownerId=&exportId=&filename=` (`x-internal-token`,
+body = the zip itself, `Content-Type: application/zip`, ≤ 100 MB; raw parser in `main.ts`) → `{ assetId, sizeBytes, created }`;
+asset kind `data_export` (`DATA_EXPORT_ASSET_KIND`), owned by the user, READY at once, private bucket, no variants; a repeat for
+one `exportId` answers the kept one. Signed through `internal/media/assets/playback`. Deleted `DATA_EXPORT_RETENTION_DAYS` (7)
+after it was stored by the hourly maintenance job `expire-data-exports` (`AssetPurger`, not a sweep, no `sweep_runs` row) or with
+the account; no orphan sweep lists the kind; media's own export section does not link it.
 
 ### 8. Notification Service (NestJS)
 Push (FCM), email, in-app notifications. Study reminders.
@@ -488,6 +494,9 @@ Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollmen
 carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
 («you study with <tutor>») or, for a real target group, `group_assigned`; the hidden default group is never named. A tutor adding an
 active learner to a real group (`add-group-member`) sends `group_assigned`. Clients word SOLO rows by the tutor, never by `schoolName`.
+Data export letter (plan 96, step 15): `ops.data_export.ready` on `operations.events` (queue `notification-service.operations`,
+prefetch 1, `processed_events`) → «your data is ready» in uk / ru / nb / en by `uiLocale` (user-profile `internal/profiles/:userId/contact`;
+404 → no letter), linking the web `/<locale>/account/security` — never the archive. Log row `GENERAL`, `templateKey = data-export-ready`.
 
 ### 9. Analytics Service (NestJS)
 Analytics for schools/tutors and students. Aggregation, reports, export.
@@ -806,6 +815,27 @@ from today are removed, a running series is cut at yesterday; `restored` brings 
 has in scheduling is deleted, exam marks included (Q12: deleted, not anonymised; analytics holds no copy). New records in a non-active school → 409 `SCHOOL_NOT_ACTIVE` (creating a slot, replacing
 slots, creating a lesson, booking a review block), checked through `OrgServiceHttpClient.assertSchoolActive`
 (`internal/schools/:id/status`, fail open). Editing existing rows is not gated.
+
+### 15. Operations Service (NestJS)
+Platform operations about a user as a data subject (plan 96): the learner's data export (GDPR art. 15 / 20); later (steps 16–17)
+the erasure ledger and other services' job reports. It never runs another service's jobs — only collects and shows.
+Follows Clean Architecture. Port `3012`. Database: `operations_db`. Exchange: `operations.events` (outbox). No Redis.
+Data export (step 15, module `data-export`): `POST api/v1/me/data-export` (any signed-in user) → 202 request `pending`; at most
+once per `DATA_EXPORT_MIN_INTERVAL_DAYS` (30) from the last user request that did not fail (a running one included; support's
+`admin` ones do not count) → 429 `EXPORT_RATE_LIMITED { nextAllowedAt }`; per-user advisory lock. `GET api/v1/me/data-export` →
+`{ latest, nextAllowedAt }`. `GET …/:id/download` and `GET …/:id/files/:assetId` → `{ url, expiresAt }` signed for one hour on every
+call (media playback) — the caller's own request, `ready` and before `expiresAt`, a file only if the archive lists it; else 404
+`EXPORT_NOT_FOUND` / 409 `EXPORT_NOT_READY` / 410 `EXPORT_EXPIRED` / 410 `FILE_GONE`. Collector (`DataExportWorker`, poll
+`DATA_EXPORT_POLL_INTERVAL_MS` 5 s, `claimNext` with `FOR UPDATE SKIP LOCKED`, one at a time): auth's section first (its
+`account[0].email` goes to notification and organization as `?email=`), the other eleven at once; each section two tries of
+`DATA_EXPORT_SECTION_TIMEOUT_MS` (30 s); one missing → `failed { reason: sections_missing, services }`, no partial archive. Zip
+(own writer on `node:zlib`, no dependency): `README.md`, `data/<service>.json` as answered, `files.json` (one link per asset,
+first section wins) with links `<DATA_EXPORT_LINK_BASE_URL>/api/security/data-export/<id>/files/<assetId>` (the web BFF,
+step 19). Stored in media (`data_export`), then `ready` + `expiresAt` (+7 days) and `ops.data_export.ready` through the outbox in
+one transaction. `auth.user.deleted` (queue `operations-service.auth.user-deleted`) deletes the user's requests; a collector
+finishing after that discards its archive. Upkeep hourly: `ready` past `expiresAt` → `expired`, `collecting` > 15 min →
+`failed { interrupted }`, rows > 90 days deleted. Env: the twelve `*_SERVICE_URL` (auth `:5062` dev / `:5000` prod).
+Gateway: `location /api/v1/me/data-export` (longer than content's `/api/v1/me`) and `/api/v1/operations/` in all three configs.
 
 ## API Documentation Strategy
 

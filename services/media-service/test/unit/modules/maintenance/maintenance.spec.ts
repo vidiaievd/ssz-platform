@@ -1,6 +1,8 @@
 import {
   ABANDONED_SWEEP_CRON,
   CONTENT_SWEEP_CRON,
+  DATA_EXPORTS_EXPIRY_CRON,
+  EXPIRE_DATA_EXPORTS_JOB,
   OrphanSweepScheduler,
   SUPERSEDED_SWEEP_CRON,
   SWEEP_ABANDONED_JOB,
@@ -37,6 +39,11 @@ describe('OrphanSweepScheduler (plan 71)', () => {
       { pattern: CONTENT_SWEEP_CRON },
       { name: SWEEP_CONTENT_JOB },
     );
+    expect(queue.upsertJobScheduler).toHaveBeenCalledWith(
+      'data-exports-hourly',
+      { pattern: DATA_EXPORTS_EXPIRY_CRON },
+      { name: EXPIRE_DATA_EXPORTS_JOB },
+    );
   });
 
   it('does not take the service down when redis refuses the schedule', async () => {
@@ -55,17 +62,30 @@ describe('MaintenanceWorker (plan 71; plan 90, phase 8)', () => {
   ])('runs job %s as a nightly %s run in the configured mode', async (job, kind) => {
     const runner = { run: jest.fn().mockResolvedValue({ scanned: 3 }) };
 
-    const out = await new MaintenanceWorker(runner as never).process({ name: job } as never);
+    const out = await new MaintenanceWorker(runner as never, {} as never).process({ name: job } as never);
 
     // No mode passed: the runner falls back to MEDIA_ORPHAN_SWEEP_MODE.
     expect(runner.run).toHaveBeenCalledWith(kind, { trigger: 'nightly' });
     expect(out).toEqual({ scanned: 3 });
   });
 
+  it('expires data archives on its own job, outside the sweep runner (plan 96, step 15)', async () => {
+    const runner = { run: jest.fn() };
+    const dataExports = { expire: jest.fn().mockResolvedValue({ scanned: 1, deleted: 1, failed: 0 }) };
+
+    const out = await new MaintenanceWorker(runner as never, dataExports as never).process({
+      name: EXPIRE_DATA_EXPORTS_JOB,
+    } as never);
+
+    expect(dataExports.expire).toHaveBeenCalled();
+    expect(runner.run).not.toHaveBeenCalled();
+    expect(out).toEqual({ scanned: 1, deleted: 1, failed: 0 });
+  });
+
   it('ignores a job it does not know', async () => {
     const runner = { run: jest.fn() };
 
-    expect(await new MaintenanceWorker(runner as never).process({ name: 'something-else' } as never)).toBeNull();
+    expect(await new MaintenanceWorker(runner as never, {} as never).process({ name: 'something-else' } as never)).toBeNull();
     expect(runner.run).not.toHaveBeenCalled();
   });
 });

@@ -25,6 +25,12 @@ export const SWEEP_CONTENT_JOB = 'sweep-orphan-content-assets';
 const CONTENT_SCHEDULER_ID = 'orphan-content-assets-daily';
 export const CONTENT_SWEEP_CRON = SWEEP_SCHEDULES.orphan_content;
 
+// A learner's data archives past their 7 days (plan 96, step 15), every hour at :45 — an archive is
+// meant to vanish when the screen says it does, not up to a day later.
+export const EXPIRE_DATA_EXPORTS_JOB = 'expire-data-exports';
+const DATA_EXPORTS_SCHEDULER_ID = 'data-exports-hourly';
+export const DATA_EXPORTS_EXPIRY_CRON = '45 * * * *';
+
 /**
  * Keeps one repeating job in the queue. `upsertJobScheduler` is idempotent by id: every replica
  * and every restart declares the same schedule, and redis holds a single one — so the sweep is
@@ -58,6 +64,12 @@ export class OrphanSweepScheduler implements OnModuleInit {
         { name: SWEEP_CONTENT_JOB },
       );
       this.logger.log(`orphan content sweep scheduled (${CONTENT_SWEEP_CRON})`);
+      await this.queue.upsertJobScheduler(
+        DATA_EXPORTS_SCHEDULER_ID,
+        { pattern: DATA_EXPORTS_EXPIRY_CRON },
+        { name: EXPIRE_DATA_EXPORTS_JOB },
+      );
+      this.logger.log(`data export expiry scheduled (${DATA_EXPORTS_EXPIRY_CRON})`);
     } catch (err) {
       // A schedule that cannot be declared must not keep uploads from working.
       this.logger.error(`could not schedule the orphan sweep: ${err instanceof Error ? err.message : String(err)}`);

@@ -7,6 +7,7 @@ import { passwordResetTemplate } from '../../infrastructure/email/templates/pass
 import { schoolInvitationTemplate } from '../../infrastructure/email/templates/school-invitation.template.js';
 import { tutoringInvitationTemplate } from '../../infrastructure/email/templates/tutoring-invitation.template.js';
 import { schoolLifecycleTemplate, type SchoolLifecycleTemplateData } from '../../infrastructure/email/templates/school-lifecycle.template.js';
+import { dataExportReadyTemplate } from '../../infrastructure/email/templates/data-export-ready.template.js';
 import type { NotificationType, NotificationChannel } from '../../../generated/prisma/enums.js';
 
 export interface SendWelcomeEmailInput {
@@ -56,6 +57,15 @@ export interface SendSchoolLifecycleEmailInput extends SchoolLifecycleTemplateDa
   ownerId: string;
   email: string;
   schoolId: string;
+}
+
+export interface SendDataExportReadyEmailInput {
+  userId: string;
+  email: string;
+  locale: string | null;
+  exportId: string;
+  expiresAt: string;
+  screenUrl: string;
 }
 
 @Injectable()
@@ -205,6 +215,26 @@ export class NotificationsService {
         purgeAt: input.purgeAt ?? null,
         daysLeft: input.daysLeft ?? null,
       },
+    });
+
+    await this.sendEmail(notification.id, input.email, template);
+  }
+
+  /**
+   * «Your data is ready» (plan 96, step 15). Stored as `GENERAL`; `templateData` keeps no link (the screen's
+   * address is public anyway, and the export of this log drops `*Url` keys).
+   */
+  async sendDataExportReadyEmail(input: SendDataExportReadyEmailInput): Promise<void> {
+    const template = dataExportReadyTemplate({ locale: input.locale, screenUrl: input.screenUrl, expiresAt: input.expiresAt });
+
+    const notification = await this.repo.create({
+      type: 'GENERAL' as NotificationType,
+      channel: 'EMAIL' as NotificationChannel,
+      recipientId: input.userId,
+      recipientEmail: input.email,
+      subject: template.subject,
+      templateKey: 'data-export-ready',
+      templateData: { exportId: input.exportId, expiresAt: input.expiresAt },
     });
 
     await this.sendEmail(notification.id, input.email, template);

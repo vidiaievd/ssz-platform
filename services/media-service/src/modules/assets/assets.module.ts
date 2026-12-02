@@ -22,6 +22,7 @@ import { SweepOrphanContentAssetsService } from './application/services/sweep-or
 import { SweepSupersededNarrationsService } from './application/services/sweep-superseded-narrations.service.js';
 import { SpeechVariantWriter } from './application/services/speech-variant-writer.js';
 import { BackfillSpeechVariantsService } from './application/services/backfill-speech-variants.service.js';
+import { DataExportArchiveService } from './application/services/data-export-archive.service.js';
 import { HttpLessonMediaUsageClient } from '../../infrastructure/http-lesson-media-usage.client.js';
 import { LESSON_MEDIA_USAGE } from '../../shared/application/ports/lesson-media-usage.port.js';
 import { HttpRecordingUsageClient } from '../../infrastructure/http-recording-usage.client.js';
@@ -29,6 +30,7 @@ import { RECORDING_USAGE } from '../../shared/application/ports/recording-usage.
 import { UploadsController } from './presentation/controllers/uploads.controller.js';
 import { AssetsController } from './presentation/controllers/assets.controller.js';
 import { InternalAssetsController } from './presentation/controllers/internal-assets.controller.js';
+import { InternalDataExportsController } from './presentation/controllers/internal-data-exports.controller.js';
 import { QUEUE_AUDIO_PROCESSING, QUEUE_IMAGE_PROCESSING } from '../../infrastructure/queues/queue-names.js';
 
 @Module({
@@ -39,7 +41,7 @@ import { QUEUE_AUDIO_PROCESSING, QUEUE_IMAGE_PROCESSING } from '../../infrastruc
       { name: QUEUE_AUDIO_PROCESSING },
     ),
   ],
-  controllers: [UploadsController, AssetsController, InternalAssetsController],
+  controllers: [UploadsController, AssetsController, InternalAssetsController, InternalDataExportsController],
   providers: [
     RequestUploadHandler,
     FinalizeUploadHandler,
@@ -52,6 +54,7 @@ import { QUEUE_AUDIO_PROCESSING, QUEUE_IMAGE_PROCESSING } from '../../infrastruc
     SweepOrphanContentAssetsService,
     SpeechVariantWriter,
     BackfillSpeechVariantsService,
+    DataExportArchiveService,
     { provide: RECORDING_USAGE, useClass: HttpRecordingUsageClient },
     { provide: LESSON_MEDIA_USAGE, useClass: HttpLessonMediaUsageClient },
     DeleteAssetHandler,
@@ -74,6 +77,7 @@ import { QUEUE_AUDIO_PROCESSING, QUEUE_IMAGE_PROCESSING } from '../../infrastruc
     SweepSupersededNarrationsService,
     SweepAbandonedUploadsService,
     SweepOrphanContentAssetsService,
+    DataExportArchiveService,
   ],
 })
 export class AssetsModule {}

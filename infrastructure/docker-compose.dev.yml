@@ -534,6 +534,21 @@ services:
       RABBITMQ_URL: amqp://ssz_admin:${RABBITMQ_PASSWORD:-localdevpassword}@rabbitmq:5672
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
+      # The data export collector (plan 96, step 15) asks every service that keeps a user's data.
+      AUTH_SERVICE_URL: http://auth-service:5062
+      PROFILE_SERVICE_URL: http://user-profile-service:3001
+      ORGANIZATION_SERVICE_URL: http://organization-service:3002
+      CONTENT_SERVICE_URL: http://content-service:3003
+      MEDIA_SERVICE_URL: http://media-service:3004
+      NOTIFICATION_SERVICE_URL: http://notification-service:3005
+      EXERCISE_ENGINE_SERVICE_URL: http://exercise-engine-service:3006
+      LEARNING_SERVICE_URL: http://learning-service:3007
+      ANALYTICS_SERVICE_URL: http://analytics-service:3008
+      SCHEDULING_SERVICE_URL: http://scheduling-service:3009
+      AI_SERVICE_URL: http://ai-service:3010
+      SUBSCRIPTION_SERVICE_URL: http://subscription-service:3011
+      # Where the archive's file links point: the web app signs them with the reader's session.
+      DATA_EXPORT_LINK_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
     ports:
       - "3012:3012"
     depends_on:

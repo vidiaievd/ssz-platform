@@ -232,6 +232,24 @@ export interface OpsJobReportedPayload {
   error?: string;
 }
 
+// ─── The learner's archive (plan 96, step 15) ────────────────────────────────
+
+/** Media asset kind of a finished archive: owned by the user, made only by operations-service. */
+export const DATA_EXPORT_ASSET_KIND = 'data_export';
+
+/**
+ * How long an archive lives. operations-service stops signing its links after this, media's own pass
+ * deletes the file after it — both read this one number.
+ */
+export const DATA_EXPORT_RETENTION_DAYS = 7;
+
+/**
+ * A learner asks for a new archive at most once per this many days (counted from the last request that
+ * did not fail); support makes an extra one (step 17). GDPR art. 12(5) allows refusing manifestly
+ * excessive requests, not a single one per lifetime.
+ */
+export const DATA_EXPORT_MIN_INTERVAL_DAYS = 30;
+
 /** `ops.data_export.ready` — notification-service writes the letter; the link points at the web screen. */
 export interface DataExportReadyPayload {
   exportId: string;

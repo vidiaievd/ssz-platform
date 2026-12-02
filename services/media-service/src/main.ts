@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -7,9 +8,12 @@ import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
 import type { AppConfig } from './config/configuration.js';
+import { DATA_EXPORT_MAX_BYTES } from './modules/assets/presentation/controllers/internal-data-exports.controller.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  // A learner's data archive arrives as the zip itself (plan 96, step 15); JSON keeps its default limit.
+  app.useBodyParser('raw', { type: 'application/zip', limit: DATA_EXPORT_MAX_BYTES });
 
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix('api/v1');

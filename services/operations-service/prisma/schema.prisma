@@ -40,3 +40,31 @@ model ProcessedEvent {
 
   @@map("processed_events")
 }
+
+// ─── The learner's data export (plan 96, step 15) ────────────────────────────
+
+/// One request for a learner's archive. `status`: pending → collecting → ready | failed; ready → expired
+/// once `expires_at` passed. A request that did not fail counts for the 30-day limit. Rows go with the
+/// account (`auth.user.deleted`) and after 90 days.
+model DataExport {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  status         String
+  /// `user` (the learner's button) or `admin` (support, step 17).
+  trigger        String    @default("user")
+  requestedAt    DateTime  @default(now()) @map("requested_at")
+  startedAt      DateTime? @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  expiresAt      DateTime? @map("expires_at")
+  /// media asset of kind `data_export` holding the zip.
+  archiveAssetId String?   @map("archive_asset_id")
+  sizeBytes      Int?      @map("size_bytes")
+  /// Files the archive links (`files/:assetId` signs only these).
+  fileAssetIds   String[]  @default([]) @map("file_asset_ids")
+  /// Why it failed: `{ reason, services? }` — no answer bodies.
+  failure        Json?
+
+  @@index([userId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("data_exports")
+}

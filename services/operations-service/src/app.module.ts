@@ -8,6 +8,7 @@ import { JwtModule } from './infrastructure/auth/jwt.module.js';
 import { MessagingModule } from './infrastructure/messaging/messaging.module.js';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { DataExportModule } from './modules/data-export/data-export.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { HealthModule } from './modules/health/health.module.js';
     JwtModule,
     MessagingModule,
     HealthModule,
+    DataExportModule,
   ],
   providers: [
     // Every route needs a token unless marked @Public().
