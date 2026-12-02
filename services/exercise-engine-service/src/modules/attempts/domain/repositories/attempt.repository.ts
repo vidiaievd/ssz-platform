@@ -127,6 +127,17 @@ export interface IAttemptRepository {
    */
   findInProgressByTemplate(userId: string, templateCode: string): Promise<Attempt[]>;
   /**
+   * Open attempts on one probe template whose probe is still alive but runs out at or before
+   * `until` (plan 96, step 6: the pronunciation sessions the timer hands in before their probe
+   * expires). Soonest expiry first; ids and learners only.
+   */
+  findOpenOnProbesExpiring(
+    templateCode: string,
+    now: Date,
+    until: Date,
+    limit: number,
+  ): Promise<Array<{ attemptId: string; userId: string }>>;
+  /**
    * The learner's newest attempt at this exercise when it is a whole-board check that has been
    * scored but not closed — checks left, nothing finished (plan 69, phase 9).
    *

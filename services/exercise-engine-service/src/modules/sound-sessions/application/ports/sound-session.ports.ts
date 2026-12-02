@@ -223,3 +223,13 @@ export const RECORDING_DISCARDER = Symbol('IRecordingDiscarder');
 export interface IRecordingDiscarder {
   discard(assetId: string, ownerId: string): Promise<boolean>;
 }
+
+export const SOUND_SESSION_SWEEP_LOCK = Symbol('ISoundSessionSweepLock');
+
+/**
+ * One timer pass at a time across the engine's instances (plan 96, step 6): `work` runs only
+ * when no other instance is in a pass; false — another one is, and this pass is skipped.
+ */
+export interface ISoundSessionSweepLock {
+  run(work: () => Promise<void>): Promise<boolean>;
+}

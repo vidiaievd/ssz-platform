@@ -385,6 +385,9 @@ Q32): the learner's roster school when its `ai-precheck` is on, else the learner
 take; takes carry `sessionId` = the attempt id.
 Step 14.2: diagnostic takes go with `explain: false` (no model call); toneme takes carry the probe as `exerciseId`. Live
 end-to-end run on Azure dev: `infrastructure/scripts/plan-86-session-live.mts`.
+Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
+hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
+(15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner

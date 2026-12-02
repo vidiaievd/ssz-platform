@@ -59,6 +59,27 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     return rows.map((row) => AttemptMapper.toDomain(row));
   }
 
+  async findOpenOnProbesExpiring(
+    templateCode: string,
+    now: Date,
+    until: Date,
+    limit: number,
+  ): Promise<Array<{ attemptId: string; userId: string }>> {
+    // A probe's attempt points at the probe by `exercise_id` (both TEXT). An expired probe is
+    // left out: the hand-in refuses one, and the probe sweep deletes it.
+    const rows = await this.prisma.$queryRaw<Array<{ id: string; user_id: string }>>`
+      SELECT a.id, a.user_id
+      FROM attempts a
+      JOIN probe_tasks p ON p.id = a.exercise_id
+      WHERE a.status = 'in_progress'
+        AND a.template_code = ${templateCode}
+        AND p.expires_at > ${now}
+        AND p.expires_at <= ${until}
+      ORDER BY p.expires_at, a.id
+      LIMIT ${limit}`;
+    return rows.map((row) => ({ attemptId: row.id, userId: row.user_id }));
+  }
+
   async findOpenBoard(userId: string, exerciseId: string): Promise<Attempt | null> {
     const row = await this.prisma.attempt.findFirst({
       where: { userId, exerciseId, status: { not: 'IN_PROGRESS' } },

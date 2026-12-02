@@ -381,6 +381,11 @@ services:
       PROBE_DEFAULT_TTL_SECONDS: ${PROBE_DEFAULT_TTL_SECONDS:-21600}
       PROBE_MAX_TTL_SECONDS: ${PROBE_MAX_TTL_SECONDS:-604800}
       PROBE_SWEEP_BATCH: ${PROBE_SWEEP_BATCH:-500}
+      # Plan 96, step 6: open pronunciation sessions are handed in before their probe runs
+      # out — how often, how far ahead of the expiry (keep it wider than the interval), how many.
+      SOUND_SESSION_SWEEP_INTERVAL_MS: ${SOUND_SESSION_SWEEP_INTERVAL_MS:-600000}
+      SOUND_SESSION_SWEEP_AHEAD_MS: ${SOUND_SESSION_SWEEP_AHEAD_MS:-900000}
+      SOUND_SESSION_SWEEP_BATCH: ${SOUND_SESSION_SWEEP_BATCH:-100}
     depends_on:
       postgres:
         condition: service_healthy

@@ -380,6 +380,15 @@ export function sessionFlags(state: SessionState): string[] {
   return flags;
 }
 
+/**
+ * Whether a hand-in of this session tells the learner's memory anything (plan 96, step 6, П-18):
+ * a sound it rated, or a weak sound it flags. A session left before any of that — no takes, or a
+ * single noisy miss — has nothing to hand in; the timer abandons it rather than score it.
+ */
+export function sessionHasEvidence(state: SessionState): boolean {
+  return soundOutcomes(state).some((o) => o.rating !== null) || sessionFlags(state).length > 0;
+}
+
 function ratingOf(p: SoundProgress): SoundRating | null {
   if (p.status === 'failed') return 'AGAIN';
   if (p.passes > 0) return p.fails === 0 ? 'GOOD' : 'HARD';
