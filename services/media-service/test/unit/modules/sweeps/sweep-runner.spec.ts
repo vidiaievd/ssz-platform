@@ -17,6 +17,7 @@ function setup(configMode: 'dry-run' | 'delete' = 'dry-run') {
     deleteStartedBefore: jest.fn().mockResolvedValue(0),
   };
   const config = { get: jest.fn((key: string) => (key === 'orphanSweep' ? { mode: configMode } : undefined)) };
+  const reporter = { report: jest.fn().mockResolvedValue(true) };
   const runner = new SweepRunner(
     sweeps.orphanRecordings as never,
     sweeps.supersededNarrations as never,
@@ -24,8 +25,9 @@ function setup(configMode: 'dry-run' | 'delete' = 'dry-run') {
     sweeps.orphanContent as never,
     runs as never,
     config as never,
+    reporter,
   );
-  return { runner, sweeps, runs };
+  return { runner, sweeps, runs, reporter };
 }
 
 describe('SweepRunner (plan 90, phase 8, step 3)', () => {
@@ -197,4 +199,51 @@ describe('SweepRunner (plan 90, phase 8, step 3)', () => {
       expect(runner.isRunning('orphan_recordings')).toBe(false);
     });
   });
+
+  describe('job reports (plan 96, step 17)', () => {
+    it('reports a run under its kind, with the sweep_runs id, trigger and mode', async () => {
+      const { runner, sweeps, reporter } = setup();
+      sweeps.orphanContent.run.mockResolvedValueOnce({ mode: 'delete', scanned: 5, orphans: 2, inUse: 3, deleted: 2 });
+
+      await runner.run('orphan_content', { trigger: 'nightly', mode: 'delete' }, () => NOW);
+
+      expect(reporter.report).toHaveBeenCalledWith('orphan_content', {
+        runId: 'run-1',
+        startedAt: NOW,
+        finishedAt: NOW,
+        trigger: 'timer',
+        mode: 'apply',
+        quiet: false,
+        summary: { scanned: 5, kept: 3, candidates: 2, deleted: 2 },
+      });
+    });
+
+    it('a nightly dry run is quiet; one started by a person is not', async () => {
+      const { runner, reporter } = setup();
+      await runner.run('orphan_recordings', { trigger: 'nightly' }, () => NOW);
+      expect(reporter.report.mock.calls[0][1]).toMatchObject({ quiet: true, mode: 'dry_run' });
+
+      await runner.run('orphan_recordings', { trigger: 'admin', mode: 'dry-run' }, () => NOW);
+      expect(reporter.report.mock.calls[1][1]).toMatchObject({ quiet: false, trigger: 'admin' });
+    });
+
+    it('skipped, aborted and thrown runs say so', async () => {
+      const { runner, sweeps, reporter } = setup();
+      sweeps.orphanRecordings.run
+        .mockResolvedValueOnce({ mode: 'dry-run', skipped: true })
+        .mockResolvedValueOnce({ mode: 'dry-run', aborted: true, scanned: 4 })
+        .mockRejectedValueOnce(new Error('s3 down'));
+
+      await runner.run('orphan_recordings', { trigger: 'nightly' }, () => NOW);
+      await runner.run('orphan_recordings', { trigger: 'nightly' }, () => NOW);
+      await expect(runner.run('orphan_recordings', { trigger: 'nightly' }, () => NOW)).rejects.toThrow('s3 down');
+
+      expect(reporter.report.mock.calls.map(([, r]) => [r.outcome, r.error])).toEqual([
+        ['skipped', 'already_running'],
+        ['failed', 'references unavailable — the run stopped'],
+        ['failed', 's3 down'],
+      ]);
+    });
+  });
 });
+

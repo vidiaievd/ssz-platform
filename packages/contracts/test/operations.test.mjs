@@ -105,3 +105,63 @@ test('every user-data service and operations-service has its report exchange', a
   }
   assert.equal(new Set(Object.values(OPS_REPORT_EXCHANGES)).size, 13);
 });
+
+test('a job report fills the defaults, never calls a failed run quiet and keeps one line of error', async () => {
+  const { opsJobReport } = await import('../dist/index.js');
+  const startedAt = new Date('2026-12-02T10:00:00Z');
+  const finishedAt = new Date('2026-12-02T10:00:02Z');
+  const ok = opsJobReport('media', 'orphan_content', { startedAt, finishedAt, quiet: true, summary: { scanned: 4, x: NaN } });
+  assert.equal(ok.trigger, 'timer');
+  assert.equal(ok.outcome, 'ok');
+  assert.equal(ok.quiet, true);
+  assert.deepEqual(ok.summary, { scanned: 4 });
+  assert.match(ok.runId, /^[0-9a-f-]{36}$/);
+  assert.equal(ok.finishedAt, '2026-12-02T10:00:02.000Z');
+  assert.equal('mode' in ok, false);
+
+  const failed = opsJobReport('ai', 'quota_reconcile', {
+    startedAt,
+    quiet: true,
+    outcome: 'failed',
+    error: 'db down\n    at Foo.bar (x.ts:1)',
+    runId: 'r1',
+    mode: 'apply',
+  });
+  assert.equal(failed.quiet, false);
+  assert.equal(failed.error, 'db down');
+  assert.equal(failed.runId, 'r1');
+  assert.equal(failed.mode, 'apply');
+});
+
+test('the reporter holds back quiet runs within the interval, never throws', async () => {
+  const { OpsJobReporter } = await import('../dist/index.js');
+  const sent = [];
+  const errors = [];
+  let fail = false;
+  const reporter = new OpsJobReporter(
+    'content',
+    async (type, payload) => {
+      if (fail) throw new Error('broker down');
+      sent.push([type, payload.job, payload.quiet]);
+    },
+    (m) => errors.push(m),
+    60_000,
+  );
+  const at = (s) => new Date(Date.UTC(2026, 11, 2, 10, 0, s));
+  const run = (s, quiet, outcome) => ({ startedAt: at(s), finishedAt: at(s), quiet, outcome });
+
+  assert.equal(await reporter.report('content_cleanup', run(0, true)), true);
+  assert.equal(await reporter.report('content_cleanup', run(10, true)), false);
+  assert.equal(await reporter.report('content_share_expiry', run(10, true)), true);
+  assert.equal(await reporter.report('content_cleanup', run(20, false)), true);
+  assert.equal(await reporter.report('content_cleanup', run(30, true, 'failed')), true);
+  fail = true;
+  assert.equal(await reporter.report('content_cleanup', run(40, false)), false);
+  assert.deepEqual(sent, [
+    ['ops.job.reported', 'content_cleanup', true],
+    ['ops.job.reported', 'content_share_expiry', true],
+    ['ops.job.reported', 'content_cleanup', false],
+    ['ops.job.reported', 'content_cleanup', false],
+  ]);
+  assert.equal(errors.length, 1);
+});

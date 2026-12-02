@@ -1,4 +1,4 @@
-import type { ErasureReport } from './erasure.js';
+import type { ErasureReport, ErasureStatus, UserErasure } from './erasure.js';
 
 export const ERASURE_REPOSITORY = Symbol('ERASURE_REPOSITORY');
 
@@ -20,4 +20,19 @@ export interface IErasureRepository {
     report: Omit<ErasureReport, 'receivedAt'>,
     now: Date,
   ): Promise<{ outcome: RecordReportOutcome; completed: boolean }>;
+
+  /**
+   * Rows for the admin page (step 17): open ones first, oldest first (so the overdue lead), then the
+   * complete ones, newest first. `overdueBefore` = now − the overdue threshold; `status` filters by the
+   * same rule as `erasureStatus`. Reports carry only their service (enough for «who is missing»).
+   */
+  list(
+    status: ErasureStatus | null,
+    overdueBefore: Date,
+    page: number,
+    limit: number,
+  ): Promise<{ items: UserErasure[]; total: number }>;
+
+  /** One user's row with every report; null when the ledger never heard of the user. */
+  find(userId: string): Promise<UserErasure | null>;
 }

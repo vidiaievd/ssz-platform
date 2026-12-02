@@ -153,6 +153,7 @@ public sealed class RabbitMqEventPublisher : IDomainEventPublisher, IDisposable
         AdminActionPerformedEvent => "admin.action.performed",
         // Plan 96, step 16: every service reports its erasure under this one key, on its own exchange.
         UserErasedEvent => "ops.user.erased",
+        OpsJobReportedEvent => "ops.job.reported",
         _ => null,
     };
 
@@ -221,6 +222,20 @@ public sealed record EventEnvelope
             erasedAt = ev.OccurredAt,
             outcome = ev.Outcome,
             counts = ev.Counts.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => kv.Value),
+        },
+        // `OpsJobReportedPayload` of packages/contracts; the run id is the event's own id.
+        OpsJobReportedEvent ev => new
+        {
+            service = OpsJobReportedEvent.ServiceName,
+            job = ev.Job,
+            runId = ev.EventId,
+            trigger = "timer",
+            startedAt = ev.StartedAt,
+            finishedAt = ev.FinishedAt,
+            outcome = ev.Outcome,
+            quiet = ev.Quiet,
+            summary = ev.Summary,
+            error = ev.Error,
         },
         _ => new { },
     };

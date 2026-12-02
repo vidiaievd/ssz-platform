@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
 import { NotificationsRepository } from '../notifications.repository.js';
@@ -12,6 +12,7 @@ import {
   warnedKey,
   type TeacherTermWarning,
 } from './review-digest.composer.js';
+import { OPS_JOB_REPORTER, type IOpsJobReporter } from '../../../infrastructure/messaging/ops-job-reporter.js';
 
 /** Hourly, so a submission entering the window is announced within the hour. */
 const HOURLY = '0 0 * * * *';
@@ -44,16 +45,45 @@ export class ReviewTermWarningService {
     private readonly notifications: NotificationsRepository,
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<AppConfig>,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: IOpsJobReporter,
   ) {}
 
+  /** Reported as `notification.review_term_warning` (plan 96, step 17). */
   @Cron(HOURLY, { name: 'review-term-warnings' })
   async run(now: Date = new Date()): Promise<number> {
-    if (!this.enabled()) return 0;
+    const startedAt = new Date();
+    if (!this.enabled()) {
+      // The timer still ticks hourly while switched off, and a `skipped` report is never held back:
+      // one a day (at 00 UTC) says so without filling the history.
+      if (now.getUTCHours() === 0) {
+        await this.reporter.report('review_term_warning', { startedAt, quiet: false, outcome: 'skipped', error: 'disabled' });
+      }
+      return 0;
+    }
+    try {
+      const sent = await this.pass(now);
+      await this.reporter.report('review_term_warning', {
+        startedAt,
+        quiet: (sent ?? 0) === 0,
+        outcome: sent === null ? 'failed' : 'ok',
+        error: sent === null ? 'the engine did not answer' : undefined,
+        summary: { warned: sent ?? 0 },
+      });
+      return sent ?? 0;
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      this.logger.error(`Review term warnings failed: ${error}`);
+      await this.reporter.report('review_term_warning', { startedAt, quiet: false, outcome: 'failed', error });
+      return 0;
+    }
+  }
 
+  /** One pass; null when the engine did not answer. */
+  private async pass(now: Date): Promise<number | null> {
     const schools = await this.load.schoolsWithPendingWork();
     if (schools === null) {
       this.logger.warn('Review term warnings skipped: the engine did not answer');
-      return 0;
+      return null;
     }
 
     await this.prisma.reviewTermWarning.deleteMany({

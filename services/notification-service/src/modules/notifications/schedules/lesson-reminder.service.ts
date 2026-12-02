@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
 import { NotificationsRepository } from '../notifications.repository.js';
@@ -6,6 +6,7 @@ import { NotificationChannel, NotificationType } from '../../../../generated/pri
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import type { AppConfig } from '../../../config/configuration.js';
 import { LessonsClient } from './clients/lessons.client.js';
+import { OPS_JOB_REPORTER, type IOpsJobReporter } from '../../../infrastructure/messaging/ops-job-reporter.js';
 import { composeReminders, key, tomorrowOf, type RemindableLesson } from './lesson-reminder.composer.js';
 
 /** Hourly, and the run steps aside on hours that are not its own — as the digest does. */
@@ -31,27 +32,49 @@ export class LessonReminderService {
     private readonly notifications: NotificationsRepository,
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<AppConfig>,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: IOpsJobReporter,
   ) {}
 
   private get settings() {
     return this.config.get<AppConfig['lessonReminder']>('lessonReminder');
   }
 
+  /**
+   * Reported as `notification.lesson_reminders` once a day, on its own hour (plan 96, step 17): a pass,
+   * `skipped` when switched off, `failed` when the timetable did not answer or the pass threw.
+   */
   @Cron(HOURLY, { name: 'lesson-reminders' })
   async run(now = new Date()): Promise<void> {
-    if (!this.settings?.enabled || !this.lessons.configured) return;
-    if (now.getUTCHours() !== (this.settings.hour ?? 18)) return;
+    if (now.getUTCHours() !== (this.settings?.hour ?? 18)) return;
+    const startedAt = new Date();
+    if (!this.settings?.enabled || !this.lessons.configured) {
+      await this.reporter.report('lesson_reminders', { startedAt, quiet: false, outcome: 'skipped', error: 'disabled' });
+      return;
+    }
 
-    await this.remind(now);
+    try {
+      const sent = await this.remind(now);
+      await this.reporter.report('lesson_reminders', {
+        startedAt,
+        quiet: sent === 0,
+        outcome: sent === null ? 'failed' : 'ok',
+        error: sent === null ? 'timetable did not answer' : undefined,
+        summary: { reminded: sent ?? 0 },
+      });
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      this.logger.error(`Lesson reminders failed: ${error}`);
+      await this.reporter.report('lesson_reminders', { startedAt, quiet: false, outcome: 'failed', error });
+    }
   }
 
-  /** One pass: tomorrow's lessons, their rosters, and the people not yet told. */
-  async remind(now: Date): Promise<number> {
+  /** One pass: tomorrow's lessons, their rosters, and the people not yet told; null = could not find out. */
+  async remind(now: Date): Promise<number | null> {
     const day = tomorrowOf(now);
     const lessons = await this.lessons.lessonsOn(day);
     // Not "no lessons tomorrow" — "could not find out". Saying nothing is the right answer
     // to that, and the next run will ask again.
-    if (lessons === null) return 0;
+    if (lessons === null) return null;
     if (lessons.length === 0) return 0;
 
     const membersByGroup = new Map<string, string[]>();

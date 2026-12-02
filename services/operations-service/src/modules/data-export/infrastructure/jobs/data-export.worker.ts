@@ -5,6 +5,10 @@ import type { AppConfig } from '../../../../config/configuration.js';
 import { DataExportCollector } from '../../application/services/data-export-collector.js';
 import { DataExportMaintenance } from '../../application/services/data-export-maintenance.js';
 import { DATA_EXPORT_REPOSITORY, type IDataExportRepository } from '../../domain/data-export.repository.js';
+import {
+  OPS_JOB_REPORTER,
+  type OpsJobReporter,
+} from '../../../job-runs/application/services/ops-job-reporter.js';
 
 const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
 /** The first upkeep pass a minute after start: a restart is exactly when a collection was cut off. */
@@ -26,6 +30,7 @@ export class DataExportWorker implements OnModuleInit, OnModuleDestroy {
     private readonly collector: DataExportCollector,
     private readonly maintenance: DataExportMaintenance,
     private readonly config: ConfigService<AppConfig>,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: OpsJobReporter,
   ) {}
 
   onModuleInit(): void {
@@ -67,11 +72,20 @@ export class DataExportWorker implements OnModuleInit, OnModuleDestroy {
     return handled;
   }
 
-  private async upkeep(): Promise<void> {
+  /** The hourly upkeep; reported as `operations.data_export_cleanup` (plan 96, step 17). */
+  async upkeep(): Promise<void> {
+    const startedAt = new Date();
     try {
-      await this.maintenance.run();
+      const report = await this.maintenance.run(startedAt);
+      await this.reporter.report('data_export_cleanup', {
+        startedAt,
+        quiet: report.expired + report.interrupted + report.deleted === 0,
+        summary: { ...report },
+      });
     } catch (err) {
-      this.logger.error(`data export upkeep failed: ${err instanceof Error ? err.message : String(err)}`);
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.error(`data export upkeep failed: ${message}`);
+      await this.reporter.report('data_export_cleanup', { startedAt, quiet: false, outcome: 'failed', error: message });
     }
   }
 }

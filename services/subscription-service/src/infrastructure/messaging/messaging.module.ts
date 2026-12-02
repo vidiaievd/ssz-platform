@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { EXCHANGES } from '@ssz/contracts';
 import { OUTBOX_RELAY_OPTIONS, OUTBOX_STORE, OutboxRelayService, type OutboxRelayOptions } from '@ssz/messaging';
 import type { AppConfig } from '../../config/configuration.js';
-import { OPS_REPORTS } from '../../shared/application/ports/ops-reports.js';
+import { OPS_JOB_REPORTER, OPS_REPORTS } from '../../shared/application/ports/ops-reports.js';
 import { PROCESSED_EVENTS } from '../../shared/application/ports/processed-events.js';
-import { OutboxOpsReports } from './outbox-ops-reports.js';
+import { OutboxOpsReports, opsJobReporterProvider } from './outbox-ops-reports.js';
 import { PrismaOutboxStore } from './prisma-outbox.store.js';
 import { PrismaProcessedEvents } from './prisma-processed-events.js';
 
@@ -31,8 +31,10 @@ import { PrismaProcessedEvents } from './prisma-processed-events.js';
     },
     OutboxRelayService,
     { provide: PROCESSED_EVENTS, useClass: PrismaProcessedEvents },
-    { provide: OPS_REPORTS, useClass: OutboxOpsReports },
+    OutboxOpsReports,
+    { provide: OPS_REPORTS, useExisting: OutboxOpsReports },
+    opsJobReporterProvider,
   ],
-  exports: [PROCESSED_EVENTS, OPS_REPORTS],
+  exports: [PROCESSED_EVENTS, OPS_REPORTS, OPS_JOB_REPORTER],
 })
 export class MessagingModule {}

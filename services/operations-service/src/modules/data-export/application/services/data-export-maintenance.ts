@@ -14,7 +14,7 @@ export interface DataExportMaintenanceReport {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * The request rows' own upkeep (OPS_JOBS `operations.data_export_cleanup`; its report joins in step 17):
+ * The request rows' own upkeep (OPS_JOBS `operations.data_export_cleanup`, reported by the worker):
  * ready archives past their end become `expired` (media deletes the file by its own pass), a collection cut
  * off by a restart is failed so the learner may ask again, and rows past 90 days are deleted.
  */

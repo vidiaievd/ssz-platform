@@ -16,6 +16,7 @@ import { PronunciationModule } from './modules/pronunciation/pronunciation.modul
 import { RegistryModule } from './modules/registry/registry.module.js';
 import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js';
 import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
+import { OpsReportsModule } from './infrastructure/ops/ops-reports.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { UserDataExportModule } from './modules/user-data-export/user-data-expor
     }),
     CqrsModule.forRoot(),
     PrismaModule,
+    OpsReportsModule,
     RedisModule,
     JwtModule,
     HealthModule,

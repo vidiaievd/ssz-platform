@@ -26,3 +26,14 @@ export function toDataExportView(e: DataExport): DataExportView {
     failureReason: e.failure?.reason ?? null,
   };
 }
+
+/** Support's view of a request (plan 96, step 17): who asked for it too. Never the archive's asset ids. */
+export interface DataExportAdminView extends DataExportView {
+  userId: string;
+  trigger: DataExport['trigger'];
+  startedAt: string | null;
+}
+
+export function toDataExportAdminView(e: DataExport): DataExportAdminView {
+  return { ...toDataExportView(e), userId: e.userId, trigger: e.trigger, startedAt: e.startedAt?.toISOString() ?? null };
+}

@@ -106,3 +106,55 @@ model ErasureReport {
   @@unique([userId, service])
   @@map("erasure_reports")
 }
+
+// ─── Job reports (plan 96, step 17) ──────────────────────────────────────────
+
+/// One run of another service's job (`ops.job.reported`) or of this service's own. Kept 90 days.
+/// A quiet run (nothing changed) arrives at most once an hour per job.
+model JobRun {
+  id         String   @id @default(uuid())
+  /// The reporting service (from the exchange), a key of `OPS_JOBS`.
+  service    String
+  job        String
+  /// The run's own id (media: `sweep_runs.id`); a repeat of the same report is ignored.
+  runId      String   @map("run_id")
+  /// `timer` | `admin` | `operator`.
+  trigger    String
+  /// `dry_run` | `apply`, only for jobs that can run without changing anything.
+  mode       String?
+  startedAt  DateTime @map("started_at")
+  finishedAt DateTime @map("finished_at")
+  /// `ok` | `failed` | `skipped`.
+  outcome    String
+  quiet      Boolean
+  summary    Json
+  error      String?
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@unique([service, runId])
+  @@index([service, job, finishedAt])
+  @@index([finishedAt])
+  @@map("job_runs")
+}
+
+// ─── Admin journal (plan 96, step 17) ────────────────────────────────────────
+
+/// What a platform admin did here (an extra export for a user); written in the same transaction as the
+/// change, with its `admin.action.performed` outbox row (id = the event's `eventId`).
+model AdminAudit {
+  id         String   @id
+  occurredAt DateTime @map("occurred_at")
+  actorId    String   @map("actor_id")
+  actorLevel String   @map("actor_level") @db.VarChar(16)
+  /// `<object>.<verb>`, e.g. `data_export.requested`.
+  action     String   @db.VarChar(64)
+  targetType String   @map("target_type") @db.VarChar(64)
+  targetId   String   @map("target_id") @db.VarChar(128)
+  reason     String   @db.VarChar(500)
+  before     Json?
+  after      Json?
+
+  @@index([occurredAt], map: "admin_audit_occurred_at_idx")
+  @@index([targetType, targetId], map: "admin_audit_target_idx")
+  @@map("admin_audit")
+}

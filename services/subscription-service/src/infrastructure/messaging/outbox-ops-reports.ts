@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
-import { EXCHANGES, OPS_EVENT_TYPES, type BaseEvent, type UserErasedPayload } from '@ssz/contracts';
-import type { IOpsReports } from '../../shared/application/ports/ops-reports.js';
+import { Injectable, Logger, type Provider } from '@nestjs/common';
+import {
+  EXCHANGES,
+  OPS_EVENT_TYPES,
+  OpsJobReporter,
+  type BaseEvent,
+  type UserErasedPayload,
+} from '@ssz/contracts';
+import { OPS_JOB_REPORTER, type IOpsReports } from '../../shared/application/ports/ops-reports.js';
 import { PrismaOutboxStore } from './prisma-outbox.store.js';
 
 /** `IOpsReports` through the outbox, in the envelope subscription's other events use. */
@@ -13,7 +19,7 @@ export class OutboxOpsReports implements IOpsReports {
     await this.write(OPS_EVENT_TYPES.USER_ERASED, report);
   }
 
-  private async write<T>(eventType: string, payload: T): Promise<void> {
+  async write<T>(eventType: string, payload: T): Promise<void> {
     const occurredAt = new Date();
     const event: BaseEvent<T> = {
       eventId: randomUUID(),
@@ -35,3 +41,17 @@ export class OutboxOpsReports implements IOpsReports {
     });
   }
 }
+
+/** The job reporter (plan 96, step 17) over the same outbox writer. */
+export const opsJobReporterProvider: Provider = {
+  provide: OPS_JOB_REPORTER,
+  inject: [OutboxOpsReports],
+  useFactory: (outbox: OutboxOpsReports) => {
+    const logger = new Logger('OpsJobReporter');
+    return new OpsJobReporter(
+      'subscription',
+      (eventType, payload) => outbox.write(eventType, payload),
+      (message) => logger.error(message),
+    );
+  },
+};

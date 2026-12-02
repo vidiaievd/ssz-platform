@@ -57,11 +57,15 @@ function ledger() {
   return { port, rows, state };
 }
 
+function reporter() {
+  return { report: jest.fn().mockResolvedValue(true) };
+}
+
 describe('LedgerSpoolDrainer', () => {
   it('moves spooled rows into the ledger, oldest first, and empties the spool', async () => {
     const db = ledger();
     const { spool, raws } = arraySpool([row('a'), row('b')].map(serializeRecord));
-    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000);
+    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000, reporter());
 
     expect(await drainer.drainOnce()).toBe(2);
     expect([...db.rows.keys()]).toEqual(['a', 'b']);
@@ -73,7 +77,7 @@ describe('LedgerSpoolDrainer', () => {
     const db = ledger();
     db.state.down = true;
     const { spool, raws } = arraySpool([row('a'), row('b')].map(serializeRecord));
-    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000);
+    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000, reporter());
 
     expect(await drainer.drainOnce()).toBe(0);
     expect(raws).toHaveLength(2);
@@ -88,7 +92,7 @@ describe('LedgerSpoolDrainer', () => {
     await db.port.record(row('a'));
     const { spool } = arraySpool([row('a'), row('b')].map(serializeRecord));
 
-    await new LedgerSpoolDrainer(db.port, spool, 1_000).drainOnce();
+    await new LedgerSpoolDrainer(db.port, spool, 1_000, reporter()).drainOnce();
     expect([...db.rows.keys()]).toEqual(['a', 'b']);
   });
 
@@ -97,7 +101,7 @@ describe('LedgerSpoolDrainer', () => {
     db.state.reject.add('bad');
     const { spool, raws, dead } = arraySpool([serializeRecord(row('bad')), 'not json', serializeRecord(row('c'))]);
 
-    expect(await new LedgerSpoolDrainer(db.port, spool, 1_000).drainOnce()).toBe(3);
+    expect(await new LedgerSpoolDrainer(db.port, spool, 1_000, reporter()).drainOnce()).toBe(3);
     expect([...db.rows.keys()]).toEqual(['c']);
     expect(dead).toEqual([serializeRecord(row('bad')), 'not json']);
     expect(raws).toHaveLength(0);
@@ -105,7 +109,42 @@ describe('LedgerSpoolDrainer', () => {
 
   it('does nothing when the spool is unavailable or locked by another instance', async () => {
     const spool: ILedgerSpool = { push: async () => undefined, drain: async () => null, deadLetter: async () => undefined };
-    expect(await new LedgerSpoolDrainer(ledger().port, spool, 1_000).drainOnce()).toBe(0);
+    expect(await new LedgerSpoolDrainer(ledger().port, spool, 1_000, reporter()).drainOnce()).toBe(0);
+  });
+});
+
+describe('LedgerSpoolDrainer — job report (plan 96, step 17)', () => {
+  it('reports moved rows; an empty tick is quiet', async () => {
+    const db = ledger();
+    const { spool } = arraySpool([row('a')].map(serializeRecord));
+    const rep = reporter();
+    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000, rep);
+    await drainer.tick();
+    expect(rep.report).toHaveBeenLastCalledWith(
+      'ledger_spool_drain',
+      expect.objectContaining({ quiet: false, summary: { moved: 1, deadLettered: 0 } }),
+    );
+    await drainer.tick();
+    expect(rep.report).toHaveBeenLastCalledWith('ledger_spool_drain', expect.objectContaining({ quiet: true }));
+  });
+
+  it('a database still away is failed once, not every tick, and recovery clears it', async () => {
+    const db = ledger();
+    db.state.down = true;
+    const { spool } = arraySpool([row('a')].map(serializeRecord));
+    const rep = reporter();
+    const drainer = new LedgerSpoolDrainer(db.port, spool, 1_000, rep);
+    await drainer.tick();
+    await drainer.tick();
+    const failed = rep.report.mock.calls.filter(([, run]) => run.outcome === 'failed');
+    expect(failed).toHaveLength(1);
+
+    db.state.down = false;
+    await drainer.tick();
+    expect(rep.report).toHaveBeenLastCalledWith(
+      'ledger_spool_drain',
+      expect.objectContaining({ summary: { moved: 1, deadLettered: 0 } }),
+    );
   });
 });
 

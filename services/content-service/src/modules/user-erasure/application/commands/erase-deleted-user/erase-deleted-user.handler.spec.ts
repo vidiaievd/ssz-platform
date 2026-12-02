@@ -3,9 +3,7 @@
 jest.mock(
   '@ssz/contracts',
   () =>
-    jest.requireActual(
-      '../../../../../../../../packages/contracts/src/events/operations/index.ts',
-    ),
+    jest.requireActual('../../../../../../../../packages/contracts/src/events/operations/index.ts'),
   { virtual: true },
 );
 

@@ -7,6 +7,8 @@ import { PROCESSED_EVENTS_REPOSITORY } from '../../shared/application/ports/proc
 import { ProcessedEventsPrismaRepository } from '../persistence/processed-events.prisma.repository.js';
 import { PrismaOutboxStore } from './prisma-outbox.store.js';
 import { OutboxEventPublisherService } from './outbox-event-publisher.service.js';
+import { opsJobReporterProvider } from './ops-job-reporter.provider.js';
+import { OPS_JOB_REPORTER } from '../../shared/application/ports/ops-job-reporter.port.js';
 
 @Global()
 @Module({
@@ -36,7 +38,14 @@ import { OutboxEventPublisherService } from './outbox-event-publisher.service.js
       provide: PROCESSED_EVENTS_REPOSITORY,
       useClass: ProcessedEventsPrismaRepository,
     },
+    opsJobReporterProvider,
   ],
-  exports: [EVENT_PUBLISHER, PROCESSED_EVENTS_REPOSITORY, OutboxEventPublisherService, PrismaOutboxStore],
+  exports: [
+    EVENT_PUBLISHER,
+    PROCESSED_EVENTS_REPOSITORY,
+    OutboxEventPublisherService,
+    PrismaOutboxStore,
+    OPS_JOB_REPORTER,
+  ],
 })
 export class RabbitMqModule {}

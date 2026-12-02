@@ -58,9 +58,37 @@ describe('DataExportWorker', () => {
   function make() {
     const exports = { claimNext: jest.fn() };
     const collector = { collect: jest.fn().mockResolvedValue('ready') };
-    const worker = new DataExportWorker(exports as never, collector as never, {} as never, {} as never);
-    return { worker, exports, collector };
+    const maintenance = { run: jest.fn().mockResolvedValue({ expired: 0, interrupted: 0, deleted: 0 }) };
+    const reporter = { report: jest.fn().mockResolvedValue(true) };
+    const worker = new DataExportWorker(
+      exports as never,
+      collector as never,
+      maintenance as never,
+      {} as never,
+      reporter as never,
+    );
+    return { worker, exports, collector, maintenance, reporter };
   }
+
+  it('reports the upkeep as data_export_cleanup — quiet when nothing changed (plan 96, step 17)', async () => {
+    const m = make();
+    await m.worker.upkeep();
+    expect(m.reporter.report).toHaveBeenLastCalledWith(
+      'data_export_cleanup',
+      expect.objectContaining({ quiet: true, summary: { expired: 0, interrupted: 0, deleted: 0 } }),
+    );
+
+    m.maintenance.run.mockResolvedValueOnce({ expired: 1, interrupted: 0, deleted: 2 });
+    await m.worker.upkeep();
+    expect(m.reporter.report).toHaveBeenLastCalledWith('data_export_cleanup', expect.objectContaining({ quiet: false }));
+
+    m.maintenance.run.mockRejectedValueOnce(new Error('db down'));
+    await m.worker.upkeep();
+    expect(m.reporter.report).toHaveBeenLastCalledWith(
+      'data_export_cleanup',
+      expect.objectContaining({ outcome: 'failed', error: 'db down', quiet: false }),
+    );
+  });
 
   it('drains the waiting requests one by one', async () => {
     const m = make();

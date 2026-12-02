@@ -211,7 +211,7 @@ export const OPS_JOBS = {
   organization: { school_lifecycle: { expectedEveryMinutes: 60 } },
   content: {
     content_cleanup: { expectedEveryMinutes: 60 },
-    content_share_expiry: { expectedEveryMinutes: 60 },
+    content_share_expiry: { expectedEveryMinutes: 24 * 60 },
   },
   'exercise-engine': {
     sound_session_sweep: { expectedEveryMinutes: 60 },
@@ -224,17 +224,17 @@ export const OPS_JOBS = {
     orphan_content: { expectedEveryMinutes: 24 * 60 },
   },
   notification: {
-    lesson_reminders: { expectedEveryMinutes: 60 },
+    lesson_reminders: { expectedEveryMinutes: 24 * 60 },
     review_digest: { expectedEveryMinutes: 24 * 60 },
     review_term_warning: { expectedEveryMinutes: 60 },
   },
   scheduling: { alert_escalation: { expectedEveryMinutes: 60 } },
   subscription: { entitlement_refresh: { expectedEveryMinutes: 60 } },
   ai: {
-    quota_reconcile: { expectedEveryMinutes: 60 },
+    quota_reconcile: { expectedEveryMinutes: 24 * 60 },
     ledger_spool_drain: { expectedEveryMinutes: 60 },
   },
-  operations: { data_export_cleanup: { expectedEveryMinutes: 24 * 60 } },
+  operations: { data_export_cleanup: { expectedEveryMinutes: 60 } },
 } as const satisfies Record<string, Record<string, { expectedEveryMinutes: number }>>;
 
 export type OpsJobService = keyof typeof OPS_JOBS;
@@ -273,6 +273,86 @@ export interface OpsJobReportedPayload {
   summary: Record<string, number>;
   /** Failure reason for `failed`, skip reason for `skipped` (e.g. `already_running`); no stack traces. */
   error?: string;
+}
+
+/** What a job knows about one of its runs; `opsJobReport` turns it into the event payload. */
+export interface OpsJobRun {
+  startedAt: Date;
+  /** Defaults to now. */
+  finishedAt?: Date;
+  /** Defaults to `ok`. */
+  outcome?: OpsJobReportedPayload['outcome'];
+  /** `true` when the run changed nothing. A failed or skipped run is never quiet. */
+  quiet: boolean;
+  summary?: Record<string, number>;
+  error?: string;
+  /** Defaults to `timer`. */
+  trigger?: OpsJobReportedPayload['trigger'];
+  mode?: OpsJobReportedPayload['mode'];
+  /** Defaults to a fresh UUID; media passes its `sweep_runs.id`. */
+  runId?: string;
+}
+
+/** Longest `error` a report carries; the first line only — never a stack trace. */
+export const OPS_JOB_ERROR_MAX_LENGTH = 300;
+
+/** The payload of `ops.job.reported` for one run (plan 96, step 17). */
+export function opsJobReport(service: OpsJobService, job: string, run: OpsJobRun): OpsJobReportedPayload {
+  const outcome = run.outcome ?? 'ok';
+  const summary: Record<string, number> = {};
+  for (const [key, n] of Object.entries(run.summary ?? {})) {
+    if (typeof n === 'number' && Number.isFinite(n)) summary[key] = n;
+  }
+  const payload: OpsJobReportedPayload = {
+    service,
+    job,
+    runId: run.runId ?? globalThis.crypto.randomUUID(),
+    trigger: run.trigger ?? 'timer',
+    startedAt: run.startedAt.toISOString(),
+    finishedAt: (run.finishedAt ?? new Date()).toISOString(),
+    outcome,
+    quiet: outcome === 'ok' && run.quiet,
+    summary,
+  };
+  if (run.mode) payload.mode = run.mode;
+  if (run.error) payload.error = run.error.split('\n')[0]!.slice(0, OPS_JOB_ERROR_MAX_LENGTH);
+  return payload;
+}
+
+/**
+ * Sends a service's job reports: builds the payload, holds back quiet runs to one per job per
+ * `OPS_QUIET_REPORT_INTERVAL_MS` (per process — a second replica may send its own), and never throws —
+ * a report must not fail the job. `publish` is the service's own publisher (outbox or direct) writing
+ * `ops.job.reported` on its exchange; `onError` is where a failed publish is logged.
+ */
+export class OpsJobReporter {
+  private readonly lastQuiet = new Map<string, number>();
+
+  constructor(
+    private readonly service: OpsJobService,
+    private readonly publish: (eventType: string, payload: OpsJobReportedPayload) => Promise<void>,
+    private readonly onError: (message: string) => void,
+    private readonly quietIntervalMs: number = OPS_QUIET_REPORT_INTERVAL_MS,
+  ) {}
+
+  /** `true` when the report went out (or was handed to the outbox), `false` when held back or failed. */
+  async report(job: string, run: OpsJobRun): Promise<boolean> {
+    try {
+      const payload = opsJobReport(this.service, job, run);
+      const now = Date.parse(payload.finishedAt);
+      if (payload.quiet) {
+        const last = this.lastQuiet.get(job);
+        if (last !== undefined && now - last < this.quietIntervalMs) return false;
+      }
+      await this.publish(OPS_EVENT_TYPES.JOB_REPORTED, payload);
+      // Any report shows the job alive, so the next quiet one waits a full interval after it.
+      this.lastQuiet.set(job, now);
+      return true;
+    } catch (err) {
+      this.onError(`ops.job.reported for ${job} not sent: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    }
+  }
 }
 
 // ─── The learner's archive (plan 96, step 15) ────────────────────────────────

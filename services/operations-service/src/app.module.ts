@@ -10,6 +10,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { DataExportModule } from './modules/data-export/data-export.module.js';
 import { ErasureLedgerModule } from './modules/erasure-ledger/erasure-ledger.module.js';
+import { JobRunsModule } from './modules/job-runs/job-runs.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ErasureLedgerModule } from './modules/erasure-ledger/erasure-ledger.mod
     HealthModule,
     DataExportModule,
     ErasureLedgerModule,
+    JobRunsModule,
   ],
   providers: [
     // Every route needs a token unless marked @Public().

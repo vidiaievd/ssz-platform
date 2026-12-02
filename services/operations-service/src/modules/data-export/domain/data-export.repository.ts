@@ -1,4 +1,5 @@
 import type { DataExportReadyPayload } from '@ssz/contracts';
+import type { AdminAuditEntry } from '../../../shared/application/admin-audit.js';
 import type { DataExport, DataExportFailure, DataExportTrigger } from './data-export.js';
 
 export const DATA_EXPORT_REPOSITORY = Symbol('DATA_EXPORT_REPOSITORY');
@@ -51,4 +52,13 @@ export interface IDataExportRepository {
   failStale(startedBefore: Date, now: Date): Promise<number>;
   /** Rows requested before `requestedBefore`. */
   deleteRequestedBefore(requestedBefore: Date): Promise<number>;
+
+  /** The user's requests, newest first (support's view, step 17). */
+  listByUser(userId: string, limit: number): Promise<DataExport[]>;
+
+  /**
+   * Support's extra request (step 17): a `pending` row with trigger `admin`, past the learner's limit, and
+   * the admin trail entry `audit(exportId)` with its outbox event — one transaction.
+   */
+  requestBySupport(userId: string, audit: (exportId: string) => AdminAuditEntry): Promise<DataExport>;
 }

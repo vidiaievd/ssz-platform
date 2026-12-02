@@ -5,6 +5,8 @@ import type { AppConfig } from '../../config/configuration.js';
 import { CONTENT_EVENT_PUBLISHER } from '../../shared/application/ports/event-publisher.port.js';
 import { PrismaOutboxStore } from './prisma-outbox.store.js';
 import { OutboxEventPublisher } from './outbox-event-publisher.js';
+import { opsJobReporterProvider } from './ops-job-reporter.provider.js';
+import { OPS_JOB_REPORTER } from '../../shared/application/ports/ops-job-reporter.port.js';
 
 @Global()
 @Module({
@@ -30,7 +32,8 @@ import { OutboxEventPublisher } from './outbox-event-publisher.js';
       provide: CONTENT_EVENT_PUBLISHER,
       useExisting: OutboxEventPublisher,
     },
+    opsJobReporterProvider,
   ],
-  exports: [CONTENT_EVENT_PUBLISHER, OutboxEventPublisher, PrismaOutboxStore],
+  exports: [CONTENT_EVENT_PUBLISHER, OutboxEventPublisher, PrismaOutboxStore, OPS_JOB_REPORTER],
 })
 export class RabbitmqModule {}

@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { EXCHANGES, OPS_EVENT_TYPES, type BaseEvent, type DataExportReadyPayload } from '@ssz/contracts';
 import type { DataExport as DataExportRow, Prisma } from '../../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { recordAdminAction } from '../../../../infrastructure/audit/record-admin-action.js';
+import type { AdminAuditEntry } from '../../../../shared/application/admin-audit.js';
 import type {
   DataExport,
   DataExportFailure,
@@ -160,5 +162,22 @@ export class DataExportPrismaRepository implements IDataExportRepository {
 
   async deleteRequestedBefore(requestedBefore: Date): Promise<number> {
     return (await this.prisma.dataExport.deleteMany({ where: { requestedAt: { lt: requestedBefore } } })).count;
+  }
+
+  async listByUser(userId: string, limit: number): Promise<DataExport[]> {
+    const rows = await this.prisma.dataExport.findMany({
+      where: { userId },
+      orderBy: { requestedAt: 'desc' },
+      take: limit,
+    });
+    return rows.map(toDomain);
+  }
+
+  async requestBySupport(userId: string, audit: (exportId: string) => AdminAuditEntry): Promise<DataExport> {
+    return this.prisma.$transaction(async (tx) => {
+      const created = await tx.dataExport.create({ data: { userId, trigger: 'admin', status: 'pending' } });
+      await recordAdminAction(tx, audit(created.id));
+      return toDomain(created);
+    });
   }
 }

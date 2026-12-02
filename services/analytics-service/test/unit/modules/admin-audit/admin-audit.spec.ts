@@ -172,6 +172,30 @@ describe('adminAuditRowOf (plan 90, step 6)', () => {
     expect(adminAuditRowOf('ai.events', mediaEnvelope)).toBeNull();
   });
 
+  it("files support's extra data export under operations (plan 96, step 17)", () => {
+    const opsEnvelope = {
+      ...subscriptionEnvelope,
+      eventId: '8c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+      source: 'operations-service',
+      payload: {
+        service: 'operations',
+        actorId: 'a1',
+        actorLevel: 'super',
+        action: 'data_export.requested',
+        targetType: 'user',
+        targetId: 'u1',
+        reason: 'ticket 12',
+        after: { exportId: 'exp-1' },
+      },
+    };
+    expect(adminAuditRowOf('operations.events', opsEnvelope)).toMatchObject({
+      service: 'operations',
+      action: 'data_export.requested',
+      after: { exportId: 'exp-1' },
+    });
+    expect(adminAuditRowOf('media.events', opsEnvelope)).toBeNull();
+  });
+
   it('refuses exchanges it does not collect from', () => {
     expect(adminAuditRowOf('content.events', { ...authEnvelope, payload: { ...authEnvelope.payload, service: 'content' } })).toBeNull();
   });
