@@ -1,5 +1,5 @@
 import type { AttemptModel } from '../../../../../generated/prisma/models/Attempt.js';
-import { Attempt } from '../../domain/entities/attempt.entity.js';
+import { Attempt, SELF_RATINGS, type SelfRating } from '../../domain/entities/attempt.entity.js';
 import type {
   AttemptItemTarget,
   AttemptReviewAiPolicy,
@@ -195,6 +195,8 @@ export class AttemptMapper {
       reviewHandlingSeconds: row.reviewHandlingSeconds,
       // Left as it is: the session domain reads it and refuses what it cannot read.
       sessionState: row.sessionState,
+      selfRating: readSelfRating(row.selfRating),
+      selfRatedAt: row.selfRatedAt,
     });
   }
 
@@ -263,6 +265,8 @@ export class AttemptMapper {
       reviewStartedAt: attempt.reviewStartedAt,
       reviewHandlingSeconds: attempt.reviewHandlingSeconds,
       sessionState: (attempt.sessionState ?? null) as AttemptModel['sessionState'],
+      selfRating: attempt.selfRating,
+      selfRatedAt: attempt.selfRatedAt,
     };
   }
 }
@@ -285,4 +289,9 @@ function readProvisionalAiVerdict(value: AttemptModel['reviewAiVerdict']): Provi
   const stored = value as unknown as Omit<ProvisionalAiVerdict, 'at'> & { at: string };
   if (stored.outcome !== 'approved' && stored.outcome !== 'returned') return null;
   return { ...stored, decisions: stored.decisions ?? [], at: new Date(stored.at) };
+}
+
+/** A value the engine did not write reads as no rating: the learner may still give one. */
+function readSelfRating(value: string | null): SelfRating | null {
+  return (SELF_RATINGS as readonly string[]).includes(value ?? '') ? (value as SelfRating) : null;
 }

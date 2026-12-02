@@ -72,6 +72,16 @@ export class SoundExplainer {
     return { call, explanations: readExplanations(output.data, ask.sounds.length), fromBase: null };
   }
 
+  /**
+   * The base's «how to say it» in the learner's language, without asking a model — for remarks
+   * the model is not asked about: a session's diagnostic, a miss already explained on the
+   * element. Null when the base has none in that language (the inventory's note stays).
+   */
+  async fromBase(ask: Pick<ExplainSounds, 'targetLanguage' | 'explanationLanguage' | 'sounds'>): Promise<SoundExplanations | null> {
+    const base = await this.baseOf(ask.targetLanguage, ask.explanationLanguage);
+    return explanationsFromBase(ask.sounds, base, primarySubtag(ask.explanationLanguage));
+  }
+
   private async baseOf(language: string, explanationLanguage: string): Promise<SoundBase> {
     const locale = primarySubtag(explanationLanguage);
     try {

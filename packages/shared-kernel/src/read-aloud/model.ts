@@ -119,6 +119,13 @@ export interface Prompt {
   turn: Turn;
   /** What a good answer sounds like here. Key side, and a blocker when empty (README idea 2). */
   note: string;
+  /**
+   * `monologue` / `dialogue` — an example answer written *for the learner* (plan 91, 1a.3b), shown
+   * beside their recording once the work is closed (`showModel`). Key side. `note` stays the
+   * teacher's: it lists what to accept and what to listen for, and is not something to read out.
+   * Unused by `read`, whose example is the passage itself.
+   */
+  model: string;
   minSeconds: number;
   maxSeconds: number;
   prepSeconds: number;
@@ -279,6 +286,7 @@ export function newPrompt(mode: Mode): Prompt {
     plan: [],
     turn: { situation: '', partner: '' },
     note: '',
+    model: '',
     minSeconds: len.min,
     maxSeconds: len.max,
     prepSeconds: len.prep,

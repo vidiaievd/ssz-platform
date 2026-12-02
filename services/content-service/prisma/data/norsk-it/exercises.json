@@ -1,6 +1,131 @@
 {
   "1A": [
     {
+      "key": "it-1a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 1A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — Stillingsannonsen",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor fant Taras stillingsannonsen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "På Finn.no",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "På LinkedIn",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hos en venn",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva lover firmaet om skytjenester?",
+            "options": [
+              {
+                "id": "a",
+                "text": "At de lærer deg opp underveis",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "At du må kunne Azure fra før",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "At de ikke bruker sky",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva tilbyr Erik å gjøre?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Å lese gjennom søknaden",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Å skrive søknaden for Taras",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Å ringe Silje Berg",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "1A",
+          "title": "Lytt — Stillingsannonsen",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Han scroller gjennom stillingsannonser på Finn.no.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… men vi lærer deg gjerne opp underveis.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Jeg kan lese gjennom den for deg etterpå.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
       "key": "it-1a-sa",
       "template": "short_answer",
       "instruction": "Ответьте на вопросы по тексту 1A своими словами (1–2 предложения).",
@@ -718,18 +843,22 @@
         "prompts": {
           "p1": {
             "note": "Modellsvar: «De har femten utviklere, fordelt på tre team.» Godta også: «femten», «15 utviklere», «tre team». Lytt etter «femten» (ikke «femti»).",
+            "model": "De har femten utviklere, fordelt på tre team.",
             "focus": []
           },
           "p2": {
             "note": "Modellsvar: «Ja, de tilbyr hjemmekontor to dager i uka.» Godta også: «to dager i uka», «to dager hjemmefra».",
+            "model": "Ja, de tilbyr hjemmekontor to dager i uka.",
             "focus": []
           },
           "p3": {
             "note": "Modellsvar: «Jeg må snakke og skrive norsk på minst B1-nivå, men engelsk går fint i starten.» Godta også: «B1», «minst B1-nivå».",
+            "model": "Jeg må snakke og skrive norsk på minst B1-nivå, men engelsk går fint i starten.",
             "focus": []
           },
           "p4": {
             "note": "Modellsvar: «Nei, det er fint med kjennskap til skytjenester, men de lærer meg opp underveis.» Godta også: «nei, de lærer meg opp», «kjennskap er nok».",
+            "model": "Nei, det er fint med kjennskap til skytjenester, men de lærer meg opp underveis.",
             "focus": []
           }
         },
@@ -763,6 +892,131 @@
     }
   ],
   "1B": [
+    {
+      "key": "it-1b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 1B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — CV og søknad",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lang er en CV ofte i hjemlandet til Taras?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To-tre sider",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Én side",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Fem sider",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvilket eksempel på en konkret formulering gir Erik?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Et API som håndterer 10 000 forespørsler i timen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Fem års erfaring med C# og .NET i et stort firma",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Gode samarbeidsevner og evne til å jobbe selvstendig",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når sender Taras søknaden?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Med en gang, samme kveld",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Neste morgen, før han går på jobb",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Etter helgen, når han har lest den igjen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "1B",
+          "title": "Lytt — CV og søknad",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "I hjemlandet er CV-en gjerne to-tre sider lang.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«utviklet et API som håndterer 10 000 forespørsler i timen»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Taras sender søknaden med en gang.",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-1b-sa",
       "template": "short_answer",
@@ -1602,6 +1856,131 @@
   ],
   "1C": [
     {
+      "key": "it-1c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 1C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — Jobbintervjuet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor foregår intervjuet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "På kontoret til Nordly Tech",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Digitalt, i et møte på Teams",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "På telefon, mens han er hjemme",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva har Taras gjort med trege spørringer?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Optimalisert dem",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Slettet dem",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Sendt dem til en kollega",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor mange kandidater til skal Silje snakke med?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Tre",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ingen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "1C",
+          "title": "Lytt — Jobbintervjuet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Taras velger å møte opp personlig.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… jeg har optimalisert flere spørringer som var trege.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "De skal snakke med to kandidater til.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
       "key": "it-1c-sa",
       "template": "short_answer",
       "instruction": "Ответьте на вопросы по тексту 1C своими словами.",
@@ -1925,58 +2304,141 @@
     },
     {
       "key": "it-1c-order",
-      "template": "text_order",
-      "instruction": "Расставьте события собеседования в том порядке, в каком они идут в тексте 1C.",
+      "template": "multiple_choice",
+      "instruction": "Выберите, что в тексте 1C происходит раньше (или позже) остальных.",
       "content": {
-        "kind": "sentences",
-        "context": "Tekst 1C — Jobbintervjuet.",
-        "items": [
+        "title": "Hva skjer først? — 1C",
+        "instruction": "Velg det som skjer først — eller sist — i teksten.",
+        "questions": [
           {
-            "id": "a",
-            "text": "Silje ringer og inviterer Taras til intervju."
+            "id": "q1",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Silje ber Taras fortelle om bakgrunnen sin.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje ringer og inviterer Taras til intervju.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Taras forteller hvordan han har jobbet med databaser.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "b",
-            "text": "Taras møter opp på kontoret fem minutter før avtalt tid."
+            "id": "q2",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Taras forteller hvordan han har jobbet med databaser.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje spør hvordan han stiller seg til å lære om sky.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "De snakker om teamarbeid og tilbakemelding.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "c",
-            "text": "Silje ber ham fortelle om bakgrunnen sin."
+            "id": "q3",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Taras møter opp på kontoret fem minutter før avtalt tid.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras spør om en vanlig uke og om kontakten med kundene.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Silje ber Taras fortelle om bakgrunnen sin.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "d",
-            "text": "Hun spør hvordan han stiller seg til å lære om sky."
-          },
-          {
-            "id": "e",
-            "text": "Taras forteller hvordan han har jobbet med databaser."
-          },
-          {
-            "id": "f",
-            "text": "De snakker om teamarbeid og tilbakemelding."
-          },
-          {
-            "id": "g",
-            "text": "Taras spør om en vanlig uke og om kontakten med kundene."
-          },
-          {
-            "id": "h",
-            "text": "Silje sier at de gir beskjed i løpet av uka."
+            "id": "q4",
+            "kind": "reading",
+            "context": "Tekst 1C — Jobbintervjuet.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "De snakker om teamarbeid og tilbakemelding.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje sier at de gir beskjed i løpet av uka.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Silje spør hvordan han stiller seg til å lære om sky.",
+                "fixed": false
+              }
+            ]
           }
-        ]
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
       },
       "expectedAnswers": {
-        "order": [
-          "a",
-          "b",
-          "c",
-          "d",
-          "e",
-          "f",
-          "g",
-          "h"
-        ],
-        "explanation": "Først invitasjonen og oppmøtet, så spørsmålene i den rekkefølgen Silje stiller dem: bakgrunn, sky, databaser, team og tilbakemelding. Til slutt spør Taras selv, og Silje forteller om veien videre."
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Først kommer invitasjonen på telefon, så selve intervjuet.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Silje spør om sky før de snakker om databaser og om teamet.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "Taras stiller sine egne spørsmål mot slutten av intervjuet.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "Til slutt forteller Silje om veien videre: de gir beskjed i løpet av uka.",
+            "options": {}
+          }
+        }
       }
     },
     {
@@ -2217,18 +2679,22 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg har jobbet som … i … år, mest med … . Jeg søkte fordi annonsen passet godt med det jeg kan, og jeg liker at dere jobber smidig.» Lytt etter: har jobbet (perfektum) om erfaring, søkte (preteritum), «fordi» + leddsetning.",
+            "model": "Jeg har jobbet som … i … år, mest med … . Jeg søkte fordi annonsen passet godt med det jeg kan, og jeg liker at dere jobber smidig.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Jeg har litt kjennskap til … fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. Jeg ser det som en mulighet.» Lytt etter: ærlig om svakhet + positiv vending; i leddsetningen står «gjerne» foran verbet («noe jeg gjerne vil lære»).",
+            "model": "Jeg har litt kjennskap til … fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. Jeg ser det som en mulighet.",
             "focus": []
           },
           "p3": {
             "note": "Modell: «Jeg trives godt i team. Jeg setter pris på tilbakemelding, selv når den er kritisk, og jeg synes code review er nyttig.» Lytt etter: trives (s-verb), setter pris på.",
+            "model": "Jeg trives godt i team. Jeg setter pris på tilbakemelding, selv når den er kritisk, og jeg synes code review er nyttig.",
             "focus": []
           },
           "p4": {
             "note": "Modell: «Ja, jeg lurte på hvordan en vanlig uke ser ut for teamet. Og kan du si litt om hvor mye kontakt utviklerne har med kundene?» Lytt etter: indirekte, høflig spørsmål (jeg lurte på …, kan du si litt om …) med leddsetningsordstilling.",
+            "model": "Ja, jeg lurte på hvordan en vanlig uke ser ut for teamet. Og kan du si litt om hvor mye kontakt utviklerne har med kundene?",
             "focus": []
           }
         },
@@ -2270,6 +2736,131 @@
     }
   ],
   "1D": [
+    {
+      "key": "it-1d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 1D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — Tilbudet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor mange uker ferie får Taras?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Fem",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Fire",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Seks",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvilken lønn håpet Taras på?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Rundt 660 000",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Rundt 620 000",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Rundt 700 000",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når sender Silje kontrakten?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Samme dag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Neste uke",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Etter fire måneder",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "1D",
+          "title": "Lytt — Tilbudet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "I tillegg får du fem uker ferie.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… håpet jeg på noe nærmere 660 000.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Da sender jeg kontrakten i dag.»",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-1d-sa",
       "template": "short_answer",
@@ -2965,14 +3556,17 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Tusen takk for tilbudet, jeg er veldig interessert. Jeg lurte på om det ville være mulig å se på lønnen en gang til — jeg håpet på noe nærmere 660 000.» Lytt etter: takk, «jeg lurte på om» + leddsetning, «ville det være mulig», «håpet på».",
+            "model": "Tusen takk for tilbudet, jeg er veldig interessert. Jeg lurte på om det ville være mulig å se på lønnen en gang til — jeg håpet på noe nærmere 660 000.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Ja, det høres bra ut. Da takker jeg ja til tilbudet.» Godta også andre høflige måter å akseptere på («Det er greit for meg, tusen takk»).",
+            "model": "Ja, det høres bra ut. Da takker jeg ja til tilbudet.",
             "focus": []
           },
           "p3": {
             "note": "Modell: «Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne 1. oktober?» Lytt etter: myk avvisning («dessverre litt vanskelig») + høflig motforslag med «ville/kunne».",
+            "model": "Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne 1. oktober?",
             "focus": []
           }
         },
@@ -4113,6 +4707,131 @@
   ],
   "2A": [
     {
+      "key": "it-2a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 2A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — første dag",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når møter Silje Taras i resepsjonen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Klokka ni",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Klokka åtte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Klokka ti",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva setter Ingrid og Taras opp først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Utviklingsmiljøet",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Et møte med kunden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Azure-oppsettet",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge er Ingrid buddyen hans?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tre uker",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Tre måneder",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Én uke",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "2A",
+          "title": "Lytt — første dag",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Silje møter ham klokka ni.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Først setter vi opp utviklingsmiljøet ditt.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… de neste tre ukene.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
       "key": "it-2a-sa",
       "template": "short_answer",
       "instruction": "Ответьте на вопросы по тексту 2A своими словами.",
@@ -4642,6 +5361,131 @@
     }
   ],
   "2B": [
+    {
+      "key": "it-2b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 2B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — lunsj med teamet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge har Taras bodd i Norge?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Snart to år",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Fem år",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Tre uker",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva legger Taras merke til ved Norge?",
+            "options": [
+              {
+                "id": "a",
+                "text": "At det er stille, og at folk er mye ute",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "At maten er dyr, og at butikkene stenger tidlig",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "At alle jobber sent, også i helgene",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvilken dag prøver alle å spise lunsj sammen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mandag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Fredag",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Onsdag",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "2B",
+          "title": "Lytt — lunsj med teamet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«… har bodd i Norge i snart to år nå.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… hvor stille det er, og hvor mye folk er ute i naturen.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… lunsjen på mandager prøver alle å være med på.»",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-2b-sa",
       "template": "short_answer",
@@ -5248,18 +6092,22 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).",
+            "model": "Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «Det er ganske annerledes. Her er det …, mens hjemme …» Lytt etter: én konkret forskjell og et bindeord (mens, men, spesielt).",
+            "model": "Det er ganske annerledes. Her er det …, mens hjemme …",
             "focus": []
           },
           "p3": {
             "note": "Modell: «På lørdag gikk jeg en tur, og på søndag så jeg en serie.» Lytt etter: preteritum (gikk, så, var) — helgen er avsluttet.",
+            "model": "På lørdag gikk jeg en tur, og på søndag så jeg en serie.",
             "focus": []
           },
           "p4": {
             "note": "Modell: «Ja, jeg har vært på hytte én gang, i fjor vinter.» / «Nei, det har jeg ikke, men jeg har lyst.» Lytt etter: perfektum i svaret (har vært), preteritum hvis tidspunktet nevnes.",
+            "model": "Ja, jeg har vært på hytte én gang, i fjor vinter. / Nei, det har jeg ikke, men jeg har lyst.",
             "focus": []
           }
         },
@@ -5304,6 +6152,131 @@
     }
   ],
   "2C": [
+    {
+      "key": "it-2c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 2C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — kontorkultur",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når kommer folk på jobb?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mellom åtte og ti",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Presis klokka åtte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Etter ti",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva spurte Taras Silje om?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Budsjettet for et prosjekt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Mer ferie i det første året",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "En ny PC og en ekstra skjerm",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvordan håndterer man uenighet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Direkte og saklig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "I gangen etter møtet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Skriftlig til sjefen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "2C",
+          "title": "Lytt — kontorkultur",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Folk kommer mellom åtte og ti.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Han sendte en forespørsel om budsjettet.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… uenighet håndterer man helst direkte og saklig.»",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-2c-sa",
       "template": "short_answer",
@@ -5975,6 +6948,131 @@
     }
   ],
   "2D": [
+    {
+      "key": "it-2d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 2D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — oppfølgingsmøtet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge har Taras jobbet når han har møtet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tre uker",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Seks uker",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Seks måneder",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem har hjulpet Taras?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid og Mohammed",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Erik",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Kristian",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvordan føler Taras seg etter møtet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Lettet",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Skuffet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Nervøs",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "2D",
+          "title": "Lytt — oppfølgingsmøtet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Etter tre uker har han et oppfølgingsmøte.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… god hjelp fra Ingrid og Mohammed.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Taras går ut av møtet lettet.",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-2d-sa",
       "template": "short_answer",
@@ -6648,6 +7746,7 @@
         "prompts": {
           "p1": {
             "note": "Modell: «Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.» Lytt etter: perfektum i oppsummeringen (har lært, har jobbet), bytte til preteritum i episoden (på mandag …, i går …).",
+            "model": "Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.",
             "focus": []
           }
         },
@@ -7613,6 +8712,131 @@
   ],
   "3A": [
     {
+      "key": "it-3a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 3A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — smidig eller foss?",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor har Taras jobbet med fossefallsmetoden?",
+            "options": [
+              {
+                "id": "a",
+                "text": "I sitt forrige firma",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "På studiet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hos Nordly Tech",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvilke kolonner har Kanban-tavla?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ikke startet, Pågår og Ferdig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Mandag, onsdag og fredag",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Krav, design og test",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor passer Scrum for Nordly Tech?",
+            "options": [
+              {
+                "id": "a",
+                "text": "De trenger regelmessig tilbakemelding fra kunden",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Det er den billigste metoden for firmaet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Kunden krever at de bruker akkurat Scrum",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "3A",
+          "title": "Lytt — smidig eller foss?",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«… i mitt forrige firma.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Ikke startet», «Pågår» og «Ferdig».",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… fordi vi trenger regelmessig tilbakemelding fra kunden.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
       "key": "it-3a-sa",
       "template": "short_answer",
       "instruction": "Ответьте на вопросы по тексту 3A своими словами.",
@@ -8135,6 +9359,131 @@
     }
   ],
   "3B": [
+    {
+      "key": "it-3b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 3B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — roller i prosjektet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem tar Taras med på en gjennomgang av rollene?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva heter produkteieren?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kristian",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Erik",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva handler Scrum om, forstår Taras?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Klare roller og samarbeid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Mange møter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Tavler og kolonner",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "3B",
+          "title": "Lytt — roller i prosjektet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Ingrid tar Taras med.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Det er Kristian.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "… om klare roller og et samarbeid der alle vet hva som forventes.",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-3b-sa",
       "template": "short_answer",
@@ -8797,6 +10146,131 @@
   ],
   "3C": [
     {
+      "key": "it-3c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 3C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — standupen",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem starter standupen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skal Taras begynne på i dag?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Et nytt felt i API-et",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Testing av betalingsmodulen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Innloggingssiden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge varer standupen denne dagen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tolv minutter",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Femten minutter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ni minutter",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "3C",
+          "title": "Lytt — standupen",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«Ingrid, vil du starte?»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«… å legge til et nytt felt i API-et.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Standupen er ferdig på tolv minutter.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
       "key": "it-3c-sa",
       "template": "short_answer",
       "instruction": "Ответьте на вопросы по тексту 3C своими словами.",
@@ -9419,10 +10893,12 @@
         "prompts": {
           "p1": {
             "note": "Modell: «I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.» Lytt etter: preteritum om i går, presens om i dag, aktiv form («jeg tester», ikke «testes av meg»), ordet blokkering.",
+            "model": "I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.",
             "focus": []
           },
           "p2": {
             "note": "Modell: «I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?» Lytt etter: blokkeringen sagt kort (ingen lang forklaring), høflig forespørsel med «kunne du» / «jeg lurte på om».",
+            "model": "I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?",
             "focus": []
           }
         },
@@ -9467,6 +10943,131 @@
     }
   ],
   "3D": [
+    {
+      "key": "it-3d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 3D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — planlegging og retrospektiv",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lang tid tar testingen, tror Mohammed?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tre dager",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "To uker",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Én dag",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva prioriteres først i sprinten?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Betalingsmodulen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Innloggingssiden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Dokumentasjonen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva blir teamet enige om i retrospektivet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Å starte testing tidligere",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Å ha lengre sprinter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Å droppe standupen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "3D",
+          "title": "Lytt — planlegging og retrospektiv",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«Sannsynligvis tre dager.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Kunden har en frist, så betalingsmodulen prioriteres først.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Testing starter så snart en funksjon er klar.",
+            "options": {}
+          }
+        }
+      }
+    },
     {
       "key": "it-3d-sa",
       "template": "short_answer",
@@ -9639,53 +11240,141 @@
     },
     {
       "key": "it-3d-order",
-      "template": "text_order",
-      "instruction": "Расставьте события в том порядке, в каком они идут в тексте 3D.",
+      "template": "multiple_choice",
+      "instruction": "Выберите, что в тексте 3D происходит раньше (или позже) остальных.",
       "content": {
-        "kind": "sentences",
-        "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
-        "items": [
+        "title": "Hva skjer først? — 3D",
+        "instruction": "Velg det som skjer først — eller sist — i teksten.",
+        "questions": [
           {
-            "id": "a",
-            "text": "Kristian presenterer de viktigste sakene for sprinten."
+            "id": "q1",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Kristian presenterer de viktigste sakene for sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Taras ber om å gå gjennom kravene før teamet estimerer.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "b",
-            "text": "Taras ber om å gå gjennom kravene før teamet estimerer."
+            "id": "q2",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras ber om å gå gjennom kravene før teamet estimerer.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "c",
-            "text": "Mohammed anslår at testingen tar tre dager."
+            "id": "q3",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "I retrospektivet starter Silje med det som gikk bra.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed anslår at testingen tar tre dager.",
+                "fixed": false
+              }
+            ]
           },
           {
-            "id": "d",
-            "text": "Teamet blir enige om hvilke oppgaver som tas inn i sprinten."
-          },
-          {
-            "id": "e",
-            "text": "I retrospektivet starter Silje med det som gikk bra."
-          },
-          {
-            "id": "f",
-            "text": "Mohammed sier at feilene ble oppdaget litt sent."
-          },
-          {
-            "id": "g",
-            "text": "Teamet blir enige om én konkret endring til neste sprint."
+            "id": "q4",
+            "kind": "reading",
+            "context": "Tekst 3D — Sprint-planlegging og retrospektiv.",
+            "stem": "Hva skjer sist?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Mohammed sier at feilene ble oppdaget litt sent.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "I retrospektivet starter Silje med det som gikk bra.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Teamet blir enige om én konkret endring til neste sprint.",
+                "fixed": false
+              }
+            ]
           }
-        ]
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
       },
       "expectedAnswers": {
-        "order": [
-          "a",
-          "b",
-          "c",
-          "d",
-          "e",
-          "f",
-          "g"
-        ],
-        "explanation": "Først planleggingen: saker, krav, estimat, valg av oppgaver. Så retrospektivet i slutten av sprinten: det som gikk bra, det som kunne vært bedre, og én endring."
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Planleggingen begynner med at Kristian presenterer sakene.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Kravene gås gjennom før estimatet, og oppgavene velges til slutt.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Retrospektivet er i slutten av sprinten, etter planleggingen.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "c",
+            "why": "Retrospektivet ender med én konkret endring til neste sprint.",
+            "options": {}
+          }
+        }
       }
     },
     {

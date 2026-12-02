@@ -319,6 +319,35 @@ export class AttemptResponseDto {
       'waits for `provisionalVerdict`, then for the teacher\'s (OQ-110).',
   })
   aiFirst!: boolean;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    description:
+      'The author\'s answer for one of the six free-form templates (plan 91, 1a.3a), by `templateCode`: ' +
+      '`writing_task` { model, points, rubric }, `error_correction` { items[{ id, wrong, corrected, ' +
+      'alternatives, fixes[{ wrong, fix, type, note }] }] }, `translate_*` { items[{ id, source, target, ' +
+      'alternatives, why }] }, `read_aloud` { mode, prompts[{ id, label, text?, model? }], rubric }, ' +
+      '`short_answer` { questions[{ id, prompt, model, why }] }. Opens by the author\'s `showModel` / ' +
+      '`showRefs`: `afterGraded` on SCORED or NO_REVIEWER, `afterSubmit` / `onClose` once handed in ' +
+      '(ROUTED_FOR_REVIEW too), `never` — null. Null while in progress or RETURNED. Only on the read of ' +
+      'one attempt and in the submit answer; null in lists.',
+  })
+  key!: object | null;
+
+  @ApiPropertyOptional({
+    enum: ['GOOD', 'HARD', 'AGAIN'],
+    nullable: true,
+    description:
+      'The learner\'s own rating of work nobody reviews (plan 91, 1a.3c), once given by ' +
+      '`POST …/self-rating`. Null until then, and on every other status — a NO_REVIEWER attempt with ' +
+      'a null here is waiting for the learner\'s rating.',
+  })
+  selfRating!: 'GOOD' | 'HARD' | 'AGAIN' | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '2026-11-29T12:00:00.000Z' })
+  selfRatedAt!: string | null;
 }
 
 export class ListAttemptsResponseDto {

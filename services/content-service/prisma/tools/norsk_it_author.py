@@ -13,8 +13,11 @@ templates expect (`mc`, `rg`, `sa`, `gap`, `match`, `order`, `errors`,
 
     python3 prisma/tools/norsk_it_units.py        # from services/content-service
 
-Exercises that wait for audio (listening on the lesson narration, dictation)
-are written to `exercises.pending.json` — same format, not read by the seed.
+Listening on the lesson narration goes to `exercises.json`, first in its
+sub-lesson: the seed turns its `lessonKey` into a `lessonRef` and the clip is
+found at read time, so it plays as soon as the lesson is narrated (plan 91,
+step 1a.6). Dictations wait for a clip with timecodes and are written to
+`exercises.pending.json` — same format, not read by the seed.
 """
 import json, pathlib, re
 
@@ -266,7 +269,8 @@ CRIT = {
 def speak(key, mode, title, instr_ru, instr_nb, prompts, rubric, pass_score):
     """read_aloud.
 
-    prompts — dicts: label, note, and by mode: `text` + `focus` [(word, note)] (read),
+    prompts — dicts: label, note (to the teacher), model (the learner's example, monologue / dialogue —
+    shown after the verdict or for self-rating, plan 91 step 1a.3b), and by mode: `text` + `focus` [(word, note)] (read),
     `plan` [(text, required)] (monologue), `situation` + `partner` (dialogue); seconds (min, max, prep).
     rubric — [(criterion id from CRIT or a (id, name, desc, levels) tuple, weight)].
     """
@@ -281,6 +285,7 @@ def speak(key, mode, title, instr_ru, instr_nb, prompts, rubric, pass_score):
                     'turn': {'situation': p.get('situation', ''), 'partner': p.get('partner', '')},
                     'minSeconds': mn, 'maxSeconds': mx, 'prepSeconds': prep})
         notes[pid] = {'note': p['note'],
+                      **({'model': p['model']} if p.get('model') else {}),
                       'focus': [{'id': f'{pid}-f{j}', 'word': w, 'note': n}
                                 for j, (w, n) in enumerate(p.get('focus', []), 1)]}
     crub, krub = [], {}
@@ -334,10 +339,10 @@ def write(key, mode, instr_ru, instr_nb, prompt, points, phrases, rubric, words,
                                 'model': model}}
 
 
-# ─── Tasks that wait for audio (written to exercises.pending.json) ───────────
+# ─── Listening tasks ─────────────────────────────────────────────────────────
 def lesson_audio(sub, title):
-    """Listening layer that borrows the lesson narration; `lessonKey` is resolved to a
-    `lessonRef` when the leksjon is narrated and the task moves to exercises.json."""
+    """Listening layer that borrows the lesson narration. The seed resolves `lessonKey` to a
+    `lessonRef` and writes the transcript from the narration script of the lesson body."""
     return {'enabled': True, 'source': 'lesson', 'lessonKey': sub, 'title': title,
             'settings': {'layout': 'gate', 'plays': 2, 'seek': False, 'speed': True, 'gate': 'first',
                          'transcriptWhen': 'after'}}
@@ -405,6 +410,27 @@ def _dump(name, data):
     (DATA / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 
+def _on_lesson_narration(doc):
+    audio = doc['content'].get('audio') or {}
+    return audio.get('source') == 'lesson'
+
+
+def _move_ready(ex, pend):
+    """Listening on the lesson narration needs no clip of its own, so it is seeded: moved from
+    the pending list to the head of its sub-lesson's exercises. Whatever still waits stays."""
+    for k in list(pend):
+        ready = [d for d in pend[k] if _on_lesson_narration(d)]
+        if not ready:
+            continue
+        moved = {d['key'] for d in ready}
+        ex[k] = ready + [d for d in ex.get(k, []) if d['key'] not in moved]
+        rest = [d for d in pend[k] if d['key'] not in moved]
+        if rest:
+            pend[k] = rest
+        else:
+            del pend[k]
+
+
 def build(units, patches=()):
     """units: {n: {'vocab': {sub: (title, [words])}, 'exercises': {key: [docs]}, 'pending': {key: [docs]}}}.
 
@@ -421,6 +447,7 @@ def build(units, patches=()):
             pend[k] = docs
     for patch in patches:
         patch(ex, pend)
+    _move_ready(ex, pend)
     keys = [d['key'] for docs in list(ex.values()) + list(pend.values()) for d in docs]
     dup = {k for k in keys if keys.count(k) > 1}
     if dup:
@@ -433,4 +460,4 @@ def build(units, patches=()):
     _dump('exercises.pending.json', {k: pend[k] for k in sorted(pend, key=by_unit)})
     _dump('vocab.json', {k: vocab[k] for k in sorted(vocab, key=by_unit)})
     print(f'exercises: {sum(len(v) for v in ex.values())} seeded, '
-          f'{sum(len(v) for v in pend.values())} waiting for audio; vocab sections: {len(vocab)}')
+          f'{sum(len(v) for v in pend.values())} waiting for a clip; vocab sections: {len(vocab)}')

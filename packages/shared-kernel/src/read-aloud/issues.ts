@@ -55,6 +55,13 @@ export type Issue =
   // ── Step 2 — what we listen for ──
   | { code: 'RA_NO_NOTE'; level: 'blocker'; step: 2; promptId: string }
   | { code: 'RA_NO_FOCUS'; level: 'warning'; step: 2 }
+  /**
+   * `monologue` / `dialogue` with the model shown: a prompt without a learner-facing example answer
+   * (plan 91, 1a.3b). A learner nobody reviews compares their recording with it and rates
+   * themselves; without it they are left with the rubric alone. Not a blocker — a school's
+   * teacher marks the work either way.
+   */
+  | { code: 'RA_NO_LEARNER_MODEL'; level: 'warning'; step: 2; promptId: string }
   // ── Step 3 — rubric ──
   | { code: 'RA_RUBRIC_EMPTY'; level: 'blocker'; step: 3 }
   | { code: 'RA_CRITERION_NO_NAME'; level: 'blocker'; step: 3; criterionId: string }
@@ -142,6 +149,9 @@ export function issues(ex: ReadAloudContent, ctx: IssueContext): Issue[] {
       });
     }
     if (!hasNote(p)) out.push({ code: 'RA_NO_NOTE', level: 'blocker', step: 2, promptId: p.id });
+    if (ex.mode !== 'read' && ex.settings.showModel !== 'never' && p.model.trim() === '') {
+      out.push({ code: 'RA_NO_LEARNER_MODEL', level: 'warning', step: 2, promptId: p.id });
+    }
   }
 
   if (ex.mode === 'read' && !ex.prompts.some((p) => p.focus.length > 0)) {

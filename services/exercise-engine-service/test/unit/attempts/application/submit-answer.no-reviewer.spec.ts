@@ -49,6 +49,7 @@ const setup = (opts: {
   schoolId: string | null;
   reviewer?: 'ai' | 'none' | 'unbound';
   policy?: typeof AI_FIRST | null;
+  exercise?: { content: unknown; expectedAnswers: unknown };
 }) => {
   const attempt = makeAttempt(opts.schoolId);
   const repo = {
@@ -58,7 +59,13 @@ const setup = (opts: {
   const content = {
     getExerciseForAttempt: jest.fn(async () =>
       Result.ok({
-        exercise: { id: 'ex-1', templateCode: 'translate_to_target', content: { items: [] }, expectedAnswers: {}, answerCheckSettings: null },
+        exercise: {
+          id: 'ex-1',
+          templateCode: 'translate_to_target',
+          content: opts.exercise?.content ?? { items: [] },
+          expectedAnswers: opts.exercise?.expectedAnswers ?? {},
+          answerCheckSettings: null,
+        },
         template: { code: 'translate_to_target', answerSchema: {}, defaultCheckSettings: {} },
         instruction: null,
       }),
@@ -175,5 +182,39 @@ describe('SubmitAnswerHandler — the school’s review policy (plan 80, 3a)', (
     const s = setup({ schoolId: null, reviewer: 'ai' });
     await s.submit();
     expect(s.resolvePolicy).not.toHaveBeenCalled();
+  });
+});
+
+// Plan 91, step 1a.3a — the author's answer comes back with the hand-in that opens it.
+describe('SubmitAnswerHandler — the key on hand-in (plan 91, 1a.3a)', () => {
+  const doc = (showRefs: 'afterGraded' | 'afterSubmit') => ({
+    content: {
+      dir: 'to_target',
+      format: 'set',
+      items: [{ id: 't1', dir: 'to_target', source: 'Я живу в Осло.', gloss: [] }],
+      flow: { showRefs },
+    },
+    expectedAnswers: { items: { t1: { refs: ['Jeg bor i Oslo.'], require: [], forbid: [] } } },
+  });
+
+  it('answers NO_REVIEWER with the key, so the learner has something to compare with', async () => {
+    const s = setup({ schoolId: null, reviewer: 'none', exercise: doc('afterGraded') });
+    const result = await s.submit();
+    expect(result.value.key).toMatchObject({
+      templateCode: 'translate_to_target',
+      items: [{ id: 't1', target: 'Jeg bor i Oslo.' }],
+    });
+  });
+
+  it('keeps an afterGraded key back while a reviewer is coming', async () => {
+    const s = setup({ schoolId: null, reviewer: 'ai', exercise: doc('afterGraded') });
+    const result = await s.submit();
+    expect(result.value).not.toHaveProperty('key');
+  });
+
+  it('hands an afterSubmit key over with the routed hand-in', async () => {
+    const s = setup({ schoolId: 'school-1', exercise: doc('afterSubmit') });
+    const result = await s.submit();
+    expect(result.value.key).toMatchObject({ templateCode: 'translate_to_target' });
   });
 });

@@ -14,6 +14,7 @@ import type {
   StartAttemptResult,
 } from '../../../../attempts/application/commands/start-attempt/start-attempt.handler.js';
 import { AbandonAttemptCommand } from '../../../../attempts/application/commands/abandon-attempt/abandon-attempt.command.js';
+import { SubmitSoundSessionCommand } from '../submit-sound-session/submit-sound-session.command.js';
 import {
   PROBE_TASK_REPOSITORY,
   type IProbeTaskRepository,
@@ -72,8 +73,12 @@ const cspRand: Rand = () => randomInt(0, 2 ** 32) / 2 ** 32;
  * A pronunciation session, begun or resumed (plan 86, step 13.4c, Q27 A).
  *
  * One open session per learner. An open one is handed back as it stands when it can go on — its
- * probe alive, the same language, and, when the learner chose a sound, that sound — and is
- * abandoned otherwise: a session nobody can finish only blocks the next.
+ * probe alive, the same language, and, when the learner chose a sound, that sound — or is over
+ * and waits for its hand-in (the client opens it at «Сдать», plan 91 1.8-41); otherwise it is
+ * set aside: a session nobody can finish only blocks the next. Set aside is handed in as it
+ * stands — the same hand-in as the learner's «Сдать», so what was measured reaches the cards — and
+ * abandoned only when the hand-in refuses (an expired probe, no state). A session left at its end
+ * screen used to be abandoned here and its ratings lost (plan 91, 1.8-41).
  *
  * A new session reads the learner's record and the drill material, makes the plan (`planSession`,
  * Q31), stores it as the content of a probe on the engine's own template `sound_session`, starts an
@@ -109,7 +114,7 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
 
     const { resumed, stale } = await this.openSessions(command, language);
     if (resumed) {
-      await this.abandon(stale, command.userId);
+      await this.setAside(stale, command.userId);
       return Result.ok({ ...sessionView(resumed, true), budget: await this.resumedBudget(command.userId, resumed.attempt.schoolId) });
     }
 
@@ -139,7 +144,7 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
 
     // Only now: a request that is refused (a sound that cannot be drilled, a service away)
     // must not cost the learner the session they have open.
-    await this.abandon(stale, command.userId);
+    await this.setAside(stale, command.userId);
 
     const probe = await this.createProbe(command.userId, plan);
     if (probe.isFail) return Result.fail(probe.error);
@@ -172,7 +177,7 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
   }
 
   /**
-   * The open session to hand back, if any, and the others — to be abandoned once the request is
+   * The open session to hand back, if any, and the others — to be set aside once the request is
    * known to succeed. Newest first: two open sessions mean an earlier start was cut off, and the
    * newer one is the one the learner last saw.
    */
@@ -198,7 +203,6 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
           probe.userId === command.userId &&
           plan !== null &&
           state !== null &&
-          state.phase !== 'done' &&
           plan.language === language &&
           (command.atomId === null || (plan.basis === 'chosen' && plan.sounds[0]?.atomId === command.atomId));
         if (fits) {
@@ -211,9 +215,18 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
     return { resumed, stale };
   }
 
-  /** A session nobody can finish only blocks the next one; failing to abandon it is logged, not fatal. */
-  private async abandon(stale: readonly Attempt[], userId: string): Promise<void> {
+  /**
+   * A session nobody can go on with only blocks the next one: handed in as it stands, abandoned
+   * when the hand-in refuses. Neither failing is fatal to the start — logged only.
+   */
+  private async setAside(stale: readonly Attempt[], userId: string): Promise<void> {
     for (const attempt of stale) {
+      // The attempt was started in `en`; the hand-in's answer is not shown to anyone here.
+      const handedIn = await this.commandBus.execute<SubmitSoundSessionCommand, Result<unknown, unknown>>(
+        new SubmitSoundSessionCommand(attempt.id, userId, 'en'),
+      );
+      if (handedIn.isOk) continue;
+      this.logger.log(`Open sound session ${attempt.id} not handed in (${describe(handedIn.error)}); abandoning it`);
       const abandoned = await this.commandBus.execute<AbandonAttemptCommand, Result<void, unknown>>(
         new AbandonAttemptCommand(attempt.id, userId),
       );

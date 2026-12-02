@@ -42,6 +42,7 @@ import { join } from 'node:path';
 import { PrismaClient, Prisma } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { v5 as uuidv5 } from 'uuid';
+import { keepNarration } from './lesson-audio.js';
 import { linkModulesToCanDo, type ModuleLink } from './can-do-links.js';
 import {
   linkPracticedAtoms,
@@ -663,7 +664,12 @@ async function seedLesson(key: string): Promise<void> {
     },
   });
   const variantId = id('lesson-variant', key);
-  const body = readBody('lessons', key, meta.title);
+  // Keep a narration the batch appended (plan 74) — the file never holds its token.
+  const existing = await prisma.lessonContentVariant.findUnique({
+    where: { id: variantId },
+    select: { bodyMarkdown: true },
+  });
+  const body = keepNarration(readBody('lessons', key, meta.title), existing?.bodyMarkdown ?? null);
   await prisma.lessonContentVariant.upsert({
     where: { id: variantId },
     update: { bodyMarkdown: body, displayTitle: meta.title, displayDescription: meta.description, status: 'PUBLISHED' },

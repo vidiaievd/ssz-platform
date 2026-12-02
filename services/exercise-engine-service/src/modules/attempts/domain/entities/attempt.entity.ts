@@ -249,7 +249,30 @@ export interface AttemptPersistenceProps {
   reviewHandlingSeconds?: number | null;
   /** `sound_session`: where the session stands (plan 86, step 13.4c). */
   sessionState?: unknown;
+  /** The learner's own rating of work nobody reviews (plan 91, step 1a.3c). */
+  selfRating?: SelfRating | null;
+  selfRatedAt?: Date | null;
 }
+
+/**
+ * How the learner says free-form work went, once they have read the author's answer beside
+ * their own (plan 91, step 1a.3c). The three FSRS words a learner can honestly use about
+ * themselves; EASY is left out — a self-rating is a softer judgement than a check.
+ */
+export type SelfRating = 'GOOD' | 'HARD' | 'AGAIN';
+
+export const SELF_RATINGS: readonly SelfRating[] = ['GOOD', 'HARD', 'AGAIN'];
+
+/**
+ * The score a self-rating travels as, on the scale learning reads every score on — the same
+ * 90 / 70 / 0 a pronunciation session sends for its sounds (plan 86, Q28), so that each word
+ * lands on the rating it names.
+ */
+export const SELF_RATING_SCORE: Readonly<Record<SelfRating, number>> = {
+  GOOD: 90,
+  HARD: 70,
+  AGAIN: 0,
+};
 
 /**
  * What a teacher decided about one item of a submission.
@@ -485,6 +508,8 @@ export class Attempt extends AggregateRoot {
     private _reviewStartedAt: Date | null = null,
     private _reviewHandlingSeconds: number | null = null,
     private _sessionState: unknown = null,
+    private _selfRating: SelfRating | null = null,
+    private _selfRatedAt: Date | null = null,
   ) {
     super(id);
   }
@@ -609,6 +634,8 @@ export class Attempt extends AggregateRoot {
       props.reviewStartedAt ?? null,
       props.reviewHandlingSeconds ?? null,
       props.sessionState ?? null,
+      props.selfRating ?? null,
+      props.selfRatedAt ?? null,
     );
   }
 
@@ -922,6 +949,79 @@ export class Attempt extends AggregateRoot {
       );
     }
     this._status = 'NO_REVIEWER';
+    return Result.ok();
+  }
+
+  /**
+   * The learner closes work nobody reviews themselves (plan 91, step 1a.3c): they have read
+   * the author's answer beside their own and say how it went.
+   *
+   * It reaches memory and nothing else. The status stays `NO_REVIEWER` and the attempt keeps
+   * no score — a learner does not mark their own work, and progress already counted the
+   * hand-in. What it raises is the scored event's shape with `selfRated: true`: learning
+   * rates the cards a verdict would have rated (the exercise's, or a `read_aloud`'s prompts
+   * through `gapKeys`), softening only the rule cards (W2), and leaves progress alone.
+   *
+   * Dated by the hand-in, not by the moment of rating: the answer was recalled when it was
+   * written, and reading the key afterwards is not a second recall. Once only — a second
+   * rating would rate the same answer twice.
+   */
+  rateSelf(
+    rating: SelfRating,
+    opts: { gapKeys?: string[] } = {},
+    now: Date = new Date(),
+  ): Result<void, InvalidAttemptTransitionError> {
+    if (this._status !== 'NO_REVIEWER') {
+      return Result.fail(
+        new InvalidAttemptTransitionError(
+          `Only work nobody reviews is rated by the learner, not an attempt with status ${this._status}`,
+        ),
+      );
+    }
+    if (this._selfRating !== null) {
+      return Result.fail(new InvalidAttemptTransitionError('This attempt is already rated'));
+    }
+    if (!SELF_RATINGS.includes(rating)) {
+      return Result.fail(new InvalidAttemptTransitionError(`Unknown self-rating ${String(rating)}`));
+    }
+
+    this._selfRating = rating;
+    this._selfRatedAt = now;
+
+    const score = SELF_RATING_SCORE[rating];
+    const passed = rating !== 'AGAIN';
+    const gapResults: GapVerdict[] | undefined =
+      opts.gapKeys && opts.gapKeys.length > 0
+        ? opts.gapKeys.map((gapKey) => ({ gapKey, correct: passed, score }))
+        : undefined;
+
+    this.addDomainEvent(
+      new AttemptScoredEvent(this.id, {
+        ...this.timing(this._submittedAt ?? now),
+        userId: this._userId,
+        exerciseId: this._exerciseId,
+        score,
+        timeSpentSeconds: this._timeSpentSeconds,
+        completed: true,
+        practicedAtoms: this._practicedAtoms,
+        skills: this._skills,
+        focus: this._focus,
+        containerId: this._containerId,
+        workContext: this._workContext,
+        ephemeral: this._ephemeral,
+        groupId: this._groupId,
+        lessonId: this._lessonId,
+        templateCode: this._templateCode,
+        passed,
+        modality: this._modality,
+        selfRated: true,
+        ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
+        ...(this.wholeExerciseTargets().length === 0
+          ? {}
+          : { targets: this.wholeExerciseTargets() }),
+      }),
+    );
+
     return Result.ok();
   }
 
@@ -1997,6 +2097,8 @@ export class Attempt extends AggregateRoot {
   /** Set by a person's verdict when they held the card — see `handlingSeconds`. */
   get reviewHandlingSeconds(): number | null { return this._reviewHandlingSeconds; }
   get sessionState(): unknown { return this._sessionState; }
+  get selfRating(): SelfRating | null { return this._selfRating; }
+  get selfRatedAt(): Date | null { return this._selfRatedAt; }
 
   /**
    * Where a pronunciation session stands (plan 86, step 13.4): written once when it begins and

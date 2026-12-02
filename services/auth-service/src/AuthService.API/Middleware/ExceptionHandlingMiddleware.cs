@@ -68,6 +68,10 @@ public sealed class ExceptionHandlingMiddleware(
                 CreateProblem(ex.Message, ex.Code, StatusCodes.Status403Forbidden,
                     requiredLevel: ex.RequiredLevel)),
 
+            EmailVerificationSignInRequiredException ex => (
+                StatusCodes.Status409Conflict,
+                CreateProblem(ex.Message, ex.Code, StatusCodes.Status409Conflict)),
+
             NothingToChangeException ex => (
                 StatusCodes.Status409Conflict,
                 CreateProblem(ex.Message, ex.Code, StatusCodes.Status409Conflict)),

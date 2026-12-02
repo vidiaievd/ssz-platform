@@ -50,6 +50,7 @@ export class ReviewContextResolver {
     let containerId: string | null = null;
     let ownerSchoolId: string | null = null;
     let ownerUserId: string | null = null;
+    let publicCourse = false;
     let exercisePath: ExercisePathSnapshot | null = null;
 
     const placementResult = await this.contentClient.getExercisePlacement(exerciseId);
@@ -57,6 +58,7 @@ export class ReviewContextResolver {
       const placement = placementResult.value;
       ownerSchoolId = placement.ownerSchoolId;
       ownerUserId = placement.ownerUserId;
+      publicCourse = placement.visibility === 'public';
       containerId = placement.containerId;
       exercisePath = {
         course: placement.containerTitle,
@@ -100,6 +102,14 @@ export class ReviewContextResolver {
     // Last resort, and only when the learner's own workspace is unknown: a learner
     // who is on no roster at all but is working through a school's course still belongs
     // in that school's oversight, exactly as before this became learner-led.
-    return { schoolId: schoolId ?? ownerSchoolId, containerId, groupId, exercisePath };
+    //
+    // Never for a public course (plan 91, finding 1.8-2). Anyone may take a publisher's
+    // course, and taking it makes nobody that school's learner: the fallback put every
+    // learner without a school into the publisher's review queue, asked the publisher's
+    // AI setting for their rehearsal and took away the author's answer and the self-rating
+    // a learner on their own gets. The school a public course's learner does belong to
+    // still comes from organization above.
+    const fallbackSchoolId = publicCourse ? null : ownerSchoolId;
+    return { schoolId: schoolId ?? fallbackSchoolId, containerId, groupId, exercisePath };
   }
 }

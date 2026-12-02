@@ -97,6 +97,15 @@ export class ModelFeaturesDto {
 
   @ApiProperty({ example: 128000 })
   maxOutput!: number;
+
+  @ApiPropertyOptional({ description: 'False — the model rejects temperature' })
+  samplingParams?: boolean;
+
+  @ApiPropertyOptional({
+    example: 2048,
+    description: 'Google: tokens of thinking allowed on top of the binding cap; 0 — no thinking; absent — 2048',
+  })
+  thinkingReserve?: number;
 }
 
 export class SpeechFeaturesDto {

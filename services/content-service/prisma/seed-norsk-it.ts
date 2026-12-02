@@ -14,8 +14,13 @@
  * written by prisma/tools/norsk_it_units.py, and the course's 04_oppgaver.md
  * is rendered from it. Only leksjoner listed in `levels` are seeded.
  *
- * exercises.pending.json (listening on the lesson narration, dictation) is
- * NOT read here: those tasks wait for audio.
+ * Listening tasks borrow the narration of their sub-lesson (`audio.source:
+ * 'lesson'`): the data names the lesson by `lessonKey`, resolved here to a
+ * `lessonRef`, and the transcript is the narration script of the lesson body —
+ * exactly what the synthesizer reads. The clip is found at read time, so a task
+ * plays once the lesson is narrated (POST internal/courses/:id/narration, plan
+ * 74). Re-seeding keeps a narration token already in the body. Dictations wait
+ * for a clip with timecodes in exercises.pending.json, which is NOT read here.
  *
  * Every unit carries graded speaking (read_aloud) and an essay (writing_task,
  * mode essay), reviewed by a teacher through the review queue; the author
@@ -24,8 +29,12 @@
  * Idempotent: ids are uuid v5 in a namespace of their own; writes upsert and
  * version item/section lists are rebuilt on every run.
  *
+ * Two editions (see EDITIONS): the trial school's copy by default, the
+ * publisher's public copy with NORSK_IT_EDITION=publisher.
+ *
  * Run from services/content-service:
  *   npx tsx prisma/seed-norsk-it.ts
+ *   NORSK_IT_EDITION=publisher npx tsx prisma/seed-norsk-it.ts
  *
  * Requires the exercise templates from prisma/seed.ts.
  */
@@ -35,6 +44,7 @@ import { join } from 'node:path';
 import { PrismaClient, Prisma } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { v5 as uuidv5 } from 'uuid';
+import { keepNarration, resolveLessonAudio } from './lesson-audio.js';
 import { linkModulesToCanDo, type ModuleLink } from './can-do-links.js';
 import {
   linkPracticedAtoms,
@@ -47,20 +57,75 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: `${process.env.DATABASE_URL}` }),
 });
 
+// ─── Edition: which school the copy is seeded into ──────────────────────────
+// The same course lives in two schools (plan 91 §1, step 1.1a):
+//   school    — the trial school, school_private, free within the school (default);
+//   publisher — the publisher, public; its first leksjon is public_free, the rest
+//               public_paid.
+// Each edition has a namespace of its own, so the copies share no ids, and a slug
+// prefix of its own (slugs are unique across the catalogue). Pick with
+// NORSK_IT_EDITION=publisher; the default leaves the trial copy as it always was.
+type Visibility = 'SCHOOL_PRIVATE' | 'PUBLIC';
+type AccessTier = 'FREE_WITHIN_SCHOOL' | 'PUBLIC_FREE' | 'PUBLIC_PAID';
+
+interface Edition {
+  namespace: string;
+  teacherId: string;
+  schoolId: string;
+  slug: string;
+  visibility: Visibility;
+  /** Tier of the course container: the one learning checks on enrolment. */
+  courseTier: AccessTier;
+  /** Tier of a module, by its leksjon number. */
+  moduleTier: (leksjon: number) => AccessTier;
+}
+
+const EDITIONS: Record<string, Edition> = {
+  // Same demo actors as the A2 seed so the course sits in the same demo school.
+  school: {
+    namespace: '5b8d3e61-7a2c-4f19-b6e4-0c9a1f3d7e28',
+    teacherId: '0b2f2404-854a-4ea5-9d33-816db353983f',
+    schoolId: 'f3ced490-5f8b-4d04-bd05-45ab1a101ff8',
+    slug: 'norsk-it',
+    visibility: 'SCHOOL_PRIVATE',
+    courseTier: 'FREE_WITHIN_SCHOOL',
+    moduleTier: () => 'FREE_WITHIN_SCHOOL',
+  },
+  // Nordic school on dev, its owner as the author.
+  publisher: {
+    namespace: 'c4e7a912-3b5d-4f86-9e21-7d0b6a8f5c34',
+    teacherId: 'e666a7db-d171-403a-8018-119b94656b31',
+    schoolId: 'fc111d07-e0e5-42b1-9b8b-a1e011580c1d',
+    slug: 'norsk-pa-jobb-it',
+    visibility: 'PUBLIC',
+    // The course itself stays public_free: learning refuses every enrolment in a
+    // public_paid course until a paid plan grants it (plan 91, phase 3, step 1).
+    // The module tiers mark what that plan will open; today nothing reads them.
+    courseTier: 'PUBLIC_FREE',
+    moduleTier: (leksjon) => (leksjon === 1 ? 'PUBLIC_FREE' : 'PUBLIC_PAID'),
+  },
+};
+
+const EDITION_NAME = process.env.NORSK_IT_EDITION ?? 'school';
+const EDITION = EDITIONS[EDITION_NAME];
+if (EDITION === undefined) {
+  throw new Error(`NORSK_IT_EDITION=${EDITION_NAME}: expected ${Object.keys(EDITIONS).join(' or ')}`);
+}
+
 // ─── Deterministic id helper ────────────────────────────────────────────────
 // Distinct namespace from the A2 and B1 seeds so the courses never share ids.
-const NAMESPACE = '5b8d3e61-7a2c-4f19-b6e4-0c9a1f3d7e28';
+const NAMESPACE = EDITION.namespace;
 const id = (kind: string, key: string): string => uuidv5(`${kind}:${key}`, NAMESPACE);
 
-// Same demo actors as the A2 seed so the course sits in the same demo school.
-const TEACHER_ID = '0b2f2404-854a-4ea5-9d33-816db353983f';
-const SCHOOL_ID = 'f3ced490-5f8b-4d04-bd05-45ab1a101ff8';
+const TEACHER_ID = EDITION.teacherId;
+const SCHOOL_ID = EDITION.schoolId;
+const SLUG = EDITION.slug;
 
 const TARGET_LANG = 'nb'; // Norwegian Bokmål
 const EXPLANATION_LANG = 'ru';
 const LEVEL = 'B1' as const;
-const VISIBILITY = 'SCHOOL_PRIVATE' as const;
-const ACCESS_TIER = 'FREE_WITHIN_SCHOOL' as const;
+const VISIBILITY = EDITION.visibility;
+const ACCESS_TIER = EDITION.courseTier;
 
 const DATA_DIR = join(process.cwd(), 'prisma', 'data', 'norsk-it');
 
@@ -170,6 +235,7 @@ interface ModuleSection {
 
 interface ModuleDef {
   key: string; // e.g. '1A' — globally unique module-container id namespace
+  leksjon: number;
   title: string;
   titleEn: string;
   description: string;
@@ -212,6 +278,7 @@ const textModule = (key: string): ModuleDef => {
   if (exercises[key]) sections.push(practiceSec(key));
   return {
     key,
+    leksjon: Number.parseInt(key, 10),
     title: meta.title,
     titleEn: meta.titleEn,
     description: meta.description,
@@ -230,6 +297,7 @@ const grammarModule = (num: string): ModuleDef => {
   if (exercises[num]) sections.push(practiceSec(num));
   return {
     key: `${num}-gram`,
+    leksjon: Number(num),
     title: `${num} — Grammatikk og øvelser`,
     titleEn: `${num} — Grammar and practice`,
     description: exercises[num] ? `${meta.title}, med øvelser.` : `${meta.title}. Øvelser kommer.`,
@@ -264,7 +332,7 @@ const modules: ModuleDef[] = levels.flatMap((l) => l.subLessons);
 
 // ─── Seeding logic ──────────────────────────────────────────────────────────
 async function main(): Promise<void> {
-  console.log(`Seeding «Norsk på jobb — IT» (${levels.length} leksjon)…`);
+  console.log(`Seeding «Norsk på jobb — IT», ${EDITION_NAME} edition (${levels.length} leksjon)…`);
 
   // Exercise templates must exist (seeded by prisma/seed.ts). Only needed for
   // leksjoner that have authored exercises; resolve upfront so failures are loud.
@@ -306,7 +374,7 @@ async function main(): Promise<void> {
     },
     create: {
       id: courseId,
-      slug: 'norsk-it',
+      slug: SLUG,
       containerType: 'COURSE',
       targetLanguage: TARGET_LANG,
       difficultyLevel: LEVEL,
@@ -492,7 +560,7 @@ async function seedModule(mod: ModuleDef, templateByCode: Map<string, string>): 
       ownerUserId: TEACHER_ID,
       ownerSchoolId: SCHOOL_ID,
       visibility: VISIBILITY,
-      accessTier: ACCESS_TIER,
+      accessTier: EDITION.moduleTier(mod.leksjon),
       currentPublishedVersionId: modulePubVersionId,
     },
     create: {
@@ -505,7 +573,7 @@ async function seedModule(mod: ModuleDef, templateByCode: Map<string, string>): 
       ownerUserId: TEACHER_ID,
       ownerSchoolId: SCHOOL_ID,
       visibility: VISIBILITY,
-      accessTier: ACCESS_TIER,
+      accessTier: EDITION.moduleTier(mod.leksjon),
     },
   });
 
@@ -596,7 +664,7 @@ async function seedLesson(key: string): Promise<void> {
       id: lessonId,
       targetLanguage: TARGET_LANG,
       difficultyLevel: LEVEL,
-      slug: `norsk-it-${key.toLowerCase()}`,
+      slug: `${SLUG}-${key.toLowerCase()}`,
       title: meta.title,
       description: meta.description,
       ownerUserId: TEACHER_ID,
@@ -605,7 +673,11 @@ async function seedLesson(key: string): Promise<void> {
     },
   });
   const variantId = id('lesson-variant', key);
-  const body = readBody('lessons', key, meta.title);
+  const existing = await prisma.lessonContentVariant.findUnique({
+    where: { id: variantId },
+    select: { bodyMarkdown: true },
+  });
+  const body = keepNarration(readBody('lessons', key, meta.title), existing?.bodyMarkdown ?? null);
   await prisma.lessonContentVariant.upsert({
     where: { id: variantId },
     update: { bodyMarkdown: body, displayTitle: meta.title, displayDescription: meta.description, status: 'PUBLISHED' },
@@ -635,7 +707,7 @@ async function seedGrammar(key: string): Promise<void> {
     update: { title: meta.title, subtopic: meta.subtopic, ownerUserId: TEACHER_ID, ownerSchoolId: SCHOOL_ID, visibility: VISIBILITY },
     create: {
       id: grammarId,
-      slug: `norsk-it-leksjon-${key}-grammatikk`,
+      slug: `${SLUG}-leksjon-${key}-grammatikk`,
       targetLanguage: TARGET_LANG,
       difficultyLevel: LEVEL,
       topic: meta.topic as never,
@@ -686,7 +758,7 @@ async function seedVocab(key: string): Promise<void> {
     },
     create: {
       id: listId,
-      slug: `norsk-it-${key.toLowerCase()}-ordforraad`,
+      slug: `${SLUG}-${key.toLowerCase()}-ordforraad`,
       title: section.title,
       description: `Ordforråd til ${section.title}.`,
       targetLanguage: TARGET_LANG,
@@ -906,7 +978,14 @@ async function seedTextSpans(key: string): Promise<number> {
 // Free-form tasks take longer than a minute; the course home sums these.
 const DURATION: Record<string, number> = { read_aloud: 300, writing_task: 900 };
 
-async function seedExercise(ex: ExerciseDef, templateId: string): Promise<void> {
+// Listening tasks name their sub-lesson by key; see lesson-audio.ts.
+const lessonForAudio = (key: string) =>
+  lessonMeta[key] === undefined
+    ? undefined
+    : { lessonId: id('lesson', key), variantId: id('lesson-variant', key), body: readBody('lessons', key, lessonMeta[key].title) };
+
+async function seedExercise(def: ExerciseDef, templateId: string): Promise<void> {
+  const ex = { ...def, content: resolveLessonAudio(def.content, TARGET_LANG, lessonForAudio) };
   const exerciseId = id('exercise', ex.key);
   await prisma.exercise.upsert({
     where: { id: exerciseId },

@@ -1,5 +1,7 @@
+import type { Payer } from '../../../../access/domain/payer.js';
+
 /**
- * What a learner's rehearsals at one school have used, from the ledger (plan 84, step 3). A
+ * What a learner's rehearsals under one payer (a school, or their own plan) have used, from the ledger (plan 84, step 3). A
  * check counts once a model answered one of its calls — whatever it cost; credits count
  * whatever the outcome, since a failed call that was billed was still paid for.
  */
@@ -14,7 +16,7 @@ export interface PracticeUsage {
 
 export interface IPracticeUsageReader {
   /** Throws when the ledger cannot be read. */
-  usage(query: { schoolId: string; userId: string; exerciseId: string; from: Date; to: Date }): Promise<PracticeUsage>;
+  usage(query: { payer: Payer; userId: string; exerciseId: string; from: Date; to: Date }): Promise<PracticeUsage>;
 }
 
 export const PRACTICE_USAGE_READER = Symbol('IPracticeUsageReader');

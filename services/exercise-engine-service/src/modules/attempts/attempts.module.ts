@@ -8,6 +8,7 @@ import { AbandonAttemptHandler } from './application/commands/abandon-attempt/ab
 import { SaveDraftHandler } from './application/commands/save-draft/save-draft.handler.js';
 import { RevealAnswersHandler } from './application/commands/reveal-answers/reveal-answers.handler.js';
 import { SelfCheckHandler } from './application/commands/self-check/self-check.handler.js';
+import { SelfRateHandler } from './application/commands/self-rate/self-rate.handler.js';
 import { SentenceCheckHandler } from './application/commands/sentence-check/sentence-check.handler.js';
 import { CheckAttemptHandler } from './application/commands/check-attempt/check-attempt.handler.js';
 import { AnswerQuestionHandler } from './application/commands/answer-question/answer-question.handler.js';
@@ -18,6 +19,7 @@ import { BatchApproveHandler } from './application/commands/batch-approve/batch-
 import { ClaimReviewHandler } from './application/commands/claim-review/claim-review.handler.js';
 import { ReleaseReviewHandler } from './application/commands/release-review/release-review.handler.js';
 import { GetAttemptByIdHandler } from './application/queries/get-attempt-by-id/get-attempt-by-id.handler.js';
+import { GetLearnerKeyHandler } from './application/queries/get-learner-key/get-learner-key.handler.js';
 import { GetProbeHistoryHandler } from './application/queries/get-probe-history/get-probe-history.handler.js';
 import { ListUserAttemptsHandler } from './application/queries/list-user-attempts/list-user-attempts.handler.js';
 import { ListReviewQueueV2Handler } from './application/queries/list-review-queue-v2/list-review-queue-v2.handler.js';
@@ -49,6 +51,7 @@ const CommandHandlers = [
   SaveDraftHandler,
   RevealAnswersHandler,
   SelfCheckHandler,
+  SelfRateHandler,
   CheckAttemptHandler,
   SentenceCheckHandler,
   AnswerQuestionHandler,
@@ -61,6 +64,7 @@ const CommandHandlers = [
 ];
 const QueryHandlers = [
   GetAttemptByIdHandler,
+  GetLearnerKeyHandler,
   GetProbeHistoryHandler,
   ListUserAttemptsHandler,
   ListReviewQueueV2Handler,

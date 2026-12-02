@@ -76,6 +76,11 @@ export interface AttemptScoredPayload extends AttemptTiming {
    * step 4b): progress follows it, memory does not hear it again. See `@ssz/contracts`.
    */
   revisesVerdict?: true;
+  /**
+   * The learner rated work nobody reviews themselves (plan 91, step 1a.3c): memory hears it,
+   * progress does not, and rule cards take a softer rating. See `@ssz/contracts`.
+   */
+  selfRated?: true;
 }
 
 export class AttemptScoredEvent implements IDomainEvent {

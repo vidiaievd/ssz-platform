@@ -250,6 +250,11 @@ function explaining() {
         explanations: { explanations: ask.sounds.map((f) => `model on ${f.word}`), summary: 'summary' },
       };
     },
+    // The base in the learner's language, for what the model is not asked about.
+    fromBase: async (ask: { sounds: SoundToExplain[] }) => ({
+      explanations: ask.sounds.map((f) => `base on ${f.word}`),
+      summary: '',
+    }),
   } as unknown as SoundExplainer;
   return { explainer, asked };
 }
@@ -299,7 +304,8 @@ describe('SentenceCheckHandler — a session take with a target sound (plan 86, 
     expect(asked).toEqual([[expect.objectContaining({ word: 'igjen', family: 'sj' })]]);
     const byWord = Object.fromEntries(outcome.feedback.items.map((i) => [i.original, i.explanation]));
     expect(byWord['igjen']).toBe('model on igjen');
-    expect(byWord['kjenne']).toMatch(/^kj-sound/);
+    // Already explained: the base's line in the learner's language, not the inventory's English (1.8-39).
+    expect(byWord['kjenne']).toBe('base on kjenne');
   });
 
   it("measures without the model when asked not to explain (a session's diagnostic, step 14.2)", async () => {
@@ -311,7 +317,7 @@ describe('SentenceCheckHandler — a session take with a target sound (plan 86, 
     expect(asked).toHaveLength(0);
     expect(outcome.aiCallIds).toEqual(['speech-1']);
     const byWord = Object.fromEntries(outcome.feedback.items.map((i) => [i.original, i.explanation]));
-    expect(byWord['kjenne']).toMatch(/^kj-sound/);
+    expect(byWord['kjenne']).toBe('base on kjenne');
     // The remarks still name the sounds heard on the way (step 13.5b reads them).
     expect(outcome.feedback.items.map((i) => i.atomRef?.atomId)).toEqual(expect.arrayContaining(['nb:kj', 'nb:sj']));
   });

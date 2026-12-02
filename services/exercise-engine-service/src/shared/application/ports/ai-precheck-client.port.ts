@@ -13,7 +13,8 @@ export interface PrecheckLimits {
 }
 
 export interface AiPrecheckRequest {
-  schoolId: string;
+  /** The school whose `ai.practice` pays; null — the learner's own plan (plan 91, step 1a.2). */
+  schoolId: string | null;
   userId: string;
   exerciseId: string;
   attemptId: string;

@@ -44,6 +44,7 @@ import {
 } from '../../../../../shared/application/ports/profile-service.interface.js';
 
 import { StudentSeatGate } from '../../services/student-seat-gate.service.js';
+import { soloTutorName } from '../../services/solo-tutor-name.js';
 import type { AddMemberResult } from '../add-member/add-member.handler.js';
 import type { SeatUsage } from '../../../domain/value-objects/seat-policy.vo.js';
 
@@ -179,59 +180,94 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
       // School pre-selected a group for this invite (e.g. teacher inviting into
       // their own class) — placement is already decided, so skip straight past
       // onboarding/placement-review to active rather than leaving the student
-      // stuck mid-pipeline while their group roster row already exists.
+      // stuck mid-pipeline while their group roster row already exists. A tutor's
+      // learner always has a group: the workspace's default one when none was named.
       let assignedGroup: SchoolGroup | null = null;
-      if (invitation.targetGroupId) {
-        const group = await this.groupRepository.findById(invitation.targetGroupId);
-        if (group && !group.isDeleted && group.schoolId === school.id) {
-          await this.groupRepository.saveWithMember(group, command.actorId, randomUUID());
-          assignedGroup = group;
+      const group = await this.placementGroup(school.id, school.isSolo, invitation.targetGroupId);
+      if (group) {
+        await this.groupRepository.saveWithMember(group, command.actorId, randomUUID());
+        assignedGroup = group;
 
-          // The same event `add-group-member` sends, because the same thing happened.
-          // Without it an invited learner joins a group no neighbour hears about: no
-          // entitlement to the group's materials (content-service), no enrolment in its
-          // course (learning-service), and nothing in the group projections analytics
-          // reads. `school.enrollment.group_assigned` below is about the membership
-          // pipeline, not about the roster.
-          await this.eventPublisher.publish(
-            new GroupMemberAddedEvent(
-              randomUUID(),
-              school.id,
-              group.id,
-              command.actorId,
-              group.courseId ?? null,
-              group.status,
-              new Date().toISOString(),
-            ),
-          );
+        // The same event `add-group-member` sends, because the same thing happened.
+        // Without it an invited learner joins a group no neighbour hears about: no
+        // entitlement to the group's materials (content-service), no enrolment in its
+        // course (learning-service), and nothing in the group projections analytics
+        // reads. `school.enrollment.group_assigned` below is about the membership
+        // pipeline, not about the roster.
+        await this.eventPublisher.publish(
+          new GroupMemberAddedEvent(
+            randomUUID(),
+            school.id,
+            group.id,
+            command.actorId,
+            group.courseId ?? null,
+            group.status,
+            new Date().toISOString(),
+          ),
+        );
 
-          if (membership.canTransitionTo('placement-review')) {
-            membership.transitionTo('placement-review');
-          }
-          if (membership.canTransitionTo('active')) {
-            membership.transitionTo('active');
-          }
+        if (membership.canTransitionTo('placement-review')) {
+          membership.transitionTo('placement-review');
+        }
+        if (membership.canTransitionTo('active')) {
+          membership.transitionTo('active');
         }
       }
 
       await this.membershipRepository.save(membership);
 
-      await this.eventPublisher.publish(
-        new EnrollmentApprovedEvent(randomUUID(), membership.id, school.id, school.name, command.actorId),
-      );
+      const placedIn = membership.status === 'active' ? assignedGroup : null;
 
-      if (assignedGroup && membership.status === 'active') {
+      if (!school.isSolo) {
         await this.eventPublisher.publish(
-          new GroupAssignedEvent(
-            randomUUID(),
-            membership.id,
-            school.id,
-            school.name,
-            command.actorId,
-            assignedGroup.id,
-            assignedGroup.name,
-          ),
+          new EnrollmentApprovedEvent(randomUUID(), membership.id, school.id, school.name, command.actorId),
         );
+        if (placedIn) {
+          await this.eventPublisher.publish(
+            new GroupAssignedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              placedIn.id,
+              placedIn.name,
+            ),
+          );
+        }
+      } else {
+        // A tutor's learner gets one notice, not a school's two (plan 91, 1.8-49): there was no
+        // application to approve and no placement to wait for. The workspace's hidden default
+        // group is never named — it carries the workspace's own name ("My students") — so
+        // only a real group the tutor invited into becomes a "you're in <group>" notice.
+        const tutorName = await soloTutorName(school, this.profileService);
+        if (placedIn && !placedIn.isDefault) {
+          await this.eventPublisher.publish(
+            new GroupAssignedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              placedIn.id,
+              placedIn.name,
+              school.kind,
+              tutorName,
+            ),
+          );
+        } else {
+          await this.eventPublisher.publish(
+            new EnrollmentApprovedEvent(
+              randomUUID(),
+              membership.id,
+              school.id,
+              school.name,
+              command.actorId,
+              school.kind,
+              tutorName,
+            ),
+          );
+        }
       }
     }
 
@@ -284,5 +320,25 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
     }
 
     return { seats };
+  }
+
+  /**
+   * The group an accepted learner is placed in: the one the invitation names, if it is a live
+   * group of this school. A tutor's workspace has no placement pipeline to finish the job
+   * later (plan 91, 1.8-52), so a SOLO invitation without a usable group falls back to the
+   * workspace's default group — the same place the tutor's own invitation route puts them.
+   */
+  private async placementGroup(
+    schoolId: string,
+    isSolo: boolean,
+    targetGroupId: string | null | undefined,
+  ): Promise<SchoolGroup | null> {
+    if (targetGroupId) {
+      const group = await this.groupRepository.findById(targetGroupId);
+      if (group && !group.isDeleted && group.schoolId === schoolId) return group;
+    }
+    if (!isSolo) return null;
+    const groups = await this.groupRepository.findBySchoolId(schoolId);
+    return groups.find((g) => g.isDefault && !g.isDeleted) ?? null;
   }
 }

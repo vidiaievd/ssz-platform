@@ -21,7 +21,10 @@ interface ContainerRow {
   containerType: 'COURSE' | 'MODULE' | 'COLLECTION';
   ownerSchoolId: string | null;
   ownerUserId: string;
+  visibility: string;
 }
+
+const PUBLIC_COURSE_ID = 'course-public';
 
 const CONTAINERS: Record<string, ContainerRow> = {
   [MODULE_ID]: {
@@ -30,6 +33,7 @@ const CONTAINERS: Record<string, ContainerRow> = {
     containerType: 'MODULE',
     ownerSchoolId: SCHOOL_ID,
     ownerUserId: AUTHOR_ID,
+    visibility: 'SCHOOL_PRIVATE',
   },
   [ORPHAN_MODULE_ID]: {
     id: ORPHAN_MODULE_ID,
@@ -37,6 +41,7 @@ const CONTAINERS: Record<string, ContainerRow> = {
     containerType: 'MODULE',
     ownerSchoolId: SCHOOL_ID,
     ownerUserId: AUTHOR_ID,
+    visibility: 'SCHOOL_PRIVATE',
   },
   [COURSE_ID]: {
     id: COURSE_ID,
@@ -44,6 +49,15 @@ const CONTAINERS: Record<string, ContainerRow> = {
     containerType: 'COURSE',
     ownerSchoolId: SCHOOL_ID,
     ownerUserId: AUTHOR_ID,
+    visibility: 'SCHOOL_PRIVATE',
+  },
+  [PUBLIC_COURSE_ID]: {
+    id: PUBLIC_COURSE_ID,
+    title: 'Norsk på jobb — IT',
+    containerType: 'COURSE',
+    ownerSchoolId: SCHOOL_ID,
+    ownerUserId: AUTHOR_ID,
+    visibility: 'PUBLIC',
   },
 };
 
@@ -108,7 +122,21 @@ describe('GetExercisePlacementHandler', () => {
       exerciseTitle: INSTRUCTION,
       ownerSchoolId: SCHOOL_ID,
       ownerUserId: AUTHOR_ID,
+      visibility: 'school_private',
     });
+  });
+
+  /** Plan 91, finding 1.8-2: the engine tells a publisher's course from a school's by this. */
+  it("answers the course's visibility as the wire value, not Prisma's member name", async () => {
+    const handler = new GetExercisePlacementHandler(
+      makePrismaStub({ parentOf: { [MODULE_ID]: PUBLIC_COURSE_ID } }) as never,
+    );
+
+    const result = await handler.execute(new GetExercisePlacementQuery(EXERCISE_ID));
+
+    expect(result.containerId).toBe(PUBLIC_COURSE_ID);
+    expect(result.ownerSchoolId).toBe(SCHOOL_ID);
+    expect(result.visibility).toBe('public');
   });
 
   /**

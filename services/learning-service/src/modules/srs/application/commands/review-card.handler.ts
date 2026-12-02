@@ -17,7 +17,6 @@ import {
 } from '../errors/srs-application.errors.js';
 import { toReviewCardDto, type ReviewCardDto } from '../dto/srs.dto.js';
 import { Result } from '../../../../shared/kernel/result.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { RedisReviewIdempotencyService } from '../../infrastructure/cache/redis-review-idempotency.service.js';
 import type { SrsTrack } from '../../domain/value-objects/srs-track.js';
 import { ReviewCardCommand } from './review-card.command.js';
@@ -35,7 +34,6 @@ export class ReviewCardHandler
     @Inject(SRS_LIMITS_POLICY) private readonly limitsPolicy: ISrsLimitsPolicy,
     @Inject(LEARNING_EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
     @Inject(CLOCK) private readonly clock: IClock,
-    private readonly dueQueue: RedisDueQueueService,
     private readonly idempotency: RedisReviewIdempotencyService,
   ) {}
 
@@ -101,10 +99,6 @@ export class ReviewCardHandler
       // Counted even past the cap: "how much have I done today" has to stay true
       // precisely when it stops matching the quota, or the number means nothing.
       await this.limitsPolicy.incrementReviewCount(cmd.userId, card.track, reviewedAt);
-      // And kept out of the cached due queue, which is read by card id: a shadow card
-      // that got in there would be served from the cache to a client that cannot draw
-      // it, whatever the DB-side filter says.
-      await this.dueQueue.upsert(cmd.userId, card.id, card.dueAt, card.track);
     }
 
     this.logger.log(

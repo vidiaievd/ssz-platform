@@ -6,7 +6,6 @@ import type { ISrsRepository } from '../../../../../src/modules/srs/domain/repos
 import type { ISrsScheduler } from '../../../../../src/modules/srs/application/ports/srs-scheduler.port.js';
 import type { ISrsLimitsPolicy } from '../../../../../src/modules/srs/application/ports/srs-limits-policy.port.js';
 import type { IClock } from '../../../../../src/shared/application/ports/clock.port.js';
-import type { RedisDueQueueService } from '../../../../../src/modules/srs/infrastructure/cache/redis-due-queue.service.js';
 import type { IContentClient } from '../../../../../src/shared/application/ports/content-client.port.js';
 import { ContentClientError } from '../../../../../src/shared/application/ports/content-client.port.js';
 import { Result } from '../../../../../src/shared/kernel/result.js';
@@ -48,19 +47,13 @@ function makeDisplayItem(itemId: string, word: string) {
 }
 
 function makeHandler(overrides: {
-  cachedIds?: string[] | null;
   dbCards?: ReviewCard[];
   contentClient?: Partial<IContentClient>;
 } = {}) {
-  const cachedIds = overrides.cachedIds !== undefined ? overrides.cachedIds : null;
-  const dbCards   = overrides.dbCards ?? [];
-
-  const cardMap = new Map(dbCards.map((c) => [c.id, c]));
+  const dbCards = overrides.dbCards ?? [];
 
   const repo: ISrsRepository = {
-    findById: jest.fn<(id: string) => Promise<ReviewCard | null>>().mockImplementation(
-      (id: string) => Promise.resolve(cardMap.get(id) ?? null),
-    ),
+    findById: jest.fn(),
     findByUserAndContent: jest.fn(),
     findDueCards: jest.fn<() => Promise<ReviewCard[]>>().mockResolvedValue(dbCards),
     save: jest.fn(),
@@ -86,13 +79,6 @@ function makeHandler(overrides: {
 
   const clock: IClock = { now: () => NOW };
 
-  const dueQueue = {
-    getDueCardIds: jest.fn<() => Promise<string[] | null>>().mockResolvedValue(cachedIds),
-    populate:      jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    upsert:        jest.fn(),
-    invalidate:    jest.fn(),
-  } as unknown as RedisDueQueueService;
-
   const contentClient = {
     getVocabularyItemsForDisplay: jest
       .fn<() => Promise<Result<unknown[], ContentClientError>>>()
@@ -101,91 +87,53 @@ function makeHandler(overrides: {
   } as unknown as IContentClient;
 
   return {
-    handler: new GetDueCardsHandler(repo, scheduler, limitsPolicy, clock, dueQueue, contentClient),
+    handler: new GetDueCardsHandler(repo, scheduler, limitsPolicy, clock, contentClient),
     repo,
-    dueQueue,
     contentClient,
   };
 }
 
 describe('GetDueCardsHandler', () => {
-  it('returns cards from DB by cached IDs on cache hit', async () => {
-    const cards = makeCards(2);
-    const { handler, repo, dueQueue } = makeHandler({
-      cachedIds: cards.map((c) => c.id),
-      dbCards: cards,
-    });
+  it('reads the due cards from the database on every call', async () => {
+    const cards = makeCards(3);
+    const { handler, repo } = makeHandler({ dbCards: cards });
 
     const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
 
-    expect(result.cards).toHaveLength(2);
-    expect(result.cards[0].id).toBe(cards[0].id);
-    expect(result.cards[1].id).toBe(cards[1].id);
+    expect(result.cards.map((c) => c.id)).toEqual(cards.map((c) => c.id));
     expect(result.reviewedToday).toBe(REVIEWED_TODAY);
     expect(result.dailyLimit).toBe(DAILY_LIMIT);
     expect(result.streakDays).toBe(STREAK_DAYS);
-    expect(repo.findById).toHaveBeenCalledTimes(2);
-    expect(repo.findDueCards).not.toHaveBeenCalled();
-    expect(dueQueue.populate).not.toHaveBeenCalled();
-  });
-
-  it('filters out IDs that no longer exist in DB on cache hit', async () => {
-    const [card] = makeCards(1);
-    const { handler, repo } = makeHandler({
-      cachedIds: [card.id, 'stale-id-not-in-db'],
-      dbCards: [card],
-    });
-
-    const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
-
-    expect(result.cards).toHaveLength(1);
-    expect(result.cards[0].id).toBe(card.id);
-    expect(repo.findById).toHaveBeenCalledTimes(2);
-  });
-
-  it('leaves out a suspended card a stale cached list still names', async () => {
-    const [live, gone] = makeCards(2);
-    gone.suspend(NOW);
-    const { handler } = makeHandler({ cachedIds: [live.id, gone.id], dbCards: [live, gone] });
-
-    const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
-
-    expect(result.cards.map((c) => c.id)).toEqual([live.id]);
-  });
-
-  it('queries DB and populates cache on cache miss', async () => {
-    const cards = makeCards(3);
-    const { handler, repo, dueQueue } = makeHandler({
-      cachedIds: null, // cache miss
-      dbCards: cards,
-    });
-
-    const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
-
-    expect(result.cards).toHaveLength(3);
     expect(repo.findDueCards).toHaveBeenCalledWith(USER_ID, 20, NOW, undefined);
-    expect(dueQueue.populate).toHaveBeenCalledWith(
-      USER_ID,
-      expect.arrayContaining([{ id: cards[0].id, dueAt: expect.any(Date) }]),
-      undefined,
-    );
     expect(repo.findById).not.toHaveBeenCalled();
   });
 
-  it('does not call populate when DB returns empty list', async () => {
-    const { handler, dueQueue } = makeHandler({ cachedIds: null, dbCards: [] });
+  // Plan 91, finding 1.8-32: a card on a learning step comes due minutes after the queue was
+  // first read. The cached set filled at that first read never learnt of it for an hour.
+  it('answers a card that came due after an earlier read', async () => {
+    const [first, later] = makeCards(2);
+    const { handler, repo } = makeHandler({ dbCards: [first] });
+
+    expect((await handler.execute(new GetDueCardsQuery(USER_ID, 20))).cards).toHaveLength(1);
+
+    (repo.findDueCards as jest.Mock<() => Promise<ReviewCard[]>>).mockResolvedValue([first, later]);
+    const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
+
+    expect(result.cards.map((c) => c.id)).toEqual([first.id, later.id]);
+  });
+
+  it('answers an empty queue when nothing is due', async () => {
+    const { handler } = makeHandler({ dbCards: [] });
 
     const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
 
     expect(result.cards).toHaveLength(0);
-    expect(dueQueue.populate).not.toHaveBeenCalled();
   });
 
   it('resolves word content for VOCABULARY_WORD cards and leaves EXERCISE cards bare', async () => {
     const vocab = makeVocabCard('11111111-1111-4111-8111-111111111111');
     const exercise = makeCards(1)[0];
     const { handler, contentClient } = makeHandler({
-      cachedIds: null,
       dbCards: [vocab, exercise],
       contentClient: {
         getVocabularyItemsForDisplay: jest
@@ -209,7 +157,7 @@ describe('GetDueCardsHandler', () => {
   });
 
   it('never calls Content Service when no vocabulary cards are due', async () => {
-    const { handler, contentClient } = makeHandler({ cachedIds: null, dbCards: makeCards(2) });
+    const { handler, contentClient } = makeHandler({ dbCards: makeCards(2) });
 
     await handler.execute(new GetDueCardsQuery(USER_ID, 20));
 
@@ -219,7 +167,6 @@ describe('GetDueCardsHandler', () => {
   it('still returns the queue when the content lookup fails', async () => {
     const vocab = makeVocabCard('22222222-2222-4222-8222-222222222222');
     const { handler } = makeHandler({
-      cachedIds: null,
       dbCards: [vocab],
       contentClient: {
         getVocabularyItemsForDisplay: jest
@@ -234,31 +181,17 @@ describe('GetDueCardsHandler', () => {
     expect(result.cards[0].front ?? null).toBeNull();
   });
 
-  it('returns empty array on cache hit with empty ID list', async () => {
-    const { handler, repo } = makeHandler({ cachedIds: [] });
-
-    const result = await handler.execute(new GetDueCardsQuery(USER_ID, 20));
-
-    expect(result.cards).toHaveLength(0);
-    expect(repo.findById).not.toHaveBeenCalled();
-    expect(repo.findDueCards).not.toHaveBeenCalled();
-  });
-
   // Plan 63 phase 6 — one memory rather than the day's whole queue.
   describe('track filter', () => {
-    it('carries the track into the repository, the cache and the budget numbers', async () => {
+    it('carries the track into the repository and the budget numbers', async () => {
       const cards = makeCards(1);
-      const { handler, repo, dueQueue } = makeHandler({ dbCards: cards });
+      const { handler, repo } = makeHandler({ dbCards: cards });
 
       const result = await handler.execute(
         new GetDueCardsQuery(USER_ID, 20, 'en', false, 'grammar'),
       );
 
       expect(repo.findDueCards).toHaveBeenCalledWith(USER_ID, 20, NOW, 'grammar');
-      // The cached set is per track: filtering a page of the whole queue after reading
-      // it would answer "nothing due" while a hundred grammar cards waited behind it.
-      expect(dueQueue.getDueCardIds).toHaveBeenCalledWith(USER_ID, NOW, 20, 'grammar');
-      expect(dueQueue.populate).toHaveBeenCalledWith(USER_ID, expect.any(Array), 'grammar');
       expect(result.track).toBe('grammar');
     });
 

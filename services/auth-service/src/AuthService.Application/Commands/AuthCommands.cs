@@ -598,17 +598,27 @@ public sealed class VerifyEmailCommandHandler(
         var user = await userRepository.FindByIdWithTokensAsync(data.UserId, ct)
             ?? throw new UserNotFoundException();
 
-        if (!user.EmailVerified)
-        {
-            user.VerifyEmail();
-            await eventPublisher.PublishAsync(new EmailVerifiedEvent(user.Id, user.Email), ct);
-        }
+        // The link is a 24-hour bearer token: a session only the first time, when it proves the
+        // address (plan 91, 1.8-6). Opened again it would be a password-free sign-in that skips
+        // 2FA and cancels a deletion request — so a confirmed address is sent to sign in.
+        if (user.EmailVerified)
+            throw EmailVerificationSignInRequiredException.AlreadyVerified();
+
+        user.VerifyEmail();
+        await eventPublisher.PublishAsync(new EmailVerifiedEvent(user.Id, user.Email), ct);
 
         // The address is confirmed all the same; only the session the link opens is withheld.
         if (user.IsBlocked)
         {
             await unitOfWork.SaveChangesAsync(ct);
             throw new AccountBlockedException();
+        }
+
+        // A second factor is never skipped by a link.
+        if (user.TwoFactorEnabled)
+        {
+            await unitOfWork.SaveChangesAsync(ct);
+            throw EmailVerificationSignInRequiredException.TwoFactor();
         }
 
         var roles = await roleRepository.GetRoleNamesForUserAsync(user.Id, ct);

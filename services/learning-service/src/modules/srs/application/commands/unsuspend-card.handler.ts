@@ -10,7 +10,6 @@ import {
 } from '../errors/srs-application.errors.js';
 import { toReviewCardDto, type ReviewCardDto } from '../dto/srs.dto.js';
 import { Result } from '../../../../shared/kernel/result.js';
-import { RedisDueQueueService } from '../../infrastructure/cache/redis-due-queue.service.js';
 import { UnsuspendCardCommand } from './unsuspend-card.command.js';
 
 @CommandHandler(UnsuspendCardCommand)
@@ -23,7 +22,6 @@ export class UnsuspendCardHandler
     @Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository,
     @Inject(LEARNING_EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
     @Inject(CLOCK) private readonly clock: IClock,
-    private readonly dueQueue: RedisDueQueueService,
   ) {}
 
   async execute(cmd: UnsuspendCardCommand): Promise<Result<ReviewCardDto, SrsApplicationError>> {
@@ -34,8 +32,6 @@ export class UnsuspendCardHandler
     const now = this.clock.now();
     card.unsuspend(now);
     await this.repo.save(card);
-    // Immediately add back to the due queue (unsuspend sets dueAt = now).
-    await this.dueQueue.upsert(cmd.userId, card.id, card.dueAt, card.track);
 
     this.logger.log(`Card ${card.id} unsuspended by user ${cmd.userId}`);
 

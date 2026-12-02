@@ -134,22 +134,40 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     const hearings: PassageHearing[] = [{ passageIndex: 0, heard, sounds }];
     let feedback = toVoiceFeedback(hearings, request.language);
     const weak = soundFindings(hearings, request.language);
-    const asked = weak.map((finding) => !target || !verdict || worthExplaining(finding, target, verdict));
+    const asked = weak.map((finding) => request.explain && (!target || !verdict || worthExplaining(finding, target, verdict)));
+    const explainedHere = weak.map(() => false);
     let targetExplained = false;
-    if (request.explain && asked.some(Boolean)) {
+    let language: string | null = null;
+    const explanationLanguage = async () =>
+      (language ??= request.explanationLanguage || ((await this.languages.of(request)) ?? 'en'));
+    if (asked.some(Boolean)) {
       const explained = await this.explainer.explain({
         capability: PRONUNCIATION_EXPLAIN.code,
         context,
         targetLanguage: request.language,
-        explanationLanguage: request.explanationLanguage || ((await this.languages.of(request)) ?? 'en'),
+        explanationLanguage: await explanationLanguage(),
         sounds: weak.filter((_, i) => asked[i]),
         what: 'a sentence',
       });
       calls.push(explained.call);
       const lines = explained.explanations ?? explained.fromBase;
-      if (lines) feedback = withSoundExplanations(feedback, lines, asked);
+      if (lines) {
+        feedback = withSoundExplanations(feedback, lines, asked);
+        asked.forEach((a, i) => (explainedHere[i] = a));
+      }
       // Only the model's own word counts as explained: the base's line leaves it to try next take.
       if (explained.explanations) targetExplained = target !== null && weak.some((f, i) => asked[i] && isOfTarget(f, target));
+    }
+    // A remark the model was not asked about (the diagnostic, a miss already explained) is the
+    // base's line in the learner's language, not the inventory's English note (plan 91, 1.8-39).
+    const rest = explainedHere.map((done) => !done);
+    if (rest.some(Boolean)) {
+      const lines = await this.explainer.fromBase({
+        targetLanguage: request.language,
+        explanationLanguage: await explanationLanguage(),
+        sounds: weak.filter((_, i) => rest[i]),
+      });
+      if (lines) feedback = withSoundExplanations(feedback, lines, rest);
     }
     return {
       status: 'ok',

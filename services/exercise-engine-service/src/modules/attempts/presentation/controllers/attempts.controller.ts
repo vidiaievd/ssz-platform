@@ -48,6 +48,12 @@ import { SaveDraftCommand } from '../../application/commands/save-draft/save-dra
 import type { SaveDraftError, SaveDraftResult } from '../../application/commands/save-draft/save-draft.handler.js';
 import { SaveDraftRequestDto, SaveDraftResponseDto } from '../dto/save-draft.dto.js';
 import { SelfCheckCommand } from '../../application/commands/self-check/self-check.command.js';
+import { SelfRateCommand } from '../../application/commands/self-rate/self-rate.command.js';
+import type {
+  SelfRateError,
+  SelfRateResult,
+} from '../../application/commands/self-rate/self-rate.handler.js';
+import { SelfRatingRequestDto, SelfRatingResponseDto } from '../dto/self-rating.dto.js';
 import { CheckAttemptCommand } from '../../application/commands/check-attempt/check-attempt.command.js';
 import type {
   CheckAttemptError,
@@ -87,6 +93,8 @@ import type {
 } from '../../application/commands/reveal-answers/reveal-answers.handler.js';
 import type { AbandonAttemptError } from '../../application/commands/abandon-attempt/abandon-attempt.handler.js';
 import { GetAttemptByIdQuery } from '../../application/queries/get-attempt-by-id/get-attempt-by-id.query.js';
+import { GetLearnerKeyQuery } from '../../application/queries/get-learner-key/get-learner-key.query.js';
+import type { LearnerKey } from '../../application/services/learner-key.js';
 import type { GetAttemptByIdError } from '../../application/queries/get-attempt-by-id/get-attempt-by-id.handler.js';
 import { GetProbeHistoryQuery } from '../../application/queries/get-probe-history/get-probe-history.query.js';
 import type {
@@ -135,7 +143,7 @@ import type { Attempt, AttemptStatus } from '../../domain/entities/attempt.entit
  * are withheld for GRADED. `submittedAnswer` carries no such risk — it is the learner's
  * own input.
  */
-export function toAttemptDto(attempt: Attempt): AttemptResponseDto {
+export function toAttemptDto(attempt: Attempt, key: LearnerKey | null = null): AttemptResponseDto {
   const isPractice = attempt.checkMode === 'PRACTICE';
   const pending = attempt.pendingAiVerdict();
 
@@ -237,6 +245,11 @@ export function toAttemptDto(attempt: Attempt): AttemptResponseDto {
             countsAt: pending.countsAt?.toISOString() ?? null,
           },
     aiFirst: attempt.aiFirst,
+    // The author's answer once the author's settings open it (plan 91, 1a.3a). Read only by
+    // `GET …/attempts/:id`, which fetches the exercise for it; the list leaves it null.
+    key,
+    selfRating: attempt.selfRating,
+    selfRatedAt: attempt.selfRatedAt?.toISOString() ?? null,
   };
 }
 
@@ -521,6 +534,54 @@ export class AttemptsController {
     return result.value;
   }
 
+  @Post(':attemptId/self-rating')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'The learner rates free-form work nobody reviews (plan 91, 1a.3c)',
+    description:
+      'Only on the learner\'s own NO_REVIEWER attempt, once. The attempt stays NO_REVIEWER and ' +
+      'unscored; the rating reaches memory as 90 / 70 / 0 (`exercise.attempt.completed` with ' +
+      '`selfRated: true`), progress is not touched.',
+  })
+  @ApiResponse({ status: 200, type: SelfRatingResponseDto })
+  @ApiResponse({ status: 400, description: 'Rating is not GOOD, HARD or AGAIN' })
+  @ApiResponse({ status: 403, description: 'Not your attempt' })
+  @ApiResponse({ status: 404, description: 'Attempt not found' })
+  @ApiResponse({
+    status: 409,
+    description:
+      '`ALREADY_RATED` { rating, ratedAt } — rated before; `NOT_SELF_RATABLE` { status } — the ' +
+      'attempt is not NO_REVIEWER (in progress, or a teacher / model rules on it)',
+  })
+  async selfRate(
+    @Param('exerciseId') _exerciseId: string,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Body() dto: SelfRatingRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<SelfRatingResponseDto> {
+    const result: Result<SelfRateResult, SelfRateError> = await this.commandBus.execute(
+      new SelfRateCommand(attemptId, user.userId, dto.rating),
+    );
+    if (result.isOk) return result.value;
+
+    const err = result.error;
+    if (err.code === 'ATTEMPT_NOT_FOUND') throw new NotFoundException('Attempt not found');
+    if (err.code === 'FORBIDDEN') throw new ForbiddenException('Not your attempt');
+    if (err.code === 'ALREADY_RATED') {
+      throw new ConflictException({
+        message: 'This attempt is already rated',
+        code: 'ALREADY_RATED',
+        rating: err.rating,
+        ratedAt: err.ratedAt.toISOString(),
+      });
+    }
+    throw new ConflictException({
+      message: 'Only work nobody reviews is rated by the learner',
+      code: 'NOT_SELF_RATABLE',
+      status: err.status,
+    });
+  }
+
   @Post(':attemptId/check')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -540,7 +601,7 @@ export class AttemptsController {
     status: 403,
     description:
       'Not your attempt; or `PRECHECK_NOT_AVAILABLE` — the template has no self-check and the school ' +
-      'offers no model check (reason: no_school | disabled | not_entitled)',
+      'offers no model check (reason: disabled | not_entitled)',
   })
   @ApiResponse({ status: 404, description: 'Attempt not found' })
   @ApiResponse({ status: 409, description: '`NOT_IN_PROGRESS` — handed in, returned or abandoned' })
@@ -1028,7 +1089,8 @@ export class AttemptsController {
       throw new ForbiddenException('Not your attempt');
     }
 
-    return toAttemptDto(result.value);
+    const key: LearnerKey | null = await this.queryBus.execute(new GetLearnerKeyQuery(result.value));
+    return toAttemptDto(result.value, key);
   }
 
   @Get()
@@ -1056,7 +1118,7 @@ export class AttemptsController {
     );
 
     return {
-      items: result.items.map(toAttemptDto),
+      items: result.items.map((attempt) => toAttemptDto(attempt)),
       total: result.total,
       limit: result.limit,
       offset: result.offset,

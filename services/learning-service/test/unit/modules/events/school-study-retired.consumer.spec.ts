@@ -32,14 +32,12 @@ function setup({ seen = false, suspended = [] as Array<{ user_id: string }> } = 
     },
     $transaction: jest.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
   };
-  const dueQueue = { invalidate: jest.fn(async (_userId: string) => undefined) };
   const channel = { ack: jest.fn(), nack: jest.fn() };
   const consumer = new SchoolStudyRetiredConsumer(
     prisma as never,
     { get: () => undefined } as never,
-    dueQueue as never,
   );
-  return { prisma, tx, queries, cleared, dueQueue, channel, consumer };
+  return { prisma, tx, queries, cleared, channel, consumer };
 }
 
 const event = (payload: Record<string, unknown>) => ({
@@ -48,8 +46,8 @@ const event = (payload: Record<string, unknown>) => ({
 });
 
 describe('SchoolStudyRetiredConsumer (plan 90, Q11)', () => {
-  it("suspends exercise, gap and word cards on the school's ids and drops the learners' cached queues", async () => {
-    const { tx, queries, dueQueue, channel, consumer } = setup({
+  it("suspends exercise, gap and word cards on the school's ids", async () => {
+    const { tx, queries, channel, consumer } = setup({
       suspended: [{ user_id: 'u1' }, { user_id: 'u1' }, { user_id: 'u2' }],
     });
 
@@ -74,7 +72,6 @@ describe('SchoolStudyRetiredConsumer (plan 90, Q11)', () => {
     expect(tx.processedEvent.create).toHaveBeenCalledWith({
       data: { eventId: 'e1', eventType: 'content.school.study_retired' },
     });
-    expect(dueQueue.invalidate.mock.calls.map(([u]) => u)).toEqual(['u1', 'u2']);
     expect(channel.ack).toHaveBeenCalled();
   });
 
@@ -96,11 +93,10 @@ describe('SchoolStudyRetiredConsumer (plan 90, Q11)', () => {
   });
 
   it('an empty chunk only records the event', async () => {
-    const { tx, queries, dueQueue, channel, consumer } = setup();
+    const { tx, queries, channel, consumer } = setup();
     await consumer.handleMessage(channel, msg(event({ exerciseIds: [], vocabularyItemIds: [] })));
     expect(queries).toEqual([]);
     expect(tx.processedEvent.create).toHaveBeenCalled();
-    expect(dueQueue.invalidate).not.toHaveBeenCalled();
     expect(channel.ack).toHaveBeenCalled();
   });
 

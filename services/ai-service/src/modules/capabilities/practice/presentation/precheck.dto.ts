@@ -38,9 +38,15 @@ export class PrecheckLimitsDto {
 
 export class PrecheckRequestDto {
   // Any version: seeded content ids are uuidv5.
-  @ApiProperty({ format: 'uuid', description: 'The school that pays (its workspace account)' })
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: "The school whose `ai.practice` pays (its workspace account); null — the learner's own plan",
+  })
+  @ValidateIf((o: PrecheckRequestDto) => o.schoolId !== null)
   @IsUUID()
-  schoolId!: string;
+  schoolId!: string | null;
 
   @ApiProperty({ format: 'uuid', description: 'The learner asking' })
   @IsUUID()

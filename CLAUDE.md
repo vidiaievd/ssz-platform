@@ -313,6 +313,20 @@ edit right + visibility `shared` checked first, then the caller's lookup limit (
 and defaults as organization) → 429 `LOOKUP_RATE_LIMITED`, then user-profile `internal/users/lookup` (`PROFILE_SERVICE_URL`); no account
 → 404 `USER_NOT_FOUND`.
 
+Self-study key preflight (plan 91, step 1a.3d): warning `SELF_STUDY_NO_KEY` (one per exercise, reason in `detail`) on a `public`
+container or a module of a public course (draft or published version; `shared` is not counted) when a learner without a school
+would close the work with nothing to compare (`get-preflight/self-study-key-preflight.ts`, mirrors the engine's `learner-key.ts` —
+keep the two in step): `writing_task` without `model` or `showModel: never`; `read_aloud` `showModel: never` or spoken prompts without
+`model`; `error_correction` / `translate_*` `showRefs: never`; `short_answer` in the old form or `showModel: never`. On that exercise it
+replaces `WRITINGTASK_EX_NO_MODEL` / `READALOUD_RA_NO_LEARNER_MODEL`. Not a blocker.
+Listening on a lesson narration (plan 91, step 1a.6): a task with `audio { source: 'lesson', lessonKey }` in course data is seeded
+with a `lessonRef` and a transcript built from the narration script (`toNarrationScript`, a turn under its speaker) by
+`resolveLessonAudio` (`prisma/lesson-audio.ts`); the clip is found in the lesson body at read time, so the task is seeded before the
+narration exists (the player is silent until then). `keepNarration` keeps the `[audio:]` token plan 74 appended to a body over a
+re-seed — used by the `norsk_it`, `norsk_b1` and `ny_i_norge_a2` seeds (without it every seed run cut the narration off). Check:
+`prisma/tools/check-listening.ts`. `norsk_it` (launch course): one such task first in «Øvelser» of each of the 12 texts; dictations
+wait in `exercises.pending.json` for a clip with timecodes.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.
@@ -322,6 +336,9 @@ applies it to `GRAMMAR_ATOM` cards: `ai_precheck` / `ai_review` pull `dueAt` to 
 `teacher` outside the exercise targets → one `AGAIN` (lapse); table `atom_flags` dedups by (learner, exercise, atom,
 source, UTC day). Internal: `GET internal/learners/:userId/grammar-atoms?courseId=` (`x-service-token`).
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
+Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
+a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
+HARD; `context` atoms keep their ceiling. `learning.attempt.rated` forwards `selfRated`.
 Started exercises (plan 90, Q18): `ExerciseStartedConsumer` (queue `learning-service.exercise-started`, prefetch 1, `processed_events`)
 takes `exercise.attempt.started` → progress `NOT_STARTED` → `IN_PROGRESS` only (no attempt counted, nothing further along moved);
 `ephemeral: true` (probe) or no `ephemeral` field (older engine) → nothing written.
@@ -387,6 +404,25 @@ Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is
 Model first at a school (plan 80; OQ-110): work routed with a review policy (`ai_then_teacher` / `ai_with_sampling`) answers `aiFirst: true`
 beside `reviewer: 'teacher'` in the submit answer, on the attempt read (with `provisionalVerdict`) and on `my-submissions` rows (with
 `provisional`) — the clients wait for the model's provisional verdict and show it as not counting yet; a dispute stays for a final one.
+Learner without a school (plan 91, phase 1a):
+- «Проверить» (step 1a.2): an attempt with `schoolId: null` rehearses on `ai.practice` of the `user` payer (`ownPlanAccess`): off →
+  `not_entitled`, unreadable → `access_unknown`; on → `SELF_STUDY_PER_EXERCISE_LIMIT` (3) checks per exercise and the plan's own
+  monthly ceiling when it sets one. The `no_school` refusal is gone.
+- Author's answer (step 1a.3a): `learner-key.ts` — one rule for the six free-form templates (`writing_task`, `error_correction`,
+  `translate_*`, `read_aloud`, `short_answer`). `afterGraded` opens on `SCORED` / `NO_REVIEWER`; `afterSubmit` / `onClose` /
+  `always` once handed in (`ROUTED_FOR_REVIEW` too); `never`, in progress and `RETURNED` → no key; a provisional AI verdict
+  (plan 80) is not a verdict. Allowlist: model, points, rubric levels (`read_aloud`: `studentVisible` lines and the prompt's
+  `model`), corrections with fixes and notes, translations with ≤ 5 alternatives and the why; teacher notes, the listening note
+  and AI keywords never travel. Read from the current published exercise version. `GET …/attempts/:id` carries `key`
+  (`GetLearnerKeyQuery`, the exercise is read only when a key may be owed; a content failure → `null`); submit answers with `key`
+  when the hand-in already opens it. This also gives school learners the answer after a teacher's verdict.
+- `read_aloud` prompt `model` (step 1a.3b, kernel): learner-facing example of a `monologue` / `dialogue` prompt (key side; `note`
+  stays the teacher's); warning `RA_NO_LEARNER_MODEL` when empty and `showModel` is not `never`. Its voicing is not built.
+- Self-rating (step 1a.3c): `POST exercises/:exerciseId/attempts/:attemptId/self-rating { rating: GOOD | HARD | AGAIN }` — the
+  learner's own `NO_REVIEWER` attempt, once (409 `ALREADY_RATED { rating, ratedAt }` / `NOT_SELF_RATABLE { status }`; EASY is
+  refused). The attempt stays `NO_REVIEWER`, unscored; columns `self_rating` / `self_rated_at` (read back as `selfRating` /
+  `selfRatedAt`). Raises `exercise.attempt.completed` with `selfRated: true`, score 90 / 70 / 0, `passed` = not AGAIN, dated by
+  the hand-in; a `read_aloud` is rated prompt by prompt (`gapResults` of the prompts recorded in this attempt).
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -441,6 +477,11 @@ Invitation letters (plan 90, session 16 remark 3): `school.invitation.sent` / `t
 Language (`InvitationLocaleResolver`): an address with an account — its `uiLocale` (`recipientUserId`, else user-profile
 `internal/users/lookup?email=`); a new address — the school's `defaultExplanationLanguage` (event `schoolLanguage`), else the
 owner's / tutor's `uiLocale` (event `ownerId` / `tutorId`), else en. Never throws: a profile failure costs only the language.
+
+Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollment.approved` / `school.enrollment.group_assigned`
+carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
+(«you study with <tutor>») or, for a real target group, `group_assigned`; the hidden default group is never named. A tutor adding an
+active learner to a real group (`add-group-member`) sends `group_assigned`. Clients word SOLO rows by the tutor, never by `schoolName`.
 
 ### 9. Analytics Service (NestJS)
 Analytics for schools/tutors and students. Aggregation, reports, export.
@@ -540,6 +581,8 @@ reads them from the school setting). Output is `AiFeedback` (`packages/contracts
 creates no `attempt.completed` and touches no progress or SRS cards. Entry point in exercise-engine:
 `POST /api/v1/exercises/:exerciseId/attempts/:attemptId/check` `{ draftAnswer }`, which takes the key first and
 calls the model only when the key does not settle the answer.
+Without a school (plan 91, step 1a.2): `schoolId: null` → payer `user` (the learner), and the ledger usage
+(`PrismaPracticeUsageReader`) is counted under that payer; the engine sends its own limits (3 per exercise).
 Grammar atoms (plan 85): `practice@2` and `review_draft@3` get the learner's atoms ∩ the course catalog and may return an
 optional `atomRef` (`atomId` is not an enum — an unknown id becomes `null`); `review_draft@3` sends `atomRef` to the
 engine only when the request carried a catalog. Catalog from content-service; any failure = empty catalog.
@@ -703,6 +746,10 @@ the plan's limit; a grant on a plan without a limit does nothing; a switching-of
 `grant_disable_not_applicable`. `studentSeatLimit()` / `resolveStudentSeatLimit()` (`entitlements.ts`) is the one rule for the
 snapshot and for `accounts/lookup`, which answers `seats: { max } | null`. Organization projects the limit from the snapshot.
 `SEED_REVISE=1` turns a drifted seed plan into a new version (no `admin_audit` row, `created_by = seed`).
+Individual plans for the launch (plan 91, step 1a.1; `prisma/seed-data/plans.json`, pinned by `plans/domain/seed-plans.spec.ts`):
+`free_individual` — `ai.practice` 150, `ai.student_assist` 20, the rest off; `student_plus` — `ai.practice` 6 000,
+`ai.student_assist` 1 500, `ai.voice_review` 200, `ai.voice_review_pronunciation` 5 000 (≈ 5 h of audio). `ai.review_direct` is off
+on every plan until a template passes the review gate (plan 90 Q6, OQ-64). A running database gets them with `SEED_REVISE=1`.
 Dashboard stats: `GET admin/subscriptions/stats?withinDays=7` (level `support`, `withinDays` 1–90) → `plans[]` (every plan,
 archived too: `subscribers`, `trial`, `byVersion` — a version below `currentVersion` is a subscriber not moved),
 `payers.workspace|user { accounts, withSubscription, withoutSubscription }` (a payer without an account is on the free

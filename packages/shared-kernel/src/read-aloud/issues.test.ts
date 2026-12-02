@@ -10,6 +10,7 @@ import {
   setAi,
   setLevel,
   setMode,
+  setModel,
   setNote,
   setPassScore,
   setPointText,
@@ -214,5 +215,20 @@ describe('rail dots', () => {
 
   it('a draft in a language with no default rubric is blocked until the criteria are named', () => {
     expect(codes(emptyContent('uk')).filter((c) => c === 'RA_CRITERION_NO_NAME')).toHaveLength(3);
+  });
+});
+
+describe('the learner-facing model (plan 91, 1a.3b)', () => {
+  it('warns about a monologue or dialogue prompt without one, not about a read', () => {
+    expect(codes(sampleDocument())).not.toContain('RA_NO_LEARNER_MODEL');
+    const mono = setMode(sampleDocument(), 'monologue');
+    expect(issues(mono, ON)).toContainEqual({ code: 'RA_NO_LEARNER_MODEL', level: 'warning', step: 2, promptId: P1 });
+    expect(codes(setModel(mono, P1, 'Jeg heter Kari.')).filter((c) => c === 'RA_NO_LEARNER_MODEL')).toHaveLength(1);
+    expect(codes(setMode(sampleDocument(), 'dialogue'))).toContain('RA_NO_LEARNER_MODEL');
+  });
+
+  it('stays quiet when the model is never shown', () => {
+    const mono = setSettings(setMode(sampleDocument(), 'monologue'), { showModel: 'never' });
+    expect(codes(mono)).not.toContain('RA_NO_LEARNER_MODEL');
   });
 });

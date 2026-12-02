@@ -16,10 +16,12 @@ export class DeleteAssetHandler implements ICommandHandler<DeleteAssetCommand, D
   async execute(command: DeleteAssetCommand): Promise<DeleteAssetResult> {
     const asset = await this.assetRepo.findByIdAndOwner(command.assetId, command.ownerId);
     if (!asset) return Result.fail('ASSET_NOT_FOUND');
-    if (asset.isDeleted) return Result.fail('ASSET_ALREADY_DELETED');
+    // DELETE is idempotent: a client deleting what is already gone (a pronunciation take the
+    // engine discarded once heard, plan 91 1.8-36) gets 204, not a 422 its BFF turns into 502.
+    if (asset.isDeleted) return Result.ok();
 
     const purged = await this.purger.purge(asset);
-    if (purged.isFail) return Result.fail(purged.error);
+    if (purged.isFail && purged.error !== 'ASSET_ALREADY_DELETED') return Result.fail(purged.error);
 
     return Result.ok();
   }

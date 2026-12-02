@@ -5,7 +5,6 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import { CONTENT_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
-import { RedisDueQueueService } from '../../srs/infrastructure/cache/redis-due-queue.service.js';
 
 const QUEUE = 'learning-service.school-study-paused';
 const PAUSED = CONTENT_EVENT_TYPES.SCHOOL_STUDY_PAUSED;
@@ -49,7 +48,6 @@ export class SchoolStudyPausedConsumer implements OnModuleInit, OnModuleDestroy 
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<AppConfig>,
-    private readonly dueQueue: RedisDueQueueService,
   ) {}
 
   onModuleInit(): void {
@@ -152,7 +150,6 @@ export class SchoolStudyPausedConsumer implements OnModuleInit, OnModuleDestroy 
       });
 
       const userIds = [...new Set(rows.map((r) => r.user_id))];
-      for (const userId of userIds) await this.dueQueue.invalidate(userId);
       this.logger.log(
         eventType === PAUSED
           ? `School ${schoolId} closed: ${rows.length} card(s) of ${userIds.length} learner(s) paused ` +

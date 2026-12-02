@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { learnerKeyOf, type LearnerKey } from '../../services/learner-key.js';
 import type { AnswerForm } from '@ssz/contracts';
 import {
   bank,
@@ -135,6 +136,8 @@ export interface SubmitAnswerResult {
    * over and there is nothing left to give away.
    */
   audioTranscript?: AudioTranscript;
+  /** The author's answer, when this hand-in already opens it (plan 91, 1a.3a). */
+  key?: LearnerKey;
 }
 
 /**
@@ -552,6 +555,7 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
               : 'Your answer has been submitted for review.',
         },
         audioTranscript: audioTranscriptFor(def.exercise.content, true),
+        ...keyField(attempt, def.exercise),
         // A routed submission is where `translate_*` spends most of its life, and the
         // split it carries — approved outright vs waiting for a teacher — is per
         // sentence. Withholding it here would leave the runner able to say only that
@@ -648,6 +652,7 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
         def.exercise.content,
         transcriptOwed(attempt.templateCode, outcome.details),
       ),
+      ...keyField(attempt, def.exercise),
     });
   }
 
@@ -792,4 +797,18 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
     }
     attempt.clearDomainEvents();
   }
+}
+
+/** `key` for the submit answer: present only when the hand-in already opens it. */
+function keyField(
+  attempt: Attempt,
+  exercise: { content: unknown; expectedAnswers: unknown },
+): { key?: LearnerKey } {
+  const key = learnerKeyOf({
+    templateCode: attempt.templateCode,
+    status: attempt.status,
+    content: exercise.content,
+    expectedAnswers: exercise.expectedAnswers,
+  });
+  return key === null ? {} : { key };
 }

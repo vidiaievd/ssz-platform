@@ -8,6 +8,7 @@ import type { CallContext } from '../../../../ledger/domain/ai-call.js';
 import type { EngineSubject } from '../../../review-draft/application/ports/review-attempts.client.js';
 import { ExplanationLanguage } from '../../../application/explanation-language.js';
 import { SchoolPayerResolver } from '../../../review-draft/application/school-payer.resolver.js';
+import type { Payer } from '../../../../access/domain/payer.js';
 import { RECORDING_AUDIO_SOURCE, type IRecordingAudioSource } from '../../../voice-review/application/ports/recording-audio.source.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
 import type { ReadAloudSubject } from '../../../voice-review/domain/read-aloud-subject.js';
@@ -133,12 +134,13 @@ export class PrecheckHandler implements ICommandHandler<PrecheckCommand, Prechec
       if (unasked) return refused('unaskable', unasked);
     }
 
-    const usage = await this.usageOf(request);
+    const payer = await this.payerOf(request);
+    const usage = await this.usageOf(request, payer);
     const reached = usage && limitReached(request.limits, usage);
     if (reached) return { ...refused(reached, null), remaining: remainingAfter(request.limits, usage) };
 
     const context: CallContext = {
-      payer: await this.schoolPayers.resolve({ schoolId: request.schoolId }),
+      payer,
       actor: { userId: request.userId, role: 'student' },
       surface: PRECHECK_SURFACE,
       subject: { exerciseId: request.exerciseId, checkId: randomUUID() },
@@ -234,19 +236,26 @@ export class PrecheckHandler implements ICommandHandler<PrecheckCommand, Prechec
     }
   }
 
-  /** What the learner has used at this school; null when the ledger cannot be read (then uncounted). */
-  private async usageOf(request: PrecheckRequest): Promise<PracticeUsage | null> {
+  /** The school pays for its learner; a learner without a school pays with their own plan (plan 91, step 1a.2). */
+  private async payerOf(request: PrecheckRequest): Promise<Payer> {
+    return request.schoolId === null
+      ? { type: 'user', id: request.userId }
+      : this.schoolPayers.resolve({ schoolId: request.schoolId });
+  }
+
+  /** What the learner has used under this payer; null when the ledger cannot be read (then uncounted). */
+  private async usageOf(request: PrecheckRequest, payer: Payer): Promise<PracticeUsage | null> {
     if (request.limits.perExercise === null && request.limits.perLearnerMonthlyCredits === null) return null;
     try {
       return await this.usageReader.usage({
-        schoolId: request.schoolId,
+        payer,
         userId: request.userId,
         exerciseId: request.exerciseId,
         ...calendarMonthOf(new Date()),
       });
     } catch (err) {
       this.logger.warn(
-        `Rehearsal usage of ${request.userId} at school ${request.schoolId} unreadable; checking uncounted: ` +
+        `Rehearsal usage of ${request.userId} under ${payer.type} ${payer.id} unreadable; checking uncounted: ` +
           (err instanceof Error ? err.message : String(err)),
       );
       return null;

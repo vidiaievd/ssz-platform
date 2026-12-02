@@ -55,7 +55,7 @@ export interface ISrsRepository {
   /**
    * Deletes every learner's `EXERCISE_GAP` card on this exercise whose piece is not among
    * `keepKeys` — the piece was deleted and nothing will rate it again (plan 68). Returns the
-   * learners who lost a card, so their cached due queues can be dropped.
+   * learners who lost a card.
    */
   deleteGapCardsExcept(exerciseId: string, keepKeys: readonly string[]): Promise<string[]>;
 }

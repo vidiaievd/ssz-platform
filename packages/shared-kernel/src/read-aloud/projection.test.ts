@@ -34,6 +34,18 @@ describe('the content column', () => {
     expect(back).toEqual(ex);
   });
 
+  it('keeps the learner-facing model on the key side, and round-trips it (plan 91, 1a.3b)', () => {
+    const ex = setPrompt(setMode(sampleDocument(), 'monologue'), SAMPLE_PROMPT_IDS[0], {
+      model: 'Jeg bor i Bergen og jobber som sykepleier.',
+    });
+    expect(JSON.stringify(toContent(ex))).not.toContain('sykepleier');
+    expect(JSON.stringify(toStudentProjection(toContent(ex), toExpectedAnswers(ex)))).not.toContain('sykepleier');
+    const back = fromPersisted(toContent(ex), JSON.parse(JSON.stringify(toExpectedAnswers(ex))));
+    expect(back.prompts[0]?.model).toBe('Jeg bor i Bergen og jobber som sykepleier.');
+    // A document written before the field reads as no model.
+    expect(fromPersisted(toContent(ex), { prompts: { [SAMPLE_PROMPT_IDS[0]]: { note: 'x' } } }).prompts[0]?.model).toBe('');
+  });
+
   it('reads garbage as an empty document instead of throwing', () => {
     const ex = fromPersisted('nope', 42);
     expect(ex.mode).toBe('read');

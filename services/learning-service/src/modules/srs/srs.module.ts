@@ -12,7 +12,6 @@ import { CLOCK, SystemClock } from '../../shared/application/ports/clock.port.js
 // Infrastructure
 import { FsrsScheduler } from './infrastructure/scheduler/fsrs-scheduler.js';
 import { RedisSrsLimitsPolicy } from './infrastructure/cache/redis-srs-limits-policy.js';
-import { RedisDueQueueService } from './infrastructure/cache/redis-due-queue.service.js';
 import { RedisReviewIdempotencyService } from './infrastructure/cache/redis-review-idempotency.service.js';
 import { PrismaSrsRepository } from './infrastructure/persistence/prisma-srs.repository.js';
 import { PrismaAtomFlagLog } from './infrastructure/persistence/prisma-atom-flag.log.js';
@@ -85,7 +84,6 @@ const QueryHandlers = [
     { provide: SRS_SCHEDULER, useClass: FsrsScheduler },
     { provide: SRS_LIMITS_POLICY, useClass: RedisSrsLimitsPolicy },
     { provide: CLOCK, useClass: SystemClock },
-    RedisDueQueueService,
     RedisReviewIdempotencyService,
     GrammarRuleMasteryService,
     AtomTrackResolverService,
@@ -103,8 +101,6 @@ const QueryHandlers = [
     SRS_REPOSITORY,
     SRS_SCHEDULER,
     CLOCK,
-    // A purged school's cards leave the queue from EventsModule (plan 90, Q11).
-    RedisDueQueueService,
   ],
 })
 export class SrsModule {}

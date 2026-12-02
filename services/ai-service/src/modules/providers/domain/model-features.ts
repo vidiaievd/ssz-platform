@@ -21,6 +21,14 @@ export interface ModelFeatures {
    * Some current models reject a non-default value with a 400, so adapters drop it there.
    */
   samplingParams?: boolean;
+  /**
+   * Tokens a thinking model may spend thinking on top of the binding's output cap (plan 91,
+   * 1.8-48): Gemini counts its thoughts in `maxOutputTokens`, so a cap sized for the answer
+   * was eaten by the thinking and the answer cut short. The Google adapter caps the thinking
+   * at this and raises the provider's limit by it (never above `maxOutput`); `0` — a model that
+   * does not think, nothing is sent. Absent — the adapter's default. Other adapters ignore it.
+   */
+  thinkingReserve?: number;
 }
 
 /**

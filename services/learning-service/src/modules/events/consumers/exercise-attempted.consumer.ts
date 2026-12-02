@@ -87,6 +87,10 @@ function ratingForAttempt(
   // A model's verdict (plan 79 §2.1) is not a person's: it goes through the scale below,
   // which reads `reviewedBy` and holds it between HARD and GOOD.
   if (p.reviewOutcome !== undefined && p.reviewedBy !== 'ai') return rating;
+  // The learner's own word on work nobody reviews (plan 91, step 1a.3c), read as a teacher's
+  // is: they compared their answer with the author's, and AGAIN from them is a lapse they
+  // admit. The one softening is on rule cards (`softenedForSelfRating`, W2).
+  if (p.selfRated === true) return rating;
 
   return clampByEvidence(
     rating,
@@ -126,6 +130,9 @@ function ratingForAtom(
   // but only about the answer. It says nothing about an atom the item never asked
   // about, which is still worth what background is worth.
   if (p.reviewOutcome !== undefined && p.reviewedBy !== 'ai' && role === 'focus') return rating;
+  // The same for the learner's own rating (plan 91, step 1a.3c): about what the item asked,
+  // and no more — a background atom is still worth what background is worth.
+  if (p.selfRated === true && role === 'focus') return rating;
 
   return clampByEvidence(
     rating,
@@ -139,6 +146,21 @@ function ratingForAtom(
       reviewedBy: p.reviewedBy,
     }),
   );
+}
+
+/**
+ * A rule card rated by the learner's own word (plan 91, W2): a success is written as HARD,
+ * since a self-rating is softer than a check — the learner read the author's answer and
+ * judged their own against it, and nobody checked the rule. A lapse they admit stays a lapse.
+ * Every other card, and every rating not given by the learner, is left as it is.
+ */
+export function softenedForSelfRating(
+  p: Pick<ExerciseAttemptCompletedPayload, 'selfRated'>,
+  contentType: string,
+  rating: ReviewRatingValue,
+): ReviewRatingValue {
+  if (p.selfRated !== true || contentType !== 'GRAMMAR_ATOM') return rating;
+  return rating === 'GOOD' || rating === 'EASY' ? 'HARD' : rating;
 }
 
 /**
@@ -409,8 +431,10 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         return;
       }
 
-      // 1. Progress tracking.
-      if (!ephemeral) {
+      // 1. Progress tracking. Not for the learner's own rating (plan 91, step 1a.3c): the
+      //    hand-in was counted when the work closed without a reviewer, and a learner does
+      //    not mark their own work — the rating is for memory only.
+      if (!ephemeral && p.selfRated !== true) {
         const progressResult = await this.commandBus.execute(
           new UpsertProgressCommand(
             p.userId,
@@ -636,6 +660,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
     for (const observation of observations) {
       const contentType = ATOM_CARD_TYPES[observation.atomType];
       if (!contentType) continue;
+      const rating = softenedForSelfRating(p, contentType, observation.rating);
 
       const introduceResult = await this.commandBus.execute(
         new IntroduceCardCommand(p.userId, contentType, observation.atomId, undefined, true),
@@ -652,7 +677,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         new ReviewCardCommand(
           p.userId,
           card.id,
-          observation.rating,
+          rating,
           attemptedAtOf(p),
           undefined,
           undefined,
@@ -671,7 +696,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       // — and counts it card-side in the modality gap (plan 63 phases 3 and 4).
       await this.publishRatingRecord(
         p,
-        observation.rating,
+        rating,
         card,
         observation.gapPosition,
         observation.gapCount,
@@ -803,6 +828,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       evidenceLowered: p.evidenceLowered ?? null,
       // Forwarded for the same reason: a model's verdict weighs less there too (plan 79 §2.1).
       reviewedBy: p.reviewedBy ?? null,
+      ...(p.selfRated === true ? { selfRated: true } : {}),
       timeSpentSeconds: p.timeSpentSeconds ?? null,
       stabilityAfter,
       modality: p.modality ?? null,

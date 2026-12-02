@@ -90,6 +90,8 @@ export function describeReadAloudIssue(issue: Issue, count: number): string {
       return `${prompts(count)} ${have(count)} no listening note, so the grader is not told what to listen for`;
     case 'RA_NO_FOCUS':
       return 'No prompt has a focus word marked';
+    case 'RA_NO_LEARNER_MODEL':
+      return `${prompts(count)} ${have(count)} no example answer for the student, so a learner nobody reviews has nothing to compare their recording with`;
     case 'RA_RUBRIC_EMPTY':
       return 'The rubric has no criteria, so there is nothing to mark a recording against';
     case 'RA_CRITERION_NO_NAME':

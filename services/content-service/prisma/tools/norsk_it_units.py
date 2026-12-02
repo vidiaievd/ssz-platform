@@ -14,7 +14,7 @@ Quality rules for every closed item: .claude/skills/language-course-design/refer
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
-                             errors, gap, listen, match, mc, noun, order, other, rg, sa, schema, speak,
+                             errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
                              sync_lessons, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -91,19 +91,28 @@ def patch_unit1(ex, pend):
 
     # 1C — indirect speech is the topic of leksjon 6: replaced by the order of the interview
     drop('1C', 'it-1c-ind')
-    after('1C', 'it-1c-rg', order(
-        'it-1c-order', 'Расставьте события собеседования в том порядке, в каком они идут в тексте 1C.',
-        'Tekst 1C — Jobbintervjuet.', [
-            'Silje ringer og inviterer Taras til intervju.',
-            'Taras møter opp på kontoret fem minutter før avtalt tid.',
-            'Silje ber ham fortelle om bakgrunnen sin.',
-            'Hun spør hvordan han stiller seg til å lære om sky.',
-            'Taras forteller hvordan han har jobbet med databaser.',
-            'De snakker om teamarbeid og tilbakemelding.',
-            'Taras spør om en vanlig uke og om kontakten med kundene.',
-            'Silje sier at de gir beskjed i løpet av uka.',
-        ], 'Først invitasjonen og oppmøtet, så spørsmålene i den rekkefølgen Silje stiller dem: bakgrunn, sky, '
-           'databaser, team og tilbakemelding. Til slutt spør Taras selv, og Silje forteller om veien videre.'))
+    # 1C — the order of the interview, as «what comes first / last» (text_order is graded in the browser only and
+    # never reaches progress or SRS — plan 91, finding 1.8-21)
+    after('1C', 'it-1c-rg', mc(
+        'it-1c-order', 'Hva skjer først? — 1C', 'Выберите, что в тексте 1C происходит раньше (или позже) остальных.',
+        'Velg det som skjer først — eller sist — i teksten.', [
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
+             ['Silje ber Taras fortelle om bakgrunnen sin.', 'Silje ringer og inviterer Taras til intervju.',
+              'Taras forteller hvordan han har jobbet med databaser.'], 1,
+             'Først kommer invitasjonen på telefon, så selve intervjuet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
+             ['Taras forteller hvordan han har jobbet med databaser.',
+              'Silje spør hvordan han stiller seg til å lære om sky.', 'De snakker om teamarbeid og tilbakemelding.'], 1,
+             'Silje spør om sky før de snakker om databaser og om teamet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
+             ['Taras møter opp på kontoret fem minutter før avtalt tid.',
+              'Taras spør om en vanlig uke og om kontakten med kundene.', 'Silje ber Taras fortelle om bakgrunnen sin.'], 1,
+             'Taras stiller sine egne spørsmål mot slutten av intervjuet.'),
+            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
+             ['De snakker om teamarbeid og tilbakemelding.', 'Silje sier at de gir beskjed i løpet av uka.',
+              'Silje spør hvordan han stiller seg til å lære om sky.'], 1,
+             'Til slutt forteller Silje om veien videre: de gir beskjed i løpet av uka.'),
+        ], kind='reading'))
     replace('1C', 'it-1c-gap', gap('it-1c-gap', RU_GAP, [
         ('Silje tar imot Taras med et fast [håndtrykk].', 'Нужно слово со значением «рукопожатие».'),
         ('Taras setter pris på [tilbakemelding], selv når den er kritisk.', 'Нужно слово со значением «обратная связь».'),
@@ -253,13 +262,13 @@ def patch_unit1(ex, pend):
     pend['1B'] = [listen('it-1b-listen', '1B', 'Lytt — CV og søknad', [
         ('', 'Hvor lang er en CV ofte i hjemlandet til Taras?', ['To-tre sider', 'Én side', 'Fem sider'], 0,
          'I hjemlandet er CV-en gjerne to-tre sider lang.'),
-        ('', 'Hvilket eksempel på en konkret formulering gir Erik?', ['Et API som håndterer 10 000 forespørsler i timen', 'Fem års erfaring med Java', 'Et team på seks utviklere'], 0,
+        ('', 'Hvilket eksempel på en konkret formulering gir Erik?', ['Et API som håndterer 10 000 forespørsler i timen', 'Fem års erfaring med C# og .NET i et stort firma', 'Gode samarbeidsevner og evne til å jobbe selvstendig'], 0,
          '«utviklet et API som håndterer 10 000 forespørsler i timen»'),
-        ('', 'Når sender Taras søknaden?', ['Med en gang, samme kveld', 'Dagen etter', 'Etter helgen'], 0,
+        ('', 'Når sender Taras søknaden?', ['Med en gang, samme kveld', 'Neste morgen, før han går på jobb', 'Etter helgen, når han har lest den igjen'], 0,
          'Taras sender søknaden med en gang.'),
     ])]
     pend['1C'] = [listen('it-1c-listen', '1C', 'Lytt — Jobbintervjuet', [
-        ('', 'Hvor foregår intervjuet?', ['På kontoret til Nordly Tech', 'På Teams', 'På telefon'], 0,
+        ('', 'Hvor foregår intervjuet?', ['På kontoret til Nordly Tech', 'Digitalt, i et møte på Teams', 'På telefon, mens han er hjemme'], 0,
          'Taras velger å møte opp personlig.'),
         ('', 'Hva har Taras gjort med trege spørringer?', ['Optimalisert dem', 'Slettet dem', 'Sendt dem til en kollega'], 0,
          '«… jeg har optimalisert flere spørringer som var trege.»'),
@@ -419,16 +428,20 @@ def unit2():
               'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv.', [
                   {'label': 'Hvor er du fra?', 'situation': 'Lunsj i kantina, første uke i ny jobb.',
                    'partner': 'Så, hvor er du fra opprinnelig?', 'seconds': (5, 30, 10),
-                   'note': 'Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).'},
+                   'note': 'Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).',
+                   'model': 'Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.'},
                   {'label': 'Å bo i Norge', 'situation': 'Lunsj i kantina, første uke i ny jobb.',
                    'partner': 'Hvordan synes du det er å bo her sammenlignet med hjemme?', 'seconds': (10, 45, 15),
-                   'note': 'Modell: «Det er ganske annerledes. Her er det …, mens hjemme …» Lytt etter: én konkret forskjell og et bindeord (mens, men, spesielt).'},
+                   'note': 'Modell: «Det er ganske annerledes. Her er det …, mens hjemme …» Lytt etter: én konkret forskjell og et bindeord (mens, men, spesielt).',
+                   'model': 'Det er ganske annerledes. Her er det …, mens hjemme …'},
                   {'label': 'Helgen', 'situation': 'Mandag i kantina.', 'partner': 'Hva gjorde du i helgen?',
                    'seconds': (8, 40, 10),
-                   'note': 'Modell: «På lørdag gikk jeg en tur, og på søndag så jeg en serie.» Lytt etter: preteritum (gikk, så, var) — helgen er avsluttet.'},
+                   'note': 'Modell: «På lørdag gikk jeg en tur, og på søndag så jeg en serie.» Lytt etter: preteritum (gikk, så, var) — helgen er avsluttet.',
+                   'model': 'På lørdag gikk jeg en tur, og på søndag så jeg en serie.'},
                   {'label': 'Erfaring', 'situation': 'Mandag i kantina.', 'partner': 'Har du vært på hytte i Norge noen gang?',
                    'seconds': (5, 30, 10),
-                   'note': 'Modell: «Ja, jeg har vært på hytte én gang, i fjor vinter.» / «Nei, det har jeg ikke, men jeg har lyst.» Lytt etter: perfektum i svaret (har vært), preteritum hvis tidspunktet nevnes.'},
+                   'note': 'Modell: «Ja, jeg har vært på hytte én gang, i fjor vinter.» / «Nei, det har jeg ikke, men jeg har lyst.» Lytt etter: perfektum i svaret (har vært), preteritum hvis tidspunktet nevnes.',
+                   'model': 'Ja, jeg har vært på hytte én gang, i fjor vinter. / Nei, det har jeg ikke, men jeg har lyst.'},
               ], [('content_self', 2),
                   (('lang', 'Språk og verbtid', 'Perfektum om erfaring fram til nå, preteritum om avsluttet tid.',
                     ['Verbtiden gjør svaret vanskelig å forstå.', 'Blander perfektum og preteritum gjennomgående.',
@@ -553,7 +566,8 @@ def unit2():
                    'plan': [('Hva du har lært så langt', True), ('Hva du har jobbet med eller levert', True),
                             ('Én konkret episode: hva skjedde, og når', True), ('Hva som har vært vanskelig', True),
                             ('Hva du vil gjøre videre', False)],
-                   'note': 'Modell: «Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.» Lytt etter: perfektum i oppsummeringen (har lært, har jobbet), bytte til preteritum i episoden (på mandag …, i går …).'},
+                   'note': 'Modell: «Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.» Lytt etter: perfektum i oppsummeringen (har lært, har jobbet), bytte til preteritum i episoden (på mandag …, i går …).',
+                   'model': 'Jeg har lært mye om kodebasen, og jeg har fått god hjelp av kollegaene. Jeg har jobbet med to mindre oppgaver. På mandag optimaliserte jeg en treg spørring, og den ble ferdig i går. Det har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Jeg vil gjerne fortsette å skrive notater.'},
               ], [('content_plan', 2),
                   (('lang', 'Språk og verbtid', 'Perfektum i oppsummeringen, preteritum i den konkrete episoden.',
                     ['Verbtiden gjør fortellingen vanskelig å følge.', 'Bare én verbtid, eller gjennomgående feil i partisipp.',
@@ -663,13 +677,13 @@ def unit2():
         ])],
         '2B': [listen('it-2b-listen', '2B', 'Lytt — lunsj med teamet', [
             ('', 'Hvor lenge har Taras bodd i Norge?', ['Snart to år', 'Fem år', 'Tre uker'], 0, '«… har bodd i Norge i snart to år nå.»'),
-            ('', 'Hva legger Taras merke til ved Norge?', ['At det er stille, og at folk er mye ute', 'At maten er dyr', 'At alle jobber sent'], 0,
+            ('', 'Hva legger Taras merke til ved Norge?', ['At det er stille, og at folk er mye ute', 'At maten er dyr, og at butikkene stenger tidlig', 'At alle jobber sent, også i helgene'], 0,
              '«… hvor stille det er, og hvor mye folk er ute i naturen.»'),
             ('', 'Hvilken dag prøver alle å spise lunsj sammen?', ['Mandag', 'Fredag', 'Onsdag'], 0, '«… lunsjen på mandager prøver alle å være med på.»'),
         ])],
         '2C': [listen('it-2c-listen', '2C', 'Lytt — kontorkultur', [
             ('', 'Når kommer folk på jobb?', ['Mellom åtte og ti', 'Presis klokka åtte', 'Etter ti'], 0, 'Folk kommer mellom åtte og ti.'),
-            ('', 'Hva spurte Taras Silje om?', ['Budsjettet for et prosjekt', 'Mer ferie', 'Ny PC'], 0, 'Han sendte en forespørsel om budsjettet.'),
+            ('', 'Hva spurte Taras Silje om?', ['Budsjettet for et prosjekt', 'Mer ferie i det første året', 'En ny PC og en ekstra skjerm'], 0, 'Han sendte en forespørsel om budsjettet.'),
             ('', 'Hvordan håndterer man uenighet?', ['Direkte og saklig', 'I gangen etter møtet', 'Skriftlig til sjefen'], 0,
              '«… uenighet håndterer man helst direkte og saklig.»'),
         ])],
@@ -891,11 +905,13 @@ def unit3():
               'Det er standup. Fortell teamet om statusen din.', [
                   {'label': 'Vanlig status', 'seconds': (20, 60, 30),
                    'plan': [('Hva du gjorde i går', True), ('Hva du gjør i dag', True), ('Om du har blokkeringer', True)],
-                   'note': 'Modell: «I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.» Lytt etter: preteritum om i går, presens om i dag, aktiv form («jeg tester», ikke «testes av meg»), ordet blokkering.'},
+                   'note': 'Modell: «I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.» Lytt etter: preteritum om i går, presens om i dag, aktiv form («jeg tester», ikke «testes av meg»), ordet blokkering.',
+                   'model': 'I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den. Jeg har ingen blokkeringer.'},
                   {'label': 'Status med en blokkering', 'seconds': (25, 60, 30),
                    'plan': [('Hva du gjorde i går', True), ('Hva som blokkerer deg i dag', True),
                             ('Hvem du trenger hjelp fra — spør høflig', True)],
-                   'note': 'Modell: «I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?» Lytt etter: blokkeringen sagt kort (ingen lang forklaring), høflig forespørsel med «kunne du» / «jeg lurte på om».'},
+                   'note': 'Modell: «I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?» Lytt etter: blokkeringen sagt kort (ingen lang forklaring), høflig forespørsel med «kunne du» / «jeg lurte på om».',
+                   'model': 'I går satte jeg meg inn i databasestrukturen. I dag begynner jeg på oppgaven min, men jeg er usikker på hvordan autentisering fungerer. Ingrid, kunne du sette av litt tid til meg etter standupen?'},
               ], [('content_plan', 2),
                   (('lang', 'Språk', 'Preteritum om i går, presens om i dag, aktiv form om egne oppgaver.',
                     ['Verbtiden gjør statusen vanskelig å forstå.', 'Blander tidene, eller bruker tung passiv om egne oppgaver.',
@@ -921,17 +937,29 @@ def unit3():
             ('Hvor mange endringer blir teamet enige om?', [['én', 'en endring', 'bare en']],
              'Bare én konkret endring, for å klare å følge den opp.', '«… ikke ti, bare én.»', 'ikke ti, bare én'),
         ]),
-        order('it-3d-order', 'Расставьте события в том порядке, в каком они идут в тексте 3D.',
-              'Tekst 3D — Sprint-planlegging og retrospektiv.', [
-                  'Kristian presenterer de viktigste sakene for sprinten.',
-                  'Taras ber om å gå gjennom kravene før teamet estimerer.',
-                  'Mohammed anslår at testingen tar tre dager.',
-                  'Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
-                  'I retrospektivet starter Silje med det som gikk bra.',
-                  'Mohammed sier at feilene ble oppdaget litt sent.',
-                  'Teamet blir enige om én konkret endring til neste sprint.',
-              ], 'Først planleggingen: saker, krav, estimat, valg av oppgaver. Så retrospektivet i slutten av sprinten: '
-                 'det som gikk bra, det som kunne vært bedre, og én endring.'),
+        mc('it-3d-order', 'Hva skjer først? — 3D', 'Выберите, что в тексте 3D происходит раньше (или позже) остальных.',
+           'Velg det som skjer først — eller sist — i teksten.', [
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
+                ['Mohammed anslår at testingen tar tre dager.',
+                 'Kristian presenterer de viktigste sakene for sprinten.',
+                 'Taras ber om å gå gjennom kravene før teamet estimerer.'], 1,
+                'Planleggingen begynner med at Kristian presenterer sakene.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
+                ['Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
+                 'Taras ber om å gå gjennom kravene før teamet estimerer.',
+                 'Mohammed anslår at testingen tar tre dager.'], 1,
+                'Kravene gås gjennom før estimatet, og oppgavene velges til slutt.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
+                ['I retrospektivet starter Silje med det som gikk bra.',
+                 'Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
+                 'Mohammed anslår at testingen tar tre dager.'], 0,
+                'Retrospektivet er i slutten av sprinten, etter planleggingen.'),
+               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
+                ['Mohammed sier at feilene ble oppdaget litt sent.',
+                 'I retrospektivet starter Silje med det som gikk bra.',
+                 'Teamet blir enige om én konkret endring til neste sprint.'], 2,
+                'Retrospektivet ender med én konkret endring til neste sprint.'),
+           ], kind='reading'),
         gap('it-3d-gap', RU_GAP, [
             ('«Godt [poeng],» sier Silje etter forslaget fra Mohammed.', 'Нужно слово «замечание, довод».'),
             ('Kravene til API-et er litt [uklare] for Taras.', 'Нужно прилагательное «неясный» во мн. числе.'),
@@ -1048,7 +1076,7 @@ def unit3():
             ('', 'Hvor har Taras jobbet med fossefallsmetoden?', ['I sitt forrige firma', 'På studiet', 'Hos Nordly Tech'], 0, '«… i mitt forrige firma.»'),
             ('', 'Hvilke kolonner har Kanban-tavla?', ['Ikke startet, Pågår og Ferdig', 'Mandag, onsdag og fredag', 'Krav, design og test'], 0,
              '«Ikke startet», «Pågår» og «Ferdig».'),
-            ('', 'Hvorfor passer Scrum for Nordly Tech?', ['De trenger regelmessig tilbakemelding fra kunden', 'Det er billigst', 'Kunden krever det'], 0,
+            ('', 'Hvorfor passer Scrum for Nordly Tech?', ['De trenger regelmessig tilbakemelding fra kunden', 'Det er den billigste metoden for firmaet', 'Kunden krever at de bruker akkurat Scrum'], 0,
              '«… fordi vi trenger regelmessig tilbakemelding fra kunden.»'),
         ])],
         '3B': [listen('it-3b-listen', '3B', 'Lytt — roller i prosjektet', [

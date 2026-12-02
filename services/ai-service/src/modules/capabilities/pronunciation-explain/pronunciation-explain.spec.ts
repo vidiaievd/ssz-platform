@@ -111,6 +111,19 @@ describe('pronunciation_explain', () => {
         summary: 'Підсумок',
       });
     });
+
+    it('drops a note label the model copied in front of a remark (plan 91, 1.8-37)', () => {
+      const answer = {
+        items: [item(0, 'How to say it: Поднимите середину языка.'), item(1, 'drill : Скажите «й».'), item(2, 'Губы: не округлять.')],
+        summary: 'What it is: Звук kj.',
+      };
+      expect(readExplanations(answer, 3)).toEqual({
+        explanations: ['Поднимите середину языка.', 'Скажите «й».', 'Губы: не округлять.'],
+        summary: 'Звук kj.',
+      });
+      // A label alone is kept rather than leaving the remark blank.
+      expect(readExplanations({ items: [item(0, 'Drill:')], summary: 'S' }, 1).explanations).toEqual(['Drill:']);
+    });
   });
 
   describe('pronunciation_explain@2 (plan 86, step 9.2)', () => {
@@ -208,8 +221,17 @@ describe('pronunciation_explain', () => {
       });
       const run = (explanationLanguage = 'uk-UA') =>
         explainer.explain({ capability: 'voice_review_explain', context, targetLanguage: 'nb', explanationLanguage, sounds: input().sounds, what: 'a test' });
-      return { run, asked, bases };
+      return { run, asked, bases, explainer };
     }
+
+    it('gives the base’s lines without a call for what the model is not asked about (plan 91, 1.8-39)', async () => {
+      const { explainer, asked } = setup(async () => [KJ_BASE]);
+      const lines = await explainer.fromBase({ targetLanguage: 'nb', explanationLanguage: 'uk', sounds: input().sounds });
+      expect(asked).toHaveLength(0);
+      expect(lines?.explanations[0]).toMatch(/^Звук kj \[ç\]: Підніміть/);
+      // English, or a base without the learner's language: the inventory's note stays.
+      expect(await explainer.fromBase({ targetLanguage: 'nb', explanationLanguage: 'en', sounds: input().sounds })).toBeNull();
+    });
 
     it('reads the base of the language in the explanation locale and hands it to the prompt', async () => {
       const { run, asked, bases } = setup(async () => [KJ_BASE]);

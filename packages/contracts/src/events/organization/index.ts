@@ -151,6 +151,10 @@ export interface EnrollmentApprovedPayload {
   schoolName: string;
   studentId: string;
   occurredAt: string;
+  /** `SOLO` — a tutor's workspace: the learner's notice names the tutor, never a school (plan 91, 1.8-49). Absent from older events. */
+  schoolKind?: 'SCHOOL' | 'SOLO';
+  /** The tutor's display name for a SOLO workspace; null when unknown or for a school. */
+  tutorName?: string | null;
 }
 
 export interface EnrollmentRejectedPayload {
@@ -178,6 +182,10 @@ export interface GroupAssignedPayload {
   groupId: string;
   groupName: string;
   occurredAt: string;
+  /** `SOLO` — a tutor's workspace: the learner's notice names the tutor, never a school (plan 91, 1.8-49). Absent from older events. */
+  schoolKind?: 'SCHOOL' | 'SOLO';
+  /** The tutor's display name for a SOLO workspace; null when unknown or for a school. */
+  tutorName?: string | null;
 }
 
 export interface StudentRemovedPayload {

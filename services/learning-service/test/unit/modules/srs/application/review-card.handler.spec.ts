@@ -13,7 +13,6 @@ import type { ISrsScheduler } from '../../../../../src/modules/srs/application/p
 import type { ISrsLimitsPolicy } from '../../../../../src/modules/srs/application/ports/srs-limits-policy.port.js';
 import type { IEventPublisher } from '../../../../../src/shared/application/ports/event-publisher.port.js';
 import type { IClock } from '../../../../../src/shared/application/ports/clock.port.js';
-import type { RedisDueQueueService } from '../../../../../src/modules/srs/infrastructure/cache/redis-due-queue.service.js';
 import type { RedisReviewIdempotencyService } from '../../../../../src/modules/srs/infrastructure/cache/redis-review-idempotency.service.js';
 
 const NOW        = new Date('2026-04-29T10:00:00Z');
@@ -94,10 +93,6 @@ function makeHandler(overrides: {
 
   const clock: IClock = { now: () => NOW };
 
-  const dueQueue = {
-    upsert: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  } as unknown as RedisDueQueueService;
-
   const idempotency = {
     claim: jest.fn<() => Promise<boolean>>().mockResolvedValue(overrides.claimed ?? true),
     release: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
@@ -110,14 +105,12 @@ function makeHandler(overrides: {
       limitsPolicy,
       publisher,
       clock,
-      dueQueue,
       idempotency,
     ),
     repo,
     scheduler,
     limitsPolicy,
     publisher,
-    dueQueue,
     idempotency,
   };
 }
@@ -129,7 +122,7 @@ function cmd(cardId: string = '00000000-0000-4000-8000-000000000001') {
 describe('ReviewCardHandler', () => {
   it('applies scheduling, saves, increments review count, and returns updated card', async () => {
     const card = makeCard('REVIEW');
-    const { handler, repo, limitsPolicy, dueQueue } = makeHandler({ card });
+    const { handler, repo, limitsPolicy } = makeHandler({ card });
 
     const result = await handler.execute(cmd(card.id));
 
@@ -138,7 +131,6 @@ describe('ReviewCardHandler', () => {
     expect(result.value.dueAt).toBe(LATER.toISOString());
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(limitsPolicy.incrementReviewCount).toHaveBeenCalledTimes(1);
-    expect(dueQueue.upsert).toHaveBeenCalledTimes(1);
   });
 
   it('publishes ReviewCardReviewedEvent', async () => {
@@ -209,14 +201,13 @@ describe('ReviewCardHandler', () => {
 
     it('reviews the card even though the cap is spent', async () => {
       const card = makeCard('REVIEW');
-      const { handler, repo, dueQueue } = makeHandler({ card, canReview: false });
+      const { handler, repo } = makeHandler({ card, canReview: false });
 
       const result = await handler.execute(carryOn(card.id));
 
       expect(result.isOk).toBe(true);
       expect(result.value.dueAt).toBe(LATER.toISOString());
       expect(repo.save).toHaveBeenCalledTimes(1);
-      expect(dueQueue.upsert).toHaveBeenCalledTimes(1);
     });
 
     it('keeps counting the reviews it lets through, so today’s total stays true', async () => {
@@ -326,7 +317,7 @@ describe('ReviewCardHandler', () => {
 
     it('returns the card untouched when the key was already used', async () => {
       const card = makeCard('REVIEW');
-      const { handler, repo, limitsPolicy, dueQueue, publisher } = makeHandler({
+      const { handler, repo, limitsPolicy, publisher } = makeHandler({
         card,
         claimed: false,
       });
@@ -339,7 +330,6 @@ describe('ReviewCardHandler', () => {
       expect(result.value.dueAt).toBe(NOW.toISOString()); // not rescheduled to LATER
       expect(repo.save).not.toHaveBeenCalled();
       expect(limitsPolicy.incrementReviewCount).not.toHaveBeenCalled();
-      expect(dueQueue.upsert).not.toHaveBeenCalled();
       expect(publisher.publish).not.toHaveBeenCalled();
     });
 
@@ -361,18 +351,15 @@ describe('ReviewCardHandler — shadow reviews', () => {
     return new ReviewCardCommand(USER_ID, cardId, 'GOOD', undefined, undefined, undefined, true);
   }
 
-  it('reschedules the card without counting a review or touching the due queue', async () => {
+  it('reschedules the card without counting a review', async () => {
     const card = makeCard('REVIEW');
-    const { handler, repo, limitsPolicy, dueQueue } = makeHandler({ card });
+    const { handler, repo, limitsPolicy } = makeHandler({ card });
 
     const result = await handler.execute(shadowCmd(card.id));
 
     expect(result.isOk).toBe(true);
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(limitsPolicy.incrementReviewCount).not.toHaveBeenCalled();
-    // A shadow card in the cached queue would be served to a client that cannot draw it,
-    // whatever the DB-side filter says.
-    expect(dueQueue.upsert).not.toHaveBeenCalled();
   });
 
   it('is not refused by the daily review cap', async () => {

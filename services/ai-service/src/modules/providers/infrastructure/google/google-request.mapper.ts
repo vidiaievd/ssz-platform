@@ -30,6 +30,13 @@ export const FOREIGN_THOUGHT_SIGNATURE = 'skip_thought_signature_validator';
  */
 export type GoogleSchemaMode = 'native' | 'json_mode' | 'prompt' | 'none';
 
+/**
+ * Thinking allowed when the registry does not say (plan 91, 1.8-48) — about what Gemini 3.5
+ * Flash spent on a `review_draft` before its answer was cut. Every Gemini model in the
+ * registry thinks; one that does not is recorded with `thinkingReserve: 0`.
+ */
+export const DEFAULT_THINKING_RESERVE = 2048;
+
 export interface GoogleCall {
   params: GenerateContentParameters;
   mode: GoogleSchemaMode;
@@ -48,8 +55,11 @@ export function toGoogleCall(request: LlmRequest, model: LlmModelRef): GoogleCal
   let system = request.system;
   let mode: GoogleSchemaMode = 'none';
 
+  const reserve = model.features.thinkingReserve ?? DEFAULT_THINKING_RESERVE;
   const config: GenerateContentConfig = {
-    maxOutputTokens: request.maxOutputTokens,
+    // The binding's cap is the answer's: the thinking gets its own room on top.
+    maxOutputTokens: Math.min(request.maxOutputTokens + reserve, model.features.maxOutput),
+    ...(reserve > 0 ? { thinkingConfig: { thinkingBudget: reserve } } : {}),
     httpOptions: { timeout: request.timeoutMs },
     // The router owns retries and continuations: each is another billed request.
     automaticContinuation: false,

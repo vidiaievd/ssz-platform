@@ -29,14 +29,12 @@ function setup({ seen = false, changed = [] as Array<{ user_id: string }> } = {}
     },
     $transaction: jest.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
   };
-  const dueQueue = { invalidate: jest.fn(async (_userId: string) => undefined) };
   const channel = { ack: jest.fn(), nack: jest.fn() };
   const consumer = new SchoolStudyPausedConsumer(
     prisma as never,
     { get: () => undefined } as never,
-    dueQueue as never,
   );
-  return { prisma, tx, queries, dueQueue, channel, consumer };
+  return { prisma, tx, queries, channel, consumer };
 }
 
 const event = (payload: Record<string, unknown>) => ({
@@ -46,7 +44,7 @@ const event = (payload: Record<string, unknown>) => ({
 
 describe('SchoolStudyPausedConsumer (plan 90, live check step 7)', () => {
   it("pauses the school's exercise and gap cards, marking the school and the state they had", async () => {
-    const { tx, queries, dueQueue, channel, consumer } = setup({
+    const { tx, queries, channel, consumer } = setup({
       changed: [{ user_id: 'u1' }, { user_id: 'u1' }, { user_id: 'u2' }],
     });
 
@@ -67,12 +65,11 @@ describe('SchoolStudyPausedConsumer (plan 90, live check step 7)', () => {
     expect(tx.processedEvent.create).toHaveBeenCalledWith({
       data: { eventId: 'e1', eventType: PAUSED },
     });
-    expect(dueQueue.invalidate.mock.calls.map(([u]) => u)).toEqual(['u1', 'u2']);
     expect(channel.ack).toHaveBeenCalled();
   });
 
   it('resumes only the cards marked with the school, back to the state they had', async () => {
-    const { queries, dueQueue, channel, consumer } = setup({ changed: [{ user_id: 'u1' }] });
+    const { queries, channel, consumer } = setup({ changed: [{ user_id: 'u1' }] });
 
     await consumer.handleMessage(channel, msg(RESUMED, event({})));
 
@@ -83,16 +80,14 @@ describe('SchoolStudyPausedConsumer (plan 90, live check step 7)', () => {
     expect(sql).toMatch(/WHERE paused_by_school_id = \?\s+AND state = 'suspended'/);
     expect(sql).not.toMatch(/stability|difficulty|reps|lapses|due_at|DELETE/i);
     expect(values).toEqual([SCHOOL_ID]);
-    expect(dueQueue.invalidate.mock.calls.map(([u]) => u)).toEqual(['u1']);
     expect(channel.ack).toHaveBeenCalled();
   });
 
   it('an empty pause chunk only records the event', async () => {
-    const { tx, queries, dueQueue, channel, consumer } = setup();
+    const { tx, queries, channel, consumer } = setup();
     await consumer.handleMessage(channel, msg(PAUSED, event({ exerciseIds: [] })));
     expect(queries).toEqual([]);
     expect(tx.processedEvent.create).toHaveBeenCalled();
-    expect(dueQueue.invalidate).not.toHaveBeenCalled();
     expect(channel.ack).toHaveBeenCalled();
   });
 

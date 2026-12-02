@@ -715,10 +715,13 @@ describe('PrecheckHandler limits (step 3)', () => {
   } as unknown as GatewayCall;
   const LIMITS: PrecheckLimits = { perExercise: 3, perLearnerMonthlyCredits: 1 };
 
-  function handler(usage: PracticeUsage | Error) {
-    const asked: Array<{ from: Date; to: Date; exerciseId: string }> = [];
+  function handler(usage: PracticeUsage | Error, schoolId: string | null = SCHOOL) {
+    const asked: Array<{ payer: { type: string; id: string }; from: Date; to: Date; exerciseId: string }> = [];
+    const payers: unknown[] = [];
     let called = 0;
-    const gateway = { call: async () => (called++, okCall) } as unknown as AiGateway;
+    const gateway = {
+      call: async (_code: string, context: { payer: unknown }) => (called++, payers.push(context.payer), okCall),
+    } as unknown as AiGateway;
     const h = new PrecheckHandler(
       gateway,
       new SchoolPayerResolver(),
@@ -737,8 +740,8 @@ describe('PrecheckHandler limits (step 3)', () => {
       [0],
     );
     const run = (limits: PrecheckLimits = LIMITS) =>
-      h.execute(new PrecheckCommand({ schoolId: SCHOOL, userId: LEARNER, exerciseId: EXERCISE, attemptId: ATTEMPT, courseId: null, subject: translate(), limits }));
-    return { run, asked, calls: () => called };
+      h.execute(new PrecheckCommand({ schoolId, userId: LEARNER, exerciseId: EXERCISE, attemptId: ATTEMPT, courseId: null, subject: translate(), limits }));
+    return { run, asked, payers, calls: () => called };
   }
 
   it('refuses at a limit before any call, with what is left', async () => {
@@ -772,6 +775,21 @@ describe('PrecheckHandler limits (step 3)', () => {
     expect(asked).toHaveLength(0);
   });
 
+  it('bills the school and counts its ledger for a school’s learner', async () => {
+    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0 });
+    await run();
+    expect(payers).toEqual([{ type: 'workspace', id: SCHOOL }]);
+    expect(asked[0]!.payer).toEqual({ type: 'workspace', id: SCHOOL });
+  });
+
+  // Plan 91, step 1a.2: a learner without a school rehearses on their own plan.
+  it('bills the learner’s own plan and counts their own ledger when there is no school', async () => {
+    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0 }, null);
+    expect(await run()).toMatchObject({ status: 'ok' });
+    expect(payers).toEqual([{ type: 'user', id: LEARNER }]);
+    expect(asked[0]!.payer).toEqual({ type: 'user', id: LEARNER });
+  });
+
   it('checks uncounted when the ledger cannot be read — the pool still holds', async () => {
     const { run, calls } = handler(new Error('db down'));
     expect(await run()).toMatchObject({ status: 'ok', remaining: null });
@@ -800,6 +818,12 @@ describe('PrecheckRequestDto at the door', () => {
     await expect(
       pipe.transform({ schoolId: SCHOOL, userId: LEARNER, exerciseId: EXERCISE, attemptId: ATTEMPT, subject: translate(), limits }, meta),
     ).rejects.toThrow();
+  });
+
+  it('takes a null school — the learner’s own plan pays', async () => {
+    const limits = { perExercise: 5, perLearnerMonthlyCredits: null };
+    const body = await pipe.transform({ schoolId: null, userId: LEARNER, exerciseId: EXERCISE, attemptId: ATTEMPT, subject: translate(), limits }, meta);
+    expect((body as PrecheckRequestDto).schoolId).toBeNull();
   });
 
   it('turns away a body without a subject or with a malformed id', async () => {

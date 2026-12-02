@@ -137,7 +137,9 @@ type Invoke<R> = (model: ModelForCall) => (() => Promise<Result<R, { error: LlmE
 
 /**
  * Binding → primary model; on a retryable error, a switched-off provider or an open
- * breaker → the fallback. A non-retryable error (`auth`, `invalid_request`, a refused
+ * breaker → the fallback. An answer that arrived but was refused as retryable — cut at the
+ * output limit (plan 91, 1.8-48) — goes to the fallback too, without counting against the
+ * breaker; the ledger then prices the call by the model that answered. A non-retryable error (`auth`, `invalid_request`, a refused
  * answer) is returned as it is: the fallback would only fail the same way or hide a
  * problem an admin must see.
  *
@@ -289,7 +291,7 @@ export class ModelRouter {
     if (binding.fallbackModelId) candidates.push({ role: 'fallback', modelId: binding.fallbackModelId });
 
     const attempts: RouteAttempt[] = [];
-    let lastRetryable: { error: LlmError; model: ModelForCall; role: ModelRole } | null = null;
+    let lastRetryable: { error: LlmError; model: ModelForCall; role: ModelRole; raw: R | null } | null = null;
 
     for (const { role, modelId } of candidates) {
       const model = await this.registry.getModelForCall(modelId, new Date());
@@ -308,20 +310,25 @@ export class ModelRouter {
         attempts.push({ role, modelId, outcome: 'error', reason: err.code });
         if (!err.retryable) return Result.fail({ kind: 'error', error: err, model, role, binding, raw: null, attempts });
         await this.breaker.recordFailure(modelId, err.retryAfterMs);
-        lastRetryable = { error: err, model, role };
+        lastRetryable = { error: err, model, role, raw: null };
         continue;
       }
 
       await this.breaker.recordSuccess(modelId);
       if (answer.isFail) {
         attempts.push({ role, modelId, outcome: 'error', reason: answer.error.error.code });
+        // An answer cut at the output limit (1.8-48): the model is healthy, the fallback is asked.
+        if (answer.error.error.retryable) {
+          lastRetryable = { ...answer.error, model, role };
+          continue;
+        }
         return Result.fail({ kind: 'error', error: answer.error.error, model, role, binding, raw: answer.error.raw, attempts });
       }
       attempts.push({ role, modelId, outcome: 'ok', reason: null });
       return Result.ok({ result: answer.value, model, role, binding, attempts });
     }
 
-    if (lastRetryable) return Result.fail({ kind: 'error', ...lastRetryable, binding, raw: null, attempts });
+    if (lastRetryable) return Result.fail({ kind: 'error', ...lastRetryable, binding, attempts });
     if (attempts.every((a) => a.reason === 'region_not_allowed')) {
       return Result.fail({ kind: 'refused', code: 'region_not_allowed', binding, attempts });
     }

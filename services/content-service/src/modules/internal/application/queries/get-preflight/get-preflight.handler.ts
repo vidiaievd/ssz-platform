@@ -30,6 +30,8 @@ import {
 import { TEMPLATE_CODE as INFORMATION_TRANSFER_TEMPLATE } from '@ssz/shared-kernel/information-transfer';
 import { TEMPLATE_CODE as MINIMAL_PAIRS_TEMPLATE } from '@ssz/shared-kernel/minimal-pairs';
 import { TEMPLATE_CODE as INFLECTION_TABLE_TEMPLATE } from '@ssz/shared-kernel/inflection-table';
+import { TEMPLATE_CODE as ERROR_CORRECTION_TEMPLATE } from '@ssz/shared-kernel/error-correction';
+import { TRANSLATE_TYPES } from '@ssz/shared-kernel/translate';
 import { gapFillViolations } from './gap-fill-preflight.js';
 import { matchPairsViolations } from './match-pairs-preflight.js';
 import { writingTaskViolations } from './writing-task-preflight.js';
@@ -46,6 +48,11 @@ import { informationTransferViolations } from './information-transfer-preflight.
 import { minimalPairsViolations } from './minimal-pairs-preflight.js';
 import { audioViolations } from './audio-preflight.js';
 import { courseStructureViolations } from './course-structure-preflight.js';
+import {
+  isSelfStudyKeyTemplate,
+  selfStudyKeyViolations,
+  SUPERSEDED_BY_SELF_STUDY_NO_KEY,
+} from './self-study-key-preflight.js';
 
 export type RuleSeverity = 'blocker' | 'warning';
 
@@ -67,6 +74,27 @@ export interface PreflightResult {
 // Locales the platform ships with; missing container localizations are warnings.
 const SUPPORTED_LOCALES = ['en', 'nb', 'uk', 'ru'];
 
+// Templates with editorial rules of their own (`violationsFor`); only their documents are loaded.
+const EDITORIAL_TEMPLATES: readonly string[] = [
+  GAP_FILL_TEMPLATE,
+  MATCH_PAIRS_TEMPLATE,
+  WRITING_TASK_TEMPLATE,
+  SHORT_ANSWER_TEMPLATE,
+  SENTENCE_SCHEMA_TEMPLATE,
+  MULTIPLE_CHOICE_TEMPLATE,
+  MULTIPLE_CHOICE_GROUP_TEMPLATE,
+  SORT_INTO_BUCKETS_TEMPLATE,
+  HIGHLIGHT_IN_TEXT_TEMPLATE,
+  DICTATION_TEMPLATE,
+  INFLECTION_TABLE_TEMPLATE,
+  READ_ALOUD_TEMPLATE,
+  MINIMAL_PAIRS_TEMPLATE,
+  INFORMATION_TRANSFER_TEMPLATE,
+];
+
+// Free-form templates read by the self-study rule alone (plan 91, step 1a.3d).
+const SELF_STUDY_ONLY_TEMPLATES: readonly string[] = [ERROR_CORRECTION_TEMPLATE, ...TRANSLATE_TYPES];
+
 // Markdown image without alt text: ![](url) — capturing group is the empty alt.
 const IMG_NO_ALT_RE = /!\[\s*\]\(/g;
 
@@ -87,7 +115,12 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
         id: true,
         containerId: true,
         container: {
-          select: { containerType: true, levelSystem: true, ownerSchoolId: true },
+          select: {
+            containerType: true,
+            levelSystem: true,
+            ownerSchoolId: true,
+            visibility: true,
+          },
         },
       },
     });
@@ -113,10 +146,19 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
 
     const byType = groupBy(items, (i) => i.itemType);
 
+    // SELF_STUDY_NO_KEY runs only where a learner without a school can arrive.
+    const selfStudy =
+      (byType['EXERCISE'] ?? []).length > 0 &&
+      (await this.reachedWithoutSchool(
+        version.containerId,
+        version.container.containerType,
+        version.container.visibility,
+      ));
+
     const [, , , , moduleTypeCounts] = await Promise.all([
       this.checkLessons(byType['LESSON'] ?? [], blockers, warnings),
       this.checkVocabularyLists(byType['VOCABULARY_LIST'] ?? [], blockers, warnings),
-      this.checkExercises(byType['EXERCISE'] ?? [], blockers, warnings),
+      this.checkExercises(byType['EXERCISE'] ?? [], blockers, warnings, selfStudy),
       this.checkAudio(byType['EXERCISE'] ?? [], blockers, warnings),
       this.checkModules(byType['CONTAINER'] ?? [], blockers),
       this.checkGrammarRules(byType['GRAMMAR_RULE'] ?? [], blockers),
@@ -219,6 +261,32 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
     }
 
     return { versionId: query.versionId, containerId: version.containerId, blockers, warnings };
+  }
+
+  /**
+   * Whether a learner without a school can take this container's exercises: it is public, or it
+   * is a module of a public course (a course's exercises live in its modules, and each module is
+   * judged on its own publication — its own visibility need not be the course's).
+   */
+  private async reachedWithoutSchool(
+    containerId: string,
+    containerType: string,
+    visibility: string,
+  ): Promise<boolean> {
+    if (visibility === 'PUBLIC') return true;
+    if (containerType !== 'MODULE') return false;
+    const holder = await this.prisma.containerItem.findFirst({
+      where: {
+        itemType: 'CONTAINER',
+        itemId: containerId,
+        containerVersion: {
+          status: { in: ['DRAFT', 'PUBLISHED'] },
+          container: { visibility: 'PUBLIC', deletedAt: null },
+        },
+      },
+      select: { id: true },
+    });
+    return holder !== null;
   }
 
   private async checkLessons(
@@ -556,6 +624,7 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
     items: Array<{ itemType: string; itemId: string }>,
     blockers: RuleViolation[],
     warnings: RuleViolation[],
+    selfStudy = false,
   ): Promise<void> {
     if (items.length === 0) return;
 
@@ -567,28 +636,16 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
         select: { exerciseId: true },
       }),
       // Only the templates that carry their own editorial rules need their
-      // documents loaded; the rest are covered by EXERCISE_INCOMPLETE alone.
+      // documents loaded (plus, where self-study learners arrive, the free-form
+      // ones the self-study rule reads); the rest are covered by EXERCISE_INCOMPLETE alone.
       this.prisma.exercise.findMany({
         where: {
           id: { in: exerciseIds },
           template: {
             code: {
-              in: [
-                GAP_FILL_TEMPLATE,
-                MATCH_PAIRS_TEMPLATE,
-                WRITING_TASK_TEMPLATE,
-                SHORT_ANSWER_TEMPLATE,
-                SENTENCE_SCHEMA_TEMPLATE,
-                MULTIPLE_CHOICE_TEMPLATE,
-                MULTIPLE_CHOICE_GROUP_TEMPLATE,
-                SORT_INTO_BUCKETS_TEMPLATE,
-                HIGHLIGHT_IN_TEXT_TEMPLATE,
-                DICTATION_TEMPLATE,
-                INFLECTION_TABLE_TEMPLATE,
-                READ_ALOUD_TEMPLATE,
-                MINIMAL_PAIRS_TEMPLATE,
-                INFORMATION_TRANSFER_TEMPLATE,
-              ],
+              in: selfStudy
+                ? [...EDITORIAL_TEMPLATES, ...SELF_STUDY_ONLY_TEMPLATES]
+                : [...EDITORIAL_TEMPLATES],
             },
           },
         },
@@ -634,11 +691,20 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
         expectedAnswers: pending ? exercise.draftExpectedAnswers : exercise.expectedAnswers,
         language: exercise.targetLanguage,
       };
-      const guide =
-        exercise.template.code === READ_ALOUD_TEMPLATE
-          ? await this.readAloudGuideOf(document)
-          : undefined;
-      const violations = violationsFor(exercise.template.code, document, guide);
+      const code = exercise.template.code;
+      const selfStudyViolations =
+        selfStudy && isSelfStudyKeyTemplate(code) ? selfStudyKeyViolations(code, document) : [];
+      let violations: RuleViolation[] = [];
+      if (EDITORIAL_TEMPLATES.includes(code)) {
+        const guide = code === READ_ALOUD_TEMPLATE ? await this.readAloudGuideOf(document) : undefined;
+        violations = violationsFor(code, document, guide);
+      }
+      if (selfStudyViolations.length > 0) {
+        violations = [
+          ...violations.filter((v) => !SUPERSEDED_BY_SELF_STUDY_NO_KEY.includes(v.ruleCode)),
+          ...selfStudyViolations,
+        ];
+      }
 
       for (const violation of violations) {
         (violation.severity === 'blocker' ? blockers : warnings).push(violation);

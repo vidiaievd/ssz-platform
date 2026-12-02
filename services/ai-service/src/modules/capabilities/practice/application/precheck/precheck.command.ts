@@ -5,9 +5,14 @@ import type { PrecheckLimits } from './precheck-limits.js';
 /** Work in progress as exercise-engine reads it — the same subjects it builds for the review queue. */
 export type PracticeSubject = EngineSubject | ReadAloudSubject;
 
-/** A school's learner asks for a check of an attempt still in progress (plan 84, steps 2–3). */
+/**
+ * A learner asks for a check of an attempt still in progress (plan 84, steps 2–3). A school's
+ * learner rehearses on the school's `ai.practice`; a learner without a school on their own plan
+ * (plan 91, step 1a.2).
+ */
 export interface PrecheckRequest {
-  schoolId: string;
+  /** The school whose `ai.practice` pays; null — the learner's own plan. */
+  schoolId: string | null;
   userId: string;
   exerciseId: string;
   attemptId: string;

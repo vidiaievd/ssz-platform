@@ -88,6 +88,8 @@ export interface PersistedContent {
 export interface PersistedPromptKey {
   note: string;
   focus: FocusWord[];
+  /** The learner-facing example answer (plan 91, 1a.3b); absent in documents written before it. */
+  model?: string;
 }
 
 /** The `expected_answers` column, keyed by id so reordering cannot shuffle it. */
@@ -130,7 +132,11 @@ export function toContent(ex: ReadAloudContent): PersistedContent {
 export function toExpectedAnswers(ex: ReadAloudContent): PersistedAnswers {
   const prompts: PersistedAnswers['prompts'] = {};
   for (const p of ex.prompts) {
-    prompts[p.id] = { note: p.note, focus: p.focus.map((f) => ({ ...f })) };
+    prompts[p.id] = {
+      note: p.note,
+      focus: p.focus.map((f) => ({ ...f })),
+      ...(p.model.trim() === '' ? {} : { model: p.model }),
+    };
   }
   const rubric: PersistedAnswers['rubric'] = {};
   for (const c of ex.rubric) rubric[c.id] = { levels: [...c.levels] as [string, string, string, string] };
@@ -150,6 +156,7 @@ export function fromPersisted(content: unknown, expectedAnswers: unknown): ReadA
         ...p,
         note: a.prompts[p.id]?.note ?? '',
         focus: a.prompts[p.id]?.focus ?? [],
+        model: a.prompts[p.id]?.model ?? '',
       }),
     ),
     rubric: c.rubric.map(
@@ -312,6 +319,7 @@ export function readAnswers(expectedAnswers: unknown): PersistedAnswers {
         const word = str(f['word']);
         return fid === '' || word === '' ? [] : [{ id: fid, word, note: str(f['note']) }];
       }),
+      ...(typeof p['model'] === 'string' && p['model'].trim() !== '' ? { model: p['model'] } : {}),
     };
   }
   const rubric: PersistedAnswers['rubric'] = {};

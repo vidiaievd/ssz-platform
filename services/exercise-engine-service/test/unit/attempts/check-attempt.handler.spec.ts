@@ -5,7 +5,10 @@ import {
   toContent as saToContent,
   toExpectedAnswers as saToExpectedAnswers,
 } from '@ssz/shared-kernel/short-answer';
-import { CheckAttemptHandler } from '../../../src/modules/attempts/application/commands/check-attempt/check-attempt.handler.js';
+import {
+  CheckAttemptHandler,
+  SELF_STUDY_PER_EXERCISE_LIMIT,
+} from '../../../src/modules/attempts/application/commands/check-attempt/check-attempt.handler.js';
 import { CheckAttemptCommand } from '../../../src/modules/attempts/application/commands/check-attempt/check-attempt.command.js';
 import type {
   AiPrecheckOutcome,
@@ -193,7 +196,11 @@ describe('CheckAttemptHandler (plan 84, step 5)', () => {
       ['the school switched it off', { settings: { enabled: false, perExerciseLimit: 3, perLearnerMonthlyCredits: null } }, 'disabled'],
       ['the school is not there', { settings: null }, 'disabled'],
       ['the plan has no ai.practice', { plan: { enabled: false, limits: {} } }, 'not_entitled'],
-      ['there is no school behind the attempt', { attempt: makeAttempt({ schoolId: null }) }, 'no_school'],
+      [
+        'there is no school and the learner’s own plan has no ai.practice',
+        { attempt: makeAttempt({ schoolId: null }), plan: { enabled: false, limits: {} } },
+        'not_entitled',
+      ],
     ] as const)('is a 403 when %s', async (_case, opts, reason) => {
       const { check, ai, contentClient } = setup(opts as Parameters<typeof setup>[0]);
 
@@ -204,6 +211,35 @@ describe('CheckAttemptHandler (plan 84, step 5)', () => {
       expect(ai.precheck).not.toHaveBeenCalled();
       // Refused before the key is read.
       expect(contentClient.getExerciseForAttempt).not.toHaveBeenCalled();
+    });
+
+    // Plan 91, step 1a.2: a learner without a school rehearses on their own plan.
+    it('without a school, asks with the learner’s own plan and three checks per exercise', async () => {
+      const { check, ai, settings, entitlements } = setup({
+        attempt: makeAttempt({ schoolId: null }),
+        plan: { enabled: true, limits: { perLearnerMonthlyCredits: 40 } },
+      });
+
+      const result = await check({ text: 'I helgen jeg har vært på hytta.', ticked: [] });
+
+      expect(result.isOk).toBe(true);
+      expect(result.value.ai).toEqual({ status: 'ok' });
+      expect(entitlements.feature).toHaveBeenCalledWith({ type: 'user', id: 'user-1' }, 'ai.practice');
+      // No school, so no school setting to read.
+      expect(settings.schoolAiPrecheck).not.toHaveBeenCalled();
+      expect(ai.precheck.mock.calls[0]![0]).toMatchObject({
+        schoolId: null,
+        userId: 'user-1',
+        limits: { perExercise: SELF_STUDY_PER_EXERCISE_LIMIT, perLearnerMonthlyCredits: 40 },
+      });
+    });
+
+    it('without a school, is a retryable failure when the learner’s plan cannot be read', async () => {
+      const result = await setup({
+        attempt: makeAttempt({ schoolId: null }),
+        plan: new EntitlementsClientError(503, 'down'),
+      }).check({ text: 'Tekst.' });
+      expect(result.error).toEqual({ code: 'PRECHECK_ACCESS_UNKNOWN' });
     });
 
     it('is a retryable failure when the setting or the plan cannot be read', async () => {

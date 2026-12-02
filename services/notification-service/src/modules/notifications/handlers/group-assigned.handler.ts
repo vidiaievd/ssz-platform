@@ -18,7 +18,9 @@ export class GroupAssignedHandler implements IMessageHandler<GroupAssignedPayloa
       recipientId: payload.studentId,
       type: NotificationType.GROUP_ASSIGNED,
       channel: NotificationChannel.IN_APP,
-      subject: `You've been added to group "${payload.groupName}"`,
+      subject: payload.schoolKind === 'SOLO' && payload.tutorName
+        ? `${payload.tutorName} added you to group "${payload.groupName}"`
+        : `You've been added to group "${payload.groupName}"`,
       templateKey: 'group_assigned',
       templateData: {
         membershipId: payload.membershipId,
@@ -27,6 +29,8 @@ export class GroupAssignedHandler implements IMessageHandler<GroupAssignedPayloa
         groupId: payload.groupId,
         groupName: payload.groupName,
         occurredAt: payload.occurredAt,
+        // A tutor's learner is told about the tutor, not a school (plan 91, 1.8-49).
+        ...(payload.schoolKind === 'SOLO' && { schoolKind: 'SOLO', tutorName: payload.tutorName ?? null }),
       },
     });
   }
