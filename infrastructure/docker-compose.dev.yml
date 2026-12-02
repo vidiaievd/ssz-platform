@@ -522,6 +522,31 @@ services:
       retries: 5
       start_period: 20s
 
+  operations-service:
+    build:
+      context: ../
+      dockerfile: services/operations-service/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 3012
+      DATABASE_URL: postgresql://operations_service:${OPERATIONS_SERVICE_DB_PASSWORD:-localdevpassword}@postgres:5432/operations_db
+      RABBITMQ_URL: amqp://ssz_admin:${RABBITMQ_PASSWORD:-localdevpassword}@rabbitmq:5672
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
+    ports:
+      - "3012:3012"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3012/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   # ── Gateway ─────────────────────────────────────────────────────────────────
 
   nginx:
@@ -543,6 +568,7 @@ services:
       - scheduling-service
       - ai-service
       - subscription-service
+      - operations-service
 
   # ── Dev-only tools ──────────────────────────────────────────────────────────
 

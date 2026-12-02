@@ -118,3 +118,12 @@ CREATE DATABASE subscriptions_db OWNER subscription_service;
 
 \c subscriptions_db
 GRANT ALL ON SCHEMA public TO subscription_service;
+
+-- ============================================================================
+-- Operations Service (plan 96)
+-- ============================================================================
+CREATE USER operations_service WITH PASSWORD 'localdevpassword' CREATEDB;
+CREATE DATABASE operations_db OWNER operations_service;
+
+\c operations_db
+GRANT ALL ON SCHEMA public TO operations_service;
