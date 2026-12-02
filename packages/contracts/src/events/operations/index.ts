@@ -1,0 +1,195 @@
+// Contracts of operations-service (plan 96, sessions 6–9): the learner's data export (GDPR art. 15 / 20)
+// and the reports other services send it — erasure confirmations and the outcome of their own jobs.
+// operations-service only collects and shows; every job keeps its own timer and rules in its own service.
+
+// ─── Services that hold a learner's data ─────────────────────────────────────
+
+/**
+ * Every service that keeps data about a user: the one list for both directions. The export collector asks
+ * each of them for its section; the erasure ledger waits for each of them to confirm `auth.user.deleted`.
+ * A service joins this list together with its export route and its erasure report.
+ */
+export const USER_DATA_SERVICES = [
+  'auth',
+  'user-profile',
+  'organization',
+  'content',
+  'learning',
+  'exercise-engine',
+  'media',
+  'notification',
+  'analytics',
+  'scheduling',
+  'ai',
+  'subscription',
+] as const;
+
+export type UserDataService = (typeof USER_DATA_SERVICES)[number];
+
+/** Narrows an unknown value (a payload field, a query argument) to a known service; anything else is null. */
+export function parseUserDataService(value: unknown): UserDataService | null {
+  return typeof value === 'string' && (USER_DATA_SERVICES as readonly string[]).includes(value)
+    ? (value as UserDataService)
+    : null;
+}
+
+// ─── Data export: one section per service ────────────────────────────────────
+
+/** Bumped when a section's shape changes in a way a reader of an old archive would misread. */
+export const USER_DATA_EXPORT_FORMAT_VERSION = 1;
+
+/**
+ * Internal route every service in `USER_DATA_SERVICES` serves (relative to its `/api/v1` prefix).
+ * Guarded by the service's internal token header: `x-service-token` at learning-service,
+ * `x-internal-token` everywhere else. A user the service never saw answers 200 with empty sections.
+ */
+export const USER_DATA_EXPORT_ROUTE = 'internal/users/:userId/export';
+
+/** The route with the user filled in. */
+export function userDataExportPath(userId: string): string {
+  return USER_DATA_EXPORT_ROUTE.replace(':userId', encodeURIComponent(userId));
+}
+
+/**
+ * A file of the user's that the archive points at instead of carrying it (voice recordings, uploads).
+ * The collector turns `assetId` into a link on operations-service's own route, which signs a media URL for
+ * one hour on every open and only while the archive lives (plan 96, Q3).
+ */
+export interface UserDataExportAssetRef {
+  assetId: string;
+  /** Section and row that mention the file, e.g. `attempts` — lets README group the links. */
+  section: string;
+  /** Media asset kind as media-service names it, e.g. `recording`. */
+  kind: string;
+  createdAt: string;
+  /** Free label for the reader, e.g. the exercise title or the prompt; never a storage key. */
+  label?: string;
+}
+
+/**
+ * What `GET internal/users/:userId/export` answers. `sections` keys are stable names in English
+ * (`profile`, `enrollments`, `attempts` …), each a list of plain rows: what the user made or what was
+ * derived about them. Rows carry no `processed_events`, outbox or other bookkeeping, no secrets
+ * (tokens, password or MFA material), no prompt texts; ids stay only where they join rows of the archive.
+ */
+export interface UserDataExportSection {
+  service: UserDataService;
+  formatVersion: number;
+  userId: string;
+  generatedAt: string;
+  sections: Record<string, unknown[]>;
+  assets: UserDataExportAssetRef[];
+}
+
+// ─── Reports to operations-service ────────────────────────────────────────────
+
+/**
+ * Routing keys. Like `admin.action.performed`, each service publishes them on its own exchange and
+ * operations-service binds the same key on each exchange; the service is taken from the exchange, the
+ * payload's `service` is only cross-checked.
+ */
+export const OPS_EVENT_TYPES = {
+  /** A service finished its share of `auth.user.deleted`. */
+  USER_ERASED: 'ops.user.erased',
+  /** A service's job ran (see `OPS_JOBS`). */
+  JOB_REPORTED: 'ops.job.reported',
+  /** operations-service: a learner's archive is ready (notification sends the letter). */
+  DATA_EXPORT_READY: 'ops.data_export.ready',
+} as const;
+
+/**
+ * Published after the service's erasure transaction committed — once per `auth.user.deleted`, a redelivery
+ * that finds nothing to do sends `nothing_to_erase`. A failed erasure sends nothing (the consumer retries);
+ * operations-service marks a user `overdue` when a service stays silent too long.
+ */
+export interface UserErasedPayload {
+  service: UserDataService;
+  userId: string;
+  erasedAt: string;
+  outcome: 'erased' | 'nothing_to_erase';
+  /** Rows removed (or anonymised) per table, e.g. `{ attempts: 12 }`; empty when nothing was found. */
+  counts: Record<string, number>;
+}
+
+// ─── Job reports ──────────────────────────────────────────────────────────────
+
+/**
+ * Jobs that report, per service. Names are snake_case and stable (the admin page groups by them);
+ * media's are the sweep kinds it already stores in `sweep_runs`. A job joins this list together with its
+ * publisher. operations-service flags a job as silent when nothing came for `expectedEveryMinutes` × 3.
+ */
+export const OPS_JOBS = {
+  auth: { account_purge: { expectedEveryMinutes: 60 } },
+  organization: { school_lifecycle: { expectedEveryMinutes: 60 } },
+  content: {
+    content_cleanup: { expectedEveryMinutes: 60 },
+    content_share_expiry: { expectedEveryMinutes: 60 },
+  },
+  'exercise-engine': {
+    sound_session_sweep: { expectedEveryMinutes: 60 },
+    ai_verdict_term: { expectedEveryMinutes: 60 },
+  },
+  media: {
+    orphan_recordings: { expectedEveryMinutes: 24 * 60 },
+    superseded_narrations: { expectedEveryMinutes: 24 * 60 },
+    abandoned_uploads: { expectedEveryMinutes: 24 * 60 },
+    orphan_content: { expectedEveryMinutes: 24 * 60 },
+  },
+  notification: {
+    lesson_reminders: { expectedEveryMinutes: 60 },
+    review_digest: { expectedEveryMinutes: 24 * 60 },
+    review_term_warning: { expectedEveryMinutes: 60 },
+  },
+  scheduling: { alert_escalation: { expectedEveryMinutes: 60 } },
+  subscription: { entitlement_refresh: { expectedEveryMinutes: 60 } },
+  ai: {
+    quota_reconcile: { expectedEveryMinutes: 60 },
+    ledger_spool_drain: { expectedEveryMinutes: 60 },
+  },
+  operations: { data_export_cleanup: { expectedEveryMinutes: 24 * 60 } },
+} as const satisfies Record<string, Record<string, { expectedEveryMinutes: number }>>;
+
+export type OpsJobService = keyof typeof OPS_JOBS;
+
+/** `true` when `job` is a known job of `service`. */
+export function isKnownOpsJob(service: string, job: string): boolean {
+  const jobs = (OPS_JOBS as Record<string, Record<string, unknown>>)[service];
+  return jobs !== undefined && Object.prototype.hasOwnProperty.call(jobs, job);
+}
+
+/**
+ * At most one report of a quiet run (`ok`, nothing changed) per job per this many ms: a job ticking every
+ * minute would otherwise fill the history with empty rows. Runs that changed something, failed or were
+ * skipped are always reported.
+ */
+export const OPS_QUIET_REPORT_INTERVAL_MS = 60 * 60 * 1000;
+
+/**
+ * One run of a job. Published after the run, outside its transaction; a failed publish is only logged —
+ * a report must never fail the job.
+ */
+export interface OpsJobReportedPayload {
+  service: OpsJobService;
+  job: string;
+  /** Unique per run (UUID); media passes its `sweep_runs.id`. */
+  runId: string;
+  trigger: 'timer' | 'admin' | 'operator';
+  /** Only for jobs that can run without changing anything (media sweeps). */
+  mode?: 'dry_run' | 'apply';
+  startedAt: string;
+  finishedAt: string;
+  outcome: 'ok' | 'failed' | 'skipped';
+  /** `true` when the run changed nothing (used for the quiet-run throttle and shown dimmed). */
+  quiet: boolean;
+  /** Counters the job already logs, e.g. `{ scanned: 120, deleted: 3 }`; numbers only. */
+  summary: Record<string, number>;
+  /** Failure reason for `failed`, skip reason for `skipped` (e.g. `already_running`); no stack traces. */
+  error?: string;
+}
+
+/** `ops.data_export.ready` — notification-service writes the letter; the link points at the web screen. */
+export interface DataExportReadyPayload {
+  exportId: string;
+  userId: string;
+  expiresAt: string;
+}

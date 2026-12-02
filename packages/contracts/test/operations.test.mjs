@@ -1,0 +1,57 @@
+// Runs on the built package (`npm test` builds first) with node's own test runner — no extra dependencies.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  EXCHANGES,
+  OPS_EVENT_TYPES,
+  OPS_JOBS,
+  USER_DATA_SERVICES,
+  isKnownOpsJob,
+  parseUserDataService,
+  userDataExportPath,
+} from '../dist/index.js';
+
+test('twelve services hold user data, each once', () => {
+  assert.equal(USER_DATA_SERVICES.length, 12);
+  assert.equal(new Set(USER_DATA_SERVICES).size, 12);
+});
+
+test('parseUserDataService keeps known services and drops the rest', () => {
+  assert.equal(parseUserDataService('exercise-engine'), 'exercise-engine');
+  for (const value of ['operations', 'Auth', '', undefined, null, 3, ['auth']]) {
+    assert.equal(parseUserDataService(value), null, String(value));
+  }
+});
+
+test('the export path fills in the user and escapes it', () => {
+  assert.equal(userDataExportPath('8a1c'), 'internal/users/8a1c/export');
+  assert.equal(userDataExportPath('a/b'), 'internal/users/a%2Fb/export');
+});
+
+test('every reporting service but operations itself holds user data', () => {
+  for (const service of Object.keys(OPS_JOBS)) {
+    if (service === 'operations') continue;
+    assert.ok(USER_DATA_SERVICES.includes(service), service);
+  }
+});
+
+test('job names are snake_case and expect a positive interval', () => {
+  for (const [service, jobs] of Object.entries(OPS_JOBS)) {
+    for (const [job, { expectedEveryMinutes }] of Object.entries(jobs)) {
+      assert.match(job, /^[a-z][a-z0-9_]*$/, `${service}.${job}`);
+      assert.ok(expectedEveryMinutes > 0, `${service}.${job}`);
+    }
+  }
+});
+
+test('isKnownOpsJob answers only for a job of that service', () => {
+  assert.equal(isKnownOpsJob('media', 'orphan_recordings'), true);
+  assert.equal(isKnownOpsJob('content', 'orphan_recordings'), false);
+  assert.equal(isKnownOpsJob('media', 'toString'), false);
+  assert.equal(isKnownOpsJob('nobody', 'anything'), false);
+});
+
+test('report keys live under ops. and the service has its own exchange', () => {
+  for (const key of Object.values(OPS_EVENT_TYPES)) assert.match(key, /^ops\./);
+  assert.equal(EXCHANGES.OPERATIONS, 'operations.events');
+});
