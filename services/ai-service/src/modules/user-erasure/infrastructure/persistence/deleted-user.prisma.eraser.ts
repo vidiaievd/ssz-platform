@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import type { ErasedLearnerData, IDeletedUserEraser } from '../../application/ports/deleted-user-eraser.port.js';
 
+/** The tables here are the ones `UserDataExportPrismaReader` exports (plan 96, step 14) — keep the two in step. */
 @Injectable()
 export class DeletedUserPrismaEraser implements IDeletedUserEraser {
   constructor(private readonly prisma: PrismaService) {}

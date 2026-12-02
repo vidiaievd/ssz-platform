@@ -76,7 +76,10 @@ public sealed class ListAccountsDueForPurgeQueryHandler(
             ct);
 }
 
-/// <summary>Erases one account; false when there was nothing (left) to erase.</summary>
+/// <summary>
+/// Erases one account; false when there was nothing (left) to erase. What goes with the user row is
+/// what <see cref="ExportUserDataQueryHandler"/> exports (plan 96, step 14) — keep the two in step.
+/// </summary>
 public sealed record PurgeAccountCommand(Guid UserId) : IRequest<bool>;
 
 public sealed class PurgeAccountCommandHandler(

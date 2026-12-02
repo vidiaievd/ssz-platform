@@ -61,6 +61,7 @@ services:
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY}
       Auth__TotpIssuer: SSZPlatform
       Auth__AppBaseUrl: ${APP_BASE_URL}
+      InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN}
     volumes:
       - ../services/auth-service/keys:/app/keys:ro
     depends_on:

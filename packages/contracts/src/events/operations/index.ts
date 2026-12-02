@@ -41,8 +41,10 @@ export const USER_DATA_EXPORT_FORMAT_VERSION = 1;
 /**
  * Internal route every service in `USER_DATA_SERVICES` serves (relative to its `/api/v1` prefix).
  * Guarded by the service's internal token, sent in `USER_DATA_EXPORT_TOKEN_HEADER[service]`.
- * A user the service never saw answers 200 with empty sections. notification also takes `?email=` —
- * letters sent to the address before it had an account (invitations), as its erasure does.
+ * A user the service never saw answers 200 with empty sections. notification and organization also take
+ * `?email=` — letters and invitations sent to the address before it had an account, as their erasure
+ * does. A file several sections point at (a recording is in media's `files` and in exercise-engine's
+ * `attempts`) comes once per section; the collector keeps one link per `assetId`.
  */
 export const USER_DATA_EXPORT_ROUTE = 'internal/users/:userId/export';
 

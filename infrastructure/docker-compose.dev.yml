@@ -45,6 +45,7 @@ services:
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY:-dev-totp-key-32-chars-minimum!!}
       Auth__TotpIssuer: SSZPlatform
       Auth__AppBaseUrl: ${APP_BASE_URL:-http://localhost:3000}
+      InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
     volumes:
       - ../services/auth-service/keys:/app/keys:ro
     ports:

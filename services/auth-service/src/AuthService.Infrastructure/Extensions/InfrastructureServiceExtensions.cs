@@ -40,6 +40,9 @@ public static class InfrastructureServiceExtensions
         services.Configure<RabbitMqOptions>(
             configuration.GetSection(RabbitMqOptions.SectionName));
 
+        services.Configure<InternalAuthOptions>(
+            configuration.GetSection(InternalAuthOptions.SectionName));
+
         return services;
     }
 
@@ -92,6 +95,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAdminLevelRepository, AdminLevelRepository>();
         services.AddScoped<IAdminAuditRepository, AdminAuditRepository>();
         services.AddScoped<IAdminUserReader, AdminUserReader>();
+        services.AddScoped<IUserDataExportReader, UserDataExportReader>();
         services.AddScoped<IAdminAuditTrail, AdminAuditTrail>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

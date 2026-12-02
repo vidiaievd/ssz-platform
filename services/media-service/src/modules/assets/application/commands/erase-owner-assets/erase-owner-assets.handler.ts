@@ -13,6 +13,8 @@ import { PrismaService } from '../../../../../infrastructure/database/prisma.ser
  * Objects first, rows after, per asset: an asset whose objects could not all be deleted keeps
  * its row, so the retry still knows the keys. `media.deleted` is not published — nobody
  * outside this service holds the user's files once every service erases them.
+ *
+ * What it deletes is what `UserDataExportPrismaReader` exports (plan 96, step 14) — keep the two in step.
  */
 @CommandHandler(EraseOwnerAssetsCommand)
 export class EraseOwnerAssetsHandler implements ICommandHandler<EraseOwnerAssetsCommand, EraseOwnerAssetsResult> {

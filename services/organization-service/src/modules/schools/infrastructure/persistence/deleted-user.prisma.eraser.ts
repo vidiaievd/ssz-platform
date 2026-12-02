@@ -6,6 +6,7 @@ import type {
   IDeletedUserEraser,
 } from '../../application/ports/deleted-user-eraser.interface.js';
 
+/** The tables here are the ones `UserDataExportPrismaReader` exports (plan 96, step 14) — keep the two in step. */
 @Injectable()
 export class DeletedUserPrismaEraser implements IDeletedUserEraser {
   constructor(private readonly prisma: PrismaService) {}

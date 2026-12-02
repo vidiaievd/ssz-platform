@@ -22,6 +22,7 @@ import { MaintenanceModule } from './modules/maintenance/maintenance.module.js';
 import { SweepsModule } from './modules/sweeps/sweeps.module.js';
 import { PronunciationModule } from './modules/pronunciation/pronunciation.module.js';
 import { NarrationModule } from './modules/narration/narration.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { NarrationModule } from './modules/narration/narration.module.js';
     SweepsModule,
     PronunciationModule,
     NarrationModule,
+    UserDataExportModule,
   ],
   providers: [
     {

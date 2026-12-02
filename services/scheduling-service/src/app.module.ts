@@ -20,6 +20,7 @@ import { SubstitutionsModule } from './modules/substitutions/substitutions.modul
 import { CurriculumModule } from './modules/curriculum/curriculum.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
 import { ReviewBlocksModule } from './modules/review-blocks/review-blocks.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { ReviewBlocksModule } from './modules/review-blocks/review-blocks.module
     CurriculumModule,
     AlertsModule,
     ReviewBlocksModule,
+    UserDataExportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

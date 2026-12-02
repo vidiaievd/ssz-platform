@@ -11,6 +11,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { EntitlementsModule } from './modules/entitlements/entitlements.module.j
     PlansModule,
     AccountsModule,
     EntitlementsModule,
+    UserDataExportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

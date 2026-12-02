@@ -9,6 +9,8 @@ import { CloseUserAccountCommand, type CloseUserAccountOutcome } from './close-u
  * VoxOrd plan 07, step 3c. Money records are the one thing a deletion keeps: the account,
  * subscription and grant rows stay (they name no one but the userId), only nothing is left
  * running. Workspaces are not touched — a student-only account owns none.
+ *
+ * What it closes is what `UserDataExportPrismaReader` exports (plan 96, step 14) — keep the two in step.
  */
 @CommandHandler(CloseUserAccountCommand)
 export class CloseUserAccountHandler implements ICommandHandler<CloseUserAccountCommand, CloseUserAccountOutcome> {
