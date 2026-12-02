@@ -32,6 +32,14 @@ export interface UpdateNotificationData {
   sentAt?: Date | null;
 }
 
+/** Rows `eraseUser` removed, per table — the counts of the erasure report (plan 96, step 16). */
+export interface ErasedNotificationData {
+  notifications: number;
+  review_digest_state: number;
+  lesson_reminders: number;
+  review_term_warnings: number;
+}
+
 @Injectable()
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -198,15 +206,20 @@ export class NotificationsRepository {
    * bookkeeping rows of the reminder, digest and term-warning jobs. One transaction.
    * `readUser` exports the same rows (plan 96, step 13) — keep the two in step.
    */
-  async eraseUser(userId: string, email: string | null): Promise<{ notifications: number }> {
+  async eraseUser(userId: string, email: string | null): Promise<ErasedNotificationData> {
     const recipient = recipientOf(userId, email);
-    const [notifications] = await this.prisma.$transaction([
+    const [notifications, digest, lessonReminders, reviewTermWarnings] = await this.prisma.$transaction([
       this.prisma.notification.deleteMany({ where: recipient }),
       this.prisma.reviewDigestState.deleteMany({ where: { userId } }),
       this.prisma.lessonReminder.deleteMany({ where: { userId } }),
       this.prisma.reviewTermWarning.deleteMany({ where: { userId } }),
     ]);
-    return { notifications: notifications.count };
+    return {
+      notifications: notifications.count,
+      review_digest_state: digest.count,
+      lesson_reminders: lessonReminders.count,
+      review_term_warnings: reviewTermWarnings.count,
+    };
   }
 
   async delete(id: string, recipientId: string): Promise<void> {

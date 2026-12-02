@@ -68,3 +68,41 @@ model DataExport {
   @@index([status, requestedAt])
   @@map("data_exports")
 }
+
+// ─── The erasure ledger (plan 96, step 16) ───────────────────────────────────
+
+/// One deleted account: opened by `auth.user.deleted` (or by the first report, should it come first) and
+/// `complete` once every service of `USER_DATA_SERVICES` reported `ops.user.erased`. Only a user id is kept —
+/// the ledger proves the erasure, it must not undo it. operations-service erases nothing for others.
+model UserErasure {
+  userId      String    @id @map("user_id")
+  /// When this service first heard of the deletion (`auth.user.deleted` or a report).
+  openedAt    DateTime  @default(now()) @map("opened_at")
+  /// The deletion's own time (`auth.user.deleted` timestamp); null until that event arrives.
+  deletedAt   DateTime? @map("deleted_at")
+  /// Set when the last missing service reported.
+  completedAt DateTime? @map("completed_at")
+
+  reports ErasureReport[]
+
+  @@index([completedAt, openedAt])
+  @@map("user_erasures")
+}
+
+/// One service's `ops.user.erased` for one user. The first report stays; a repeat changes nothing.
+model ErasureReport {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  service    String
+  /// `erased` | `nothing_to_erase`.
+  outcome    String
+  /// Rows removed per table, as the service counted them.
+  counts     Json
+  erasedAt   DateTime @map("erased_at")
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  erasure UserErasure @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, service])
+  @@map("erasure_reports")
+}

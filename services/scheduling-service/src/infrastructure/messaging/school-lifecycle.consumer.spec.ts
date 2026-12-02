@@ -90,7 +90,7 @@ describe('SchoolLifecycleConsumer (plan 90, phase 5, step 8)', () => {
       on: jest.fn(),
       createChannel: ({ setup: fn }: { setup: (ch: unknown) => Promise<void> }) => {
         setupChannel = fn;
-        return { close: jest.fn() };
+        return { close: jest.fn(), on: jest.fn() };
       },
       close: jest.fn(),
     });

@@ -50,11 +50,37 @@ describe('EraseDeletedUserHandler', () => {
       'school.student.removed',
       'tutoring.student.removed',
       'erase',
+      'ops.user.erased',
     ]);
     expect(published[0]).toMatchObject({ schoolId: 's1', groupId: 'g1', userId: 'u1', courseId: 'c1' });
     expect(published[1]).toMatchObject({ schoolId: 's1', userId: 'u1' });
     expect(published[2]).toMatchObject({ tutorGroupId: 't1', userId: 'u1' });
     expect(eraser.erase).toHaveBeenCalledWith('u1', 'gone@example.com');
+    // Plan 96, step 16: the erasure report, by table, zero counts dropped.
+    expect(published[3]).toMatchObject({
+      service: 'organization',
+      userId: 'u1',
+      outcome: 'erased',
+      counts: {
+        school_members: 1,
+        group_members: 2,
+        school_memberships: 1,
+        level_history: 3,
+        invitations: 1,
+        assistant_access_lists: 1,
+      },
+    });
+    expect((published[3] as unknown as { counts: object }).counts).not.toHaveProperty('nudges');
+  });
+
+  it('a failed erasure report does not fail the erase (plan 96, step 16)', async () => {
+    const { eraser } = setup();
+    const handler = new EraseDeletedUserHandler(eraser, {
+      publish: jest.fn(async (event: IDomainEvent) => {
+        if (event.eventType === 'ops.user.erased') throw new Error('outbox down');
+      }),
+    });
+    await expect(handler.execute(new EraseDeletedUserCommand('u1', null))).resolves.toEqual(erased);
   });
 
   it('leaves the rows when an announcement fails, so the redelivery finds them', async () => {

@@ -82,3 +82,26 @@ test('userDataExportSection wraps what a reader gathered', () => {
     assets: [],
   });
 });
+
+test('an erasure report says erased only when rows went, and drops zero counts', async () => {
+  const { userErasedPayload } = await import('../dist/index.js');
+  const now = new Date('2026-12-02T10:00:00Z');
+  assert.deepEqual(userErasedPayload('learning', 'u1', { enrollments: 2, srs_cards: 0 }, now), {
+    service: 'learning',
+    userId: 'u1',
+    erasedAt: '2026-12-02T10:00:00.000Z',
+    outcome: 'erased',
+    counts: { enrollments: 2 },
+  });
+  const empty = userErasedPayload('auth', 'u1', { users: 0 }, now);
+  assert.equal(empty.outcome, 'nothing_to_erase');
+  assert.deepEqual(empty.counts, {});
+});
+
+test('every user-data service and operations-service has its report exchange', async () => {
+  const { OPS_REPORT_EXCHANGES } = await import('../dist/index.js');
+  for (const service of [...USER_DATA_SERVICES, 'operations']) {
+    assert.ok(Object.values(EXCHANGES).includes(OPS_REPORT_EXCHANGES[service]), service);
+  }
+  assert.equal(new Set(Object.values(OPS_REPORT_EXCHANGES)).size, 13);
+});

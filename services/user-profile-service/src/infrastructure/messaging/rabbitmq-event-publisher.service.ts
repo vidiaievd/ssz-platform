@@ -20,6 +20,8 @@ const ROUTING_KEYS: Record<string, string> = {
   'profile.updated': 'profile.updated',
   'student.profile.completed': 'student.profile.completed',
   'tutor.profile.completed': 'tutor.profile.completed',
+  // Plan 96, step 16: the erasure report operations-service collects.
+  'ops.user.erased': 'ops.user.erased',
 };
 
 const EXCHANGE = EXCHANGES.PROFILE;

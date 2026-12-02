@@ -16,8 +16,8 @@ export const USER_DELETED_QUEUE = 'operations-service.auth.user-deleted';
 
 /**
  * `auth.user.deleted` (plan 96, step 15): the account's export requests go, a running one included. No
- * processed-events row: deleting what is already gone is harmless. Step 16 opens the erasure ledger on the
- * same event.
+ * processed-events row: deleting what is already gone is harmless. The erasure ledger (step 16) has its own
+ * queue on the same event.
  */
 @Injectable()
 export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {

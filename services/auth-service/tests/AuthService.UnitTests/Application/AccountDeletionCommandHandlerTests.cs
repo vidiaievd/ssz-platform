@@ -126,7 +126,42 @@ public sealed class AccountDeletionCommandHandlerTests
             new PurgeAccountCommand(user.Id), default);
 
         purged.Should().BeTrue();
-        order.Should().Equal(nameof(UserDeletedEvent), "Remove", "Save");
+        order.Should().Equal(nameof(UserDeletedEvent), "Remove", "Save", nameof(UserErasedEvent));
+    }
+
+    [Fact]
+    public async Task Purge_ReportsTheErasureAfterTheSave()
+    {
+        var user = CreateStudent();
+        user.RequestDeletion([RoleNames.Student]);
+        user.ClearDomainEvents();
+        UserErasedEvent? report = null;
+        _publisher.PublishAsync(Arg.Any<IDomainEvent>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask)
+            .AndDoes(c => report ??= c.Arg<IDomainEvent>() as UserErasedEvent);
+
+        await CreatePurgeHandler(graceDays: 0).Handle(new PurgeAccountCommand(user.Id), default);
+
+        report.Should().NotBeNull();
+        report!.UserId.Should().Be(user.Id);
+        report.Outcome.Should().Be("erased");
+        report.Counts["users"].Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Purge_ReportFails_TheErasureStillCounts()
+    {
+        var user = CreateStudent();
+        user.RequestDeletion([RoleNames.Student]);
+        user.ClearDomainEvents();
+        _publisher.PublishAsync(Arg.Is<IDomainEvent>(e => e is UserErasedEvent), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvalidOperationException("broker down"));
+
+        var purged = await CreatePurgeHandler(graceDays: 0).Handle(
+            new PurgeAccountCommand(user.Id), default);
+
+        purged.Should().BeTrue();
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]

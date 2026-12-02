@@ -5,7 +5,9 @@ jest.mock('../../infrastructure/database/prisma.service.js', () => ({
 jest.mock(
   '@ssz/contracts',
   () => ({
-    EXCHANGES: { AUTH: 'auth.events' },
+    // The operations contract has no imports of its own: its source stands in (plan 96, step 16).
+    ...jest.requireActual('../../../../../packages/contracts/src/events/operations/index.ts'),
+    EXCHANGES: { AUTH: 'auth.events', AI: 'ai.events' },
     AUTH_EVENT_TYPES: { USER_DELETED: 'auth.user.deleted' },
   }),
   { virtual: true },
@@ -79,6 +81,7 @@ describe('DeletedUserPrismaEraser', () => {
       assistFeedback: { deleteMany: jest.fn().mockResolvedValue({ count: 2 }) },
       aiPayerEntitlements: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
       aiPayerPolicy: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      outbox: { create: jest.fn().mockResolvedValue(undefined) },
     };
     const prisma = { $transaction: (fn: (t: typeof tx) => Promise<unknown>) => fn(tx) };
     return { tx, eraser: new DeletedUserPrismaEraser(prisma as never) };
@@ -104,5 +107,22 @@ describe('DeletedUserPrismaEraser', () => {
     expect(tx.assistFeedback.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1' } });
     expect(tx.aiPayerEntitlements.deleteMany).toHaveBeenCalledWith({ where: { payerType: 'user', payerId: 'u1' } });
     expect(tx.aiPayerPolicy.deleteMany).toHaveBeenCalledWith({ where: { payerType: 'user', payerId: 'u1' } });
+  });
+
+  it('writes the erasure report into the outbox in the same transaction (plan 96, step 16)', async () => {
+    const { tx, eraser } = setup();
+
+    await eraser.erase('u1');
+
+    const row = tx.outbox.create.mock.calls[0][0].data;
+    expect(row).toMatchObject({ exchange: 'ai.events', routingKey: 'ops.user.erased', eventType: 'ops.user.erased' });
+    const envelope = JSON.parse(row.payload);
+    expect(envelope.eventId).toBe(row.eventId);
+    expect(envelope.payload).toMatchObject({
+      service: 'ai',
+      userId: 'u1',
+      outcome: 'erased',
+      counts: { ai_calls_unlinked: 5, assist_feedback: 2, ai_payer_entitlements: 1 },
+    });
   });
 });

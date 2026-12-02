@@ -41,6 +41,8 @@ const ROUTING_KEYS: Record<string, string> = {
   'school.restored': 'school.restored',
   'school.purged': 'school.purged',
   'school.purge.reminder': 'school.purge.reminder',
+  // Plan 96, step 16: the erasure report operations-service collects.
+  'ops.user.erased': 'ops.user.erased',
 };
 
 /**

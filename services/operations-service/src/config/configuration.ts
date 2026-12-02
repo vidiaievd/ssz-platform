@@ -38,6 +38,10 @@ export const envSchema = z.object({
   DATA_EXPORT_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(5_000),
   /** The web app the archive's file links point at (its BFF signs them with the reader's session). */
   DATA_EXPORT_LINK_BASE_URL: z.string().default('http://localhost:3000'),
+
+  // ── The erasure ledger (plan 96, step 16) ────────────────────────────────────
+  /** A deletion some service has not confirmed this many hours after it is shown as overdue. */
+  OPS_ERASURE_OVERDUE_HOURS: z.coerce.number().positive().default(24),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -70,6 +74,7 @@ export interface AppConfig {
     pollIntervalMs: number;
     linkBaseUrl: string;
   };
+  erasure: { overdueHours: number };
 }
 
 export default (): AppConfig => {
@@ -104,5 +109,6 @@ export default (): AppConfig => {
       pollIntervalMs: env.DATA_EXPORT_POLL_INTERVAL_MS,
       linkBaseUrl: env.DATA_EXPORT_LINK_BASE_URL,
     },
+    erasure: { overdueHours: env.OPS_ERASURE_OVERDUE_HOURS },
   };
 };

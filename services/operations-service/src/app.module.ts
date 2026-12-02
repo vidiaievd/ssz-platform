@@ -9,6 +9,7 @@ import { MessagingModule } from './infrastructure/messaging/messaging.module.js'
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { DataExportModule } from './modules/data-export/data-export.module.js';
+import { ErasureLedgerModule } from './modules/erasure-ledger/erasure-ledger.module.js';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { DataExportModule } from './modules/data-export/data-export.module.js';
     MessagingModule,
     HealthModule,
     DataExportModule,
+    ErasureLedgerModule,
   ],
   providers: [
     // Every route needs a token unless marked @Public().

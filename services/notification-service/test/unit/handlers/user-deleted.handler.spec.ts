@@ -10,10 +10,14 @@ const meta: MessageMeta = {
 };
 
 describe('UserDeletedHandler', () => {
-  const eraseUser = jest.fn().mockResolvedValue({ notifications: 3 });
-  const handler = new UserDeletedHandler({ eraseUser } as never);
+  const eraseUser = jest.fn().mockResolvedValue({ notifications: 3, lesson_reminders: 0 });
+  const publish = jest.fn();
+  const handler = new UserDeletedHandler({ eraseUser } as never, { publish } as never);
 
-  beforeEach(() => eraseUser.mockClear());
+  beforeEach(() => {
+    eraseUser.mockClear();
+    publish.mockReset();
+  });
 
   it('listens to auth.user.deleted', () => {
     expect(handler.routingKey).toBe(AUTH_EVENT_TYPES.USER_DELETED);
@@ -32,5 +36,24 @@ describe('UserDeletedHandler', () => {
   it('ignores an event without a user', async () => {
     await handler.handle({} as never, meta);
     expect(eraseUser).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('reports the erasure to operations-service (plan 96, step 16)', async () => {
+    await handler.handle({ userId: 'u1', email: 'gone@example.com' }, meta);
+    expect(publish).toHaveBeenCalledWith(
+      'ops.user.erased',
+      expect.objectContaining({
+        service: 'notification',
+        userId: 'u1',
+        outcome: 'erased',
+        counts: { notifications: 3 },
+      }),
+    );
+  });
+
+  it('a failed report does not fail the erase', async () => {
+    publish.mockRejectedValue(new Error('broker down'));
+    await expect(handler.handle({ userId: 'u1', email: 'gone@example.com' }, meta)).resolves.toBeUndefined();
   });
 });

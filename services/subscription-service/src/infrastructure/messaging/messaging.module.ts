@@ -3,13 +3,15 @@ import { ConfigService } from '@nestjs/config';
 import { EXCHANGES } from '@ssz/contracts';
 import { OUTBOX_RELAY_OPTIONS, OUTBOX_STORE, OutboxRelayService, type OutboxRelayOptions } from '@ssz/messaging';
 import type { AppConfig } from '../../config/configuration.js';
+import { OPS_REPORTS } from '../../shared/application/ports/ops-reports.js';
 import { PROCESSED_EVENTS } from '../../shared/application/ports/processed-events.js';
+import { OutboxOpsReports } from './outbox-ops-reports.js';
 import { PrismaOutboxStore } from './prisma-outbox.store.js';
 import { PrismaProcessedEvents } from './prisma-processed-events.js';
 
 /**
  * The outbox relay — it declares `subscription.events` itself, nobody else publishes
- * there — and the processed-events ledger the consumers share.
+ * there — the processed-events ledger the consumers share, and the reports to operations-service.
  */
 @Global()
 @Module({
@@ -29,7 +31,8 @@ import { PrismaProcessedEvents } from './prisma-processed-events.js';
     },
     OutboxRelayService,
     { provide: PROCESSED_EVENTS, useClass: PrismaProcessedEvents },
+    { provide: OPS_REPORTS, useClass: OutboxOpsReports },
   ],
-  exports: [PROCESSED_EVENTS],
+  exports: [PROCESSED_EVENTS, OPS_REPORTS],
 })
 export class MessagingModule {}

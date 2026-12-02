@@ -156,6 +156,49 @@ export interface UserErasedPayload {
   counts: Record<string, number>;
 }
 
+/**
+ * The report a service publishes after its erasure: `outcome` follows the counts (all zero → nothing was
+ * left to erase, e.g. a redelivery or a user the service never saw). Zero entries are dropped.
+ */
+export function userErasedPayload(
+  service: UserDataService,
+  userId: string,
+  counts: Record<string, number>,
+  now: Date = new Date(),
+): UserErasedPayload {
+  const kept: Record<string, number> = {};
+  for (const [table, n] of Object.entries(counts)) {
+    if (Number.isFinite(n) && n > 0) kept[table] = Math.trunc(n);
+  }
+  return {
+    service,
+    userId,
+    erasedAt: now.toISOString(),
+    outcome: Object.keys(kept).length > 0 ? 'erased' : 'nothing_to_erase',
+    counts: kept,
+  };
+}
+
+/**
+ * The exchange each service publishes its `ops.*` reports on (its own one, as for `admin.action.performed`).
+ * operations-service binds `ops.user.erased` / `ops.job.reported` on every exchange listed here.
+ */
+export const OPS_REPORT_EXCHANGES: Record<UserDataService | 'operations', string> = {
+  auth: 'auth.events',
+  'user-profile': 'profile.events',
+  organization: 'organization.events',
+  content: 'content.events',
+  learning: 'learning.events',
+  'exercise-engine': 'exercise-engine.events',
+  media: 'media.events',
+  notification: 'notification.events',
+  analytics: 'analytics.events',
+  scheduling: 'scheduling.events',
+  ai: 'ai.events',
+  subscription: 'subscription.events',
+  operations: 'operations.events',
+};
+
 // ─── Job reports ──────────────────────────────────────────────────────────────
 
 /**
