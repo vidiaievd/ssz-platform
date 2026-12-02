@@ -770,7 +770,8 @@ switching-on grants, whatever the row order; revoking it brings the plan back. `
 "all AI of the school" switch.
 Student seats (plan 90, phase 4, steps 1–2): feature key `seats.students` (kind `seats`, no credits, `limitNames: ['max']`,
 `requiredLimits` — `max` is required on an enabled plan row; audience `workspace` only, a plan or grant for a learner → 422
-`feature_not_for_audience`). Only students; no `seats.teachers`. Seed (plan versions v2): `free_workspace` 5, `tutor_pro` 30,
+`feature_not_for_audience`). Only students; no `seats.teachers`. Plan 96: `tutor_pro` v3 carries `school.review_ai_policy` (a tutor may switch on `ai_then_teacher` / `ai_with_sampling`; `free_workspace` still cannot — only by grant); design partners get `tutor_pro` from the panel.
+Seed (plan versions v2): `free_workspace` 5, `tutor_pro` 30,
 `school` 100. Subscribers of older versions have no limit ("existing ones untouched"). A grant with `limits.max` only raises
 the plan's limit; a grant on a plan without a limit does nothing; a switching-off grant on `seats.students` → 422
 `grant_disable_not_applicable`. `studentSeatLimit()` / `resolveStudentSeatLimit()` (`entitlements.ts`) is the one rule for the
@@ -817,8 +818,7 @@ slots, creating a lesson, booking a review block), checked through `OrgServiceHt
 (`internal/schools/:id/status`, fail open). Editing existing rows is not gated.
 
 ### 15. Operations Service (NestJS)
-Platform operations about a user as a data subject (plan 96): the learner's data export (GDPR art. 15 / 20); later (steps 16–17)
-the erasure ledger and other services' job reports. It never runs another service's jobs — only collects and shows.
+Platform operations about a user as a data subject (plan 96): the learner's data export (GDPR art. 15 / 20), the erasure ledger and other services' job reports. It never runs another service's jobs — only collects and shows.
 Follows Clean Architecture. Port `3012`. Database: `operations_db`. Exchange: `operations.events` (outbox). No Redis.
 Data export (step 15, module `data-export`): `POST api/v1/me/data-export` (any signed-in user) → 202 request `pending`; at most
 once per `DATA_EXPORT_MIN_INTERVAL_DAYS` (30) from the last user request that did not fail (a running one included; support's
@@ -836,6 +836,14 @@ one transaction. `auth.user.deleted` (queue `operations-service.auth.user-delete
 finishing after that discards its archive. Upkeep hourly: `ready` past `expiresAt` → `expired`, `collecting` > 15 min →
 `failed { interrupted }`, rows > 90 days deleted. Env: the twelve `*_SERVICE_URL` (auth `:5062` dev / `:5000` prod).
 Gateway: `location /api/v1/me/data-export` (longer than content's `/api/v1/me`) and `/api/v1/operations/` in all three configs.
+Reports (plan 96, steps 16–17): every service that handles `auth.user.deleted` publishes `ops.user.erased` (`userErasedPayload` from
+`packages/contracts`; outcome `erased` / `nothing_to_erase`, zero counts dropped) on its own exchange, and each service's timed pass
+publishes `ops.job.reported` through the shared `OpsJobReporter` (port `OPS_JOB_REPORTER`); operations binds both keys on every
+exchange listed in contracts. Known passes are `OPS_JOBS` (18); a pass with no run within three expected periods is `silent`.
+Admin reads (level `support`; gateway `location /api/v1/admin/operations`): `GET admin/operations/jobs` (silent first, then failed),
+`…/jobs/:service/:job/runs` (keyset cursor, foreign cursor → 400), `GET admin/operations/erasures[/:userId]` (`?status=complete|overdue|…`;
+`OPS_ERASURE_OVERDUE_HOURS`), `GET/POST admin/operations/exports` (POST — `super`; an off-schedule archive,
+`trigger: admin`, not counted against the learner's 30 days). Support actions go to `admin.action.performed` (analytics journal `service=operations`).
 
 ## API Documentation Strategy
 
