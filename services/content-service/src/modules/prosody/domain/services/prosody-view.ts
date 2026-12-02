@@ -65,6 +65,19 @@ export function isEmptyLayer(layer: ProsodyLayer): boolean {
 }
 
 /**
+ * A paragraph that is nothing but media tokens — a lesson's narration `[audio:<id>]` (plan 74),
+ * a `[video:<id>]` or an image `![…](media://<id>)`. The reader draws it as a player or a picture,
+ * never as text, so it has no pronunciation to show; handed out, the sentence drill counted the
+ * token as a sentence of its own (plan 91, finding 1.8-59).
+ */
+const MEDIA_TOKEN =
+  /\[audio:[a-zA-Z0-9_-]+(?:\s+"[^"]*")?\]|\[video:[a-zA-Z0-9_-]+\]|!\[[^\]]*\]\(media:\/\/[a-zA-Z0-9_-]+\)/g;
+
+export function isMediaOnlyParagraph(paragraph: string): boolean {
+  return paragraph.trim() !== '' && paragraph.replace(MEDIA_TOKEN, '').trim() === '';
+}
+
+/**
  * A layer over `text` cut into the layers of its parts, each anchored to its own part.
  * `parts` are consecutive pieces of `text` that only drop whitespace between them — the
  * paragraphs of `MarkdownParagraphSplitterService` — so the tokens of the parts are the

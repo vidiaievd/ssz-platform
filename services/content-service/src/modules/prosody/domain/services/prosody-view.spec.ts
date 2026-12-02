@@ -2,6 +2,7 @@ import { parseProsodyNotation } from '@ssz/shared-kernel/prosody';
 import { MarkdownParagraphSplitterService } from '../../../lesson/domain/services/markdown-paragraph-splitter.service.js';
 import {
   isEmptyLayer,
+  isMediaOnlyParagraph,
   layerForText,
   splitLayer,
   splitSounds,
@@ -108,5 +109,23 @@ describe('splitSounds', () => {
 
   it('gives a part with no words nothing', () => {
     expect(splitSounds('Hei', [word(0, 'Hei')], ['Hei', ''])).toEqual([[word(0, 'Hei')], []]);
+  });
+});
+
+describe('isMediaOnlyParagraph', () => {
+  it('is true for the narration token a lesson body ends with (1.8-59)', () => {
+    expect(isMediaOnlyParagraph('[audio:11b40b1c-9a2d-481c-8c4e-d504eecf6c7b]')).toBe(true);
+    expect(isMediaOnlyParagraph('[audio:abc "Les teksten"]')).toBe(true);
+  });
+
+  it('is true for videos, images and several tokens together', () => {
+    expect(isMediaOnlyParagraph('[video:v1]')).toBe(true);
+    expect(isMediaOnlyParagraph('![Kart](media://img-1)\n[audio:a1]')).toBe(true);
+  });
+
+  it('is false for a paragraph with words, even when it carries a token', () => {
+    expect(isMediaOnlyParagraph('Hør på teksten: [audio:a1]')).toBe(false);
+    expect(isMediaOnlyParagraph('Taras takker ja.')).toBe(false);
+    expect(isMediaOnlyParagraph('')).toBe(false);
   });
 });

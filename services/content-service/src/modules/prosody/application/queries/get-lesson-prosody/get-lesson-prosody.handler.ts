@@ -11,6 +11,7 @@ import type { IProsodyLayerRepository } from '../../../domain/repositories/proso
 import { PROSODY_TEXT_READER } from '../../../domain/repositories/prosody-text.reader.interface.js';
 import type { IProsodyTextReader } from '../../../domain/repositories/prosody-text.reader.interface.js';
 import {
+  isMediaOnlyParagraph,
   layerForText,
   splitLayer,
   splitSounds,
@@ -19,7 +20,10 @@ import {
 import { GetLessonProsodyQuery } from './get-lesson-prosody.query.js';
 
 export interface LessonProsodyView {
-  /** One entry per paragraph of the reader (`MarkdownParagraphSplitterService`), anchors local to it. */
+  /**
+   * One entry per paragraph of the reader (`MarkdownParagraphSplitterService`), anchors local to it;
+   * a paragraph of media tokens only has none (its index is skipped, the others keep theirs).
+   */
   paragraphs: { paragraphIndex: number; text: string; layer: ProsodyLayer; sounds: WordSounds[] }[];
 }
 
@@ -54,13 +58,17 @@ export class GetLessonProsodyHandler implements IQueryHandler<
     const layers = splitLayer(text, whole, paragraphs);
     const sounds = splitSounds(text, words.sounds, paragraphs);
 
+    // A paragraph of media tokens only (the narration's `[audio:…]`) is left out; the others keep
+    // their reader index, which the clients key the layers by.
     return Result.ok({
-      paragraphs: layers.map((layer, paragraphIndex) => ({
-        paragraphIndex,
-        text: paragraphs[paragraphIndex],
-        layer,
-        sounds: sounds[paragraphIndex] ?? [],
-      })),
+      paragraphs: layers
+        .map((layer, paragraphIndex) => ({
+          paragraphIndex,
+          text: paragraphs[paragraphIndex],
+          layer,
+          sounds: sounds[paragraphIndex] ?? [],
+        }))
+        .filter((p) => !isMediaOnlyParagraph(p.text)),
     });
   }
 }
