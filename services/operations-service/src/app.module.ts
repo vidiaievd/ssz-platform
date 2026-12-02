@@ -16,7 +16,16 @@ import { DataExportModule } from './modules/data-export/data-export.module.js';
     LoggerModule.forRoot({
       // Nest 11 / path-to-regexp 8 rejects the library's default '*' route.
       forRoutes: [{ path: '*path', method: RequestMethod.ALL }],
-      pinoHttp: { level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug' },
+      pinoHttp: {
+        level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug',
+        // Never write a caller's credentials to the log.
+        redact: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          'req.headers["x-internal-token"]',
+          'req.headers["x-service-token"]',
+        ],
+      },
     }),
     CqrsModule.forRoot(),
     PrismaModule,
