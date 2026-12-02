@@ -13,6 +13,17 @@ before the lesson is narrated and play once it is (plan 74 batch
 `POST internal/courses/:id/narration`). Re-seeding keeps the narration token
 in the lesson body.
 
+Grammar atoms (plan 96, step 10): `grammar-atoms.json` cuts each grammar rule
+(`1`…) into atoms `{ key, title, track, description }`; `key` is the address
+review cards hang on — never rename it, change `title`. An exercise's
+`targets` (`[{ atom: '<rule>:<key>', role: 'focus' | 'context', item? }]`)
+name the atoms it trains: FOCUS on the whole exercise, or on a gap
+(`item: 's1#2'`) of `word_bank_gap_fill`, which is scored gap by gap; CONTEXT
+on free tasks of the text sub-lessons that ask for the rule. Both are written
+by `norsk_it_units.py` (`GRAMMAR_ATOMS`, `FOCUS`, `GAP_TARGETS`, `CONTEXT`).
+The seed soft-deletes a rule's atoms the file no longer lists and rebuilds
+each seeded exercise's targets.
+
 `exercises.pending.json` has the same format and is **not seeded**: dictations
 (`content.audio.assetId` empty) wait for a clip with timecodes.
 

@@ -1,0 +1,74 @@
+{
+  "1": [
+    {
+      "key": "polite-modal",
+      "title": "Høflige modalverb: kunne / ville / vil gjerne + infinitiv",
+      "track": "GRAMMAR",
+      "description": "Kunne/ville i stedet for kan/vil gjør en forespørsel høflig; etter modalverbet står infinitiv uten «å» (Kunne du sende …? Ville det være mulig …? Jeg vil gjerne vite …)."
+    },
+    {
+      "key": "lurte-pa-om",
+      "title": "«Jeg lurte på om / hv- …»",
+      "track": "GRAMMAR",
+      "description": "Forsiktig spørsmål: «Jeg lurte på om …» (ja/nei) eller «Jeg lurte på hva/hvordan …» — med om, ikke at/hvis."
+    },
+    {
+      "key": "indirect-question-order",
+      "title": "Ordstilling i leddsetning og indirekte spørsmål",
+      "track": "GRAMMAR",
+      "description": "I leddsetning og indirekte spørsmål står subjektet før verbet, og «ikke» før det finitte verbet (… om han ikke hadde fått …, … hvordan dere praktiserer …)."
+    },
+    {
+      "key": "softening-phrases",
+      "title": "Å myke opp et krav eller en uenighet",
+      "track": "LEXIS",
+      "description": "Myke innledninger: «Jeg håpet på …», «Det er dessverre litt vanskelig, men …», «Jeg ser det litt annerledes», «Kan du si litt om …?»"
+    }
+  ],
+  "2": [
+    {
+      "key": "perfect-vs-preterite",
+      "title": "Perfektum eller preteritum: tidsmarkører",
+      "track": "GRAMMAR",
+      "description": "Perfektum for erfaring og resultat så langt (så langt, til nå, allerede, fra før); preteritum for et bestemt tidspunkt (i går, på mandag, klokka tre, for … siden)."
+    },
+    {
+      "key": "perfect-form",
+      "title": "Perfektum: har + partisipp",
+      "track": "GRAMMAR",
+      "description": "har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; hjelpeverbet er har, ikke er."
+    },
+    {
+      "key": "perfect-word-order",
+      "title": "Ordstilling med perfektum",
+      "track": "GRAMMAR",
+      "description": "Adverbet står mellom har og partisippet (har allerede lært); står «Så langt» først, kommer verbet før subjektet (Så langt har vi …)."
+    }
+  ],
+  "3": [
+    {
+      "key": "s-passive",
+      "title": "s-passiv om rutiner og regler",
+      "track": "GRAMMAR",
+      "description": "Verb + -s om rutiner, regler og prosesser: Oppgavene estimeres i story points."
+    },
+    {
+      "key": "bli-passive",
+      "title": "bli-passiv om en konkret hendelse",
+      "track": "GRAMMAR",
+      "description": "ble + partisipp om en konkret, avsluttet hendelse: Sprinten ble planlagt på mandag."
+    },
+    {
+      "key": "modal-s-passive",
+      "title": "Modalverb + s-passiv",
+      "track": "GRAMMAR",
+      "description": "Modalverb + infinitiv med -s i regler og instrukser: Feilen må rettes. Kode skal leses gjennom."
+    },
+    {
+      "key": "passive-agent-av",
+      "title": "Agent med «av»",
+      "track": "GRAMMAR",
+      "description": "Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av produkteieren."
+    }
+  ]
+}
