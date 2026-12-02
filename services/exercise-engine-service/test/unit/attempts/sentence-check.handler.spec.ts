@@ -126,5 +126,9 @@ describe('SentenceCheckHandler (plan 86, step 6g)', () => {
     expect(down.isOk && down.value).toMatchObject({ status: 'failed', errorCode: 'ai_unavailable' });
     const limit = await setup({ outcome: { status: 'refused', reason: 'attempt_limit', retryAfterMs: 5000 } }).run();
     expect(limit.isOk && limit.value).toMatchObject({ status: 'refused', reason: 'attempt_limit', retryAfterMs: 5000 });
+    const pool = await setup({
+      outcome: { status: 'refused', reason: 'pool_empty', retryAfterMs: null, periodEnd: '2026-12-15T00:00:00.000Z' },
+    }).run();
+    expect(pool.isOk && pool.value).toMatchObject({ status: 'refused', reason: 'pool_empty', periodEnd: '2026-12-15T00:00:00.000Z' });
   });
 });

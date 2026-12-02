@@ -4,6 +4,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { AppConfig } from '../../../../../config/configuration.js';
 import type { GateGrant } from '../../../../access/application/access-gate.js';
 import type { Payer } from '../../../../access/domain/payer.js';
+import { periodEndOf } from '../../../../access/domain/refusal.js';
 import { AiGateway } from '../../../../gateway/application/ai-gateway.js';
 import { formatMicroCredits, microCredits } from '../../../../ledger/domain/credits.js';
 import { PRACTICE_VOICE } from '../../../practice/practice.capability.js';
@@ -43,8 +44,8 @@ export class AdmitSoundSessionHandler implements ICommandHandler<AdmitSoundSessi
       const failure = checked.error;
       if (failure.kind === 'gate_unavailable') return { status: 'failed', errorCode: 'gate_unavailable' };
       if (failure.kind === 'disabled' || failure.code !== 'quota_exhausted') return { status: 'refused', reason: 'not_available', retryAfterMs: null };
-      if (!request.resume) return { status: 'refused', reason: 'pool_empty', retryAfterMs: null };
-      return { status: 'admitted', budget: this.spent(payer) };
+      if (!request.resume) return { status: 'refused', reason: 'pool_empty', retryAfterMs: null, ...periodEndOf(failure.periodEnd) };
+      return { status: 'admitted', budget: this.spent(payer, failure.periodEnd ?? null) };
     }
 
     if (!request.resume) {
@@ -67,14 +68,14 @@ export class AdmitSoundSessionHandler implements ICommandHandler<AdmitSoundSessi
     };
   }
 
-  /** A resumed session of a payer whose pool is spent: nothing left, the period unknown here. */
-  private spent(payer: Payer): SoundSessionBudget {
+  /** A resumed session of a payer whose pool is spent: nothing left, until the period's end when the gate said it. */
+  private spent(payer: Payer, periodEnd: Date | null): SoundSessionBudget {
     return {
       payer: payer.type === 'user' ? 'learner' : 'school',
       metered: true,
       remainingCredits: formatMicroCredits(0n),
       estimatedCredits: this.estimatedCredits,
-      periodEnd: null,
+      periodEnd: periodEnd?.toISOString() ?? null,
     };
   }
 }

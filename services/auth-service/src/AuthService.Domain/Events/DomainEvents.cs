@@ -162,3 +162,45 @@ public sealed record AdminActionPerformedEvent(
     public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow;
     public int Version => 1;
 }
+
+/// <summary>
+/// <c>ops.user.erased</c> (plan 96, step 16): auth finished its share of the account's deletion — the user
+/// row and what goes with it are gone. operations-service keeps the ledger of who confirmed. Raised after
+/// the erase committed; <paramref name="Counts"/> are rows per table, zero entries left out.
+/// </summary>
+public sealed record UserErasedEvent(
+    Guid UserId,
+    IReadOnlyDictionary<string, int> Counts
+) : IDomainEvent
+{
+    public const string ServiceName = "auth";
+
+    public Guid EventId { get; } = Guid.NewGuid();
+    public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow;
+    public int Version => 1;
+
+    /// <summary><c>erased</c> when any row went, else <c>nothing_to_erase</c>.</summary>
+    public string Outcome => Counts.Values.Any(n => n > 0) ? "erased" : "nothing_to_erase";
+}
+
+/// <summary>
+/// <c>ops.job.reported</c> (plan 96, step 17): one run of an auth job (<c>account_purge</c>) for the «Service»
+/// page of the admin panel. <paramref name="Outcome"/> is <c>ok</c> / <c>failed</c> / <c>skipped</c>;
+/// <paramref name="Quiet"/> = the run changed nothing. Payload as <c>OpsJobReportedPayload</c> of packages/contracts.
+/// </summary>
+public sealed record OpsJobReportedEvent(
+    string Job,
+    DateTimeOffset StartedAt,
+    DateTimeOffset FinishedAt,
+    string Outcome,
+    bool Quiet,
+    IReadOnlyDictionary<string, int> Summary,
+    string? Error
+) : IDomainEvent
+{
+    public const string ServiceName = "auth";
+
+    public Guid EventId { get; } = Guid.NewGuid();
+    public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow;
+    public int Version => 1;
+}

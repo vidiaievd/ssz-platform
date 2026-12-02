@@ -219,7 +219,12 @@ describe('StartSoundSessionHandler — a new session', () => {
 
   it.each<[string, unknown, unknown]>([
     ['the day’s sessions', { status: 'refused', reason: 'session_limit', retryAfterMs: 5_000 }, { code: 'SESSION_LIMIT', retryAfterMs: 5_000 }],
-    ['an empty pool', { status: 'refused', reason: 'pool_empty', retryAfterMs: null }, { code: 'POOL_EMPTY' }],
+    ['an empty pool', { status: 'refused', reason: 'pool_empty', retryAfterMs: null }, { code: 'POOL_EMPTY', periodEnd: null }],
+    [
+      'an empty pool that renews (plan 96, step 5)',
+      { status: 'refused', reason: 'pool_empty', retryAfterMs: null, periodEnd: '2026-12-15T00:00:00.000Z' },
+      { code: 'POOL_EMPTY', periodEnd: '2026-12-15T00:00:00.000Z' },
+    ],
     ['a plan without ai.practice', { status: 'refused', reason: 'not_available', retryAfterMs: null }, { code: 'NOT_AVAILABLE' }],
     ['a gate that cannot read the payer', { status: 'failed', errorCode: 'gate_unavailable' }, { code: 'SOURCE_UNAVAILABLE', source: 'ai', statusCode: 503 }],
   ])('refused at the door for %s: nothing begun, nothing set aside', async (_name, admission, error) => {

@@ -10,7 +10,8 @@ export type Exchange =
   | 'analytics.events'
   | 'scheduling.events'
   | 'ai.events'
-  | 'subscription.events';
+  | 'subscription.events'
+  | 'operations.events';
 
 export const EXCHANGES: Record<string, Exchange> = {
   AUTH: 'auth.events',
@@ -25,4 +26,5 @@ export const EXCHANGES: Record<string, Exchange> = {
   SCHEDULING: 'scheduling.events',
   AI: 'ai.events',
   SUBSCRIPTION: 'subscription.events',
+  OPERATIONS: 'operations.events',
 };

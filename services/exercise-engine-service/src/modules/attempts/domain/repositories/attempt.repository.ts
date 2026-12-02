@@ -99,8 +99,11 @@ export interface ReviewDecisionsCursor {
   id: string;
 }
 
-/** The three buckets "Мои работы" can narrow to, or all of them (47.1). */
-export type MySubmissionsStatus = 'all' | 'pending' | 'returned' | 'approved';
+/**
+ * The buckets "Мои работы" can narrow to, or all of them (47.1). `self` — free-form work
+ * nobody reviews, which the learner closes with their own rating (plan 96, П-15).
+ */
+export type MySubmissionsStatus = 'all' | 'pending' | 'returned' | 'approved' | 'self';
 
 /** A place in one learner's own list: newest submission first. */
 export interface MySubmissionsCursor {
@@ -126,6 +129,17 @@ export interface IAttemptRepository {
    * not tied to one exercise: each pronunciation session is a probe of its own (plan 86, step 13.4c).
    */
   findInProgressByTemplate(userId: string, templateCode: string): Promise<Attempt[]>;
+  /**
+   * Open attempts on one probe template whose probe is still alive but runs out at or before
+   * `until` (plan 96, step 6: the pronunciation sessions the timer hands in before their probe
+   * expires). Soonest expiry first; ids and learners only.
+   */
+  findOpenOnProbesExpiring(
+    templateCode: string,
+    now: Date,
+    until: Date,
+    limit: number,
+  ): Promise<Array<{ attemptId: string; userId: string }>>;
   /**
    * The learner's newest attempt at this exercise when it is a whole-board check that has been
    * scored but not closed — checks left, nothing finished (plan 69, phase 9).
@@ -220,9 +234,10 @@ export interface IAttemptRepository {
   /**
    * One page of a learner's own submissions, newest first (47.1).
    *
-   * Selects `ROUTED_FOR_REVIEW`, `RETURNED`, and `SCORED` by a verdict — a teacher's or a
-   * model's (plan 79, 2.3) — only: the same three buckets `status` narrows within. A
-   * practice attempt or a machine-scored one never matches, `status=all` either.
+   * Selects `ROUTED_FOR_REVIEW`, `RETURNED`, `SCORED` by a verdict — a teacher's or a
+   * model's (plan 79, 2.3) — and `NO_REVIEWER` (free-form work closed by the learner's own
+   * rating, plan 96 П-15) only: the same four buckets `status` narrows within. A
+   * machine-scored attempt or a probe never matches, `status=all` either.
    */
   findMySubmissionsPage(
     userId: string,

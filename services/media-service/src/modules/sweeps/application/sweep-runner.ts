@@ -5,7 +5,19 @@ import { SweepOrphanRecordingsService } from '../../assets/application/services/
 import { SweepSupersededNarrationsService } from '../../assets/application/services/sweep-superseded-narrations.service.js';
 import { SweepAbandonedUploadsService } from '../../assets/application/services/sweep-abandoned-uploads.service.js';
 import { SweepOrphanContentAssetsService } from '../../assets/application/services/sweep-orphan-content-assets.service.js';
-import { SWEEP_HISTORY_DAYS, type SweepKind, type SweepRunMode, type SweepTrigger } from '../domain/sweep-run.js';
+import { randomUUID } from 'node:crypto';
+import type { OpsJobRun } from '@ssz/contracts';
+import {
+  OPS_JOB_REPORTER,
+  type IOpsJobReporter,
+} from '../../../shared/application/ports/ops-job-reporter.port.js';
+import {
+  SWEEP_HISTORY_DAYS,
+  summarizeSweepReport,
+  type SweepKind,
+  type SweepRunMode,
+  type SweepTrigger,
+} from '../domain/sweep-run.js';
 import { SWEEP_RUN_REPOSITORY } from '../domain/sweep-run.repository.interface.js';
 import type { ISweepRunRepository } from '../domain/sweep-run.repository.interface.js';
 
@@ -33,6 +45,11 @@ const DAY_MS = 86_400_000;
  *
  * History is secondary to the sweep: if its row cannot be written the sweep still runs (logged).
  * A sweep that throws gets its error written and the error is rethrown to the caller.
+ *
+ * Every run is also reported to operations-service as `media.<kind>` (plan 96, step 17), with the
+ * `sweep_runs` id as its run id: nightly → `timer`, a dry run → `dry_run`, delete → `apply`; a skipped
+ * run is `skipped`, an aborted one (references unavailable) or a throw is `failed`. A nightly run that
+ * deleted nothing is quiet; a run started by a person never is.
  */
 @Injectable()
 export class SweepRunner {
@@ -50,6 +67,7 @@ export class SweepRunner {
     private readonly orphanContent: SweepOrphanContentAssetsService,
     @Inject(SWEEP_RUN_REPOSITORY) private readonly runs: ISweepRunRepository,
     private readonly config: ConfigService<AppConfig>,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: IOpsJobReporter,
   ) {}
 
   /**
@@ -84,21 +102,81 @@ export class SweepRunner {
     const owns = !this.inFlight.has(kind);
     if (owns) this.inFlight.add(kind);
     try {
-      const runId = await this.startRow(kind, mode, request, now());
+      const startedAt = now();
+      const runId = await this.startRow(kind, mode, request, startedAt);
       let report: AnySweepReport;
       try {
         report = await this.sweep(kind, mode);
       } catch (err) {
-        await this.finishRow(runId, null, err instanceof Error ? err.message : String(err), now());
+        const error = err instanceof Error ? err.message : String(err);
+        await this.finishRow(runId, null, error, now());
+        await this.reporter.report(kind, {
+          ...this.runBase(runId, startedAt, now(), mode, request),
+          quiet: false,
+          outcome: 'failed',
+          error,
+        });
         throw err;
       }
       await this.finishRow(runId, report as Record<string, unknown>, null, now());
+      await this.reportRun(kind, runId, startedAt, now(), mode, request, report);
 
       if (request.trigger === 'nightly') await this.pruneHistory(now());
       return { runId, report };
     } finally {
       if (owns) this.inFlight.delete(kind);
     }
+  }
+
+  private runBase(
+    runId: string | null,
+    startedAt: Date,
+    finishedAt: Date,
+    mode: SweepRunMode,
+    request: SweepRunRequest,
+  ): Pick<OpsJobRun, 'runId' | 'startedAt' | 'finishedAt' | 'trigger' | 'mode'> {
+    return {
+      runId: runId ?? randomUUID(),
+      startedAt,
+      finishedAt,
+      trigger: request.trigger === 'nightly' ? 'timer' : request.trigger,
+      mode: mode === 'delete' ? 'apply' : 'dry_run',
+    };
+  }
+
+  private async reportRun(
+    kind: SweepKind,
+    runId: string | null,
+    startedAt: Date,
+    finishedAt: Date,
+    mode: SweepRunMode,
+    request: SweepRunRequest,
+    report: AnySweepReport,
+  ): Promise<void> {
+    const summary = summarizeSweepReport(kind, report as Record<string, unknown>);
+    const base = this.runBase(runId, startedAt, finishedAt, mode, request);
+    const counts: Record<string, number> = summary
+      ? { scanned: summary.scanned, kept: summary.kept, candidates: summary.candidates, deleted: summary.deleted }
+      : {};
+    if (summary?.skipped) {
+      await this.reporter.report(kind, { ...base, quiet: false, outcome: 'skipped', error: 'already_running', summary: counts });
+      return;
+    }
+    if (summary?.aborted) {
+      await this.reporter.report(kind, {
+        ...base,
+        quiet: false,
+        outcome: 'failed',
+        error: 'references unavailable — the run stopped',
+        summary: counts,
+      });
+      return;
+    }
+    await this.reporter.report(kind, {
+      ...base,
+      quiet: request.trigger === 'nightly' && (summary?.deleted ?? 0) === 0,
+      summary: counts,
+    });
   }
 
   private sweep(kind: SweepKind, mode: SweepRunMode): Promise<AnySweepReport> {

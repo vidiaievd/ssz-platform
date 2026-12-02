@@ -42,7 +42,7 @@ export type AuthAdminAction = (typeof AUTH_ADMIN_ACTIONS)[keyof typeof AUTH_ADMI
 // ─── Payload ──────────────────────────────────────────────────────────────────
 
 /** Service that performed the change and holds its `admin_audit` row. */
-export type AdminAuditService = 'auth' | 'subscription' | 'organization' | 'ai' | 'media';
+export type AdminAuditService = 'auth' | 'subscription' | 'organization' | 'ai' | 'media' | 'operations';
 
 /**
  * A change a platform admin made, published after the service's `admin_audit` row is committed

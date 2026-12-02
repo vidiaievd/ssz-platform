@@ -1,13 +1,16 @@
-import type { MySubmissionsCursor } from '../../../domain/repositories/attempt.repository.js';
+import type {
+  MySubmissionsCursor,
+  MySubmissionsStatus,
+} from '../../../domain/repositories/attempt.repository.js';
 
-/** The three buckets a submission can be in on this screen, or all of them. */
-export type MySubmissionsStatus = 'all' | 'pending' | 'returned' | 'approved';
+export type { MySubmissionsStatus };
 
 export const MY_SUBMISSIONS_STATUSES: readonly MySubmissionsStatus[] = [
   'all',
   'pending',
   'returned',
   'approved',
+  'self',
 ];
 
 /** One learner's own submissions — plan 47.1, screen E of the review handoff. */

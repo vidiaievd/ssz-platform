@@ -404,6 +404,8 @@ model Alert {
   acknowledgedBy String?       @map("acknowledged_by")
   resolvedAt     DateTime?     @map("resolved_at")
   resolvedBy     String?       @map("resolved_by")
+  /// When the hourly check escalated it (plan 96, step 17): once, not every hour after.
+  escalatedAt    DateTime?     @map("escalated_at")
   createdAt      DateTime      @default(now()) @map("created_at")
 
   @@index([schoolId, status])

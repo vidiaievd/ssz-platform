@@ -14,7 +14,12 @@ describe('NotificationsRepository.eraseUser', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('drops the feed by recipient or address, and every job row of the user, in one transaction', async () => {
-    expect(await repo.eraseUser('u1', 'Gone@Example.com')).toEqual({ notifications: 4 });
+    expect(await repo.eraseUser('u1', 'Gone@Example.com')).toEqual({
+      notifications: 4,
+      review_digest_state: 1,
+      lesson_reminders: 2,
+      review_term_warnings: 0,
+    });
 
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(prisma.notification.deleteMany).toHaveBeenCalledWith({

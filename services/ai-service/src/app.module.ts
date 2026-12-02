@@ -15,6 +15,8 @@ import { ProvidersModule } from './modules/providers/providers.module.js';
 import { PronunciationModule } from './modules/pronunciation/pronunciation.module.js';
 import { RegistryModule } from './modules/registry/registry.module.js';
 import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
+import { OpsReportsModule } from './infrastructure/ops/ops-reports.module.js';
 
 @Module({
   imports: [
@@ -30,6 +32,7 @@ import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js
     }),
     CqrsModule.forRoot(),
     PrismaModule,
+    OpsReportsModule,
     RedisModule,
     JwtModule,
     HealthModule,
@@ -40,6 +43,7 @@ import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js
     CapabilitiesModule,
     PronunciationModule,
     UserErasureModule,
+    UserDataExportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

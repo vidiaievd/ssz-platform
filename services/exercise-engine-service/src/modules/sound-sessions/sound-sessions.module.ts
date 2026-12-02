@@ -8,8 +8,12 @@ import {
   RECORDING_DISCARDER,
   SOUND_DRILL_READER,
   SOUND_SESSION_ADMISSION,
+  SOUND_SESSION_SWEEP_LOCK,
   SOUND_TAKE_JUDGE,
 } from './application/ports/sound-session.ports.js';
+import { SoundSessionSweepAdvisoryLock } from './infrastructure/persistence/sound-session-sweep.advisory-lock.js';
+import { HandInLapsingSoundSessionsHandler } from './application/commands/hand-in-lapsing-sound-sessions/hand-in-lapsing-sound-sessions.handler.js';
+import { SoundSessionSweepJob } from './presentation/jobs/sound-session-sweep.job.js';
 import {
   HttpLearnerSoundsReader,
   HttpRecordingDiscarder,
@@ -27,7 +31,8 @@ import { SoundSessionsController } from './presentation/controllers/sound-sessio
 /**
  * The pronunciation session — the «speech therapist» of plan 86, step 13.4: its sources (13.4b),
  * its start (13.4c) and the driver of its takes — items, takes, hand-in (13.4d); the day's
- * sessions and the payer's budget at ai-service's door (14.1).
+ * sessions and the payer's budget at ai-service's door (14.1); the timer that hands in a session
+ * its learner left before its probe runs out (plan 96, step 6).
  */
 @Module({
   imports: [HttpModule, CqrsModule, AttemptsModule, ProbesModule],
@@ -42,12 +47,16 @@ import { SoundSessionsController } from './presentation/controllers/sound-sessio
     { provide: SOUND_SESSION_ADMISSION, useExisting: HttpSoundTakeJudge },
     HttpRecordingDiscarder,
     { provide: RECORDING_DISCARDER, useExisting: HttpRecordingDiscarder },
+    SoundSessionSweepAdvisoryLock,
+    { provide: SOUND_SESSION_SWEEP_LOCK, useExisting: SoundSessionSweepAdvisoryLock },
     SoundSessionLoader,
     SoundSessionPayer,
     StartSoundSessionHandler,
     RecordSoundTakeHandler,
     SubmitSoundSessionHandler,
     GetSoundSessionItemsHandler,
+    HandInLapsingSoundSessionsHandler,
+    SoundSessionSweepJob,
   ],
   exports: [LEARNER_SOUNDS_READER, SOUND_DRILL_READER, SOUND_TAKE_JUDGE],
 })

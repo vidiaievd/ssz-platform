@@ -11,6 +11,9 @@ const { DeletedUserPrismaEraser } = await import(
 const { EraseDeletedUserCommand } = await import(
   '../../../../src/modules/user-erasure/application/commands/erase-deleted-user.command.js'
 );
+const { EraseDeletedUserHandler } = await import(
+  '../../../../src/modules/user-erasure/application/commands/erase-deleted-user.handler.js'
+);
 const { archivedPayload } = await import('../../../../src/modules/event-archive/consumers/archive-all.consumer.js');
 
 // VoxOrd plan 07, step 3e.
@@ -142,5 +145,36 @@ describe('archivedPayload', () => {
       userId: 'u1',
       email: 'a@b.c',
     });
+  });
+});
+
+describe('EraseDeletedUserHandler — erasure report (plan 96, step 16)', () => {
+  const erased = { directory: 2, learning: 5, schoolRecords: 0, archivedEvents: 7, archivedCallsUnlinked: 1 };
+
+  function make(publish: Fn) {
+    const eraser = { erase: jest.fn<Fn>().mockResolvedValue(erased) };
+    const events = { publish: jest.fn<Fn>(publish) };
+    return { handler: new EraseDeletedUserHandler(eraser as never, events as never), events };
+  }
+
+  it('reports the counts under analytics after the erase', async () => {
+    const { handler, events } = make(async () => undefined);
+    expect(await handler.execute(new EraseDeletedUserCommand('u1'))).toBe(erased);
+    expect(events.publish).toHaveBeenCalledWith(
+      'ops.user.erased',
+      expect.objectContaining({
+        service: 'analytics',
+        userId: 'u1',
+        outcome: 'erased',
+        counts: { directory: 2, learning: 5, event_archive: 7, event_archive_unlinked: 1 },
+      }),
+    );
+  });
+
+  it('a failed report does not fail the erase', async () => {
+    const { handler } = make(async () => {
+      throw new Error('broker down');
+    });
+    await expect(handler.execute(new EraseDeletedUserCommand('u1'))).resolves.toBe(erased);
   });
 });

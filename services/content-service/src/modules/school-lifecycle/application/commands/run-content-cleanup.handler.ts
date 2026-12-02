@@ -9,6 +9,7 @@ import {
   SCHOOL_PURGE_SETTINGS,
   type SchoolPurgeSettings,
 } from './school-lifecycle.commands.js';
+import type { CleanupObsoleteCoursesResult } from './cleanup-obsolete-courses.handler.js';
 
 /** Unfinished purges taken per run; the rest wait for the next one. */
 export const PURGES_PER_RUN = 20;
@@ -18,6 +19,8 @@ export interface RunContentCleanupResult {
   ran: boolean;
   purgesRetried: number;
   purgesFailed: number;
+  /** The obsolete-course pass of this run (absent when it did not run). */
+  obsolete?: CleanupObsoleteCoursesResult;
 }
 
 /**
@@ -60,7 +63,7 @@ export class RunContentCleanupHandler implements ICommandHandler<
           );
         }
       }
-      await this.commandBus.execute(new CleanupObsoleteCoursesCommand());
+      result.obsolete = await this.commandBus.execute(new CleanupObsoleteCoursesCommand());
     });
     if (!result.ran) this.logger.debug('Cleanup skipped: another instance is running it');
     return result;

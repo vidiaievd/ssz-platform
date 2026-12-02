@@ -121,7 +121,8 @@ describe('ModelRouter', () => {
     expect(routed.isOk).toBe(true);
     expect(routed.value.role).toBe('primary');
     expect(routed.value.result.output.kind).toBe('structured');
-    expect(routed.value.attempts).toEqual([{ role: 'primary', modelId: 'primary', outcome: 'ok', reason: null }]);
+    expect(routed.value.attempts).toMatchObject([{ role: 'primary', modelId: 'primary', outcome: 'ok', reason: null, errorMessage: null }]);
+    expect(routed.value.attempts[0]!.latencyMs).toEqual(expect.any(Number));
     expect(breaker.successes).toEqual(['primary']);
   });
 
@@ -135,7 +136,7 @@ describe('ModelRouter', () => {
     const routed = await router.call('diagnostic', CALL);
     expect(routed.isOk).toBe(true);
     expect(routed.value.role).toBe('fallback');
-    expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'wrong_modality' });
+    expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'wrong_modality' , latencyMs: null, errorMessage: null });
   });
 
   it('switches to the fallback on a retryable error and counts it against the primary', async () => {
@@ -251,7 +252,7 @@ describe('ModelRouter', () => {
     const routed = await router.call('diagnostic', CALL);
     expect(routed.isOk).toBe(true);
     expect(routed.value.role).toBe('fallback');
-    expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason });
+    expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason, latencyMs: null, errorMessage: null });
   });
 
   it('goes straight to the fallback while the primary breaker is open', async () => {
@@ -301,7 +302,7 @@ describe('ModelRouter', () => {
     });
     const failure = (await router.call('diagnostic', CALL)).error;
     expect(failure.kind).toBe('unavailable');
-    expect(failure.attempts).toEqual([{ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'provider_disabled' }]);
+    expect(failure.attempts).toEqual([{ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'provider_disabled', latencyMs: null, errorMessage: null }]);
   });
 
   it('refuses an unbound or switched-off capability without calling anything', async () => {
@@ -477,7 +478,7 @@ describe('ModelRouter', () => {
       });
       const routed = await router.callSpeech('voice_review', HEAR);
       expect(routed.value.role).toBe('fallback');
-      expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'language_not_supported' });
+      expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'language_not_supported' , latencyMs: null, errorMessage: null });
 
       const stale = setup({ binding: binding({ capability: 'voice_review' }), models: [model('primary'), recognizer('fallback', ['nb'])] });
       const routedStale = await stale.router.callSpeech('voice_review', HEAR);
@@ -491,7 +492,7 @@ describe('ModelRouter', () => {
       });
       const routed = await router.callSpeech('voice_review', HEAR);
       expect(routed.value.role).toBe('fallback');
-      expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'audio_too_long' });
+      expect(routed.value.attempts[0]).toEqual({ role: 'primary', modelId: 'primary', outcome: 'skipped', reason: 'audio_too_long' , latencyMs: null, errorMessage: null });
 
       const exact = setup({ binding: binding({ capability: 'voice_review' }), models: [recognizer('primary', ['nb'], 'fake-speech', 3)] });
       expect((await exact.router.callSpeech('voice_review', HEAR)).value.role).toBe('primary');
@@ -583,5 +584,104 @@ describe('ModelRouter', () => {
       expect(await router.voicesOf('reference_synthesis', 'de')).toEqual([]);
       expect(await setup({ binding: null, models: [] }).router.voicesOf('reference_synthesis', 'nb')).toEqual([]);
     });
+  });
+});
+
+// Plan 96, step 2 (П-14, П-20): each called model leaves its time and failure on the route, and
+// an answer that came back — kept or refused — its tokens and its price.
+describe('ModelRouter attempt log (plan 96, step 2)', () => {
+  const price = {
+    effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+    inputPerMtok: '1',
+    outputPerMtok: '10',
+    cacheReadPerMtok: '0',
+    cacheWritePerMtok: '0',
+    audioPerHour: '0',
+    charsPerMillion: '0',
+    currency: 'USD',
+  };
+  const priced = (m: ModelForCall): ModelForCall => ({ ...m, currentPrice: price });
+  const cut: LlmProvider = {
+    kind: 'google',
+    complete: async () => ({
+      output: { kind: 'text', text: '{"ech' },
+      stop: 'length',
+      usage: { input: 900, output: 512, cacheRead: 0, cacheWrite: 0 },
+      providerRequestId: 'cut',
+      latencyMs: 15_000,
+    }),
+    stream: () => {
+      throw new Error('unused');
+    },
+  };
+  const failing = (error: LlmError): LlmProvider => ({
+    kind: 'google',
+    complete: async () => {
+      throw error;
+    },
+    stream: () => {
+      throw new Error('unused');
+    },
+  });
+
+  it('times a failed primary and keeps its message, with no tokens when nothing came back', async () => {
+    const { router } = setup({
+      binding: binding(),
+      models: [model('primary', { providerModelId: 'fake-rate-limited' }), priced(model('fallback'))],
+    });
+    const [primary, fallback] = (await router.call('diagnostic', CALL)).value.attempts;
+    expect(primary).toMatchObject({ outcome: 'error', reason: 'rate_limited', errorMessage: 'fake: rate limited' });
+    expect(primary!.latencyMs).toEqual(expect.any(Number));
+    expect(primary).not.toHaveProperty('usage');
+    expect(primary).not.toHaveProperty('costMicros');
+    expect(fallback).toMatchObject({ outcome: 'ok', errorMessage: null, currency: 'USD' });
+    expect(fallback!.usage!.input).toBeGreaterThan(0);
+    expect(fallback!.costMicros).toEqual(expect.any(Number));
+  });
+
+  it("keeps a cut primary's tokens and price on its attempt while the fallback answers", async () => {
+    const { router } = setup({
+      binding: binding(),
+      models: [priced(model('primary', { kind: 'google' })), model('fallback')],
+      providers: [cut, new FakeLlmProvider()],
+    });
+    const routed = await router.call('diagnostic', CALL);
+    expect(routed.value.role).toBe('fallback');
+    expect(routed.value.attempts[0]).toMatchObject({
+      outcome: 'error',
+      reason: 'invalid_response',
+      errorMessage: 'Answer is truncated at the output limit',
+      usage: { input: 900, output: 512, cacheRead: 0, cacheWrite: 0 },
+      // 900 × 1 + 512 × 10 micro-USD
+      costMicros: 6020,
+      currency: 'USD',
+    });
+    // The fallback has no price: its answer is metered, its cost unknown.
+    expect(routed.value.attempts[1]).toMatchObject({ outcome: 'ok', costMicros: null, currency: null });
+  });
+
+  it('keeps the tokens of a cut answer even when every model failed', async () => {
+    const { router } = setup({
+      binding: binding(),
+      models: [priced(model('primary', { kind: 'google' })), model('fallback', { providerModelId: 'fake-timeout' })],
+      providers: [cut, new FakeLlmProvider()],
+    });
+    const failure = (await router.call('diagnostic', CALL)).error;
+    if (failure.kind !== 'error') throw new Error(failure.kind);
+    expect(failure.attempts.map((a) => [a.reason, a.costMicros ?? 'absent'])).toEqual([
+      ['invalid_response', 6020],
+      ['timeout', 'absent'],
+    ]);
+  });
+
+  it("cuts a long provider message to 200 characters", async () => {
+    const { router } = setup({
+      binding: binding({ fallbackModelId: null }),
+      models: [model('primary', { kind: 'google' })],
+      providers: [failing(new LlmError('overloaded', `Google: ${'x'.repeat(500)}`))],
+    });
+    const [attempt] = (await router.call('diagnostic', CALL)).error.attempts;
+    expect(attempt!.errorMessage).toHaveLength(200);
+    expect(attempt!.errorMessage!.endsWith('…')).toBe(true);
   });
 });

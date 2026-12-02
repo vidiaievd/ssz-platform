@@ -10,7 +10,8 @@ import { EraseDeletedUserCommand } from './erase-deleted-user.command.js';
 /**
  * VoxOrd plan 07, step 3e. The ledger is the one money record here, so it is unlinked rather
  * than deleted; a self-paying learner's rows keep the payer id, as subscription-service keeps
- * their account. Nothing is published: analytics hears `auth.user.deleted` itself.
+ * their account. No domain event: analytics hears `auth.user.deleted` itself; the erasure report
+ * (plan 96, step 16) is written by the eraser, in its transaction.
  */
 @CommandHandler(EraseDeletedUserCommand)
 export class EraseDeletedUserHandler implements ICommandHandler<EraseDeletedUserCommand, ErasedLearnerData> {

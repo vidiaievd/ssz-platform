@@ -651,6 +651,11 @@ describe('PrecheckHandler', () => {
 
   it.each([
     ['the pool is spent', { kind: 'refused', code: 'quota_exhausted' }, { status: 'refused', reason: 'pool_empty', detail: null, remaining: null }],
+    [
+      'the pool is spent until the period ends (plan 96, step 5)',
+      { kind: 'refused', code: 'quota_exhausted', periodEnd: new Date('2026-12-15T00:00:00Z') },
+      { status: 'refused', reason: 'pool_empty', detail: null, periodEnd: '2026-12-15T00:00:00.000Z', remaining: null },
+    ],
     ['the tariff lacks the key', { kind: 'refused', code: 'not_entitled' }, { status: 'refused', reason: 'not_available', detail: 'not_entitled', remaining: null }],
     ['the agent is off', { kind: 'disabled', binding: null }, { status: 'refused', reason: 'not_available', detail: 'disabled', remaining: null }],
     ['the gate cannot read', { kind: 'gate_unavailable' }, { status: 'failed', errorCode: 'gate_unavailable', aiCallIds: ['call-1'], remaining: null }],

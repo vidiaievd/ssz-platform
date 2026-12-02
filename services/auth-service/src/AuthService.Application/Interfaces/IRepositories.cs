@@ -1,3 +1,4 @@
+using AuthService.Application.DTOs;
 using AuthService.Domain.Entities;
 
 namespace AuthService.Application.Interfaces;
@@ -82,6 +83,16 @@ public sealed record AdminListItem(
     DateTimeOffset GrantedAt,
     Guid? GrantedBy,
     bool TwoFactorEnabled);
+
+/// <summary>
+/// Reads one account for the user's data export (plan 96, step 14): the rows the account's purge
+/// removes, projected so that no password hash, TOTP secret, backup code or token hash is loaded.
+/// </summary>
+public interface IUserDataExportReader
+{
+    /// <summary>The account and what goes with it; null when there is no such account.</summary>
+    Task<UserDataExportRecord?> ReadAsync(Guid userId, CancellationToken ct = default);
+}
 
 /// <summary>
 /// Reads accounts for the admin panel (plan 90, phase 6). No password hash, TOTP secret, backup

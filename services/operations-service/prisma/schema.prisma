@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// operations-service (plan 96): the learner's data export, the erasure ledger and the reports of other
+// services' jobs. Domain tables arrive with their steps (15 exports, 16 erasures, 17 job runs).
+
+// ─── Messaging (plan 96, step 12) ────────────────────────────────────────────
+
+/// Written in the same transaction as the change it announces; @ssz/messaging relays it to
+/// `operations.events`.
+model Outbox {
+  id            String    @id @default(uuid())
+  eventId       String    @unique @map("event_id")
+  eventType     String    @map("event_type")
+  exchange      String
+  routingKey    String    @map("routing_key")
+  payload       String    @db.Text
+  correlationId String?   @map("correlation_id")
+  occurredAt    DateTime  @map("occurred_at")
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox")
+}
+
+/// Events from other services already acted on; a redelivery is acknowledged and skipped.
+model ProcessedEvent {
+  id          String   @id @default(uuid())
+  eventId     String   @unique @map("event_id")
+  eventType   String   @map("event_type")
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}
+
+// ─── The learner's data export (plan 96, step 15) ────────────────────────────
+
+/// One request for a learner's archive. `status`: pending → collecting → ready | failed; ready → expired
+/// once `expires_at` passed. A request that did not fail counts for the 30-day limit. Rows go with the
+/// account (`auth.user.deleted`) and after 90 days.
+model DataExport {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  status         String
+  /// `user` (the learner's button) or `admin` (support, step 17).
+  trigger        String    @default("user")
+  requestedAt    DateTime  @default(now()) @map("requested_at")
+  startedAt      DateTime? @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  expiresAt      DateTime? @map("expires_at")
+  /// media asset of kind `data_export` holding the zip.
+  archiveAssetId String?   @map("archive_asset_id")
+  sizeBytes      Int?      @map("size_bytes")
+  /// Files the archive links (`files/:assetId` signs only these).
+  fileAssetIds   String[]  @default([]) @map("file_asset_ids")
+  /// Why it failed: `{ reason, services? }` — no answer bodies.
+  failure        Json?
+
+  @@index([userId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("data_exports")
+}
+
+// ─── The erasure ledger (plan 96, step 16) ───────────────────────────────────
+
+/// One deleted account: opened by `auth.user.deleted` (or by the first report, should it come first) and
+/// `complete` once every service of `USER_DATA_SERVICES` reported `ops.user.erased`. Only a user id is kept —
+/// the ledger proves the erasure, it must not undo it. operations-service erases nothing for others.
+model UserErasure {
+  userId      String    @id @map("user_id")
+  /// When this service first heard of the deletion (`auth.user.deleted` or a report).
+  openedAt    DateTime  @default(now()) @map("opened_at")
+  /// The deletion's own time (`auth.user.deleted` timestamp); null until that event arrives.
+  deletedAt   DateTime? @map("deleted_at")
+  /// Set when the last missing service reported.
+  completedAt DateTime? @map("completed_at")
+
+  reports ErasureReport[]
+
+  @@index([completedAt, openedAt])
+  @@map("user_erasures")
+}
+
+/// One service's `ops.user.erased` for one user. The first report stays; a repeat changes nothing.
+model ErasureReport {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  service    String
+  /// `erased` | `nothing_to_erase`.
+  outcome    String
+  /// Rows removed per table, as the service counted them.
+  counts     Json
+  erasedAt   DateTime @map("erased_at")
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  erasure UserErasure @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, service])
+  @@map("erasure_reports")
+}
+
+// ─── Job reports (plan 96, step 17) ──────────────────────────────────────────
+
+/// One run of another service's job (`ops.job.reported`) or of this service's own. Kept 90 days.
+/// A quiet run (nothing changed) arrives at most once an hour per job.
+model JobRun {
+  id         String   @id @default(uuid())
+  /// The reporting service (from the exchange), a key of `OPS_JOBS`.
+  service    String
+  job        String
+  /// The run's own id (media: `sweep_runs.id`); a repeat of the same report is ignored.
+  runId      String   @map("run_id")
+  /// `timer` | `admin` | `operator`.
+  trigger    String
+  /// `dry_run` | `apply`, only for jobs that can run without changing anything.
+  mode       String?
+  startedAt  DateTime @map("started_at")
+  finishedAt DateTime @map("finished_at")
+  /// `ok` | `failed` | `skipped`.
+  outcome    String
+  quiet      Boolean
+  summary    Json
+  error      String?
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@unique([service, runId])
+  @@index([service, job, finishedAt])
+  @@index([finishedAt])
+  @@map("job_runs")
+}
+
+// ─── Admin journal (plan 96, step 17) ────────────────────────────────────────
+
+/// What a platform admin did here (an extra export for a user); written in the same transaction as the
+/// change, with its `admin.action.performed` outbox row (id = the event's `eventId`).
+model AdminAudit {
+  id         String   @id
+  occurredAt DateTime @map("occurred_at")
+  actorId    String   @map("actor_id")
+  actorLevel String   @map("actor_level") @db.VarChar(16)
+  /// `<object>.<verb>`, e.g. `data_export.requested`.
+  action     String   @db.VarChar(64)
+  targetType String   @map("target_type") @db.VarChar(64)
+  targetId   String   @map("target_id") @db.VarChar(128)
+  reason     String   @db.VarChar(500)
+  before     Json?
+  after      Json?
+
+  @@index([occurredAt], map: "admin_audit_occurred_at_idx")
+  @@index([targetType, targetId], map: "admin_audit_target_idx")
+  @@map("admin_audit")
+}

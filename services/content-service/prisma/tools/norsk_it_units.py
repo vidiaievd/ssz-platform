@@ -3,17 +3,17 @@
 
     python3 prisma/tools/norsk_it_units.py        # from services/content-service
 
-Rewrites the keys of these leksjoner in prisma/data/norsk-it/{exercises,exercises.pending,vocab}.json
-and copies their texts and grammar from docs/courses/norsk_it. Then render the Markdown:
+Rewrites the keys of these leksjoner in prisma/data/norsk-it/{exercises,exercises.pending,vocab}.json,
+writes the grammar atoms to grammar-atoms.json and the exercises' `targets` (plan 96, step 10), and copies their texts and grammar from docs/courses/norsk_it. Then render the Markdown:
 
     python3 .claude/skills/language-course-design/scripts/seed_to_md.py \
         services/content-service/prisma/data/norsk-it docs/courses/norsk_it
 
 Quality rules for every closed item: .claude/skills/language-course-design/references/exercises.md §9.
 """
-import sys, pathlib
+import json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from norsk_it_author import (CRIT, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
+from norsk_it_author import (CRIT, DATA, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
                              errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
                              sync_lessons, verb, write)
 
@@ -1153,7 +1153,163 @@ def patch_authoring(ex, pend):
         raise SystemExit(f'authoring notes for unknown exercises: {sorted(missing)}')
 
 
+# ═════════════════════════════════════════════════════════════════════════════
+# Grammar atoms and exercise targets (plan 96, step 10; list approved by the owner 02.12.2026)
+# ═════════════════════════════════════════════════════════════════════════════
+# The pieces of each grammar rule that can be known or not known on their own (plan 63 §2 B).
+# Keyed by the grammar lesson's number; `key` is the stable address of the atom — review cards
+# and exercise targets hang on it, so it is never renamed (change `title` instead). The seed
+# writes them to grammar_rule_atoms and soft-deletes whatever atom of the rule is not listed.
+GRAMMAR_ATOMS = {
+    '1': [
+        ('polite-modal', 'Høflige modalverb: kunne / ville / vil gjerne + infinitiv', 'GRAMMAR',
+         'Kunne/ville i stedet for kan/vil gjør en forespørsel høflig; etter modalverbet står infinitiv '
+         'uten «å» (Kunne du sende …? Ville det være mulig …? Jeg vil gjerne vite …).'),
+        ('lurte-pa-om', '«Jeg lurte på om / hv- …»', 'GRAMMAR',
+         'Forsiktig spørsmål: «Jeg lurte på om …» (ja/nei) eller «Jeg lurte på hva/hvordan …» — med om, '
+         'ikke at/hvis.'),
+        ('indirect-question-order', 'Ordstilling i leddsetning og indirekte spørsmål', 'GRAMMAR',
+         'I leddsetning og indirekte spørsmål står subjektet før verbet, og «ikke» før det finitte '
+         'verbet (… om han ikke hadde fått …, … hvordan dere praktiserer …).'),
+        ('softening-phrases', 'Å myke opp et krav eller en uenighet', 'LEXIS',
+         'Myke innledninger: «Jeg håpet på …», «Det er dessverre litt vanskelig, men …», '
+         '«Jeg ser det litt annerledes», «Kan du si litt om …?»'),
+    ],
+    '2': [
+        ('perfect-vs-preterite', 'Perfektum eller preteritum: tidsmarkører', 'GRAMMAR',
+         'Perfektum for erfaring og resultat så langt (så langt, til nå, allerede, fra før); preteritum '
+         'for et bestemt tidspunkt (i går, på mandag, klokka tre, for … siden).'),
+        ('perfect-form', 'Perfektum: har + partisipp', 'GRAMMAR',
+         'har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; '
+         'hjelpeverbet er har, ikke er.'),
+        ('perfect-word-order', 'Ordstilling med perfektum', 'GRAMMAR',
+         'Adverbet står mellom har og partisippet (har allerede lært); står «Så langt» først, kommer '
+         'verbet før subjektet (Så langt har vi …).'),
+    ],
+    '3': [
+        ('s-passive', 's-passiv om rutiner og regler', 'GRAMMAR',
+         'Verb + -s om rutiner, regler og prosesser: Oppgavene estimeres i story points.'),
+        ('bli-passive', 'bli-passiv om en konkret hendelse', 'GRAMMAR',
+         'ble + partisipp om en konkret, avsluttet hendelse: Sprinten ble planlagt på mandag.'),
+        ('modal-s-passive', 'Modalverb + s-passiv', 'GRAMMAR',
+         'Modalverb + infinitiv med -s i regler og instrukser: Feilen må rettes. Kode skal leses gjennom.'),
+        ('passive-agent-av', 'Agent med «av»', 'GRAMMAR',
+         'Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av '
+         'produkteieren.'),
+    ],
+}
+
+# Which atoms an exercise trains, written to exercise_item_targets by the seed. An atom is
+# `<rule>:<key>`. Most templates are scored as a whole, so their atoms are targets of the whole
+# exercise (FOCUS) and share its score; `word_bank_gap_fill` is scored gap by gap, so its atoms
+# sit on the gaps (`GAP_TARGETS`, by sentence id). Free tasks of the text sub-lessons that ask
+# for the rule in their instruction name it as CONTEXT: free speech or writing is too noisy to
+# be the main evidence for an atom.
+FOCUS = {
+    'it-g1-mc': ['1:polite-modal', '1:lurte-pa-om', '1:indirect-question-order', '1:softening-phrases'],
+    'it-g1-match': ['1:polite-modal', '1:softening-phrases'],
+    'it-g1-mc2': ['1:polite-modal', '1:softening-phrases', '1:indirect-question-order'],
+    'it-g1-ss': ['1:lurte-pa-om', '1:indirect-question-order'],
+    'it-g1-err': ['1:indirect-question-order', '1:polite-modal', '1:softening-phrases'],
+    'it-g1-essay': ['1:polite-modal', '1:lurte-pa-om', '1:softening-phrases'],
+    'it-g2-mc': ['2:perfect-vs-preterite', '2:perfect-form', '2:perfect-word-order'],
+    'it-g2-err': ['2:perfect-vs-preterite', '2:perfect-form'],
+    'it-g2-rep': ['1:lurte-pa-om', '1:polite-modal', '1:indirect-question-order', '1:softening-phrases'],
+    'it-g2-essay': ['2:perfect-vs-preterite'],
+    'it-g3-mc': ['3:s-passive', '3:bli-passive', '3:modal-s-passive', '3:passive-agent-av'],
+    'it-g3-err': ['3:bli-passive', '3:modal-s-passive', '3:passive-agent-av', '3:s-passive'],
+    'it-g3-rep': ['2:perfect-vs-preterite', '2:perfect-word-order', '1:lurte-pa-om', '1:polite-modal'],
+    'it-g3-essay': ['3:s-passive', '3:bli-passive'],
+}
+GAP_TARGETS = {
+    'it-g2-form': {
+        's1': ['2:perfect-vs-preterite', '2:perfect-form'],
+        's2': ['2:perfect-vs-preterite'],
+        's3': ['2:perfect-vs-preterite', '2:perfect-form'],
+        's4': ['2:perfect-vs-preterite'],
+        's5': ['2:perfect-vs-preterite', '2:perfect-form'],
+        's6': ['2:perfect-vs-preterite'],
+    },
+    'it-g3-form': {
+        's1': ['3:s-passive'],
+        's2': ['3:modal-s-passive'],
+        's3': ['3:modal-s-passive'],
+        's4': ['3:s-passive'],
+        's5': ['3:bli-passive'],
+        's6': ['3:bli-passive'],
+    },
+}
+CONTEXT = {
+    'it-1d-call': ['1:lurte-pa-om', '1:polite-modal', '1:softening-phrases'],
+    'it-1d-write': ['1:polite-modal'],
+    'it-2b-speak': ['2:perfect-vs-preterite'],
+    'it-2d-talk': ['2:perfect-vs-preterite'],
+    'it-2d-write': ['2:perfect-vs-preterite'],
+    # Preteritum/presens and the active voice here, not perfektum; the rule it asks for is the
+    # polite request for help with a blocker (see AUTHORING).
+    'it-3c-standup': ['1:polite-modal'],
+    'it-3d-write': ['3:s-passive', '3:bli-passive'],
+}
+
+
+def grammar_atoms():
+    """The atoms as the seed reads them: {rule: [{key, title, track, description}]}."""
+    out = {}
+    for rule, atoms in GRAMMAR_ATOMS.items():
+        keys = [a[0] for a in atoms]
+        if len(set(keys)) != len(keys):
+            raise SystemExit(f'grammar rule {rule}: duplicate atom keys')
+        for key in keys:
+            if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', key) or len(key) > 60:
+                raise SystemExit(f'grammar rule {rule}: atom key «{key}» is not lowercase kebab ≤ 60')
+        out[rule] = [{'key': k, 'title': t, 'track': tr, 'description': d} for k, t, tr, d in atoms]
+    return out
+
+
+def patch_targets(ex, pend):
+    known = {f'{rule}:{a[0]}' for rule, atoms in GRAMMAR_ATOMS.items() for a in atoms}
+    docs = {d['key']: d for v in list(ex.values()) + list(pend.values()) for d in v}
+
+    def check(where, atoms):
+        unknown = [a for a in atoms if a not in known]
+        if unknown:
+            raise SystemExit(f'{where}: unknown grammar atoms {unknown}')
+        if len(set(atoms)) != len(atoms):
+            raise SystemExit(f'{where}: an atom is named twice')
+
+    for key in set(FOCUS) | set(GAP_TARGETS) | set(CONTEXT):
+        if key not in docs:
+            raise SystemExit(f'targets for unknown exercise {key}')
+    both = (set(FOCUS) | set(GAP_TARGETS)) & set(CONTEXT)
+    if both:
+        raise SystemExit(f'an exercise is both practice and context: {sorted(both)}')
+
+    for d in docs.values():
+        d.pop('targets', None)
+    for key, atoms in FOCUS.items():
+        check(key, atoms)
+        docs[key]['targets'] = [{'atom': a, 'role': 'focus'} for a in atoms]
+    for key, atoms in CONTEXT.items():
+        check(key, atoms)
+        docs[key]['targets'] = [{'atom': a, 'role': 'context'} for a in atoms]
+    for key, by_sentence in GAP_TARGETS.items():
+        doc = docs[key]
+        if doc['template'] != 'word_bank_gap_fill':
+            raise SystemExit(f'{key}: gap targets need word_bank_gap_fill, not {doc["template"]}')
+        sentences = {s['id']: s for s in doc['content']['sentences']}
+        if set(by_sentence) != set(sentences):
+            raise SystemExit(f'{key}: gap targets must name every sentence {sorted(sentences)}')
+        targets = []
+        for sid, atoms in by_sentence.items():
+            check(f'{key} {sid}', atoms)
+            # The item key is the gap as the kernel spells it: `<sentence id>#<token index>`.
+            for gap_index in sentences[sid]['gaps']:
+                targets += [{'atom': a, 'role': 'focus', 'item': f'{sid}#{gap_index}'} for a in atoms]
+        doc['targets'] = targets
+
+
 if __name__ == '__main__':
     for n in (2, 3):
         sync_lessons(n)
-    build({2: unit2(), 3: unit3()}, patches=[patch_unit1, patch_authoring])
+    build({2: unit2(), 3: unit3()}, patches=[patch_unit1, patch_authoring, patch_targets])
+    (DATA / 'grammar-atoms.json').write_text(json.dumps(grammar_atoms(), ensure_ascii=False, indent=2) + '\n')

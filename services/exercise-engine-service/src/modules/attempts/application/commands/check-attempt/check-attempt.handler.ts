@@ -119,7 +119,8 @@ type AccessRefusal =
 /** What became of the model's half of the check. */
 export type CheckAiOutcome =
   | { status: 'ok' }
-  | { status: 'refused'; reason: AiPrecheckRefusal; detail: string | null }
+  /** `periodEnd` on `pool_empty`, when ai-service said it: when the allowance renews (plan 96, step 5). */
+  | { status: 'refused'; reason: AiPrecheckRefusal; detail: string | null; periodEnd?: string }
   /** `ai_unavailable` when ai-service itself did not answer. */
   | { status: 'failed'; errorCode: string }
   | { status: 'not_asked'; reason: CheckNotAsked };
@@ -287,7 +288,17 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
     const outcome = asked.value;
     if (outcome.status === 'refused') {
       return Result.ok(
-        answered(base, selfCheck, { status: 'refused', reason: outcome.reason, detail: outcome.detail }, outcome.remaining),
+        answered(
+          base,
+          selfCheck,
+          {
+            status: 'refused',
+            reason: outcome.reason,
+            detail: outcome.detail,
+            ...(outcome.periodEnd ? { periodEnd: outcome.periodEnd } : {}),
+          },
+          outcome.remaining,
+        ),
       );
     }
     if (outcome.status === 'failed') {

@@ -22,6 +22,7 @@ services:
       SCHEDULING_SERVICE_DB_PASSWORD: ${SCHEDULING_SERVICE_DB_PASSWORD:?}
       AI_SERVICE_DB_PASSWORD: ${AI_SERVICE_DB_PASSWORD:?}
       SUBSCRIPTION_SERVICE_DB_PASSWORD: ${SUBSCRIPTION_SERVICE_DB_PASSWORD:?}
+      OPERATIONS_SERVICE_DB_PASSWORD: ${OPERATIONS_SERVICE_DB_PASSWORD:?}
     volumes:
       - ./postgres/set-role-passwords.sh:/docker-entrypoint-initdb.d/zz-set-role-passwords.sh:ro
 
@@ -60,6 +61,7 @@ services:
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY}
       Auth__TotpIssuer: SSZPlatform
       Auth__AppBaseUrl: ${APP_BASE_URL}
+      InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN}
     volumes:
       - ../services/auth-service/keys:/app/keys:ro
     depends_on:
@@ -381,6 +383,11 @@ services:
       PROBE_DEFAULT_TTL_SECONDS: ${PROBE_DEFAULT_TTL_SECONDS:-21600}
       PROBE_MAX_TTL_SECONDS: ${PROBE_MAX_TTL_SECONDS:-604800}
       PROBE_SWEEP_BATCH: ${PROBE_SWEEP_BATCH:-500}
+      # Plan 96, step 6: open pronunciation sessions are handed in before their probe runs
+      # out — how often, how far ahead of the expiry (keep it wider than the interval), how many.
+      SOUND_SESSION_SWEEP_INTERVAL_MS: ${SOUND_SESSION_SWEEP_INTERVAL_MS:-600000}
+      SOUND_SESSION_SWEEP_AHEAD_MS: ${SOUND_SESSION_SWEEP_AHEAD_MS:-900000}
+      SOUND_SESSION_SWEEP_BATCH: ${SOUND_SESSION_SWEEP_BATCH:-100}
     depends_on:
       postgres:
         condition: service_healthy
@@ -605,6 +612,51 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  operations-service:
+    image: ssz/operations-service:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "3012"
+    environment:
+      NODE_ENV: production
+      PORT: 3012
+      DATABASE_URL: postgresql://operations_service:${OPERATIONS_SERVICE_DB_PASSWORD}@postgres:5432/operations_db
+      RABBITMQ_URL: amqp://ssz_admin:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      # The data export collector (plan 96, step 15) asks every service that keeps a user's data.
+      AUTH_SERVICE_URL: http://auth-service:5000
+      PROFILE_SERVICE_URL: http://user-profile-service:3001
+      ORGANIZATION_SERVICE_URL: http://organization-service:3002
+      CONTENT_SERVICE_URL: http://content-service:3003
+      MEDIA_SERVICE_URL: http://media-service:3004
+      NOTIFICATION_SERVICE_URL: http://notification-service:3005
+      EXERCISE_ENGINE_SERVICE_URL: http://exercise-engine-service:3006
+      LEARNING_SERVICE_URL: http://learning-service:3007
+      ANALYTICS_SERVICE_URL: http://analytics-service:3008
+      SCHEDULING_SERVICE_URL: http://scheduling-service:3009
+      AI_SERVICE_URL: http://ai-service:3010
+      SUBSCRIPTION_SERVICE_URL: http://subscription-service:3011
+      DATA_EXPORT_LINK_BASE_URL: ${APP_BASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ssz-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3012/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   # ── Gateway ─────────────────────────────────────────────────────────────────
 
   nginx:
@@ -640,6 +692,8 @@ services:
       ai-service:
         condition: service_healthy
       subscription-service:
+        condition: service_healthy
+      operations-service:
         condition: service_healthy
     networks:
       - ssz-network

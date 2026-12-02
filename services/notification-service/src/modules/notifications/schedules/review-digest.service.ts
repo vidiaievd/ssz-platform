@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
 import { NotificationsRepository } from '../notifications.repository.js';
@@ -18,6 +18,7 @@ import {
   type TeacherEscalation,
 } from './review-digest.composer.js';
 
+import { OPS_JOB_REPORTER, type IOpsJobReporter } from '../../../infrastructure/messaging/ops-job-reporter.js';
 /**
  * The hour marks a digest may run on, by configured interval.
  *
@@ -62,17 +63,47 @@ export class ReviewDigestService {
     private readonly state: ReviewDigestStateRepository,
     private readonly notifications: NotificationsRepository,
     private readonly config: ConfigService<AppConfig>,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: IOpsJobReporter,
   ) {}
 
+  /**
+   * Reported as `notification.review_digest` on the digest's own hours (plan 96, step 17); escalations
+   * and the weekly summary are not separate jobs on the «Service» page.
+   */
   @Cron(HOURLY, { name: 'review-digest' })
   async runDigest(now: Date = new Date()): Promise<void> {
-    if (!this.enabled() || !this.dueThisHour(now)) return;
+    if (!this.dueThisHour(now)) return;
+    const startedAt = new Date();
+    if (!this.enabled()) {
+      await this.reporter.report('review_digest', { startedAt, quiet: false, outcome: 'skipped', error: 'disabled' });
+      return;
+    }
 
-    const schools = await this.eachSchool();
-    if (schools === null) return;
+    try {
+      const schools = await this.eachSchool();
+      if (schools === null) {
+        await this.reporter.report('review_digest', {
+          startedAt,
+          quiet: false,
+          outcome: 'failed',
+          error: 'the engine did not answer',
+        });
+        return;
+      }
 
-    for (const school of schools) {
-      await this.digestOneSchool(school.schoolId, now);
+      let digests = 0;
+      for (const school of schools) {
+        digests += await this.digestOneSchool(school.schoolId, now);
+      }
+      await this.reporter.report('review_digest', {
+        startedAt,
+        quiet: digests === 0,
+        summary: { schools: schools.length, digests },
+      });
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      this.logger.error(`Review digest failed: ${error}`);
+      await this.reporter.report('review_digest', { startedAt, quiet: false, outcome: 'failed', error });
     }
   }
 
@@ -215,9 +246,10 @@ export class ReviewDigestService {
    * Every early return here is the same judgement — an answer this run could not get is
    * not evidence that nothing is waiting.
    */
-  private async digestOneSchool(schoolId: string, now: Date): Promise<void> {
+  /** Digests sent for one school. */
+  private async digestOneSchool(schoolId: string, now: Date): Promise<number> {
     const context = await this.contextOf(schoolId);
-    if (context === null) return;
+    if (context === null) return 0;
 
     const { pending, reviewers } = context;
     const states = await this.state.load(everyTeacher(reviewers));
@@ -233,6 +265,7 @@ export class ReviewDigestService {
     if (digests.length > 0) {
       this.logger.log(`Review digest: ${digests.length} teacher(s) in school ${schoolId}`);
     }
+    return digests.length;
   }
 
   private async escalateOneSchool(schoolId: string, now: Date): Promise<void> {

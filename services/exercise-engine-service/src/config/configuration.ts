@@ -68,6 +68,13 @@ export const envSchema = z.object({
   // nothing to anyone waiting on them.
   REVIEW_TERM_INTERVAL_MS: z.coerce.number().int().positive().default(300_000),
   REVIEW_TERM_BATCH: z.coerce.number().int().positive().default(100),
+
+  // Plan 96, step 6 — how often open pronunciation sessions whose probe is about to run out
+  // are handed in, how far ahead of the expiry they are taken, and how many in one pass. Keep
+  // the window wider than the interval, or a session can expire between two passes.
+  SOUND_SESSION_SWEEP_INTERVAL_MS: z.coerce.number().int().positive().default(600_000),
+  SOUND_SESSION_SWEEP_AHEAD_MS: z.coerce.number().int().positive().default(900_000),
+  SOUND_SESSION_SWEEP_BATCH: z.coerce.number().int().positive().default(100),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -150,6 +157,11 @@ export interface AppConfig {
     intervalMs: number;
     batch: number;
   };
+  soundSessionSweep: {
+    intervalMs: number;
+    aheadMs: number;
+    batch: number;
+  };
   internalServiceToken: string;
 }
 
@@ -220,6 +232,11 @@ export default (): AppConfig => {
     reviewTerms: {
       intervalMs: env.REVIEW_TERM_INTERVAL_MS,
       batch: env.REVIEW_TERM_BATCH,
+    },
+    soundSessionSweep: {
+      intervalMs: env.SOUND_SESSION_SWEEP_INTERVAL_MS,
+      aheadMs: env.SOUND_SESSION_SWEEP_AHEAD_MS,
+      batch: env.SOUND_SESSION_SWEEP_BATCH,
     },
     internalServiceToken: env.INTERNAL_SERVICE_TOKEN,
   };

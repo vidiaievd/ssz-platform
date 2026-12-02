@@ -109,10 +109,12 @@ export class MySubmissionDto {
   submittedAt!: string;
 
   @ApiProperty({
-    enum: ['pending', 'returned', 'approved'],
-    description: 'Waiting for a reviewer, sent back to be rewritten, or accepted.',
+    enum: ['pending', 'returned', 'approved', 'self'],
+    description:
+      'Waiting for a reviewer, sent back to be rewritten, accepted — or `self`: nobody reviews it, the ' +
+      'learner closes it with their own rating (`selfRating`).',
   })
-  status!: 'pending' | 'returned' | 'approved';
+  status!: 'pending' | 'returned' | 'approved' | 'self';
 
   @ApiProperty({ example: 1 })
   attemptNo!: number;
@@ -134,6 +136,15 @@ export class MySubmissionDto {
 
   @ApiProperty({ description: 'Only on the returned row a new attempt at this exercise would resume.' })
   canResubmit!: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['GOOD', 'HARD', 'AGAIN'],
+    nullable: true,
+    description:
+      'The learner’s own rating of a `self` row (`POST …/self-rating`); null — not rated yet, and on every ' +
+      'other status.',
+  })
+  selfRating!: 'GOOD' | 'HARD' | 'AGAIN' | null;
 }
 
 export class MySubmissionsResponseDto {

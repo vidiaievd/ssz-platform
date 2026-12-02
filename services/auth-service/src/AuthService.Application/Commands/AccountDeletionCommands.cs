@@ -1,6 +1,8 @@
 using AuthService.Application.DTOs;
 using AuthService.Application.Interfaces;
 using AuthService.Application.Options;
+using AuthService.Domain.Common;
+using AuthService.Domain.Events;
 using AuthService.Domain.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Options;
@@ -76,7 +78,10 @@ public sealed class ListAccountsDueForPurgeQueryHandler(
             ct);
 }
 
-/// <summary>Erases one account; false when there was nothing (left) to erase.</summary>
+/// <summary>
+/// Erases one account; false when there was nothing (left) to erase. What goes with the user row is
+/// what <see cref="ExportUserDataQueryHandler"/> exports (plan 96, step 14) — keep the two in step.
+/// </summary>
 public sealed record PurgeAccountCommand(Guid UserId) : IRequest<bool>;
 
 public sealed class PurgeAccountCommandHandler(
@@ -104,8 +109,28 @@ public sealed class PurgeAccountCommandHandler(
             await eventPublisher.PublishAsync(evt, ct);
         user.ClearDomainEvents();
 
+        // Counted before the remove: the change tracker drops them with the user.
+        var counts = new Dictionary<string, int>
+        {
+            ["users"] = 1,
+            ["user_roles"] = user.Roles.Count,
+            ["refresh_tokens"] = user.RefreshTokens.Count,
+            ["backup_codes"] = user.BackupCodes.Count,
+        };
+
         userRepository.Remove(user);
         await unitOfWork.SaveChangesAsync(ct);
+
+        // Plan 96, step 16: the erasure report for operations-service. Only a report — the publisher
+        // has already logged a failure, and the account is gone, so nothing here may throw any more.
+        try
+        {
+            await eventPublisher.PublishAsync<IDomainEvent>(new UserErasedEvent(user.Id, counts), ct);
+        }
+        catch (Exception)
+        {
+            // Shown as overdue in the admin panel; the erase itself is complete.
+        }
         return true;
     }
 }

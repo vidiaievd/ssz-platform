@@ -10,9 +10,11 @@ import type {
   Attempt,
   ExercisePathSnapshot,
   PendingAiVerdict,
+  SelfRating,
 } from '../../../domain/entities/attempt.entity.js';
 
-export type MySubmissionEntryStatus = 'pending' | 'returned' | 'approved';
+/** `self` — closed by the learner's own rating, nobody reviews it (plan 96, П-15). */
+export type MySubmissionEntryStatus = 'pending' | 'returned' | 'approved' | 'self';
 
 /** The reviewer's word on a submission, as this screen may say it — no per-item detail. */
 export interface MySubmissionDecision {
@@ -88,6 +90,11 @@ export interface MySubmissionEntry {
   aiFirst: boolean;
   /** `true` only on the `RETURNED` row a resubmit actually resumes (see below). */
   canResubmit: boolean;
+  /**
+   * The learner's own rating of a `self` row (plan 91, 1a.3c); `null` — not rated yet, and
+   * on every other status. The rating itself, not a score: nobody marked the work.
+   */
+  selfRating: SelfRating | null;
 }
 
 export interface ListMySubmissionsResult {
@@ -96,14 +103,15 @@ export interface ListMySubmissionsResult {
 }
 
 /**
- * "Мои работы": every submission of one learner's that ever went to a reviewer, across every
- * exercise, newest first. The reviewer is a person, or a model for a learner nobody reviews
- * (plan 79, 2.3).
+ * "Мои работы": every free-form hand-in of one learner's, across every exercise, newest
+ * first. A person reviews it, or a model for a learner nobody reviews (plan 79, 2.3), or —
+ * when neither will — the learner closes it with their own rating (plan 96, П-15).
  *
  * The selection is the invariant, not the `status` filter: only `ROUTED_FOR_REVIEW`,
- * `RETURNED`, and `SCORED` attempts a verdict actually closed make the list at all — a
- * machine-scored MCQ never appears here, `status=all` just stops narrowing further
- * (plan 47 §1, invariant 1 is enforced below by mapping each attempt onto
+ * `RETURNED`, `SCORED` attempts a verdict actually closed and `NO_REVIEWER` ones make the list
+ * at all — a machine-scored MCQ never appears here (it is scored, never `NO_REVIEWER`, and a
+ * machine score is no verdict), `status=all` just stops narrowing further (plan 47 §1,
+ * invariant 1 is enforced below by mapping each attempt onto
  * `MySubmissionEntry` field by field rather than forwarding the row — `submittedAnswer`
  * and `validationDetails` have nowhere to ride along on, even though the query itself
  * still reads them off the database like any other column).
@@ -155,6 +163,7 @@ export class ListMySubmissionsHandler implements IQueryHandler<ListMySubmissions
         provisional: attempt.pendingAiVerdict(),
         aiFirst: attempt.aiFirst,
         canResubmit: status === 'returned' && latestReturnedByExercise.get(attempt.exerciseId) === attempt.id,
+        selfRating: status === 'self' ? attempt.selfRating : null,
       };
     });
 
@@ -199,13 +208,14 @@ export class ListMySubmissionsHandler implements IQueryHandler<ListMySubmissions
 }
 
 /**
- * `ROUTED_FOR_REVIEW` → pending; `RETURNED` → returned; `SCORED` → approved. The
- * repository's selection already guarantees a `SCORED` row here carries a verdict, so
- * nothing further is checked — a machine-scored attempt never reaches this mapping.
+ * `ROUTED_FOR_REVIEW` → pending; `RETURNED` → returned; `NO_REVIEWER` → self; `SCORED` →
+ * approved. The repository's selection already guarantees a `SCORED` row here carries a
+ * verdict, so nothing further is checked — a machine-scored attempt never reaches this mapping.
  */
 function statusOf(attempt: Attempt): MySubmissionEntryStatus {
   if (attempt.status === 'ROUTED_FOR_REVIEW') return 'pending';
   if (attempt.status === 'RETURNED') return 'returned';
+  if (attempt.status === 'NO_REVIEWER') return 'self';
   return 'approved';
 }
 

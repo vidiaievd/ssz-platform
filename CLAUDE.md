@@ -385,6 +385,9 @@ Q32): the learner's roster school when its `ai-precheck` is on, else the learner
 take; takes carry `sessionId` = the attempt id.
 Step 14.2: diagnostic takes go with `explain: false` (no model call); toneme takes carry the probe as `exerciseId`. Live
 end-to-end run on Azure dev: `infrastructure/scripts/plan-86-session-live.mts`.
+Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
+hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
+(15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner
@@ -423,6 +426,9 @@ Learner without a school (plan 91, phase 1a):
   refused). The attempt stays `NO_REVIEWER`, unscored; columns `self_rating` / `self_rated_at` (read back as `selfRating` /
   `selfRatedAt`). Raises `exercise.attempt.completed` with `selfRated: true`, score 90 / 70 / 0, `passed` = not AGAIN, dated by
   the hand-in; a `read_aloud` is rated prompt by prompt (`gapResults` of the prompts recorded in this attempt).
+- «Мои работы» (plan 96, П-15): `attempts/mine` and `internal/attempts/review/mine` take `status=self` — `NO_REVIEWER`
+  work (free-form only, no probes), also inside `all`; every row carries `selfRating` (`null` = not rated, and on other
+  statuses). Selection in `infrastructure/persistence/my-submissions.where.ts`.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -461,6 +467,12 @@ journal: `admin_audit` + `outbox` in `media_db` (relay from `@ssz/messaging`), e
 action `media.sweep.deleted`, targetType `media_sweep`, targetId = kind, `after` = report + `runId` (a failed run: `after { error }`).
 The journal is written after the run in its own transaction; a failure is only logged (files are already gone, the answer is 200).
 Gateway: `location /api/v1/admin/media` in all three nginx configs.
+Learner's data archive (plan 96, step 15): `POST internal/media/data-exports?ownerId=&exportId=&filename=` (`x-internal-token`,
+body = the zip itself, `Content-Type: application/zip`, ≤ 100 MB; raw parser in `main.ts`) → `{ assetId, sizeBytes, created }`;
+asset kind `data_export` (`DATA_EXPORT_ASSET_KIND`), owned by the user, READY at once, private bucket, no variants; a repeat for
+one `exportId` answers the kept one. Signed through `internal/media/assets/playback`. Deleted `DATA_EXPORT_RETENTION_DAYS` (7)
+after it was stored by the hourly maintenance job `expire-data-exports` (`AssetPurger`, not a sweep, no `sweep_runs` row) or with
+the account; no orphan sweep lists the kind; media's own export section does not link it.
 
 ### 8. Notification Service (NestJS)
 Push (FCM), email, in-app notifications. Study reminders.
@@ -482,6 +494,9 @@ Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollmen
 carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
 («you study with <tutor>») or, for a real target group, `group_assigned`; the hidden default group is never named. A tutor adding an
 active learner to a real group (`add-group-member`) sends `group_assigned`. Clients word SOLO rows by the tutor, never by `schoolName`.
+Data export letter (plan 96, step 15): `ops.data_export.ready` on `operations.events` (queue `notification-service.operations`,
+prefetch 1, `processed_events`) → «your data is ready» in uk / ru / nb / en by `uiLocale` (user-profile `internal/profiles/:userId/contact`;
+404 → no letter), linking the web `/<locale>/account/security` — never the archive. Log row `GENERAL`, `templateKey = data-export-ready`.
 
 ### 9. Analytics Service (NestJS)
 Analytics for schools/tutors and students. Aggregation, reports, export.
@@ -581,6 +596,9 @@ reads them from the school setting). Output is `AiFeedback` (`packages/contracts
 creates no `attempt.completed` and touches no progress or SRS cards. Entry point in exercise-engine:
 `POST /api/v1/exercises/:exerciseId/attempts/:attemptId/check` `{ draftAnswer }`, which takes the key first and
 calls the model only when the key does not settle the answer.
+Spent pool (plan 96, step 5): the gate's `quota_exhausted` carries the period's end, so `pool_empty` of `precheck`, `sentence-checks` and
+the sound-session door answers `periodEnd` (ISO; absent when unknown); the engine passes it on (`check` → `ai.periodEnd`,
+`sentence-check`, 422 `POOL_EMPTY { periodEnd }` of a session start) and the web hides «Проверить» until then.
 Without a school (plan 91, step 1a.2): `schoolId: null` → payer `user` (the learner), and the ledger usage
 (`PrismaPracticeUsageReader`) is counted under that payer; the engine sends its own limits (3 per exercise).
 Grammar atoms (plan 85): `practice@2` and `review_draft@3` get the learner's atoms ∩ the course catalog and may return an
@@ -658,6 +676,18 @@ UTC days `YYYY-MM-DD`, both ends inclusive, default last 30 days, > 366 or `from
 `cost_micros`, never a float; a call without a price counts in `unpricedCalls` and adds no cost; calls without a model (gate
 refusals) are not counted; a bound model with no calls is a zero row. Spend is read from `ai_calls`, not from analytics
 `ai_usage_daily` (no `audio_ms`, `characters` or money there).
+Route log and the payer (plan 96, step 2; П-14, П-20): each `ai_calls.attempts[]` entry of a called model carries
+`latencyMs` and `errorMessage` (provider's or the schema check's, ≤ 200 chars, never the request's text); an answer that came
+back — kept or refused (cut at the output limit) — adds `usage`, `costMicros` and `currency` at that model's price; a failure
+with no answer (timeout, 503) carries neither; a skipped model has `latencyMs: null`. The payer pays for an answer that served
+only: a call whose every model failed is written with `usage: null` and cost 0 — the refused answer's price is the platform's
+loss, on its attempt. Rows before plan 96 carry only `role`, `modelId`, `outcome`, `reason`.
+Platform loss in `admin/ai/spend` (plan 96, step 3): every usage block (`totals`, each model, each `byCapability`) has
+`lost { attempts, billed, unpriced, cost[] }` — failed attempts (`outcome: 'error'`) of calls of any outcome, counted on the
+attempt's own model (a primary that failed before its fallback answered; a model with losses only is listed with zero calls),
+by the call's day and capability. `billed` = an answer came back and was refused (the attempt has `costMicros`), `unpriced` =
+billed with no price; money is never in `cost` and never in `daily`. Read by a second `$queryRaw` over
+`jsonb_array_elements(attempts)` (`ISpendReader.lostAttempts`).
 Providers, breakers, model test (plan 90, phase 7, part 2): `PUT admin/ai/providers/:id { enabled, reason }` and
 `PUT admin/ai/models/:id/status { status, reason }` (`super`, reason ≤ 500, same value → 200 without a write or journal row;
 port `IRegistryWriter`, row under `FOR UPDATE`); journal `provider.toggled` / `model.status_changed` (targetType `provider` /
@@ -740,7 +770,8 @@ switching-on grants, whatever the row order; revoking it brings the plan back. `
 "all AI of the school" switch.
 Student seats (plan 90, phase 4, steps 1–2): feature key `seats.students` (kind `seats`, no credits, `limitNames: ['max']`,
 `requiredLimits` — `max` is required on an enabled plan row; audience `workspace` only, a plan or grant for a learner → 422
-`feature_not_for_audience`). Only students; no `seats.teachers`. Seed (plan versions v2): `free_workspace` 5, `tutor_pro` 30,
+`feature_not_for_audience`). Only students; no `seats.teachers`. Plan 96: `tutor_pro` v3 carries `school.review_ai_policy` (a tutor may switch on `ai_then_teacher` / `ai_with_sampling`; `free_workspace` still cannot — only by grant); design partners get `tutor_pro` from the panel.
+Seed (plan versions v2): `free_workspace` 5, `tutor_pro` 30,
 `school` 100. Subscribers of older versions have no limit ("existing ones untouched"). A grant with `limits.max` only raises
 the plan's limit; a grant on a plan without a limit does nothing; a switching-off grant on `seats.students` → 422
 `grant_disable_not_applicable`. `studentSeatLimit()` / `resolveStudentSeatLimit()` (`entitlements.ts`) is the one rule for the
@@ -785,6 +816,34 @@ from today are removed, a running series is cut at yesterday; `restored` brings 
 has in scheduling is deleted, exam marks included (Q12: deleted, not anonymised; analytics holds no copy). New records in a non-active school → 409 `SCHOOL_NOT_ACTIVE` (creating a slot, replacing
 slots, creating a lesson, booking a review block), checked through `OrgServiceHttpClient.assertSchoolActive`
 (`internal/schools/:id/status`, fail open). Editing existing rows is not gated.
+
+### 15. Operations Service (NestJS)
+Platform operations about a user as a data subject (plan 96): the learner's data export (GDPR art. 15 / 20), the erasure ledger and other services' job reports. It never runs another service's jobs — only collects and shows.
+Follows Clean Architecture. Port `3012`. Database: `operations_db`. Exchange: `operations.events` (outbox). No Redis.
+Data export (step 15, module `data-export`): `POST api/v1/me/data-export` (any signed-in user) → 202 request `pending`; at most
+once per `DATA_EXPORT_MIN_INTERVAL_DAYS` (30) from the last user request that did not fail (a running one included; support's
+`admin` ones do not count) → 429 `EXPORT_RATE_LIMITED { nextAllowedAt }`; per-user advisory lock. `GET api/v1/me/data-export` →
+`{ latest, nextAllowedAt }`. `GET …/:id/download` and `GET …/:id/files/:assetId` → `{ url, expiresAt }` signed for one hour on every
+call (media playback) — the caller's own request, `ready` and before `expiresAt`, a file only if the archive lists it; else 404
+`EXPORT_NOT_FOUND` / 409 `EXPORT_NOT_READY` / 410 `EXPORT_EXPIRED` / 410 `FILE_GONE`. Collector (`DataExportWorker`, poll
+`DATA_EXPORT_POLL_INTERVAL_MS` 5 s, `claimNext` with `FOR UPDATE SKIP LOCKED`, one at a time): auth's section first (its
+`account[0].email` goes to notification and organization as `?email=`), the other eleven at once; each section two tries of
+`DATA_EXPORT_SECTION_TIMEOUT_MS` (30 s); one missing → `failed { reason: sections_missing, services }`, no partial archive. Zip
+(own writer on `node:zlib`, no dependency): `README.md`, `data/<service>.json` as answered, `files.json` (one link per asset,
+first section wins) with links `<DATA_EXPORT_LINK_BASE_URL>/api/security/data-export/<id>/files/<assetId>` (the web BFF,
+step 19). Stored in media (`data_export`), then `ready` + `expiresAt` (+7 days) and `ops.data_export.ready` through the outbox in
+one transaction. `auth.user.deleted` (queue `operations-service.auth.user-deleted`) deletes the user's requests; a collector
+finishing after that discards its archive. Upkeep hourly: `ready` past `expiresAt` → `expired`, `collecting` > 15 min →
+`failed { interrupted }`, rows > 90 days deleted. Env: the twelve `*_SERVICE_URL` (auth `:5062` dev / `:5000` prod).
+Gateway: `location /api/v1/me/data-export` (longer than content's `/api/v1/me`) and `/api/v1/operations/` in all three configs.
+Reports (plan 96, steps 16–17): every service that handles `auth.user.deleted` publishes `ops.user.erased` (`userErasedPayload` from
+`packages/contracts`; outcome `erased` / `nothing_to_erase`, zero counts dropped) on its own exchange, and each service's timed pass
+publishes `ops.job.reported` through the shared `OpsJobReporter` (port `OPS_JOB_REPORTER`); operations binds both keys on every
+exchange listed in contracts. Known passes are `OPS_JOBS` (18); a pass with no run within three expected periods is `silent`.
+Admin reads (level `support`; gateway `location /api/v1/admin/operations`): `GET admin/operations/jobs` (silent first, then failed),
+`…/jobs/:service/:job/runs` (keyset cursor, foreign cursor → 400), `GET admin/operations/erasures[/:userId]` (`?status=complete|overdue|…`;
+`OPS_ERASURE_OVERDUE_HOURS`), `GET/POST admin/operations/exports` (POST — `super`; an off-schedule archive,
+`trigger: admin`, not counted against the learner's 30 days). Support actions go to `admin.action.performed` (analytics journal `service=operations`).
 
 ## API Documentation Strategy
 

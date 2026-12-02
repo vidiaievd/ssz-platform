@@ -4,7 +4,9 @@ import { Job } from 'bullmq';
 import { QUEUE_MAINTENANCE } from '../../infrastructure/queues/queue-names.js';
 import { SweepRunner } from '../sweeps/application/sweep-runner.js';
 import type { SweepKind } from '../sweeps/domain/sweep-run.js';
+import { DataExportArchiveService } from '../assets/application/services/data-export-archive.service.js';
 import {
+  EXPIRE_DATA_EXPORTS_JOB,
   SWEEP_ABANDONED_JOB,
   SWEEP_CONTENT_JOB,
   SWEEP_ORPHANS_JOB,
@@ -23,11 +25,18 @@ const KIND_BY_JOB: Readonly<Record<string, SweepKind>> = {
 export class MaintenanceWorker extends WorkerHost {
   private readonly logger = new Logger(MaintenanceWorker.name);
 
-  constructor(private readonly runner: SweepRunner) {
+  constructor(
+    private readonly runner: SweepRunner,
+    private readonly dataExports: DataExportArchiveService,
+  ) {
     super();
   }
 
   async process(job: Job): Promise<unknown> {
+    // Not a sweep: nothing to choose (no dry run) and no history in `sweep_runs` — the archive's end is
+    // part of its promise to the learner, not a cleanup an operator weighs (plan 96, step 15).
+    if (job.name === EXPIRE_DATA_EXPORTS_JOB) return this.dataExports.expire();
+
     const kind = KIND_BY_JOB[job.name];
     if (!kind) {
       this.logger.warn(`ignoring unknown maintenance job "${job.name}"`);

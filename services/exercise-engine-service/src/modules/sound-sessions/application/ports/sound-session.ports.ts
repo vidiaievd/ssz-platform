@@ -198,7 +198,8 @@ export interface SessionBudget {
 /** ai-service `POST internal/sound-sessions/admit` — every outcome is its 200. */
 export type SessionAdmission =
   | { status: 'admitted'; budget: SessionBudget }
-  | { status: 'refused'; reason: 'session_limit' | 'not_available' | 'pool_empty'; retryAfterMs: number | null }
+  /** `periodEnd` on `pool_empty`, when ai-service knew it: when the allowance renews, ISO (plan 96, step 5). */
+  | { status: 'refused'; reason: 'session_limit' | 'not_available' | 'pool_empty'; retryAfterMs: number | null; periodEnd?: string }
   | { status: 'failed'; errorCode: string };
 
 export const SOUND_SESSION_ADMISSION = Symbol('ISoundSessionAdmission');
@@ -221,4 +222,14 @@ export const RECORDING_DISCARDER = Symbol('IRecordingDiscarder');
  */
 export interface IRecordingDiscarder {
   discard(assetId: string, ownerId: string): Promise<boolean>;
+}
+
+export const SOUND_SESSION_SWEEP_LOCK = Symbol('ISoundSessionSweepLock');
+
+/**
+ * One timer pass at a time across the engine's instances (plan 96, step 6): `work` runs only
+ * when no other instance is in a pass; false — another one is, and this pass is skipped.
+ */
+export interface ISoundSessionSweepLock {
+  run(work: () => Promise<void>): Promise<boolean>;
 }

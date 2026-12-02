@@ -1,6 +1,10 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { LEDGER_USAGE_READER, type ILedgerUsageReader } from '../../ledger/application/ports/ledger-usage.reader.js';
 import { QUOTA_COUNTER, type IQuotaCounter } from './ports/quota-counter.js';
+import {
+  OPS_JOB_REPORTER,
+  type IOpsJobReporter,
+} from '../../../shared/application/ports/ops-job-reporter.port.js';
 
 export const QUOTA_RECONCILE_INTERVAL_MS = Symbol('QUOTA_RECONCILE_INTERVAL_MS');
 
@@ -12,7 +16,8 @@ const LOCK_TTL_MS = 10 * 60_000;
  * when a charge was lost (Redis away after the gate read it); it is never lowered, because
  * it is legitimately ahead while ledger rows wait in the spool.
  *
- * Runs on one instance at a time, once per interval (a day by default).
+ * Runs on one instance at a time, once per interval (a day by default). Reported as `ai.quota_reconcile`
+ * (plan 96, step 17); a pass another instance held the lock for is reported by that instance.
  */
 @Injectable()
 export class QuotaReconciler implements OnModuleInit, OnModuleDestroy {
@@ -24,6 +29,7 @@ export class QuotaReconciler implements OnModuleInit, OnModuleDestroy {
     @Inject(QUOTA_COUNTER) private readonly counter: IQuotaCounter,
     @Inject(LEDGER_USAGE_READER) private readonly usage: ILedgerUsageReader,
     @Inject(QUOTA_RECONCILE_INTERVAL_MS) private readonly intervalMs: number,
+    @Inject(OPS_JOB_REPORTER) private readonly reporter: IOpsJobReporter,
   ) {}
 
   onModuleInit(): void {
@@ -60,14 +66,20 @@ export class QuotaReconciler implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async tick(): Promise<void> {
+  async tick(): Promise<void> {
     if (this.running) return;
     this.running = true;
+    const startedAt = new Date();
     try {
-      const result = await this.reconcileOnce();
-      if (result) this.logger.log(result, 'Quota counters reconciled with the ledger');
+      const result = await this.reconcileOnce(startedAt);
+      if (result) {
+        this.logger.log(result, 'Quota counters reconciled with the ledger');
+        await this.reporter.report('quota_reconcile', { startedAt, quiet: result.raised === 0, summary: { ...result } });
+      }
     } catch (err) {
       this.logger.warn(`Quota reconcile failed: ${String(err)}`);
+      const error = err instanceof Error ? err.message : String(err);
+      await this.reporter.report('quota_reconcile', { startedAt, quiet: false, outcome: 'failed', error });
     } finally {
       this.running = false;
     }

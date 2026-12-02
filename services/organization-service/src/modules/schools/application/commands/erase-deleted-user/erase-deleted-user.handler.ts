@@ -14,6 +14,7 @@ import {
 import { GroupMemberRemovedEvent } from '../../../domain/events/group-member-removed.event.js';
 import { StudentRemovedEvent } from '../../../domain/events/student-removed.event.js';
 import { TutoringStudentRemovedEvent } from '../../../../tutoring/domain/events/tutoring-student-removed.event.js';
+import { UserErasedEvent } from '../../../../../shared/domain/events/user-erased.event.js';
 
 /**
  * A deleted learner leaves every school the way a removed one does: the same
@@ -23,6 +24,9 @@ import { TutoringStudentRemovedEvent } from '../../../../tutoring/domain/events/
  *
  * Events first, rows second: a failed erase is redelivered and announces again (consumers
  * of the removals are idempotent per user), while the other order could erase and lose them.
+ *
+ * Last, `ops.user.erased` (plan 96, step 16) tells operations-service this share is done. It goes after
+ * the erase and its failure is only logged: the report must not undo or repeat the erase.
  */
 @CommandHandler(EraseDeletedUserCommand)
 export class EraseDeletedUserHandler implements ICommandHandler<EraseDeletedUserCommand> {
@@ -51,6 +55,22 @@ export class EraseDeletedUserHandler implements ICommandHandler<EraseDeletedUser
 
     const erased = await this.eraser.erase(userId, email);
     this.logger.log(`Erased user ${userId}: ${JSON.stringify(erased)}`);
+    try {
+      await this.eventPublisher.publish(
+        new UserErasedEvent(userId, {
+          school_members: erased.schoolMembers,
+          group_members: erased.groupSeats,
+          school_memberships: erased.memberships,
+          level_history: erased.levelHistory,
+          nudges: erased.nudges,
+          tutoring_students: erased.tutoringSeats,
+          invitations: erased.invitations,
+          assistant_access_lists: erased.assistantLists,
+        }),
+      );
+    } catch (err) {
+      this.logger.error(`Erasure report of ${userId} not sent: ${err instanceof Error ? err.message : String(err)}`);
+    }
     return erased;
   }
 }

@@ -3,6 +3,7 @@ import { HttpModule } from '@nestjs/axios';
 import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 import { NotificationsController } from './controllers/notifications.controller.js';
+import { UserDataExportController } from './controllers/user-data-export.controller.js';
 import { UserRegisteredHandler } from './handlers/user-registered.handler.js';
 import { UserDeletedHandler } from './handlers/user-deleted.handler.js';
 import { EmailVerificationHandler } from './handlers/email-verification.handler.js';
@@ -39,6 +40,8 @@ import { SchedulingConsumerService } from '../../infrastructure/messaging/schedu
 import { OrganizationConsumerService } from '../../infrastructure/messaging/organization-consumer.service.js';
 import { ExerciseEngineConsumerService } from '../../infrastructure/messaging/exercise-engine-consumer.service.js';
 import { LearningConsumerService } from '../../infrastructure/messaging/learning-consumer.service.js';
+import { OperationsConsumerService } from '../../infrastructure/messaging/operations-consumer.service.js';
+import { DataExportReadyHandler } from './handlers/data-export-ready.handler.js';
 import { ReviewDigestService } from './schedules/review-digest.service.js';
 import { ReviewTermWarningService } from './schedules/review-term-warning.service.js';
 import { ReviewDigestStateRepository } from './schedules/review-digest-state.repository.js';
@@ -49,7 +52,7 @@ import { LessonsClient } from './schedules/clients/lessons.client.js';
 
 @Module({
   imports: [HttpModule],
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, UserDataExportController],
   providers: [
     NotificationsRepository,
     NotificationsService,
@@ -82,11 +85,13 @@ import { LessonsClient } from './schedules/clients/lessons.client.js';
     SchoolClosedHandler,
     SchoolRestoredHandler,
     SchoolPurgeReminderHandler,
+    DataExportReadyHandler,
     AnalyticsConsumerService,
     SchedulingConsumerService,
     OrganizationConsumerService,
     ExerciseEngineConsumerService,
     LearningConsumerService,
+    OperationsConsumerService,
     // The review digest (plan 47.5). Registered unconditionally; whether it does anything
     // is `REVIEW_DIGEST_ENABLED` plus having both neighbours addressed, decided inside the
     // run rather than by leaving the provider out — a job that is off should be visible

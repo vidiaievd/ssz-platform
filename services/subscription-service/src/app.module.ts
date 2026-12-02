@@ -11,6 +11,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -18,7 +19,16 @@ import { EntitlementsModule } from './modules/entitlements/entitlements.module.j
     LoggerModule.forRoot({
       // Nest 11 / path-to-regexp 8 rejects the library's default '*' route.
       forRoutes: [{ path: '*path', method: RequestMethod.ALL }],
-      pinoHttp: { level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug' },
+      pinoHttp: {
+        level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug',
+        // Never write a caller's credentials to the log.
+        redact: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          'req.headers["x-internal-token"]',
+          'req.headers["x-service-token"]',
+        ],
+      },
     }),
     CqrsModule.forRoot(),
     PrismaModule,
@@ -28,6 +38,7 @@ import { EntitlementsModule } from './modules/entitlements/entitlements.module.j
     PlansModule,
     AccountsModule,
     EntitlementsModule,
+    UserDataExportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

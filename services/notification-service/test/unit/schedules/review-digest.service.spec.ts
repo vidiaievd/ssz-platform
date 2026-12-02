@@ -82,14 +82,16 @@ function makeService(
     })),
   };
 
+  const reporter = { report: jest.fn().mockResolvedValue(true) };
   const service = new ReviewDigestService(
     load as never,
     directory as never,
     state as never,
     notifications as never,
     config as never,
+    reporter as never,
   );
-  return { service, load, directory, state, notifications };
+  return { service, load, directory, state, notifications, reporter };
 }
 
 describe('ReviewDigestService — the digest run', () => {
@@ -135,12 +137,32 @@ describe('ReviewDigestService — the digest run', () => {
   });
 
   it('does nothing at all when the job is switched off', async () => {
-    const { service, load, notifications } = makeService({ enabled: false });
+    const { service, load, notifications, reporter } = makeService({ enabled: false });
 
     await service.runDigest(onTheDigestHour());
 
     expect(load.schoolsWithPendingWork).not.toHaveBeenCalled();
     expect(notifications.create).not.toHaveBeenCalled();
+    // Plan 96, step 17: the «Service» page sees it switched off rather than silent.
+    expect(reporter.report).toHaveBeenCalledWith(
+      'review_digest',
+      expect.objectContaining({ outcome: 'skipped', error: 'disabled' }),
+    );
+  });
+
+  it('reports each digest run to operations-service (plan 96, step 17)', async () => {
+    const { service, reporter } = makeService();
+    await service.runDigest(onTheDigestHour());
+    expect(reporter.report).toHaveBeenCalledWith(
+      'review_digest',
+      expect.objectContaining({ quiet: false, summary: { schools: 1, digests: 1 } }),
+    );
+
+    const offHour = makeService();
+    const hour = onTheDigestHour();
+    hour.setHours(hour.getHours() + 1);
+    await offHour.service.runDigest(hour);
+    expect(offHour.reporter.report).not.toHaveBeenCalled();
   });
 
   /** Six-hour interval, anchored to midnight: 00, 06, 12, 18 and no other hour. */

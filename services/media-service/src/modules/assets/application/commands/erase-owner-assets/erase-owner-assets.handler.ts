@@ -4,6 +4,8 @@ import { EraseOwnerAssetsCommand, type EraseOwnerAssetsResult } from './erase-ow
 import { STORAGE_SERVICE, isPublicEntityType } from '../../../../../shared/application/ports/storage.port.js';
 import type { IStorageService } from '../../../../../shared/application/ports/storage.port.js';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
+import { OPS_EVENT_TYPES, userErasedPayload } from '@ssz/contracts';
+import { EVENT_PUBLISHER, type IEventPublisher } from '../../../../../shared/application/ports/event-publisher.port.js';
 
 /**
  * VoxOrd plan 07, step 3d. Unlike AssetPurger (a soft delete that keeps the row), this drops
@@ -13,6 +15,11 @@ import { PrismaService } from '../../../../../infrastructure/database/prisma.ser
  * Objects first, rows after, per asset: an asset whose objects could not all be deleted keeps
  * its row, so the retry still knows the keys. `media.deleted` is not published — nobody
  * outside this service holds the user's files once every service erases them.
+ *
+ * What it deletes is what `UserDataExportPrismaReader` exports (plan 96, step 14) — keep the two in step.
+ *
+ * Once every file is gone, `ops.user.erased` tells operations-service this share is done (plan 96,
+ * step 16). A run that kept some assets reports nothing — its retry will. A failed report is only logged.
  */
 @CommandHandler(EraseOwnerAssetsCommand)
 export class EraseOwnerAssetsHandler implements ICommandHandler<EraseOwnerAssetsCommand, EraseOwnerAssetsResult> {
@@ -21,6 +28,7 @@ export class EraseOwnerAssetsHandler implements ICommandHandler<EraseOwnerAssets
   constructor(
     @Inject(STORAGE_SERVICE) private readonly storage: IStorageService,
     private readonly prisma: PrismaService,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
   ) {}
 
   async execute(command: EraseOwnerAssetsCommand): Promise<EraseOwnerAssetsResult> {
@@ -66,6 +74,18 @@ export class EraseOwnerAssetsHandler implements ICommandHandler<EraseOwnerAssets
     if (failed > 0) {
       throw new Error(`${failed} asset(s) of owner ${command.ownerId} kept: storage delete failed`);
     }
+    await this.report(command.ownerId, erasable.length, objects);
     return { assets: erasable.length, objects };
+  }
+
+  private async report(ownerId: string, assets: number, objects: number): Promise<void> {
+    try {
+      await this.events.publish(
+        OPS_EVENT_TYPES.USER_ERASED,
+        userErasedPayload('media', ownerId, { media_assets: assets, storage_objects: objects }),
+      );
+    } catch (err) {
+      this.logger.error(`Erasure report of ${ownerId} not sent: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 }

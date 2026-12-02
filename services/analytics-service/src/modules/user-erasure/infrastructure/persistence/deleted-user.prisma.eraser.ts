@@ -8,6 +8,7 @@ import type {
 /** Archived events that are money records: kept whoever they name (ai.call.completed is unlinked). */
 export const KEPT_ARCHIVE_ROUTING_KEYS = ['ai.call.completed', 'subscription.entitlements.changed'];
 
+/** The tables here are the ones `UserDataExportPrismaReader` exports (plan 96, step 13) — keep the two in step. */
 @Injectable()
 export class DeletedUserPrismaEraser implements IDeletedUserEraser {
   constructor(private readonly prisma: PrismaService) {}

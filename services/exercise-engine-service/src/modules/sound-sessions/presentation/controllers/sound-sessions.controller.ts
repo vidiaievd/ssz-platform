@@ -78,7 +78,7 @@ export class SoundSessionsController {
     status: 422,
     description:
       '`SOUND_NOT_DRILLABLE` (the chosen sound has no material), `NO_MATERIAL`, `SESSION_LIMIT` (the day’s sessions are ' +
-      'begun; `retryAfterMs` to the next UTC day) or `POOL_EMPTY` (the credits of the month are spent)',
+      'begun; `retryAfterMs` to the next UTC day) or `POOL_EMPTY` (the credits of the month are spent; `periodEnd` — when they renew, null if unknown)',
   })
   @ApiResponse({ status: 503, description: '`SOURCE_UNAVAILABLE`: learning-, content- or ai-service did not answer' })
   async start(
@@ -106,7 +106,7 @@ export class SoundSessionsController {
           message: "Today's pronunciation sessions are used up",
         });
       case 'POOL_EMPTY':
-        throw new UnprocessableEntityException({ code: error.code, message: "This month's AI credits are spent" });
+        throw new UnprocessableEntityException({ code: error.code, periodEnd: error.periodEnd, message: "This month's AI credits are spent" });
       case 'NOT_AVAILABLE':
         throw new ForbiddenException({ code: error.code, message: 'Pronunciation sessions are not part of this plan' });
       case 'START_FAILED':

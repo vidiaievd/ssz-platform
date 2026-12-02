@@ -62,6 +62,37 @@ export class RouteAttemptDto {
       'no_adapter, breaker_open) or the error code of a failed call',
   })
   reason!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 30012, description: 'How long the model took; null for a model stepped over' })
+  latencyMs!: number | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Google: request timed out',
+    description: "The provider's (or the schema check's) message for a failed attempt, at most 200 characters",
+  })
+  errorMessage!: string | null;
+
+  @ApiPropertyOptional({
+    type: UsageDto,
+    nullable: true,
+    description: 'Tokens of an answer that came back, a refused one included (cut at the output limit); absent when none came',
+  })
+  usage?: UsageDto | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    example: 6020,
+    description:
+      "This attempt's cost at its model's price, in micro-units of `currency`; null without a price. A failed attempt's cost " +
+      'is the platform\'s, never the payer\'s',
+  })
+  costMicros?: number | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'USD' })
+  currency?: string | null;
 }
 
 export class DiagnosticResponseDto {

@@ -3,6 +3,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import { DeletedUserPrismaEraser } from '../../../src/modules/user-erasure/infrastructure/persistence/deleted-user.prisma.eraser.js';
 import { UserDeletedConsumer } from '../../../src/modules/events/user-deleted.consumer.js';
 import { EraseDeletedUserCommand } from '../../../src/modules/user-erasure/application/commands/erase-deleted-user.command.js';
+import { EraseDeletedUserHandler } from '../../../src/modules/user-erasure/application/commands/erase-deleted-user.handler.js';
 
 // VoxOrd plan 07, step 3d.
 
@@ -81,5 +82,32 @@ describe('UserDeletedConsumer', () => {
 
     expect(first.nack).toHaveBeenCalledWith(expect.anything(), false, true);
     expect(second.nack).toHaveBeenCalledWith(expect.anything(), false, false);
+  });
+});
+
+describe('EraseDeletedUserHandler — erasure report (plan 96, step 16)', () => {
+  type Publish = (eventType: string, payload: unknown) => Promise<void>;
+
+  function make(publish: Publish) {
+    const eraser = { erase: jest.fn<() => Promise<{ attempts: number; probes: number }>>() };
+    eraser.erase.mockResolvedValue({ attempts: 3, probes: 0 });
+    const events = { publish: jest.fn<Publish>(publish) };
+    return { handler: new EraseDeletedUserHandler(eraser as never, events as never), events };
+  }
+
+  it('reports what went under exercise-engine', async () => {
+    const { handler, events } = make(async () => undefined);
+    await handler.execute(new EraseDeletedUserCommand('u1'));
+    expect(events.publish).toHaveBeenCalledWith(
+      'ops.user.erased',
+      expect.objectContaining({ service: 'exercise-engine', userId: 'u1', outcome: 'erased', counts: { attempts: 3 } }),
+    );
+  });
+
+  it('a failed report does not fail the erase', async () => {
+    const { handler } = make(async () => {
+      throw new Error('broker down');
+    });
+    await expect(handler.execute(new EraseDeletedUserCommand('u1'))).resolves.toEqual({ attempts: 3, probes: 0 });
   });
 });

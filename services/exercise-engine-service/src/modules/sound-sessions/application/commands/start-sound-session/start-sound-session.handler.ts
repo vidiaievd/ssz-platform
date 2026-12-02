@@ -29,6 +29,7 @@ import {
   type ILearnerSoundsReader,
   type ISoundDrillReader,
   type ISoundSessionAdmission,
+  type SessionAdmission,
   type SessionBudget,
   type SoundSessionSourceError,
 } from '../../ports/sound-session.ports.js';
@@ -53,7 +54,8 @@ export type StartSoundSessionError =
   /** The learner has begun the day's sessions (ai-service, step 14.1); `retryAfterMs` to the next UTC day. */
   | { code: 'SESSION_LIMIT'; retryAfterMs: number | null }
   /** The payer's `ai.practice` credits for the period are spent. */
-  | { code: 'POOL_EMPTY' }
+  /** `periodEnd`: when the allowance renews; null when ai-service did not say (plan 96, step 5). */
+  | { code: 'POOL_EMPTY'; periodEnd: string | null }
   /** The payer may not use `ai.practice` (tariff, policy), or the agent is switched off. */
   | { code: 'NOT_AVAILABLE' }
   /** The probe or its attempt could not be made — a bug or a store failure, never the learner's. */
@@ -140,7 +142,7 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
     if (admitted.isFail) return Result.fail(unavailable(admitted.error));
     const admission = admitted.value;
     if (admission.status === 'failed') return Result.fail({ code: 'SOURCE_UNAVAILABLE', source: 'ai', statusCode: 503 });
-    if (admission.status === 'refused') return Result.fail(refusal(admission.reason, admission.retryAfterMs));
+    if (admission.status === 'refused') return Result.fail(refusal(admission));
 
     // Only now: a request that is refused (a sound that cannot be drilled, a service away)
     // must not cost the learner the session they have open.
@@ -274,12 +276,12 @@ export class StartSoundSessionHandler implements ICommandHandler<StartSoundSessi
   }
 }
 
-function refusal(reason: 'session_limit' | 'not_available' | 'pool_empty', retryAfterMs: number | null): StartSoundSessionError {
-  switch (reason) {
+function refusal(admission: Extract<SessionAdmission, { status: 'refused' }>): StartSoundSessionError {
+  switch (admission.reason) {
     case 'session_limit':
-      return { code: 'SESSION_LIMIT', retryAfterMs };
+      return { code: 'SESSION_LIMIT', retryAfterMs: admission.retryAfterMs };
     case 'pool_empty':
-      return { code: 'POOL_EMPTY' };
+      return { code: 'POOL_EMPTY', periodEnd: admission.periodEnd ?? null };
     case 'not_available':
       return { code: 'NOT_AVAILABLE' };
   }

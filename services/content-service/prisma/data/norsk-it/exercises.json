@@ -3607,7 +3607,21 @@
       },
       "authoring": {
         "grammar": "G1 — «jeg lurte på om», «ville det være mulig», «jeg håpet på»"
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "context"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "context"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "context"
+        }
+      ]
     },
     {
       "key": "it-1d-write",
@@ -3774,7 +3788,13 @@
           "glede seg til"
         ],
         "grammar": "G1 — kunne/ville, gjerne"
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "context"
+        }
+      ]
     }
   ],
   "1": [
@@ -3982,7 +4002,25 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g1-match",
@@ -4056,7 +4094,17 @@
             "def": "Indirekte spørsmål."
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g1-mc2",
@@ -4167,7 +4215,21 @@
             "options": {}
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g1-ss",
@@ -4441,7 +4503,17 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g1-err",
@@ -4517,7 +4589,21 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g1-essay",
@@ -4702,7 +4788,21 @@
           "vedlikeholde"
         ],
         "grammar": "G1 — минимум две вежливые конструкции в пункте «råd»"
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        }
+      ]
     }
   ],
   "2A": [
@@ -6148,7 +6248,13 @@
       },
       "authoring": {
         "grammar": "G2 — perfektum об опыте, preteritum о завершённом времени"
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "context"
+        }
+      ]
     }
   ],
   "2C": [
@@ -7787,7 +7893,13 @@
       },
       "authoring": {
         "grammar": "G2 — perfektum в итоге, preteritum в эпизоде"
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "context"
+        }
+      ]
     },
     {
       "key": "it-2d-write",
@@ -7968,7 +8080,13 @@
           "nyansatt"
         ],
         "grammar": "G2 — perfektum в подведении итога"
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "context"
+        }
+      ]
     }
   ],
   "2": [
@@ -8201,7 +8319,21 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g2-form",
@@ -8302,7 +8434,54 @@
           }
         }
       },
-      "hint": "«Så langt», «til nå», «allerede» → perfektum. «I går», «på mandag», «for … siden» → preteritum."
+      "hint": "«Så langt», «til nå», «allerede» → perfektum. «I går», «på mandag», «for … siden» → preteritum.",
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s1#2"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s1#2"
+        },
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s2#2"
+        },
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s4#2"
+        },
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus",
+          "item": "s6#1"
+        }
+      ]
     },
     {
       "key": "it-g2-err",
@@ -8378,7 +8557,17 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g2-rep",
@@ -8520,7 +8709,25 @@
       },
       "authoring": {
         "repeat": "грамматика leksjon 1 (G1 — вежливые конструкции)"
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:softening-phrases",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g2-essay",
@@ -8707,7 +8914,13 @@
           "tillit"
         ],
         "grammar": "G2 — perfektum в итоге и preteritum в эпизоде"
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus"
+        }
+      ]
     }
   ],
   "3A": [
@@ -10939,7 +11152,13 @@
       },
       "authoring": {
         "grammar": "G3 (контраст) — о своих задачах в активе; G1 — вежливая просьба о помощи"
-      }
+      },
+      "targets": [
+        {
+          "atom": "1:polite-modal",
+          "role": "context"
+        }
+      ]
     }
   ],
   "3D": [
@@ -11879,7 +12098,17 @@
           "uklar"
         ],
         "grammar": "G3 — минимум две пассивные формы"
-      }
+      },
+      "targets": [
+        {
+          "atom": "3:s-passive",
+          "role": "context"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "context"
+        }
+      ]
     }
   ],
   "3": [
@@ -12084,7 +12313,25 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "3:s-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:modal-s-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:passive-agent-av",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g3-form",
@@ -12193,7 +12440,39 @@
           ]
         }
       },
-      "hint": "Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet)."
+      "hint": "Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet).",
+      "targets": [
+        {
+          "atom": "3:s-passive",
+          "role": "focus",
+          "item": "s1#1"
+        },
+        {
+          "atom": "3:modal-s-passive",
+          "role": "focus",
+          "item": "s2#2"
+        },
+        {
+          "atom": "3:modal-s-passive",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "3:s-passive",
+          "role": "focus",
+          "item": "s4#1"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "focus",
+          "item": "s6#2"
+        }
+      ]
     },
     {
       "key": "it-g3-err",
@@ -12269,7 +12548,25 @@
             }
           }
         }
-      }
+      },
+      "targets": [
+        {
+          "atom": "3:bli-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:modal-s-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:passive-agent-av",
+          "role": "focus"
+        },
+        {
+          "atom": "3:s-passive",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g3-rep",
@@ -12413,7 +12710,25 @@
       },
       "authoring": {
         "repeat": "грамматика leksjon 1–2 (G1 — вежливые конструкции, G2 — perfektum/preteritum)"
-      }
+      },
+      "targets": [
+        {
+          "atom": "2:perfect-vs-preterite",
+          "role": "focus"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "focus"
+        }
+      ]
     },
     {
       "key": "it-g3-essay",
@@ -12601,7 +12916,17 @@
           "uklar"
         ],
         "grammar": "G3 — минимум три пассивные формы (s-пассив о рутине, bli-пассив о событии)"
-      }
+      },
+      "targets": [
+        {
+          "atom": "3:s-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "focus"
+        }
+      ]
     }
   ]
 }

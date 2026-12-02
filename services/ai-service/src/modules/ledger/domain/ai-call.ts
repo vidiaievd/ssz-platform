@@ -24,12 +24,27 @@ export interface CalledModel {
   providerModelId: string;
 }
 
-/** One route step, as the router reports it. No text. */
+/**
+ * One route step, as the router reports it. No text of the request or the answer. Rows written
+ * before plan 96 (step 2) carry only the first four fields.
+ */
 export interface CallAttempt {
   role: 'primary' | 'fallback';
   modelId: string;
   outcome: 'ok' | 'error' | 'skipped';
   reason: string | null;
+  /** How long the model took to answer or fail; null for a model stepped over. */
+  latencyMs?: number | null;
+  /** The provider's (or the schema check's) message for a failed attempt, at most 200 characters. */
+  errorMessage?: string | null;
+  /**
+   * Tokens of an answer that came back — kept for a refused one too (cut at the output limit), so
+   * the platform sees what it paid for (П-20). Absent when nothing came back (timeout, 503).
+   */
+  usage?: LlmUsage | null;
+  /** This attempt's cost at its model's price, in micro-units; null when the model has no price. Absent with `usage`. */
+  costMicros?: number | null;
+  currency?: string | null;
 }
 
 /** One ledger row: everything about a gateway call except its texts. */

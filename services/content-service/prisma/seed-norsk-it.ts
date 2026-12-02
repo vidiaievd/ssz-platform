@@ -22,6 +22,13 @@
  * 74). Re-seeding keeps a narration token already in the body. Dictations wait
  * for a clip with timecodes in exercises.pending.json, which is NOT read here.
  *
+ * Grammar atoms (plan 96, step 10): grammar-atoms.json cuts each grammar rule into the
+ * pieces a learner can know or not know on their own, and an exercise's `targets` name the
+ * atoms it trains (FOCUS on the whole exercise, or on a gap of word_bank_gap_fill; CONTEXT
+ * on free tasks of the text sub-lessons). Both are written by norsk_it_units.py; the seed
+ * upserts the atoms by (rule, key), soft-deletes a rule's atoms the data no longer lists, and
+ * rebuilds every seeded exercise's targets.
+ *
  * Every unit carries graded speaking (read_aloud) and an essay (writing_task,
  * mode essay), reviewed by a teacher through the review queue; the author
  * allows the AI stage on both, ai-service decides what a payer gets.
@@ -152,6 +159,13 @@ interface VocabSection {
   title: string;
   words: VocabWord[];
 }
+interface ExerciseTargetDef {
+  /** `<grammar rule key>:<atom key>`, e.g. `1:polite-modal`. */
+  atom: string;
+  role: 'focus' | 'context';
+  /** The gap (`s1#2`) for a target on one item; absent for the whole exercise. */
+  item?: string;
+}
 interface ExerciseDef {
   key: string;
   template: string;
@@ -159,6 +173,13 @@ interface ExerciseDef {
   hint?: string;
   content: Prisma.InputJsonValue;
   expectedAnswers: Prisma.InputJsonValue;
+  targets?: ExerciseTargetDef[];
+}
+interface GrammarAtomDef {
+  key: string;
+  title: string;
+  track: 'GRAMMAR' | 'LEXIS';
+  description: string;
 }
 
 const readJson = <T>(file: string): T => {
@@ -167,6 +188,7 @@ const readJson = <T>(file: string): T => {
 };
 const vocab = readJson<Record<string, VocabSection>>('vocab.json');
 const exercises = readJson<Record<string, ExerciseDef[]>>('exercises.json');
+const grammarAtoms = readJson<Record<string, GrammarAtomDef[]>>('grammar-atoms.json');
 
 // Text annotations (spec 16 lesson_text_spans), keyed per text sub-lesson.
 // `phrase` is matched against the lesson body with flexible whitespace, so it
@@ -395,6 +417,18 @@ async function main(): Promise<void> {
     await seedModule(mod, templateByCode);
     console.log(`  ✓ ${mod.title}`);
   }
+
+  // Atoms after every module: a text sub-lesson's free task may name an atom of the grammar
+  // rule its leksjon seeds only in the closing module.
+  const atomIdByRef = await seedGrammarAtoms();
+  let targetTotal = 0;
+  for (const mod of modules) {
+    for (const item of mod.sections.flatMap((section) => section.items)) {
+      if (item.kind !== 'exercises') continue;
+      for (const ex of exercises[item.key] ?? []) targetTotal += await seedExerciseTargets(ex, atomIdByRef);
+    }
+  }
+  console.log(`  ✓ Grammar atoms: ${atomIdByRef.size}; exercise targets: ${targetTotal}`);
 
   // Glossary marks depend on both the lesson variant and the vocabulary items,
   // so derive them once every module has been seeded.
@@ -739,6 +773,83 @@ async function seedGrammar(key: string): Promise<void> {
       publishedAt: new Date(),
     },
   });
+}
+
+/**
+ * The atoms of every seeded grammar rule, upserted by (rule, key): the key is the address
+ * review cards and targets hang on, so a row keeps its id for as long as its key lives, even
+ * one an author made in the editor. A rule's live atoms the data no longer lists are
+ * soft-deleted (they may own cards elsewhere); a listed one that was retired comes back.
+ * Returns the atom id per `<rule>:<key>`.
+ */
+async function seedGrammarAtoms(): Promise<Map<string, string>> {
+  const seededRules = new Set(
+    modules.flatMap((mod) => mod.sections.flatMap((s) => s.items)).filter((i) => i.kind === 'grammar').map((i) => i.key),
+  );
+  const unknown = Object.keys(grammarAtoms).filter((rule) => !seededRules.has(rule));
+  if (unknown.length > 0) {
+    throw new Error(`grammar-atoms.json names rules this seed does not seed: ${unknown.join(', ')}`);
+  }
+
+  const byRef = new Map<string, string>();
+  for (const rule of seededRules) {
+    const grammarRuleId = id('grammar', rule);
+    const atoms = grammarAtoms[rule] ?? [];
+    for (const [position, atom] of atoms.entries()) {
+      const data = { title: atom.title, description: atom.description, track: atom.track, position };
+      const live = await prisma.grammarRuleAtom.findFirst({
+        where: { grammarRuleId, key: atom.key, deletedAt: null },
+        select: { id: true },
+      });
+      const atomId = live?.id ?? id('grammar-atom', `${rule}:${atom.key}`);
+      await prisma.grammarRuleAtom.upsert({
+        where: { id: atomId },
+        update: { ...data, deletedAt: null },
+        create: { id: atomId, grammarRuleId, key: atom.key, createdByUserId: TEACHER_ID, ...data },
+      });
+      byRef.set(`${rule}:${atom.key}`, atomId);
+    }
+    await prisma.grammarRuleAtom.updateMany({
+      where: { grammarRuleId, deletedAt: null, key: { notIn: atoms.map((a) => a.key) } },
+      data: { deletedAt: new Date() },
+    });
+  }
+  return byRef;
+}
+
+/**
+ * The exercise's targets as the data names them; any other target of the exercise is
+ * removed, so a target dropped from the data leaves the exercise too. Same shape as
+ * seed-norsk-uttale.ts (`exercise_item_targets`, ids from the seed's namespace).
+ */
+async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, string>): Promise<number> {
+  const exerciseId = id('exercise', ex.key);
+  const kept: string[] = [];
+  for (const target of ex.targets ?? []) {
+    const atomId = atomIdByRef.get(target.atom);
+    if (atomId === undefined) {
+      throw new Error(`${ex.key}: target names atom ${target.atom}, which grammar-atoms.json does not list`);
+    }
+    const itemKey = target.item ?? null;
+    const role = target.role === 'focus' ? 'FOCUS' : 'CONTEXT';
+    const targetId = id('exercise-target', `${ex.key}:${itemKey ?? ''}:${target.atom}`);
+    kept.push(targetId);
+    await prisma.exerciseItemTarget.upsert({
+      where: { id: targetId },
+      update: { itemKey, atomType: 'GRAMMAR_RULE_ATOM', atomId, role },
+      create: {
+        id: targetId,
+        exerciseId,
+        itemKey,
+        atomType: 'GRAMMAR_RULE_ATOM',
+        atomId,
+        role,
+        createdByUserId: TEACHER_ID,
+      },
+    });
+  }
+  await prisma.exerciseItemTarget.deleteMany({ where: { exerciseId, id: { notIn: kept } } });
+  return kept.length;
 }
 
 async function seedVocab(key: string): Promise<void> {

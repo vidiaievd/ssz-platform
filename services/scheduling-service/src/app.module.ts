@@ -20,6 +20,7 @@ import { SubstitutionsModule } from './modules/substitutions/substitutions.modul
 import { CurriculumModule } from './modules/curriculum/curriculum.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
 import { ReviewBlocksModule } from './modules/review-blocks/review-blocks.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -27,7 +28,16 @@ import { ReviewBlocksModule } from './modules/review-blocks/review-blocks.module
     LoggerModule.forRoot({
       // Nest 11 / path-to-regexp 8 rejects the library's default '*' route.
       forRoutes: [{ path: '*path', method: RequestMethod.ALL }],
-      pinoHttp: { level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug' },
+      pinoHttp: {
+        level: process.env['NODE_ENV'] === 'production' ? 'info' : 'debug',
+        // Never write a caller's credentials to the log.
+        redact: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          'req.headers["x-internal-token"]',
+          'req.headers["x-service-token"]',
+        ],
+      },
     }),
     CqrsModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -46,6 +56,7 @@ import { ReviewBlocksModule } from './modules/review-blocks/review-blocks.module
     CurriculumModule,
     AlertsModule,
     ReviewBlocksModule,
+    UserDataExportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

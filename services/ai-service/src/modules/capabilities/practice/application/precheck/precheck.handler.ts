@@ -9,6 +9,7 @@ import type { EngineSubject } from '../../../review-draft/application/ports/revi
 import { ExplanationLanguage } from '../../../application/explanation-language.js';
 import { SchoolPayerResolver } from '../../../review-draft/application/school-payer.resolver.js';
 import type { Payer } from '../../../../access/domain/payer.js';
+import { periodEndOf } from '../../../../access/domain/refusal.js';
 import { RECORDING_AUDIO_SOURCE, type IRecordingAudioSource } from '../../../voice-review/application/ports/recording-audio.source.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
 import type { ReadAloudSubject } from '../../../voice-review/domain/read-aloud-subject.js';
@@ -49,7 +50,8 @@ const DEFAULT_RECORDING_WAITS_MS = [1_000, 2_000];
  * - `unaskable` — nothing to ask about (`detail`: AI off for the exercise, no aspect, empty answer);
  * - `exercise_limit` — the learner has used the school's checks of this exercise;
  * - `learner_limit` — the learner's monthly credits at this school are spent;
- * - `pool_empty` — the school's `ai.practice` credits for the period are spent;
+ * - `pool_empty` — the payer's `ai.practice` credits for the period are spent; `periodEnd` says when they renew
+ *   (plan 96, step 5: a learner on their own plan is told once, not on every exercise);
  * - `not_available` — the agent is switched off, or the school may not use it (policy, tariff);
  * - `template_not_supported` — not a template a rehearsal reads.
  *
@@ -65,7 +67,14 @@ export type PrecheckRefusal = 'unaskable' | LimitRefusal | 'pool_empty' | 'not_a
  */
 export type PrecheckOutcome =
   | { status: 'ok'; feedback: AiFeedback; aiCallIds: string[]; remaining: PrecheckRemaining | null }
-  | { status: 'refused'; reason: PrecheckRefusal; detail: string | null; remaining: PrecheckRemaining | null }
+  | {
+      status: 'refused';
+      reason: PrecheckRefusal;
+      detail: string | null;
+      /** On `pool_empty`, when the gate knew it: when the allowance renews, ISO. */
+      periodEnd?: string;
+      remaining: PrecheckRemaining | null;
+    }
   /** A model was wanted and none answered usably; the call ids, for the log. */
   | { status: 'failed'; errorCode: string; aiCallIds: string[]; remaining: PrecheckRemaining | null };
 
@@ -329,7 +338,7 @@ export function notAnswered<R>(failure: GatewayFailureOf<R>, aiCallIds: string[]
       return { status: 'refused', reason: 'not_available', detail: 'disabled' };
     case 'refused':
       return failure.code === 'quota_exhausted'
-        ? { status: 'refused', reason: 'pool_empty', detail: null }
+        ? { status: 'refused', reason: 'pool_empty', detail: null, ...periodEndOf(failure.periodEnd) }
         : { status: 'refused', reason: 'not_available', detail: failure.code };
     case 'gate_unavailable':
     case 'unavailable':

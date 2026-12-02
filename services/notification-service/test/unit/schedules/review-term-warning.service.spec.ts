@@ -57,17 +57,35 @@ function makeService(
     })),
   };
 
+  const reporter = { report: jest.fn().mockResolvedValue(true) };
   const service = new ReviewTermWarningService(
     load as never,
     directory as never,
     notifications as never,
     prisma as never,
     config as never,
+    reporter as never,
   );
-  return { service, load, directory, notifications, prisma };
+  return { service, load, directory, notifications, prisma, reporter };
 }
 
 describe('ReviewTermWarningService', () => {
+  it('reports each pass to operations-service (plan 96, step 17)', async () => {
+    const ok = makeService();
+    await ok.service.run(NOW);
+    expect(ok.reporter.report).toHaveBeenCalledWith(
+      'review_term_warning',
+      expect.objectContaining({ outcome: 'ok', quiet: false, summary: { warned: 1 } }),
+    );
+
+    const silentEngine = makeService({ schools: null });
+    await silentEngine.service.run(NOW);
+    expect(silentEngine.reporter.report).toHaveBeenCalledWith(
+      'review_term_warning',
+      expect.objectContaining({ outcome: 'failed', error: 'the engine did not answer' }),
+    );
+  });
+
   it('warns the teacher once and records every submission it named', async () => {
     const { service, notifications, prisma, load } = makeService();
 

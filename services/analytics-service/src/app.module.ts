@@ -21,6 +21,7 @@ import { AiUsageModule } from './modules/ai-usage/ai-usage.module.js';
 import { WeakRulesModule } from './modules/weak-rules/weak-rules.module.js';
 import { ReviewTermsModule } from './modules/review-terms/review-terms.module.js';
 import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 import { AdminAuditModule } from './modules/admin-audit/admin-audit.module.js';
 
 @Module({
@@ -60,6 +61,7 @@ import { AdminAuditModule } from './modules/admin-audit/admin-audit.module.js';
     WeakRulesModule,
     ReviewTermsModule,
     UserErasureModule,
+    UserDataExportModule,
     AdminAuditModule,
   ],
   providers: [

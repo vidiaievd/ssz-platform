@@ -20,6 +20,7 @@ function setup(counters: Array<{ key: QuotaKey; value: bigint }>, ledger: Record
     raiseTo: async (k: QuotaKey, spent: bigint) => void raised.push([k.capability, spent]),
     tryLock: async () => (locked ? null : { release: async () => void (released = true) }),
   } as unknown as IQuotaCounter;
+  const reporter = { report: jest.fn().mockResolvedValue(true) };
   const reconciler = new QuotaReconciler(
     counter,
     {
@@ -29,8 +30,9 @@ function setup(counters: Array<{ key: QuotaKey; value: bigint }>, ledger: Record
       },
     },
     86_400_000,
+    reporter,
   );
-  return { reconciler, raised, reads, released: () => released };
+  return { reconciler, raised, reads, released: () => released, reporter };
 }
 
 describe('QuotaReconciler', () => {
@@ -68,5 +70,18 @@ describe('QuotaReconciler', () => {
     const { reconciler, reads } = setup([{ key: key('x', '2026-11-01T00:00:00Z'), value: 0n }], { x: 5n }, true);
     expect(await reconciler.reconcileOnce(now)).toBeNull();
     expect(reads).toEqual([]);
+  });
+
+  it('reports a pass (plan 96, step 17); a pass another instance held is not reported', async () => {
+    const busy = setup([{ key: key('behind', '2026-11-01T00:00:00Z'), value: 1n }], { behind: 5n });
+    await busy.reconciler.tick();
+    expect(busy.reporter.report).toHaveBeenCalledWith(
+      'quota_reconcile',
+      expect.objectContaining({ quiet: false, summary: { checked: 1, raised: 1 } }),
+    );
+
+    const held = setup([], {}, true);
+    await held.reconciler.tick();
+    expect(held.reporter.report).not.toHaveBeenCalled();
   });
 });

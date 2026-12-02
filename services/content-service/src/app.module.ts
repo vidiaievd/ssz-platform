@@ -28,6 +28,7 @@ import { InternalModule } from './modules/internal/internal.module.js';
 import { GroupEntitlementModule } from './infrastructure/messaging/group-entitlement.module.js';
 import { CanDoModule } from './modules/can-do/can-do.module.js';
 import { UserErasureModule } from './modules/user-erasure/user-erasure.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 import { SchoolLifecycleModule } from './modules/school-lifecycle/school-lifecycle.module.js';
 import { SkillsModule } from './shared/skills/skills.module.js';
 import { CoverageRecipeModule } from './modules/coverage-recipe/coverage-recipe.module.js';
@@ -88,6 +89,7 @@ import { SoundAtomModule } from './modules/sound-atom/sound-atom.module.js';
     GroupEntitlementModule,
     CanDoModule,
     UserErasureModule,
+    UserDataExportModule,
     SchoolLifecycleModule,
   ],
   controllers: [],

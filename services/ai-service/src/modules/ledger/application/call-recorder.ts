@@ -3,7 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { LlmUsage } from '../../providers/domain/llm-result.js';
 import type { ModelForCall } from '../../registry/application/ports/registry.reader.js';
-import { costMicros, speechCostMicros, synthesisCostMicros } from '../../registry/domain/cost.js';
+import { meteredCostMicros } from '../../registry/domain/cost.js';
 import type { AiCallOutcome, AiCallRecord, CallAttempt, CallContext } from '../domain/ai-call.js';
 import { creditsFor } from '../domain/credits.js';
 import { AI_CALL_LEDGER, LedgerRecordRejected, type IAiCallLedger } from './ports/ai-call.ledger.js';
@@ -150,12 +150,7 @@ export class CallRecorder {
     }
     const price = call.model?.currentPrice;
     if (!price) return null;
-    const micros =
-      characters !== null
-        ? synthesisCostMicros(characters, price)
-        : audioMs === null
-          ? costMicros(call.usage!, price)
-          : speechCostMicros(audioMs, call.usage, price);
+    const micros = meteredCostMicros({ usage: call.usage, audioMs, characters }, price);
     return { micros, currency: price.currency };
   }
 }

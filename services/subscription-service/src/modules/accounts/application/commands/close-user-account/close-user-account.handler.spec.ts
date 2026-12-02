@@ -56,7 +56,8 @@ function setup(over: { account?: BillingAccount | null; grants?: Grant[]; confli
     listLive: jest.fn().mockResolvedValue(over.grants ?? []),
     saveRevocation: jest.fn().mockResolvedValue(Result.ok()),
   } as unknown as jest.Mocked<IGrantRepository>;
-  return { account, accounts, grants, handler: new CloseUserAccountHandler(accounts, grants) };
+  const reports = { userErased: jest.fn().mockResolvedValue(undefined) };
+  return { account, accounts, grants, reports, handler: new CloseUserAccountHandler(accounts, grants, reports) };
 }
 
 describe('CloseUserAccountHandler', () => {
@@ -92,5 +93,41 @@ describe('CloseUserAccountHandler', () => {
     const { grants, handler } = setup({ conflict: true, grants: [grant()] });
     await expect(handler.execute(new CloseUserAccountCommand('u1'))).rejects.toBeInstanceOf(ConflictException);
     expect(grants.saveRevocation).not.toHaveBeenCalled();
+  });
+
+  describe('erasure report (plan 96, step 16)', () => {
+    it('reports what was closed', async () => {
+      const { reports, handler } = setup({ grants: [grant()] });
+      await handler.execute(new CloseUserAccountCommand('u1'));
+      expect(reports.userErased).toHaveBeenCalledWith(
+        expect.objectContaining({
+          service: 'subscription',
+          userId: 'u1',
+          outcome: 'erased',
+          counts: { subscriptions_closed: 1, grants_revoked: 1 },
+        }),
+      );
+    });
+
+    it('a payer never seen and a replay both say nothing_to_erase', async () => {
+      const never = setup({ account: null });
+      await never.handler.execute(new CloseUserAccountCommand('u1'));
+      expect(never.reports.userErased.mock.calls[0][0]).toMatchObject({ outcome: 'nothing_to_erase', counts: {} });
+
+      const empty = BillingAccount.restore({ id: 'acc', type: 'user', externalId: 'u1', createdAt: past, revision: 2, openSubscriptions: [] });
+      const replay = setup({ account: empty });
+      await replay.handler.execute(new CloseUserAccountCommand('u1'));
+      expect(replay.reports.userErased.mock.calls[0][0]).toMatchObject({ outcome: 'nothing_to_erase' });
+    });
+
+    it('nothing is reported when the close is redelivered, and a failed report does not fail the close', async () => {
+      const conflict = setup({ conflict: true });
+      await expect(conflict.handler.execute(new CloseUserAccountCommand('u1'))).rejects.toBeInstanceOf(ConflictException);
+      expect(conflict.reports.userErased).not.toHaveBeenCalled();
+
+      const failing = setup();
+      failing.reports.userErased.mockRejectedValue(new Error('db down'));
+      await expect(failing.handler.execute(new CloseUserAccountCommand('u1'))).resolves.toBe('closed');
+    });
   });
 });

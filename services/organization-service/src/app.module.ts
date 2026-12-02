@@ -14,6 +14,7 @@ import { AdminSchoolsModule } from './modules/admin-schools/admin-schools.module
 import { SchoolLifecycleModule } from './modules/school-lifecycle/school-lifecycle.module.js';
 import { SchoolsModule } from './modules/schools/schools.module.js';
 import { TutoringModule } from './modules/tutoring/tutoring.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { TutoringModule } from './modules/tutoring/tutoring.module.js';
         };
       },
     }),
+    UserDataExportModule,
   ],
   controllers: [AppController],
   providers: [

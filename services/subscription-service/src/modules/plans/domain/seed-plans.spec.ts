@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { diffPlanFeatures } from './plan-diff.js';
 import { Plan, type PlanAudience, type PlanFeature } from './plan.js';
 
 interface SeedPlan {
@@ -58,5 +59,30 @@ describe('seed plan catalogue', () => {
   it('keeps the free learner on a small rehearsal allowance and no sound-level scoring', () => {
     expect(feature('free_individual', 'ai.practice')).toMatchObject({ enabled: true, monthlyCredits: '150' });
     expect(feature('free_individual', 'ai.voice_review_pronunciation').enabled).toBe(false);
+  });
+
+  // Plan 96, step 1 (OQ-122 → B): a tutor on Tutor Pro may route work to the model first. The
+  // new version differs from the one before it (v2, plan 90 phase 4) by this key alone, so a
+  // subscriber moved to it from the panel gains the switch and nothing else.
+  it('gives Tutor Pro the AI-first review modes and changes nothing else', () => {
+    const previous: PlanFeature[] = [
+      { featureKey: 'ai.review_draft', enabled: true, monthlyCredits: '1000', limits: {} },
+      { featureKey: 'ai.student_assist', enabled: true, monthlyCredits: '1000', limits: { perLearnerMonthlyCredits: 100 } },
+      { featureKey: 'ai.practice', enabled: true, monthlyCredits: '1000', limits: { perLearnerMonthlyCredits: 100 } },
+      { featureKey: 'ai.authoring', enabled: true, monthlyCredits: '500', limits: {} },
+      { featureKey: 'seats.students', enabled: true, monthlyCredits: null, limits: { max: 30 } },
+    ];
+    expect(diffPlanFeatures(previous, plan('tutor_pro').features)).toEqual([
+      {
+        featureKey: 'school.review_ai_policy',
+        change: 'added',
+        before: null,
+        after: { enabled: true, monthlyCredits: null, limits: {} },
+      },
+    ]);
+  });
+
+  it('keeps the AI-first review modes off the free workspace', () => {
+    expect(plan('free_workspace').features.find((f) => f.featureKey === 'school.review_ai_policy')).toBeUndefined();
   });
 });

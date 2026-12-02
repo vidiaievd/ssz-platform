@@ -32,6 +32,14 @@ export interface UpdateNotificationData {
   sentAt?: Date | null;
 }
 
+/** Rows `eraseUser` removed, per table — the counts of the erasure report (plan 96, step 16). */
+export interface ErasedNotificationData {
+  notifications: number;
+  review_digest_state: number;
+  lesson_reminders: number;
+  review_term_warnings: number;
+}
+
 @Injectable()
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -178,21 +186,40 @@ export class NotificationsRepository {
   }
 
   /**
+   * What `eraseUser` deletes, read (plan 96, step 13): the notifications addressed to the user — by id,
+   * and by address when one is given (an invitation sent before the account existed) — and the
+   * reminder and warning marks kept about them. Keep the two in step.
+   */
+  async readUser(userId: string, email: string | null) {
+    const [notifications, digest, lessonReminders, reviewTermWarnings] = await Promise.all([
+      this.prisma.notification.findMany({ where: recipientOf(userId, email), orderBy: { createdAt: 'asc' } }),
+      this.prisma.reviewDigestState.findMany({ where: { userId } }),
+      this.prisma.lessonReminder.findMany({ where: { userId }, orderBy: { sentAt: 'asc' } }),
+      this.prisma.reviewTermWarning.findMany({ where: { userId }, orderBy: { sentAt: 'asc' } }),
+    ]);
+    return { notifications, digest, lessonReminders, reviewTermWarnings };
+  }
+
+  /**
    * Everything kept about a deleted account (VoxOrd plan 07, step 3c): its feed and e-mail log —
    * also mail sent to the address before it had an account, e.g. an invitation — and the
    * bookkeeping rows of the reminder, digest and term-warning jobs. One transaction.
+   * `readUser` exports the same rows (plan 96, step 13) — keep the two in step.
    */
-  async eraseUser(userId: string, email: string | null): Promise<{ notifications: number }> {
-    const recipient = email
-      ? { OR: [{ recipientId: userId }, { recipientEmail: { equals: email, mode: 'insensitive' as const } }] }
-      : { recipientId: userId };
-    const [notifications] = await this.prisma.$transaction([
+  async eraseUser(userId: string, email: string | null): Promise<ErasedNotificationData> {
+    const recipient = recipientOf(userId, email);
+    const [notifications, digest, lessonReminders, reviewTermWarnings] = await this.prisma.$transaction([
       this.prisma.notification.deleteMany({ where: recipient }),
       this.prisma.reviewDigestState.deleteMany({ where: { userId } }),
       this.prisma.lessonReminder.deleteMany({ where: { userId } }),
       this.prisma.reviewTermWarning.deleteMany({ where: { userId } }),
     ]);
-    return { notifications: notifications.count };
+    return {
+      notifications: notifications.count,
+      review_digest_state: digest.count,
+      lesson_reminders: lessonReminders.count,
+      review_term_warnings: reviewTermWarnings.count,
+    };
   }
 
   async delete(id: string, recipientId: string): Promise<void> {
@@ -234,4 +261,11 @@ export class NotificationsRepository {
         return;
     }
   }
+}
+
+/** A user's notifications: addressed to the account, or to its address before it had one. */
+function recipientOf(userId: string, email: string | null) {
+  return email
+    ? { OR: [{ recipientId: userId }, { recipientEmail: { equals: email, mode: 'insensitive' as const } }] }
+    : { recipientId: userId };
 }

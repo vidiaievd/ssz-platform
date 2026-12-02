@@ -24,7 +24,8 @@ function makeHandler(assets: unknown[], failKey?: string) {
     processingJob: { deleteMany: jest.fn((a) => ({ op: 'jobs', a })) },
     $transaction: jest.fn().mockResolvedValue([]),
   };
-  return { storage, prisma, handler: new EraseOwnerAssetsHandler(storage, prisma as never) };
+  const events = { publish: jest.fn().mockResolvedValue(undefined) };
+  return { storage, prisma, events, handler: new EraseOwnerAssetsHandler(storage, prisma as never, events) };
 }
 
 describe('EraseOwnerAssetsHandler', () => {
@@ -46,11 +47,34 @@ describe('EraseOwnerAssetsHandler', () => {
   });
 
   it('keeps the row of an asset whose object failed, erases the rest and throws for the retry', async () => {
-    const { prisma, handler } = makeHandler([recording, avatar], 'audio/rec.wav');
+    const { prisma, events, handler } = makeHandler([recording, avatar], 'audio/rec.wav');
 
     await expect(handler.execute(new EraseOwnerAssetsCommand('u1'))).rejects.toThrow('1 asset(s)');
 
     expect(prisma.mediaAsset.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['a-ava'] } } });
+    // Not done yet: the retry reports (plan 96, step 16).
+    expect(events.publish).not.toHaveBeenCalled();
+  });
+
+  it('reports the erasure once every file is gone (plan 96, step 16)', async () => {
+    const { events, handler } = makeHandler([recording, avatar]);
+    await handler.execute(new EraseOwnerAssetsCommand('u1'));
+    expect(events.publish).toHaveBeenCalledWith(
+      'ops.user.erased',
+      expect.objectContaining({
+        service: 'media',
+        userId: 'u1',
+        outcome: 'erased',
+        counts: { media_assets: 2, storage_objects: 4 },
+      }),
+    );
+  });
+
+  it('a replay reports nothing_to_erase; a failed report does not fail the erase', async () => {
+    const { events, handler } = makeHandler([]);
+    events.publish.mockRejectedValue(new Error('broker down'));
+    await expect(handler.execute(new EraseOwnerAssetsCommand('u1'))).resolves.toEqual({ assets: 0, objects: 0 });
+    expect(events.publish.mock.calls[0][1]).toMatchObject({ outcome: 'nothing_to_erase', counts: {} });
   });
 
   it('is a no-op on a replay', async () => {

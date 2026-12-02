@@ -45,6 +45,7 @@ services:
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY:-dev-totp-key-32-chars-minimum!!}
       Auth__TotpIssuer: SSZPlatform
       Auth__AppBaseUrl: ${APP_BASE_URL:-http://localhost:3000}
+      InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
     volumes:
       - ../services/auth-service/keys:/app/keys:ro
     ports:
@@ -328,6 +329,11 @@ services:
       PROBE_DEFAULT_TTL_SECONDS: ${PROBE_DEFAULT_TTL_SECONDS:-21600}
       PROBE_MAX_TTL_SECONDS: ${PROBE_MAX_TTL_SECONDS:-604800}
       PROBE_SWEEP_BATCH: ${PROBE_SWEEP_BATCH:-500}
+      # Plan 96, step 6: open pronunciation sessions are handed in before their probe runs
+      # out — how often, how far ahead of the expiry (keep it wider than the interval), how many.
+      SOUND_SESSION_SWEEP_INTERVAL_MS: ${SOUND_SESSION_SWEEP_INTERVAL_MS:-600000}
+      SOUND_SESSION_SWEEP_AHEAD_MS: ${SOUND_SESSION_SWEEP_AHEAD_MS:-900000}
+      SOUND_SESSION_SWEEP_BATCH: ${SOUND_SESSION_SWEEP_BATCH:-100}
     ports:
       - "3006:3006"
     depends_on:
@@ -517,6 +523,46 @@ services:
       retries: 5
       start_period: 20s
 
+  operations-service:
+    build:
+      context: ../
+      dockerfile: services/operations-service/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 3012
+      DATABASE_URL: postgresql://operations_service:${OPERATIONS_SERVICE_DB_PASSWORD:-localdevpassword}@postgres:5432/operations_db
+      RABBITMQ_URL: amqp://ssz_admin:${RABBITMQ_PASSWORD:-localdevpassword}@rabbitmq:5672
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
+      # The data export collector (plan 96, step 15) asks every service that keeps a user's data.
+      AUTH_SERVICE_URL: http://auth-service:5062
+      PROFILE_SERVICE_URL: http://user-profile-service:3001
+      ORGANIZATION_SERVICE_URL: http://organization-service:3002
+      CONTENT_SERVICE_URL: http://content-service:3003
+      MEDIA_SERVICE_URL: http://media-service:3004
+      NOTIFICATION_SERVICE_URL: http://notification-service:3005
+      EXERCISE_ENGINE_SERVICE_URL: http://exercise-engine-service:3006
+      LEARNING_SERVICE_URL: http://learning-service:3007
+      ANALYTICS_SERVICE_URL: http://analytics-service:3008
+      SCHEDULING_SERVICE_URL: http://scheduling-service:3009
+      AI_SERVICE_URL: http://ai-service:3010
+      SUBSCRIPTION_SERVICE_URL: http://subscription-service:3011
+      # Where the archive's file links point: the web app signs them with the reader's session.
+      DATA_EXPORT_LINK_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+    ports:
+      - "3012:3012"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3012/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   # ── Gateway ─────────────────────────────────────────────────────────────────
 
   nginx:
@@ -538,6 +584,7 @@ services:
       - scheduling-service
       - ai-service
       - subscription-service
+      - operations-service
 
   # ── Dev-only tools ──────────────────────────────────────────────────────────
 

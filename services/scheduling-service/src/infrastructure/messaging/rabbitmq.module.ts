@@ -7,6 +7,8 @@ import {
   SchedulingEventPublisherService,
   SCHEDULING_EVENT_PUBLISHER,
 } from './scheduling-event-publisher.service.js';
+import { opsJobReporterProvider } from './ops-job-reporter.provider.js';
+import { OPS_JOB_REPORTER } from '../../shared/application/ports/ops-job-reporter.port.js';
 
 @Global()
 @Module({
@@ -32,7 +34,8 @@ import {
       provide: SCHEDULING_EVENT_PUBLISHER,
       useExisting: SchedulingEventPublisherService,
     },
+    opsJobReporterProvider,
   ],
-  exports: [SCHEDULING_EVENT_PUBLISHER, SchedulingEventPublisherService, PrismaOutboxStore],
+  exports: [SCHEDULING_EVENT_PUBLISHER, SchedulingEventPublisherService, PrismaOutboxStore, OPS_JOB_REPORTER],
 })
 export class RabbitMqModule {}

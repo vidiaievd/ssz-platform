@@ -21,6 +21,23 @@ export class MoneyDto {
   amount!: string;
 }
 
+export class LostSpendDto {
+  @ApiProperty({ example: 3, description: 'Failed attempts on calls’ routes, whatever the call’s outcome' })
+  attempts!: number;
+
+  @ApiProperty({
+    example: 1,
+    description: 'Of them, answers the provider billed but the router refused (cut at the output limit, malformed)',
+  })
+  billed!: number;
+
+  @ApiProperty({ example: 0, description: 'Billed attempts on a model with no price in effect: money unknown, not zero' })
+  unpriced!: number;
+
+  @ApiProperty({ type: [MoneyDto], description: 'What the failed attempts cost, per currency; never charged to a payer' })
+  cost!: MoneyDto[];
+}
+
 export class SpendUsageDto {
   @ApiProperty({ example: 540, description: 'Calls that reached a model (gate refusals are not counted)' })
   calls!: number;
@@ -57,6 +74,12 @@ export class SpendUsageDto {
 
   @ApiProperty({ example: '204.700000', description: 'What the calls charged their payers, in platform credits' })
   credits!: string;
+
+  @ApiProperty({
+    type: LostSpendDto,
+    description: 'The platform’s loss (plan 96): failed attempts, counted on the attempt’s model, not in `cost`',
+  })
+  lost!: LostSpendDto;
 }
 
 export class SpendProviderDto {

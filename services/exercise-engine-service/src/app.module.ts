@@ -20,6 +20,7 @@ import { SoundSessionsModule } from './modules/sound-sessions/sound-sessions.mod
 import { PronunciationTrainerModule } from './modules/pronunciation-trainer/pronunciation-trainer.module.js';
 import { EventsModule } from './modules/events/events.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { HealthModule } from './modules/health/health.module.js';
     PronunciationTrainerModule,
     EventsModule,
     HealthModule,
+    UserDataExportModule,
   ],
   providers: [
     {

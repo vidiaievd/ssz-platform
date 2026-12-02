@@ -138,6 +138,12 @@ export class PrecheckResponseDto {
   })
   reason?: string;
   @ApiPropertyOptional({ type: String, nullable: true, example: 'empty_answer', description: 'When refused' }) detail?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: "On `pool_empty`, when known: when the payer's allowance renews (plan 96, step 5)",
+  })
+  periodEnd?: string;
   @ApiPropertyOptional({ example: 'timeout', description: 'When failed' }) errorCode?: string;
   @ApiPropertyOptional({ type: [String], description: 'Ledger rows of the calls made' }) aiCallIds?: string[];
   @ApiProperty({

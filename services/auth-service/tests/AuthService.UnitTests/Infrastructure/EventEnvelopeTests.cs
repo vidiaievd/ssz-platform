@@ -29,4 +29,35 @@ public sealed class EventEnvelopeTests
             payload.GetProperty("userId").GetGuid().Should().NotBeEmpty();
         }
     }
+
+    [Fact]
+    public void ErasureReport_HasTheContractShape_TableNamesKeptAndZerosDropped()
+    {
+        var userId = Guid.NewGuid();
+        IDomainEvent evt = new UserErasedEvent(userId, new Dictionary<string, int>
+        {
+            ["users"] = 1,
+            ["refresh_tokens"] = 3,
+            ["backup_codes"] = 0,
+        });
+
+        var json = JsonSerializer.SerializeToElement(EventEnvelope.Wrap(evt, "ops.user.erased"), Camel);
+        var payload = json.GetProperty("payload");
+
+        payload.GetProperty("service").GetString().Should().Be("auth");
+        payload.GetProperty("userId").GetGuid().Should().Be(userId);
+        payload.GetProperty("outcome").GetString().Should().Be("erased");
+        payload.GetProperty("erasedAt").GetDateTimeOffset().Should().Be(evt.OccurredAt);
+        var counts = payload.GetProperty("counts");
+        counts.GetProperty("users").GetInt32().Should().Be(1);
+        counts.GetProperty("refresh_tokens").GetInt32().Should().Be(3);
+        counts.TryGetProperty("backup_codes", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void ErasureReport_WithNothingLeft_SaysSo()
+    {
+        new UserErasedEvent(Guid.NewGuid(), new Dictionary<string, int> { ["users"] = 0 })
+            .Outcome.Should().Be("nothing_to_erase");
+    }
 }
