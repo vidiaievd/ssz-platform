@@ -178,14 +178,28 @@ export class NotificationsRepository {
   }
 
   /**
+   * What `eraseUser` deletes, read (plan 96, step 13): the notifications addressed to the user — by id,
+   * and by address when one is given (an invitation sent before the account existed) — and the
+   * reminder and warning marks kept about them. Keep the two in step.
+   */
+  async readUser(userId: string, email: string | null) {
+    const [notifications, digest, lessonReminders, reviewTermWarnings] = await Promise.all([
+      this.prisma.notification.findMany({ where: recipientOf(userId, email), orderBy: { createdAt: 'asc' } }),
+      this.prisma.reviewDigestState.findMany({ where: { userId } }),
+      this.prisma.lessonReminder.findMany({ where: { userId }, orderBy: { sentAt: 'asc' } }),
+      this.prisma.reviewTermWarning.findMany({ where: { userId }, orderBy: { sentAt: 'asc' } }),
+    ]);
+    return { notifications, digest, lessonReminders, reviewTermWarnings };
+  }
+
+  /**
    * Everything kept about a deleted account (VoxOrd plan 07, step 3c): its feed and e-mail log —
    * also mail sent to the address before it had an account, e.g. an invitation — and the
    * bookkeeping rows of the reminder, digest and term-warning jobs. One transaction.
+   * `readUser` exports the same rows (plan 96, step 13) — keep the two in step.
    */
   async eraseUser(userId: string, email: string | null): Promise<{ notifications: number }> {
-    const recipient = email
-      ? { OR: [{ recipientId: userId }, { recipientEmail: { equals: email, mode: 'insensitive' as const } }] }
-      : { recipientId: userId };
+    const recipient = recipientOf(userId, email);
     const [notifications] = await this.prisma.$transaction([
       this.prisma.notification.deleteMany({ where: recipient }),
       this.prisma.reviewDigestState.deleteMany({ where: { userId } }),
@@ -234,4 +248,11 @@ export class NotificationsRepository {
         return;
     }
   }
+}
+
+/** A user's notifications: addressed to the account, or to its address before it had one. */
+function recipientOf(userId: string, email: string | null) {
+  return email
+    ? { OR: [{ recipientId: userId }, { recipientEmail: { equals: email, mode: 'insensitive' as const } }] }
+    : { recipientId: userId };
 }

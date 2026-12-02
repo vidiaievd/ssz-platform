@@ -108,6 +108,8 @@ export interface AppConfig {
     enabled: boolean;
   };
   profile: { serviceUrl: string | undefined; internalToken: string | undefined };
+  /** What other services send in `x-internal-token` to this service's own `internal/*` routes. */
+  internal: { token: string | undefined };
   email: {
     host: string;
     port: number;
@@ -148,6 +150,7 @@ export default (): AppConfig => {
       enabled: env.LESSON_REMINDER_ENABLED,
     },
     profile: { serviceUrl: env.PROFILE_SERVICE_URL, internalToken: env.INTERNAL_SERVICE_TOKEN },
+    internal: { token: env.INTERNAL_SERVICE_TOKEN },
     email: {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,

@@ -21,6 +21,7 @@ import { SrsModule } from './modules/srs/srs.module.js';
 import { LookupsModule } from './modules/lookups/lookups.module.js';
 import { InternalModule } from './modules/internal/internal.module.js';
 import { CanDoModule } from './modules/can-do/can-do.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { CanDoModule } from './modules/can-do/can-do.module.js';
     LookupsModule,
     EventsModule,
     JobsModule,
+    UserDataExportModule,
     InternalModule,
     CanDoModule,
   ],

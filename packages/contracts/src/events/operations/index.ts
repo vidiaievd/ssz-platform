@@ -40,10 +40,30 @@ export const USER_DATA_EXPORT_FORMAT_VERSION = 1;
 
 /**
  * Internal route every service in `USER_DATA_SERVICES` serves (relative to its `/api/v1` prefix).
- * Guarded by the service's internal token header: `x-service-token` at learning-service,
- * `x-internal-token` everywhere else. A user the service never saw answers 200 with empty sections.
+ * Guarded by the service's internal token, sent in `USER_DATA_EXPORT_TOKEN_HEADER[service]`.
+ * A user the service never saw answers 200 with empty sections. notification also takes `?email=` —
+ * letters sent to the address before it had an account (invitations), as its erasure does.
  */
 export const USER_DATA_EXPORT_ROUTE = 'internal/users/:userId/export';
+
+/**
+ * The header each service reads its internal token from. Two services took `x-service-token` before
+ * the platform settled on `x-internal-token`; the collector must send the right one or get a 401.
+ */
+export const USER_DATA_EXPORT_TOKEN_HEADER: Record<UserDataService, 'x-internal-token' | 'x-service-token'> = {
+  auth: 'x-internal-token',
+  'user-profile': 'x-service-token',
+  organization: 'x-internal-token',
+  content: 'x-internal-token',
+  learning: 'x-service-token',
+  'exercise-engine': 'x-internal-token',
+  media: 'x-internal-token',
+  notification: 'x-internal-token',
+  analytics: 'x-internal-token',
+  scheduling: 'x-internal-token',
+  ai: 'x-internal-token',
+  subscription: 'x-internal-token',
+};
 
 /** The route with the user filled in. */
 export function userDataExportPath(userId: string): string {
@@ -79,6 +99,29 @@ export interface UserDataExportSection {
   generatedAt: string;
   sections: Record<string, unknown[]>;
   assets: UserDataExportAssetRef[];
+}
+
+/** What a service's reader gathers; `userDataExportSection` wraps it into the answer. */
+export interface UserDataExportContent {
+  sections: Record<string, unknown[]>;
+  assets: UserDataExportAssetRef[];
+}
+
+/** The answer of `GET internal/users/:userId/export`: one place for the envelope every service sends. */
+export function userDataExportSection(
+  service: UserDataService,
+  userId: string,
+  content: UserDataExportContent,
+  now: Date = new Date(),
+): UserDataExportSection {
+  return {
+    service,
+    formatVersion: USER_DATA_EXPORT_FORMAT_VERSION,
+    userId,
+    generatedAt: now.toISOString(),
+    sections: content.sections,
+    assets: content.assets,
+  };
 }
 
 // ─── Reports to operations-service ────────────────────────────────────────────

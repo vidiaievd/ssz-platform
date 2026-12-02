@@ -5,6 +5,7 @@ import type {
   IUserDataEraser,
 } from '../../application/ports/user-data-eraser.interface.js';
 
+/** The tables here are the ones `UserDataExportPrismaReader` exports (plan 96, step 13) — keep the two in step. */
 @Injectable()
 export class UserDataPrismaEraser implements IUserDataEraser {
   constructor(private readonly prisma: PrismaService) {}

@@ -16,6 +16,7 @@ import { StudentsModule } from './modules/students/students.module.js';
 import { TutorsModule } from './modules/tutors/tutors.module.js';
 import { TeachingModule } from './modules/teaching/teaching.module.js';
 import { PlacementModule } from './modules/placement/placement.module.js';
+import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { PlacementModule } from './modules/placement/placement.module.js';
     ProfilesModule,
     PlacementModule,
     EventsModule,
+    UserDataExportModule,
     LoggerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env>) => {

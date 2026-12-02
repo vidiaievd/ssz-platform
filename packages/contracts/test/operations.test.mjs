@@ -8,7 +8,10 @@ import {
   USER_DATA_SERVICES,
   isKnownOpsJob,
   parseUserDataService,
+  USER_DATA_EXPORT_FORMAT_VERSION,
+  USER_DATA_EXPORT_TOKEN_HEADER,
   userDataExportPath,
+  userDataExportSection,
 } from '../dist/index.js';
 
 test('twelve services hold user data, each once', () => {
@@ -54,4 +57,28 @@ test('isKnownOpsJob answers only for a job of that service', () => {
 test('report keys live under ops. and the service has its own exchange', () => {
   for (const key of Object.values(OPS_EVENT_TYPES)) assert.match(key, /^ops\./);
   assert.equal(EXCHANGES.OPERATIONS, 'operations.events');
+});
+
+test('every service has a token header for its export route', () => {
+  assert.deepEqual(Object.keys(USER_DATA_EXPORT_TOKEN_HEADER).sort(), [...USER_DATA_SERVICES].sort());
+  assert.equal(USER_DATA_EXPORT_TOKEN_HEADER.learning, 'x-service-token');
+  assert.equal(USER_DATA_EXPORT_TOKEN_HEADER['user-profile'], 'x-service-token');
+  assert.equal(USER_DATA_EXPORT_TOKEN_HEADER.content, 'x-internal-token');
+});
+
+test('userDataExportSection wraps what a reader gathered', () => {
+  const section = userDataExportSection(
+    'learning',
+    'u1',
+    { sections: { enrollments: [{ containerId: 'c1' }] }, assets: [] },
+    new Date('2026-12-02T10:00:00Z'),
+  );
+  assert.deepEqual(section, {
+    service: 'learning',
+    formatVersion: USER_DATA_EXPORT_FORMAT_VERSION,
+    userId: 'u1',
+    generatedAt: '2026-12-02T10:00:00.000Z',
+    sections: { enrollments: [{ containerId: 'c1' }] },
+    assets: [],
+  });
 });

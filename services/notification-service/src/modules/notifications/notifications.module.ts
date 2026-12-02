@@ -3,6 +3,7 @@ import { HttpModule } from '@nestjs/axios';
 import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 import { NotificationsController } from './controllers/notifications.controller.js';
+import { UserDataExportController } from './controllers/user-data-export.controller.js';
 import { UserRegisteredHandler } from './handlers/user-registered.handler.js';
 import { UserDeletedHandler } from './handlers/user-deleted.handler.js';
 import { EmailVerificationHandler } from './handlers/email-verification.handler.js';
@@ -49,7 +50,7 @@ import { LessonsClient } from './schedules/clients/lessons.client.js';
 
 @Module({
   imports: [HttpModule],
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, UserDataExportController],
   providers: [
     NotificationsRepository,
     NotificationsService,
