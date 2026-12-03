@@ -88,7 +88,7 @@ function setup(
     },
   };
   const sounds = over.sounds ?? ({ of: async () => null } as unknown as PassageSounds);
-  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { interfaceLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }));
+  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }));
   return { run: (req = request()) => handler.execute(new SentenceCheckCommand(req)), speech, taken, sessionTakes };
 }
 

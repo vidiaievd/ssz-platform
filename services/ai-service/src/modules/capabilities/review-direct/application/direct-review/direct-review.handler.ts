@@ -211,9 +211,9 @@ export class DirectReviewHandler implements ICommandHandler<DirectReviewCommand,
   /** The language is a nicety, not a precondition: unreadable → the exercise's own label. */
   private async learnerLanguage(userId: string): Promise<string | null> {
     try {
-      return await this.learners.interfaceLanguage(userId);
+      return await this.learners.explanationLanguage(userId);
     } catch (err) {
-      this.logger.warn(`Interface language of ${userId} unreadable: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.warn(`Explanation language of ${userId} unreadable: ${err instanceof Error ? err.message : String(err)}`);
       return null;
     }
   }

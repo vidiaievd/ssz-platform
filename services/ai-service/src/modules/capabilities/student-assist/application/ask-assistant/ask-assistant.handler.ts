@@ -130,7 +130,7 @@ export class AskAssistantHandler implements ICommandHandler<AskAssistantCommand,
 
   /**
    * Q5: a school's work is explained in the school's language when it set one, anything else
-   * in the learner's `uiLocale`. Both are niceties — an unreadable one falls through, as the
+   * in the learner's explanation language, else their `uiLocale` (plan 97, Р5). Both are niceties — an unreadable one falls through, as the
    * course's target language falls back to a description.
    */
   private async languages(
@@ -139,7 +139,7 @@ export class AskAssistantHandler implements ICommandHandler<AskAssistantCommand,
     context: AssistContext,
   ): Promise<{ explanation: string; target: string | null }> {
     const school = payer.type === 'workspace' ? await this.read('school language', () => this.schools.explanationLanguage(payer.id)) : null;
-    const explanation = school ?? (await this.read('learner language', () => this.learners.interfaceLanguage(userId))) ?? DEFAULT_EXPLANATION;
+    const explanation = school ?? (await this.read('learner language', () => this.learners.explanationLanguage(userId))) ?? DEFAULT_EXPLANATION;
     const target = context.courseId ? await this.read('course language', () => this.courses.targetLanguage(context.courseId!)) : null;
     return { explanation, target };
   }

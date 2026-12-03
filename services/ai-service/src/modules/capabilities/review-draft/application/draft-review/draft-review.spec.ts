@@ -92,7 +92,7 @@ function setup({
   promptVersion = 'review_draft@1',
   learnerLanguage = null,
 }: Setup = {}) {
-  const learners = { interfaceLanguage: async () => learnerLanguage };
+  const learners = { explanationLanguage: async () => learnerLanguage };
   const atomsAsked: unknown[] = [];
   const atoms = {
     forLearner: async (input: unknown) => {

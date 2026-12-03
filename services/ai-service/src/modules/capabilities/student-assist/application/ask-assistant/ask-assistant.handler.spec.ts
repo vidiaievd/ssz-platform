@@ -127,7 +127,7 @@ function setup({
     toolbox,
     { targetLanguage: reader(courseLanguage) },
     { explanationLanguage: reader(schoolLanguage) },
-    { interfaceLanguage: reader(learnerLanguage) },
+    { explanationLanguage: reader(learnerLanguage) },
   );
   const ask = (context: AssistContext = UNIT_CONTEXT, stream?: AssistStream) =>
     handler.execute(new AskAssistantCommand(LEARNER, context, [{ role: 'assistant', text: 'Hei!' }], SECRET, stream));
