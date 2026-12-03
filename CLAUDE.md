@@ -159,6 +159,25 @@ down → 503 `LOCKOUT_STORE_UNAVAILABLE`. Each answers 200 with the user card. "
 `admin/admins`) counts unblocked supers only. Journal actions `user.blocked` / `user.unblocked` / `user.unlocked` /
 `user.sessions_revoked` / `user.mfa_reset` / `user.deletion_cancelled` (targetType `user`; `AUTH_ADMIN_ACTIONS` in
 `packages/contracts`); no `auth.user.*` domain events from these.
+Registration (plan 97, steps 1–4): public `POST auth/register { email, password, role, locale, clientType, consent { termsVersion,
+privacyVersion }, ageConfirmed: true }` takes `student` (default) / `tutor` / `school_admin`; `teacher` → 422
+`ROLE_NOT_SELF_ASSIGNABLE` (only a school's accepted invitation gives it; `RoleNames.SelfAssignable`, also read by `POST auth/roles`);
+`clientType: mobile` registers students only (422 `ROLE_NOT_ALLOWED_FOR_CLIENT`); `clientType: admin` → 400
+`ADMIN_SESSION_ROUTES_ONLY`. Without `consent` / `ageConfirmed` → 422. Consent rows `user_consents` (`kind` terms / privacy / age,
+`version` `[A-Za-z0-9._-]` ≤ 32, `accepted_at`, `client_type`) — part of the `User` aggregate, same transaction, deleted with the
+account, in the erasure report and the data export (`consents`); auth does not compare the version with a "current" one (clients
+send the versions of their `/terms`, `/privacy` pages — web `src/lib/legal/versions.ts`, VoxOrd `lib/legal.ts`, keep in step).
+`users.locale` (`uk` / `ru` / `nb` / `en`; `nb-NO` → `nb`, else empty) goes into `auth.user.registered` and the verification letter
+event. Password rule `PasswordRules.StrongPassword` (12–128, both cases, digit, symbol) — registration and `password/reset`.
+Six-digit code (step 4): every verification letter carries a code and a link; Redis `email-verify:code:<userId>` (HMAC hash +
+counter, one Lua check; 30 min; a right code is spent, the fifth wrong one deletes it) and `email-verify:cooldown:<userId>` (60 s
+between letters, registration included). `POST auth/email/verify/code { email, code, clientType }` → session of that client
+(`mobile` — mobile lifetimes); 400 `VERIFICATION_CODE_INVALID { attemptsLeft }` / `VERIFICATION_CODE_EXPIRED` (expired, spent,
+never sent, unknown address), 503 `VERIFICATION_CODE_UNAVAILABLE` (Redis down: the letter goes with the link only); never 401.
+The link and the code share `EmailConfirmation` (409 `EMAIL_ALREADY_VERIFIED`, 2FA → 409 `SIGN_IN_REQUIRED` with the address
+confirmed, blocked → 403). Public `POST auth/email/verify/resend { email, clientType? }` — always 204 (the old
+`email/verify/request` needs a session, which an unconfirmed account never has). A letter asked for by the app (registration or
+resend with `clientType: mobile`) has `&client=mobile` on its link: the web page confirms and says "go back to the app".
 
 ### 2. User Profile Service (NestJS)
 User profiles separated from auth. Student profiles (level, target language, progress summary),
@@ -169,9 +188,20 @@ Email lookup copy `user_email_index` (`internal/users/lookup?email=`, `x-service
 session 18; drift against auth: `infrastructure/scripts/sync-user-email-index.sh [--apply]`): born from `auth.user.registered` (whole role set), then kept in step by
 `auth.user.role_assigned` / `auth.user.role_removed { userId, role }` (`UserRolesConsumer`, queue `user_profile_service.auth.user_roles`;
 existing rows only; auth raises them from `User.AssignRole` / `RemoveRole` only on a real change, every role path publishes them).
-Internal `GET internal/profiles/:userId/contact` (`x-service-token`) → `{ userId, email, displayName, uiLocale }` from the
-`user_email_index` projection and the profile; 404 without an address. Used by notification for school-owner letters (plan 90,
+Internal `GET internal/profiles/:userId/contact` (`x-service-token`) → `{ userId, email, displayName, uiLocale, explanationLanguage }`
+from the `user_email_index` projection and the profile; 404 without an address. Used by notification for school-owner letters (plan 90,
 phase 5, step 9).
+A profile born from `auth.user.registered` takes `uiLocale` = the event's `locale` (`uk` / `ru` / `nb` / `en`, else `en`; plan 97, step 6).
+Learner questionnaire (plan 97, step 7; Р11–Р13): `profiles.explanation_language` (`null` = as the interface; also in `GET/PATCH
+profiles/me` and `internal/profiles/:userId`), `student_target_languages.goal` / `goal_detail` (exam or work-field code) / `goal_note`
+(text of `other`, ≤ 60) / `deadline`, `student_profiles.interests text[]` + `interest_note` (≤ 40, counts in the five) +
+`onboarding_completed_at`. `PUT profiles/me/student/intake` (role `student`) — the whole questionnaire in one transaction
+(`StudentIntakePrismaWriter`), languages replace the stored set, the first completion mark is never overwritten, `profile.updated`
+after commit; rules `checkStudentIntake` → 422 `{ error: { code, field } }` (`field` like `languages[1].goalDetail`; minutes 1–240).
+`GET …/intake` → the same with `onboardingCompletedAt` (no student part → empty fields, `null`). Clients send a learner to onboarding
+on `onboardingCompletedAt: null` — not on a missing `student_profiles` row (VoxOrd's settings PATCH makes an empty one). Codes of goals,
+work fields, exams per language (`examsFor`), levels `A0`…`C1` (`null` = "don't know"), interests, minutes and `checkLearnerGoal`
+live in `packages/contracts/src/enums/learner-intake.ts` (web and VoxOrd copy it by `kernel:sync`). The data export carries the new fields.
 
 ### 3. Organization Service (NestJS)
 Schools as entities: creation, teacher invitations, groups/classes management.
@@ -313,6 +343,9 @@ edit right + visibility `shared` checked first, then the caller's lookup limit (
 and defaults as organization) → 429 `LOOKUP_RATE_LIMITED`, then user-profile `internal/users/lookup` (`PROFILE_SERVICE_URL`); no account
 → 404 `USER_NOT_FOUND`.
 
+Learning languages (plan 97, step 7a; Р14): `GET catalog/languages` (JWT) → `[{ code, courses }]` — languages of `public` courses with a
+published version, not deleted, archived or `obsolete`; more courses first. Redis `catalog:languages` 10 min, DB on a cache failure.
+Screen 2 of the learner questionnaire reads it; other languages go to `languagesOfInterest`. Gateway `location /api/v1/catalog`.
 Self-study key preflight (plan 91, step 1a.3d): warning `SELF_STUDY_NO_KEY` (one per exercise, reason in `detail`) on a `public`
 container or a module of a public course (draft or published version; `shared` is not counted) when a learner without a school
 would close the work with nothing to compare (`get-preflight/self-study-key-preflight.ts`, mirrors the engine's `learner-key.ts` —
@@ -489,6 +522,10 @@ Invitation letters (plan 90, session 16 remark 3): `school.invitation.sent` / `t
 Language (`InvitationLocaleResolver`): an address with an account — its `uiLocale` (`recipientUserId`, else user-profile
 `internal/users/lookup?email=`); a new address — the school's `defaultExplanationLanguage` (event `schoolLanguage`), else the
 owner's / tutor's `uiLocale` (event `ownerId` / `tutorId`), else en. Never throws: a profile failure costs only the language.
+Registration letters (plan 97, step 5): `email-verification` (the six-digit code large and first, then the button and the link;
+`code: null` → the link only) and `welcome` (the questionnaire paragraph for students only, by the event's `roles`) in uk / ru / nb /
+en by the event's `locale`, else en. The code is never in the subject or in `notifications.template_data` (`withCode`, `locale`
+only). Subject `<BRAND_NAME>: …`; env `BRAND_NAME` (default `SSZ`; `EMAIL_FROM_NAME` is separate — change both with the brand, OQ-23).
 
 Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollment.approved` / `school.enrollment.group_assigned`
 carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
@@ -713,9 +750,10 @@ media's `trimSilence` (a phone take's room noise is near −50 dB): 20 ms frames
 250 ms after. Every time Azure answers is moved back by `leadMs` (`shiftSpeechResult`) so it matches the media peaks of the
 whole recording; `audioMs` stays the full take. Less than 200 ms of voice → `refused` `no_speech`, Azure is not called and
 the limit is still spent. Applies to every `sentence-checks` (trainer and session takes), not to the hand-in review.
-Explanation language (OPEN-QUESTIONS П-10): every agent explains in the school's `defaultExplanationLanguage`, else the
-learner's `uiLocale` (user-profile `internal/profiles/:userId`), else its own default — one `ExplanationLanguage`
-(`capabilities/application/explanation-language.ts`).
+Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
+the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
+`ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
+`ExplanationLanguage` (`capabilities/application/explanation-language.ts`), also used by the assistant and the direct review.
 Follows Clean Architecture.
 Port: `3010`. Database: `ai_db`. Exchange: `ai.events` (`ai.call.completed`, folded by
 analytics-service into `ai_usage_daily`). Redis DB `6`, key prefix `ai:`.
