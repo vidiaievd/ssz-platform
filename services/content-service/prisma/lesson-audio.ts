@@ -30,9 +30,32 @@ export interface LessonForAudio {
   body: string;
 }
 
-/** One line per segment; a turn under its speaker's name (the synthesizer does not say it). */
+/** A list item, quoted or not: the quote prefix, then the item's text (the kernel's grammar). */
+const LIST_LINE = /^([ \t]*(?:>[ \t]?)*)[ \t]*(?:[-*+]|\d+[.)])[ \t]+(.*)$/;
+
+/**
+ * Every list item a paragraph of its own, marked `•`. The narration reads a list as sentences
+ * of one paragraph, which is right for the ear but printed a job ad's requirements as one run-on
+ * line (plan 91, 1.8-63). A blank line (quoted inside a quote) before the item ends the
+ * paragraph; an indented continuation still joins its item. Only the transcript sees this —
+ * the narration and its hash are built from the body as written.
+ */
+function listItemsApart(body: string): string {
+  return body
+    .split(/\r?\n/)
+    .map((line) => {
+      const item = LIST_LINE.exec(line);
+      return item ? `${item[1]!.trimEnd()}\n${item[1]}• ${item[2]}` : line;
+    })
+    .join('\n');
+}
+
+/**
+ * One line per segment; a turn under its speaker's name (the synthesizer does not say it); a
+ * list item on its own line.
+ */
 export function narrationTranscript(body: string, lang: string): string {
-  return toNarrationScript(body, lang)
+  return toNarrationScript(listItemsApart(body), lang)
     .segments.map((seg) => (seg.speaker ? `${seg.speaker}: ${seg.text}` : seg.text))
     .join('\n');
 }
