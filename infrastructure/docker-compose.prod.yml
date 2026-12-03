@@ -319,6 +319,7 @@ services:
       SMTP_PASS: ${SMTP_PASS}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME}
       EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS}
+      BRAND_NAME: ${BRAND_NAME:-SSZ}
       APP_BASE_URL: ${APP_BASE_URL}
       # Review digest (plan 47.5) and lesson reminders (plan 62): off unless asked for —
       # a job that writes to people is turned on deliberately, not by being deployed.

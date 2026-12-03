@@ -34,7 +34,17 @@ describe('UserRegisteredHandler', () => {
     expect(notifications.sendWelcomeEmail).toHaveBeenCalledWith({
       recipientId: 'user-abc',
       email: 'new@example.com',
+      locale: null,
+      roles: ['student'],
     });
+  });
+
+  it('passes the registration locale on (plan 97)', async () => {
+    notifications.sendWelcomeEmail.mockResolvedValue(undefined);
+
+    await handler.handle({ userId: 'u', email: 'e@e.com', roles: ['student'], locale: 'uk' }, makeMeta());
+
+    expect(notifications.sendWelcomeEmail).toHaveBeenCalledWith(expect.objectContaining({ locale: 'uk' }));
   });
 
   it('propagates errors from notification service', async () => {

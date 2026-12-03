@@ -30,6 +30,8 @@ export const envSchema = z.object({
 
   EMAIL_FROM_NAME: z.string().default('SSZ Platform'),
   EMAIL_FROM_ADDRESS: z.string().default('noreply@ssz.local'),
+  /** Product name inside letters (plan 97, R9); one setting until the brand is settled (OQ-23). */
+  BRAND_NAME: z.string().default('SSZ'),
 
   APP_BASE_URL: z.string().default('http://localhost:3000'),
 
@@ -118,6 +120,7 @@ export interface AppConfig {
     pass: string;
     fromName: string;
     fromAddress: string;
+    brandName: string;
   };
 }
 
@@ -159,6 +162,7 @@ export default (): AppConfig => {
       pass: env.SMTP_PASS,
       fromName: env.EMAIL_FROM_NAME,
       fromAddress: env.EMAIL_FROM_ADDRESS,
+      brandName: env.BRAND_NAME,
     },
   };
 };

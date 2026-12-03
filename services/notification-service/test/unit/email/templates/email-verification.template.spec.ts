@@ -3,44 +3,78 @@ import { emailVerificationTemplate } from '../../../../src/infrastructure/email/
 describe('emailVerificationTemplate', () => {
   const data = {
     email: 'verify@example.com',
-    verificationUrl: 'https://app.example.com/verify?token=abc123',
-    expiresInMinutes: 60,
+    verificationUrl: 'https://app.example.com/verify-email?token=abc123',
+    expiresInMinutes: 1440,
+    code: '482913',
+    codeExpiresInMinutes: 30,
   };
-  const result = emailVerificationTemplate(data);
 
-  it('returns correct subject', () => {
-    expect(result.subject).toBe('Verify your email address');
+  it('defaults to English and the SSZ brand', () => {
+    const r = emailVerificationTemplate(data);
+    expect(r.subject).toBe('SSZ: Confirm your email address');
+    expect(r.text).toContain('valid for 30 minutes');
   });
 
-  it('html contains the verification URL', () => {
-    expect(result.html).toContain(data.verificationUrl);
+  it('carries both the code and the link, in html and text', () => {
+    const r = emailVerificationTemplate(data);
+    expect(r.html).toContain('482913');
+    expect(r.html).toContain(data.verificationUrl);
+    expect(r.text).toContain('482913');
+    expect(r.text).toContain(data.verificationUrl);
+    expect(r.text).toContain('1440');
   });
 
-  it('html contains expiry time', () => {
-    expect(result.html).toContain('60');
+  it('never puts the code in the subject (lock-screen previews)', () => {
+    for (const locale of ['uk', 'ru', 'nb', 'en']) {
+      expect(emailVerificationTemplate({ ...data, locale }).subject).not.toContain('482913');
+    }
   });
 
-  it('text contains the verification URL', () => {
-    expect(result.text).toContain(data.verificationUrl);
+  it('without a code the letter is the link alone', () => {
+    const r = emailVerificationTemplate({ ...data, code: null, codeExpiresInMinutes: null });
+    expect(r.html).toContain(data.verificationUrl);
+    expect(r.text).toContain('Press the button to confirm');
+    expect(r.text).not.toMatch(/\b\d{6}\b/);
+    expect(r.html).not.toContain('letter-spacing');
   });
 
-  it('text contains expiry time', () => {
-    expect(result.text).toContain('60');
+  it('drops a malformed code rather than printing it', () => {
+    const r = emailVerificationTemplate({ ...data, code: '<b>12</b>' });
+    expect(r.html).not.toContain('<b>12</b>');
+    expect(r.html).not.toContain('letter-spacing');
+  });
+
+  it.each([
+    ['uk', 'Підтвердіть адресу пошти', 'дійсний 30 хв'],
+    ['ru', 'Подтвердите адрес почты', 'действует 30 мин'],
+    ['nb', 'Bekreft e-postadressen din', 'gjelder i 30 minutter'],
+    ['en', 'Confirm your email address', 'valid for 30 minutes'],
+  ])('writes %s', (locale, subject, codeLine) => {
+    const r = emailVerificationTemplate({ ...data, locale });
+    expect(r.subject).toBe(`SSZ: ${subject}`);
+    expect(r.text).toContain(codeLine);
+  });
+
+  it('reads a regional or unknown locale sensibly', () => {
+    expect(emailVerificationTemplate({ ...data, locale: 'nb-NO' }).subject).toContain('Bekreft');
+    expect(emailVerificationTemplate({ ...data, locale: 'de' }).subject).toContain('Confirm');
+    expect(emailVerificationTemplate({ ...data, locale: null }).subject).toContain('Confirm');
+  });
+
+  it('uses the configured brand', () => {
+    expect(emailVerificationTemplate({ ...data, brand: 'VoxOrd' }).subject).toBe('VoxOrd: Confirm your email address');
+  });
+
+  it('falls back to 30 minutes when the event gave no code lifetime', () => {
+    expect(emailVerificationTemplate({ ...data, codeExpiresInMinutes: undefined }).text).toContain('valid for 30 minutes');
+  });
+
+  it('escapes the link in html', () => {
+    const r = emailVerificationTemplate({ ...data, verificationUrl: 'https://x/v?a=1&b="2"' });
+    expect(r.html).toContain('a=1&amp;b=&quot;2&quot;');
   });
 
   it('text does not contain html tags', () => {
-    expect(result.text).not.toMatch(/<[^>]+>/);
-  });
-
-  it('returns all three required fields', () => {
-    expect(result).toHaveProperty('subject');
-    expect(result).toHaveProperty('html');
-    expect(result).toHaveProperty('text');
-  });
-
-  it('different expiry time is reflected', () => {
-    const r = emailVerificationTemplate({ ...data, expiresInMinutes: 15 });
-    expect(r.html).toContain('15');
-    expect(r.text).toContain('15');
+    expect(emailVerificationTemplate(data).text).not.toMatch(/<[^>]+>/);
   });
 });

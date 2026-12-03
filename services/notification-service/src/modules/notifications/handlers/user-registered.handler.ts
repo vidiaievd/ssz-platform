@@ -17,6 +17,8 @@ export class UserRegisteredHandler implements IMessageHandler<UserRegisteredPayl
     await this.notifications.sendWelcomeEmail({
       recipientId: payload.userId,
       email: payload.email,
+      locale: payload.locale ?? null,
+      roles: payload.roles,
     });
   }
 }
