@@ -35,6 +35,7 @@ import { CoverageRecipeModule } from './modules/coverage-recipe/coverage-recipe.
 import { PersonalVocabularyModule } from './modules/personal-vocabulary/personal-vocabulary.module.js';
 import { ProsodyModule } from './modules/prosody/prosody.module.js';
 import { SoundAtomModule } from './modules/sound-atom/sound-atom.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { SoundAtomModule } from './modules/sound-atom/sound-atom.module.js';
     PersonalVocabularyModule,
     ProsodyModule,
     SoundAtomModule,
+    CatalogModule,
     TagModule,
     ContentRelationModule,
     InternalModule,
