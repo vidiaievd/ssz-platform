@@ -50,6 +50,7 @@ export class GetProfileByUserIdHandler implements IQueryHandler<
     dto.bio = profile.bio;
     dto.timezone = profile.timezone;
     dto.uiLocale = profile.uiLocale;
+    dto.explanationLanguage = profile.explanationLanguage ?? null;
     dto.guardianAccountId = profile.guardianAccountId;
     dto.dateOfBirth = profile.dateOfBirth;
     dto.languagesOfInterest = profile.languagesOfInterest;

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { StudentProfile } from '../../domain/entities/student-profile.entity.js';
 import { IStudentProfileRepository } from '../../domain/repositories/student-profile.repository.interface.js';
-import { StudentProfileMapper } from './student-profile.mapper.js';
+import { dateOfCalendarDay, StudentProfileMapper } from './student-profile.mapper.js';
 
 const INCLUDE_LANGUAGES = { targetLanguages: true } as const;
 
@@ -19,37 +19,52 @@ export class StudentProfilePrismaRepository implements IStudentProfileRepository
   }
 
   async save(studentProfile: StudentProfile): Promise<void> {
-    await (this.prisma as any).$transaction(async (tx: any) => {
-      await tx.studentProfile.upsert({
-        where: { id: studentProfile.id },
-        create: {
-          id: studentProfile.id,
-          profileId: studentProfile.profileId,
-          nativeLanguage: studentProfile.nativeLanguage ?? null,
-          dailyGoalMin: studentProfile.dailyGoalMin ?? null,
-          translationLanguage: studentProfile.translationLanguage ?? null,
-        },
-        update: {
-          nativeLanguage: studentProfile.nativeLanguage ?? null,
-          dailyGoalMin: studentProfile.dailyGoalMin ?? null,
-          translationLanguage: studentProfile.translationLanguage ?? null,
-        },
-      });
+    await (this.prisma as any).$transaction((tx: unknown) =>
+      writeStudentProfile(tx, studentProfile),
+    );
+  }
+}
 
-      // Replace target languages — delete existing, re-insert current set
-      await tx.studentTargetLanguage.deleteMany({
-        where: { studentProfileId: studentProfile.id },
-      });
-      const langs = studentProfile.targetLanguages;
-      if (langs.length > 0) {
-        await tx.studentTargetLanguage.createMany({
-          data: langs.map((l) => ({
-            studentProfileId: studentProfile.id,
-            languageCode: l.languageCode,
-            level: l.level ?? null,
-          })),
-        });
-      }
+/** Upserts the student part and replaces its languages. Run it inside a transaction. */
+export async function writeStudentProfile(
+  tx: unknown,
+  studentProfile: StudentProfile,
+): Promise<void> {
+  const db = tx as any;
+  const fields = {
+    nativeLanguage: studentProfile.nativeLanguage ?? null,
+    dailyGoalMin: studentProfile.dailyGoalMin ?? null,
+    translationLanguage: studentProfile.translationLanguage ?? null,
+    interests: studentProfile.interests,
+    interestNote: studentProfile.interestNote ?? null,
+    onboardingCompletedAt: studentProfile.onboardingCompletedAt ?? null,
+  };
+  await db.studentProfile.upsert({
+    where: { id: studentProfile.id },
+    create: {
+      id: studentProfile.id,
+      profileId: studentProfile.profileId,
+      ...fields,
+    },
+    update: fields,
+  });
+
+  // Replace target languages — delete existing, re-insert current set
+  await db.studentTargetLanguage.deleteMany({
+    where: { studentProfileId: studentProfile.id },
+  });
+  const langs = studentProfile.targetLanguages;
+  if (langs.length > 0) {
+    await db.studentTargetLanguage.createMany({
+      data: langs.map((l) => ({
+        studentProfileId: studentProfile.id,
+        languageCode: l.languageCode,
+        level: l.level ?? null,
+        goal: l.goal ?? null,
+        goalDetail: l.goalDetail ?? null,
+        goalNote: l.goalNote ?? null,
+        deadline: dateOfCalendarDay(l.deadline),
+      })),
     });
   }
 }

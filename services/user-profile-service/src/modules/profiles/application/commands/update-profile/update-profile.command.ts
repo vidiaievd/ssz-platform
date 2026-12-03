@@ -11,5 +11,7 @@ export class UpdateProfileCommand {
     readonly guardianAccountId?: string,
     readonly dateOfBirth?: Date,
     readonly languagesOfInterest?: string[],
+    /** `null` clears it (plan 97, Р5). */
+    readonly explanationLanguage?: string | null,
   ) {}
 }

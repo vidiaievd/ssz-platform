@@ -12,6 +12,9 @@ export interface CreateStudentProfileProps {
 export interface RehydrateStudentProfileProps extends CreateStudentProfileProps {
   dailyGoalMin?: number;
   translationLanguage?: string;
+  interests?: string[];
+  interestNote?: string;
+  onboardingCompletedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,12 +28,24 @@ export interface StudentPreferencesPatch {
   translationLanguage?: string | null;
 }
 
+/** The student part of a checked questionnaire (`checkStudentIntake`). */
+export interface StudentIntakeAnswer {
+  nativeLanguage: string;
+  targetLanguages: TargetLanguage[];
+  interests: string[];
+  interestNote: string | undefined;
+  dailyGoalMin: number;
+}
+
 export class StudentProfile extends BaseEntity {
   private _profileId: string;
   private _nativeLanguage: string | undefined;
   private _targetLanguages: TargetLanguage[];
   private _dailyGoalMin: number | undefined;
   private _translationLanguage: string | undefined;
+  private _interests: string[] = [];
+  private _interestNote: string | undefined;
+  private _onboardingCompletedAt: Date | undefined;
 
   private constructor(
     id: string,
@@ -84,7 +99,7 @@ export class StudentProfile extends BaseEntity {
   }
 
   static rehydrate(props: RehydrateStudentProfileProps): StudentProfile {
-    return new StudentProfile(
+    const entity = new StudentProfile(
       props.id,
       props.profileId,
       props.nativeLanguage,
@@ -94,6 +109,25 @@ export class StudentProfile extends BaseEntity {
       props.dailyGoalMin,
       props.translationLanguage,
     );
+    entity._interests = props.interests ?? [];
+    entity._interestNote = props.interestNote;
+    entity._onboardingCompletedAt = props.onboardingCompletedAt;
+    return entity;
+  }
+
+  /**
+   * Takes the whole questionnaire (plan 97, step 7): the studied languages are replaced by the
+   * answered set, as the questionnaire shows them all. The first answer marks onboarding done;
+   * answering again (from settings) keeps that first date.
+   */
+  answerIntake(answer: StudentIntakeAnswer, now: Date = new Date()): void {
+    this._nativeLanguage = answer.nativeLanguage;
+    this._targetLanguages = answer.targetLanguages.map((l) => ({ ...l }));
+    this._interests = [...answer.interests];
+    this._interestNote = answer.interestNote;
+    this._dailyGoalMin = answer.dailyGoalMin;
+    this._onboardingCompletedAt ??= now;
+    this._updatedAt = now;
   }
 
   setPreferences(patch: StudentPreferencesPatch): void {
@@ -151,5 +185,14 @@ export class StudentProfile extends BaseEntity {
   }
   get translationLanguage(): string | undefined {
     return this._translationLanguage;
+  }
+  get interests(): string[] {
+    return [...this._interests];
+  }
+  get interestNote(): string | undefined {
+    return this._interestNote;
+  }
+  get onboardingCompletedAt(): Date | undefined {
+    return this._onboardingCompletedAt;
   }
 }

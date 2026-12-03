@@ -17,6 +17,8 @@ model Profile {
   bio                 String?   @db.Text
   timezone            String    @default("UTC")
   uiLocale            String    @default("en") @map("locale")
+  // Language AI explains in (plan 97, Р5); null = the interface language
+  explanationLanguage String?   @map("explanation_language")
   guardianAccountId   String?   @map("guardian_account_id")
   dateOfBirth         DateTime? @map("date_of_birth") @db.Date
   languagesOfInterest String[]  @default([]) @map("languages_of_interest")
@@ -39,6 +41,10 @@ model StudentProfile {
   // Account-level learning preferences (VoxOrd plan 07, step 8); null = not chosen yet
   dailyGoalMin        Int?                    @map("daily_goal_min")
   translationLanguage String?                 @map("translation_language")
+  // Onboarding questionnaire (plan 97, step 7): codes from @ssz/contracts LEARNER_INTERESTS
+  interests             String[]  @default([])
+  interestNote          String?   @map("interest_note")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at")
   targetLanguages StudentTargetLanguage[]
   createdAt       DateTime                @default(now())
   updatedAt       DateTime                @updatedAt
@@ -51,7 +57,12 @@ model StudentTargetLanguage {
   studentProfileId String
   studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id])
   languageCode     String
-  level            String?        // CEFR: A1 | A2 | B1 | B2 | C1 | C2
+  level            String?        // CEFR: A0 | A1 | A2 | B1 | B2 | C1 | C2; null = not known
+  // Onboarding questionnaire (plan 97, step 7): @ssz/contracts checkLearnerGoal
+  goal             String?
+  goalDetail       String?        @map("goal_detail")
+  goalNote         String?        @map("goal_note")
+  deadline         DateTime?      @db.Date
   createdAt        DateTime       @default(now())
 
   @@unique([studentProfileId, languageCode])

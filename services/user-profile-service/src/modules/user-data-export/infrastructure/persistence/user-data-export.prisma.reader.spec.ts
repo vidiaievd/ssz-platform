@@ -52,6 +52,7 @@ describe('UserDataExportPrismaReader', () => {
         bio: null,
         timezone: 'Europe/Oslo',
         uiLocale: 'nb',
+        explanationLanguage: 'uk',
         dateOfBirth: null,
         languagesOfInterest: ['nb'],
         guardianAccountId: null,
@@ -64,12 +65,19 @@ describe('UserDataExportPrismaReader', () => {
           nativeLanguage: 'uk',
           dailyGoalMin: 15,
           translationLanguage: 'uk',
+          interests: ['technology'],
+          interestNote: 'fjellturer',
+          onboardingCompletedAt: at,
           targetLanguages: [
             {
               id: 't1',
               studentProfileId: 'sp1',
               languageCode: 'nb',
               level: 'A2',
+              goal: 'exam',
+              goalDetail: 'norskproven_b1_b2',
+              goalNote: null,
+              deadline: new Date('2027-05-18T00:00:00Z'),
               createdAt: at,
             },
           ],
@@ -124,12 +132,30 @@ describe('UserDataExportPrismaReader', () => {
       expect.objectContaining({ where: { userId: 'u1' } }),
     );
     expect(sections.profile).toEqual([
-      expect.objectContaining({ displayName: 'Ola', uiLocale: 'nb' }),
+      expect.objectContaining({
+        displayName: 'Ola',
+        uiLocale: 'nb',
+        explanationLanguage: 'uk',
+      }),
     ]);
     expect(sections.studentProfile).toEqual([
       expect.objectContaining({
         nativeLanguage: 'uk',
-        targetLanguages: [{ languageCode: 'nb', level: 'A2', createdAt: at }],
+        // The questionnaire (plan 97, step 7) travels with the student part
+        interests: ['technology'],
+        interestNote: 'fjellturer',
+        onboardingCompletedAt: at,
+        targetLanguages: [
+          {
+            languageCode: 'nb',
+            level: 'A2',
+            goal: 'exam',
+            goalDetail: 'norskproven_b1_b2',
+            goalNote: null,
+            deadline: '2027-05-18',
+            createdAt: at,
+          },
+        ],
       }),
     ]);
     expect(sections.tutorProfile).toEqual([

@@ -10,6 +10,8 @@ export class ProfileDto {
   bio?: string;
   timezone: string;
   uiLocale: string;
+  /** `null` = the interface language (plan 97, Р5). */
+  explanationLanguage: string | null;
   guardianAccountId?: string;
   dateOfBirth?: Date;
   languagesOfInterest: string[];
