@@ -104,11 +104,12 @@ public sealed class RegisterUserCommandHandler(
         // does not cause ObjectDisposedException on repository/mediator dependencies.
         var userId = user.Id;
         var registrationRole = requestedRole;
+        var fromApp = clientType == ClientTypes.Mobile;
         _ = Task.Run(async () =>
         {
             await using var scope = scopeFactory.CreateAsyncScope();
             var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-            await sender.Send(new RequestEmailVerificationCommand(userId, registrationRole));
+            await sender.Send(new RequestEmailVerificationCommand(userId, registrationRole, fromApp));
         });
 
         return new RegisterResponse(user.Id, user.Email);

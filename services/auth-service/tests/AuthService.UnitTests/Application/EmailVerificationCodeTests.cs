@@ -112,6 +112,20 @@ public sealed class EmailVerificationCodeTests
     }
 
     [Fact]
+    public async Task Letter_AskedInTheApp_HasALinkThatSaysSo()
+    {
+        var user = Given(NewUser());
+
+        await RequestHandler().Handle(new RequestEmailVerificationCommand(user.Id, FromApp: true), default);
+
+        // The web page the link opens on the phone sends the learner back to the app (plan 97, step 15).
+        await _publisher.Received(1).PublishAsync(
+            Arg.Is<EmailVerificationRequestedEvent>(e =>
+                e.VerificationUrl == "https://app.test/verify-email?token=link-token&client=mobile"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Letter_WithinThePause_IsNotSent_AndNoNewCodeIsMade()
     {
         var user = Given(NewUser());
@@ -162,6 +176,22 @@ public sealed class EmailVerificationCodeTests
 
         await _sender.Received(1).Send(
             Arg.Is<RequestEmailVerificationCommand>(c => c.UserId == user.Id), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData("mobile", true)]
+    [InlineData("web", false)]
+    [InlineData(null, false)]
+    public async Task Resend_KeepsWhereItWasAskedFor(string? clientType, bool fromApp)
+    {
+        var user = Given(NewUser());
+
+        await new ResendEmailVerificationCommandHandler(_userRepo, _sender)
+            .Handle(new ResendEmailVerificationCommand("ola@example.com", clientType), default);
+
+        await _sender.Received(1).Send(
+            Arg.Is<RequestEmailVerificationCommand>(c => c.UserId == user.Id && c.FromApp == fromApp),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]

@@ -552,7 +552,10 @@ public sealed class ResetPasswordCommandHandler(
 /// — a request within the pause sends nothing. When the code store is unreachable the letter still
 /// goes, with the link alone.
 /// </summary>
-public sealed record RequestEmailVerificationCommand(Guid UserId, string? Role = null) : IRequest;
+/// <param name="FromApp">The letter was asked for in the app (registration or «send again» with
+/// `clientType: mobile`): its link carries `client=mobile`, so the web page it opens on the phone
+/// tells the learner to go back to the app and sign in (plan 97, step 15).</param>
+public sealed record RequestEmailVerificationCommand(Guid UserId, string? Role = null, bool FromApp = false) : IRequest;
 
 public sealed class RequestEmailVerificationCommandHandler(
     IUserRepository userRepository,
@@ -573,7 +576,8 @@ public sealed class RequestEmailVerificationCommandHandler(
 
         // The link first: if it cannot be made, no pause starts and no code is spent.
         var token = tokenService.GenerateEmailVerificationToken(user.Id, command.Role);
-        var verifyUrl = $"{opts.AppBaseUrl}/verify-email?token={Uri.EscapeDataString(token)}";
+        var verifyUrl = $"{opts.AppBaseUrl}/verify-email?token={Uri.EscapeDataString(token)}"
+            + (command.FromApp ? "&client=mobile" : "");
 
         string? code = null;
         try
@@ -611,7 +615,7 @@ public sealed class RequestEmailVerificationCommandHandler(
 /// gets no letter and the same answer. Shares the pause between letters with
 /// <see cref="RequestEmailVerificationCommand"/>.
 /// </summary>
-public sealed record ResendEmailVerificationCommand(string Email) : IRequest;
+public sealed record ResendEmailVerificationCommand(string Email, string? ClientType = null) : IRequest;
 
 public sealed class ResendEmailVerificationCommandHandler(
     IUserRepository userRepository,
@@ -623,7 +627,8 @@ public sealed class ResendEmailVerificationCommandHandler(
         var user = await userRepository.FindByEmailAsync(command.Email.Trim().ToLowerInvariant(), ct);
         if (user is null || user.EmailVerified) return;
 
-        await sender.Send(new RequestEmailVerificationCommand(user.Id), ct);
+        await sender.Send(new RequestEmailVerificationCommand(
+            user.Id, FromApp: ClientTypes.Normalize(command.ClientType) == ClientTypes.Mobile), ct);
     }
 }
 

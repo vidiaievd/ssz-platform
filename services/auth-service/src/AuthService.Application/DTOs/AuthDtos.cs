@@ -98,7 +98,9 @@ public sealed record VerifyEmailCodeRequest(
 
 /// <summary>Asks for a new verification letter (code and link) without a session (plan 97, step 4).</summary>
 public sealed record ResendEmailVerificationRequest(
-    string Email);
+    string Email,
+    /// <summary>`mobile` when asked in the app: the letter's link then says «go back to the app» (plan 97).</summary>
+    string? ClientType = null);
 
 public sealed record DeleteAccountRequest(
     string Password);

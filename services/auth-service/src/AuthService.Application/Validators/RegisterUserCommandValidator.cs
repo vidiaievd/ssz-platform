@@ -4,6 +4,35 @@ using FluentValidation;
 
 namespace AuthService.Application.Validators;
 
+/// <summary>
+/// The one password rule: registration and a reset take the same. Before plan 97 a reset took any
+/// non-empty password, so a reset link turned a 12-character account into a one-letter one.
+/// </summary>
+public static class PasswordRules
+{
+    public static IRuleBuilderOptions<T, string> StrongPassword<T>(this IRuleBuilder<T, string> rule) =>
+        rule
+            .NotEmpty().WithMessage("Password is required.")
+            .MinimumLength(12).WithMessage("Password must be at least 12 characters.")
+            .MaximumLength(128).WithMessage("Password must not exceed 128 characters.")
+            .Matches("[A-Z]").WithMessage("Password must contain at least one uppercase letter.")
+            .Matches("[a-z]").WithMessage("Password must contain at least one lowercase letter.")
+            .Matches("[0-9]").WithMessage("Password must contain at least one digit.")
+            .Matches("[^a-zA-Z0-9]").WithMessage("Password must contain at least one special character.");
+}
+
+public sealed class ResetPasswordCommandValidator
+    : AbstractValidator<ResetPasswordCommand>
+{
+    public ResetPasswordCommandValidator()
+    {
+        RuleFor(x => x.Token)
+            .NotEmpty().WithMessage("Reset token is required.");
+
+        RuleFor(x => x.NewPassword).StrongPassword();
+    }
+}
+
 public sealed class RegisterUserCommandValidator
     : AbstractValidator<RegisterUserCommand>
 {
@@ -14,14 +43,7 @@ public sealed class RegisterUserCommandValidator
             .EmailAddress().WithMessage("Email format is invalid.")
             .MaximumLength(254).WithMessage("Email must not exceed 254 characters.");
 
-        RuleFor(x => x.Password)
-            .NotEmpty().WithMessage("Password is required.")
-            .MinimumLength(12).WithMessage("Password must be at least 12 characters.")
-            .MaximumLength(128).WithMessage("Password must not exceed 128 characters.")
-            .Matches("[A-Z]").WithMessage("Password must contain at least one uppercase letter.")
-            .Matches("[a-z]").WithMessage("Password must contain at least one lowercase letter.")
-            .Matches("[0-9]").WithMessage("Password must contain at least one digit.")
-            .Matches("[^a-zA-Z0-9]").WithMessage("Password must contain at least one special character.");
+        RuleFor(x => x.Password).StrongPassword();
 
         // Which roles may register is the handler's (plan 97, step 1), with its own code.
         RuleFor(x => x.Role)

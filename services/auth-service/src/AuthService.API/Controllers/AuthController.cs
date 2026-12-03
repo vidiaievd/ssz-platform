@@ -244,7 +244,7 @@ public sealed class AuthController(
         return NoContent();
     }
 
-    /// <summary>Reset password using a token received by email.</summary>
+    /// <summary>Reset password using a token received by email. The new password follows the registration rule (12–128 characters, upper- and lowercase, a digit, a symbol), else 422 `VALIDATION_ERROR`.</summary>
     [HttpPost("password/reset")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -321,6 +321,8 @@ public sealed class AuthController(
     /// Send the verification letter again — a new code and link — from the "check your email"
     /// screen, without a session (plan 97). Always 204, whatever the address: an unknown or
     /// confirmed one gets nothing, and a second letter within 60 seconds of the last is not sent.
+    /// `clientType: mobile` (the app) gives the letter's link `client=mobile`: the web page it opens
+    /// tells the learner to go back to the app and sign in. A registration from the app does the same.
     /// </summary>
     [HttpPost("email/verify/resend")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -329,7 +331,7 @@ public sealed class AuthController(
         [FromBody] ResendEmailVerificationRequest request,
         CancellationToken ct)
     {
-        await mediator.Send(new ResendEmailVerificationCommand(request.Email), ct);
+        await mediator.Send(new ResendEmailVerificationCommand(request.Email, request.ClientType), ct);
         return NoContent();
     }
 

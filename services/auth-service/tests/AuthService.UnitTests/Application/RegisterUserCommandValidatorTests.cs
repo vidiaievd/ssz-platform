@@ -74,3 +74,35 @@ public sealed class RegisterUserCommandValidatorTests
         _validator.TestValidate(Valid(locale: "de-AT")).ShouldNotHaveAnyValidationErrors();
     }
 }
+
+/// <summary>A reset takes the registration's password rule (plan 97, session 5 — it took any before).</summary>
+public sealed class ResetPasswordCommandValidatorTests
+{
+    private readonly ResetPasswordCommandValidator _validator = new();
+
+    [Fact]
+    public void Validate_AStrongPassword_ShouldPass()
+    {
+        _validator.TestValidate(new ResetPasswordCommand("token", "Password123!ABC")).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("Short1!aB")]
+    [InlineData("nouppercase123!")]
+    [InlineData("NOLOWERCASE123!")]
+    [InlineData("NoDigitsHere!!ab")]
+    [InlineData("NoSymbols123abcD")]
+    public void Validate_AWeakPassword_ShouldFail(string password)
+    {
+        _validator.TestValidate(new ResetPasswordCommand("token", password))
+            .ShouldHaveValidationErrorFor(x => x.NewPassword);
+    }
+
+    [Fact]
+    public void Validate_NoToken_ShouldFail()
+    {
+        _validator.TestValidate(new ResetPasswordCommand("", "Password123!ABC"))
+            .ShouldHaveValidationErrorFor(x => x.Token);
+    }
+}
