@@ -546,11 +546,18 @@ public sealed class ResetPasswordCommandHandler(
 
 // ── Request email verification ────────────────────────────────────────────────
 
+/// <summary>
+/// Sends the verification letter: a six-digit code (plan 97, step 4) and the link, in the language
+/// the account registered in. At most one letter per <see cref="AuthOptions.EmailVerificationResendCooldown"/>
+/// — a request within the pause sends nothing. When the code store is unreachable the letter still
+/// goes, with the link alone.
+/// </summary>
 public sealed record RequestEmailVerificationCommand(Guid UserId, string? Role = null) : IRequest;
 
 public sealed class RequestEmailVerificationCommandHandler(
     IUserRepository userRepository,
     ITokenService tokenService,
+    IEmailVerificationCodeStore codes,
     IDomainEventPublisher eventPublisher,
     IOptions<AuthOptions> authOptions)
     : IRequestHandler<RequestEmailVerificationCommand>
@@ -563,16 +570,60 @@ public sealed class RequestEmailVerificationCommandHandler(
         if (user.EmailVerified) return;
 
         var opts = authOptions.Value;
+
+        // The link first: if it cannot be made, no pause starts and no code is spent.
         var token = tokenService.GenerateEmailVerificationToken(user.Id, command.Role);
         var verifyUrl = $"{opts.AppBaseUrl}/verify-email?token={Uri.EscapeDataString(token)}";
+
+        string? code = null;
+        try
+        {
+            if (!await codes.TryStartResendCooldownAsync(user.Id, opts.EmailVerificationResendCooldown, ct))
+                return;
+
+            var fresh = EmailVerificationCode.Generate();
+            await codes.SaveAsync(user.Id, fresh, opts.EmailVerificationCodeLifetime, ct);
+            code = fresh;
+        }
+        catch (VerificationCodeStoreUnavailableException)
+        {
+            // The link alone still proves the address.
+        }
 
         await eventPublisher.PublishAsync(
             new EmailVerificationRequestedEvent(
                 user.Id,
                 user.Email,
                 verifyUrl,
-                opts.EmailVerificationTokenLifetimeMinutes),
+                opts.EmailVerificationTokenLifetimeMinutes,
+                code,
+                code is null ? null : opts.EmailVerificationCodeLifetimeMinutes,
+                user.Locale),
             ct);
+    }
+}
+
+// ── Resend email verification (no session) ────────────────────────────────────
+
+/// <summary>
+/// A new verification letter asked for by address, from the "check your email" screen, where there
+/// is no session yet (plan 97, step 4). Says nothing about the address: an unknown or confirmed one
+/// gets no letter and the same answer. Shares the pause between letters with
+/// <see cref="RequestEmailVerificationCommand"/>.
+/// </summary>
+public sealed record ResendEmailVerificationCommand(string Email) : IRequest;
+
+public sealed class ResendEmailVerificationCommandHandler(
+    IUserRepository userRepository,
+    ISender sender)
+    : IRequestHandler<ResendEmailVerificationCommand>
+{
+    public async Task Handle(ResendEmailVerificationCommand command, CancellationToken ct)
+    {
+        var user = await userRepository.FindByEmailAsync(command.Email.Trim().ToLowerInvariant(), ct);
+        if (user is null || user.EmailVerified) return;
+
+        await sender.Send(new RequestEmailVerificationCommand(user.Id), ct);
     }
 }
 
@@ -582,12 +633,8 @@ public sealed record VerifyEmailCommand(string Token) : IRequest<AuthTokensRespo
 
 public sealed class VerifyEmailCommandHandler(
     IUserRepository userRepository,
-    IRoleRepository roleRepository,
     ITokenService tokenService,
-    IDomainEventPublisher eventPublisher,
-    IUnitOfWork unitOfWork,
-    IOptions<AuthOptions> authOptions,
-    IRefreshTokenLifetimeResolver lifetimes)
+    EmailConfirmation confirmation)
     : IRequestHandler<VerifyEmailCommand, AuthTokensResponse>
 {
     public async Task<AuthTokensResponse> Handle(VerifyEmailCommand command, CancellationToken ct)
@@ -604,50 +651,54 @@ public sealed class VerifyEmailCommandHandler(
         if (user.EmailVerified)
             throw EmailVerificationSignInRequiredException.AlreadyVerified();
 
-        user.VerifyEmail();
-        await eventPublisher.PublishAsync(new EmailVerifiedEvent(user.Id, user.Email), ct);
-
-        // The address is confirmed all the same; only the session the link opens is withheld.
-        if (user.IsBlocked)
-        {
-            await unitOfWork.SaveChangesAsync(ct);
-            throw new AccountBlockedException();
-        }
-
-        // A second factor is never skipped by a link.
-        if (user.TwoFactorEnabled)
-        {
-            await unitOfWork.SaveChangesAsync(ct);
-            throw EmailVerificationSignInRequiredException.TwoFactor();
-        }
-
-        var roles = await roleRepository.GetRoleNamesForUserAsync(user.Id, ct);
-        var opts = authOptions.Value;
         // The verification link is opened in a browser, so the session it starts is a web one.
-        var refreshExpiresAt = DateTimeOffset.UtcNow.Add(
-            await lifetimes.ResolveAsync(roles, ClientTypes.Web, ct));
+        return await confirmation.ConfirmAndSignInAsync(user, ClientTypes.Web, deviceInfo: null, ct);
+    }
+}
 
-        var accessToken = tokenService.GenerateAccessToken(user.Id, user.Email, roles);
-        var (rawRefreshToken, tokenHash, familyId) = tokenService.GenerateRefreshToken();
+// ── Verify email by code ──────────────────────────────────────────────────────
 
-        var deletionCancelled = user.RecordSuccessfulLogin();
-        var refreshToken = user.AddRefreshToken(
-            tokenHash,
-            familyId,
-            refreshExpiresAt);
+/// <summary>
+/// The six-digit code from the letter, typed on the screen that registered (plan 97, step 4). Opens
+/// a session of the client that asks — the app gets a mobile one — under the same rules as the
+/// link: a confirmed address, an account behind 2FA or a blocked one get no session.
+/// </summary>
+public sealed record VerifyEmailCodeCommand(
+    string Email,
+    string Code,
+    /// <summary>`web` or `mobile`; anything else is `web`. The admin panel is refused before.</summary>
+    string? ClientType = null,
+    string? DeviceInfo = null) : IRequest<AuthTokensResponse>;
 
-        userRepository.AddRefreshToken(refreshToken);
-        await unitOfWork.SaveChangesAsync(ct);
+public sealed class VerifyEmailCodeCommandHandler(
+    IUserRepository userRepository,
+    IEmailVerificationCodeStore codes,
+    EmailConfirmation confirmation,
+    IOptions<AuthOptions> authOptions)
+    : IRequestHandler<VerifyEmailCodeCommand, AuthTokensResponse>
+{
+    public async Task<AuthTokensResponse> Handle(VerifyEmailCodeCommand command, CancellationToken ct)
+    {
+        var clientType = ClientTypes.Normalize(command.ClientType);
+        if (clientType == ClientTypes.Admin) clientType = ClientTypes.Web;
 
-        foreach (var evt in user.DomainEvents)
-            await eventPublisher.PublishAsync(evt, ct);
-        user.ClearDomainEvents();
+        // An unknown address has no code — answered as any address without one.
+        var user = await userRepository.FindByEmailAsync(command.Email.Trim().ToLowerInvariant(), ct)
+            ?? throw VerificationCodeRejectedException.Expired();
 
-        return new AuthTokensResponse(
-            accessToken,
-            rawRefreshToken,
-            DateTimeOffset.UtcNow.Add(opts.AccessTokenLifetime),
-            refreshExpiresAt,
-            deletionCancelled);
+        // A code typed twice (the first one worked) is a sign-in, not a wrong code.
+        if (user.EmailVerified)
+            throw EmailVerificationSignInRequiredException.AlreadyVerified();
+
+        var check = await codes.CheckAsync(
+            user.Id, command.Code.Trim(), authOptions.Value.EmailVerificationCodeMaxAttempts, ct);
+
+        return check.Outcome switch
+        {
+            EmailCodeOutcome.Accepted =>
+                await confirmation.ConfirmAndSignInAsync(user, clientType, command.DeviceInfo, ct),
+            EmailCodeOutcome.Wrong => throw VerificationCodeRejectedException.Invalid(check.AttemptsLeft),
+            _ => throw VerificationCodeRejectedException.Expired(),
+        };
     }
 }

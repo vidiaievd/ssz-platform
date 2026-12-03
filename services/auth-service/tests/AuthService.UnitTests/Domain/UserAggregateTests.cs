@@ -354,4 +354,29 @@ public sealed class UserAggregateTests
         Enumerable.Range(0, count)
             .Select(_ => BackupCode.Create(userId, $"hash-{Guid.NewGuid()}"))
             .ToList();
+
+    // ── Plan 97, step 2 ───────────────────────────────────────────────────────
+
+    [Fact]
+    public void RegistrationConsents_AreThreeRows_OfOneMoment()
+    {
+        var user = User.Create("a@example.com", "hash", ["student"]);
+
+        user.AcceptRegistrationConsents(" 2026-12-01 ", "p-3", "web");
+
+        user.Consents.Should().HaveCount(3);
+        user.Consents.Select(c => c.AcceptedAt).Distinct().Should().ContainSingle();
+        user.Consents.Single(c => c.Kind == "terms").Version.Should().Be("2026-12-01");
+        user.Consents.Single(c => c.Kind == "age").Version.Should().Be("18");
+    }
+
+    [Fact]
+    public void Consent_WithoutAVersion_IsNotRecorded()
+    {
+        var user = User.Create("a@example.com", "hash", ["student"]);
+
+        var act = () => user.AcceptRegistrationConsents("2026-12-01", " ", "web");
+
+        act.Should().Throw<DomainException>().Where(e => e.Code == "CONSENT_VERSION_REQUIRED");
+    }
 }

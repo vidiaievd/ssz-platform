@@ -116,6 +116,7 @@ public sealed class PurgeAccountCommandHandler(
             ["user_roles"] = user.Roles.Count,
             ["refresh_tokens"] = user.RefreshTokens.Count,
             ["backup_codes"] = user.BackupCodes.Count,
+            ["user_consents"] = user.Consents.Count,
         };
 
         userRepository.Remove(user);

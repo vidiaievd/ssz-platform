@@ -190,7 +190,7 @@ public sealed record EventEnvelope
     // Each event type exposes only what consumers need
     private static object MapPayload(IDomainEvent e) => e switch
     {
-        UserRegisteredEvent ev => new { ev.UserId, ev.Email, ev.Roles },
+        UserRegisteredEvent ev => new { ev.UserId, ev.Email, ev.Roles, ev.Locale },
         UserLoggedInEvent ev => new { ev.UserId, ev.MfaUsed },
         UserRoleAssignedEvent ev => new { ev.UserId, ev.Role },
         UserRoleRemovedEvent ev => new { ev.UserId, ev.Role },
@@ -205,6 +205,7 @@ public sealed record EventEnvelope
         EmailVerificationRequestedEvent ev => new
         {
             ev.UserId, ev.Email, ev.VerificationUrl, ev.ExpiresInMinutes,
+            ev.Code, ev.CodeExpiresInMinutes, ev.Locale,
         },
         EmailVerifiedEvent ev => new { ev.UserId, ev.Email },
         // The address goes along: by the time this is read it is already gone from auth.

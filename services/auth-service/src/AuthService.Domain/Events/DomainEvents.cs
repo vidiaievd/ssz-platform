@@ -2,15 +2,17 @@ using AuthService.Domain.Common;
 
 namespace AuthService.Domain.Events;
 
+/// <param name="Locale">The interface language at registration (plan 97, step 3); null when unknown.</param>
 public sealed record UserRegisteredEvent(
     Guid UserId,
     string Email,
-    IReadOnlyList<string> Roles
+    IReadOnlyList<string> Roles,
+    string? Locale = null
 ) : IDomainEvent
 {
     public Guid EventId { get; } = Guid.NewGuid();
     public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow;
-    public int Version => 2;
+    public int Version => 1;
 }
 
 /// <summary>A role added after registration (plan 90, session 16 remark 2). Role names are lowercase.</summary>
@@ -98,11 +100,20 @@ public sealed record PasswordChangedEvent(
     public int Version => 1;
 }
 
+/// <param name="Code">
+/// The six-digit code for the letter (plan 97, step 4); null when the code store was unreachable —
+/// the letter then carries the link alone.
+/// </param>
+/// <param name="CodeExpiresInMinutes">How long the code is good for; null with no code.</param>
+/// <param name="Locale">The language to write the letter in; null → English.</param>
 public sealed record EmailVerificationRequestedEvent(
     Guid UserId,
     string Email,
     string VerificationUrl,
-    int ExpiresInMinutes
+    int ExpiresInMinutes,
+    string? Code = null,
+    int? CodeExpiresInMinutes = null,
+    string? Locale = null
 ) : IDomainEvent
 {
     public Guid EventId { get; } = Guid.NewGuid();

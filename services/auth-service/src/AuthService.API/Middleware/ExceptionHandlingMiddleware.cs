@@ -42,6 +42,19 @@ public sealed class ExceptionHandlingMiddleware(
                             g => g.Key,
                             g => g.Select(e => e.ErrorMessage).ToArray()))),
 
+            RegistrationRoleRefusedException ex => (
+                StatusCodes.Status422UnprocessableEntity,
+                CreateProblem(ex.Message, ex.Code, StatusCodes.Status422UnprocessableEntity)),
+
+            VerificationCodeRejectedException ex => (
+                StatusCodes.Status400BadRequest,
+                CreateProblem(ex.Message, ex.Code, StatusCodes.Status400BadRequest,
+                    attemptsLeft: ex.AttemptsLeft)),
+
+            VerificationCodeStoreUnavailableException ex => (
+                StatusCodes.Status503ServiceUnavailable,
+                CreateProblem(ex.Message, ex.Code, StatusCodes.Status503ServiceUnavailable)),
+
             UserAlreadyExistsException ex => (
                 StatusCodes.Status409Conflict,
                 CreateProblem(ex.Message, ex.Code, StatusCodes.Status409Conflict)),
@@ -149,7 +162,8 @@ public sealed class ExceptionHandlingMiddleware(
         int status,
         object? errors = null,
         DateTimeOffset? lockedUntil = null,
-        string? requiredLevel = null) => new()
+        string? requiredLevel = null,
+        int? attemptsLeft = null) => new()
         {
             Title = GetTitle(status),
             Detail = detail,
@@ -158,6 +172,7 @@ public sealed class ExceptionHandlingMiddleware(
             Errors = errors,
             LockedUntil = lockedUntil,
             RequiredLevel = requiredLevel,
+            AttemptsLeft = attemptsLeft,
         };
 
     private static string GetTitle(int status) => status switch
@@ -180,4 +195,7 @@ public sealed class AuthProblemDetails : ProblemDetails
     public object? Errors { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
     public string? RequiredLevel { get; set; }
+
+    /// <summary>Tries a verification code has left (plan 97, step 4); absent elsewhere.</summary>
+    public int? AttemptsLeft { get; set; }
 }

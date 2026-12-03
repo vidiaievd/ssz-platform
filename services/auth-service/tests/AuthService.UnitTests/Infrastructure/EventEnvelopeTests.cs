@@ -31,6 +31,24 @@ public sealed class EventEnvelopeTests
     }
 
     [Fact]
+    public void VerificationLetter_CarriesCodeAndLocale_AndRegistrationItsLocale()
+    {
+        IDomainEvent letter = new EmailVerificationRequestedEvent(
+            Guid.NewGuid(), "ola@example.com", "https://app/verify-email?token=t", 1440, "042917", 30, "ru");
+        IDomainEvent registered = new UserRegisteredEvent(Guid.NewGuid(), "ola@example.com", ["student"], "nb");
+
+        var letterJson = JsonSerializer.SerializeToElement(EventEnvelope.Wrap(letter, "k"), Camel);
+        var payload = letterJson.GetProperty("payload");
+        payload.GetProperty("code").GetString().Should().Be("042917");
+        payload.GetProperty("codeExpiresInMinutes").GetInt32().Should().Be(30);
+        payload.GetProperty("locale").GetString().Should().Be("ru");
+        payload.GetProperty("verificationUrl").GetString().Should().EndWith("token=t");
+
+        JsonSerializer.SerializeToElement(EventEnvelope.Wrap(registered, "k"), Camel)
+            .GetProperty("payload").GetProperty("locale").GetString().Should().Be("nb");
+    }
+
+    [Fact]
     public void ErasureReport_HasTheContractShape_TableNamesKeptAndZerosDropped()
     {
         var userId = Guid.NewGuid();

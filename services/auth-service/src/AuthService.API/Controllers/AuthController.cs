@@ -18,17 +18,34 @@ public sealed class AuthController(
     ISender mediator,
     IUserRepository userRepository) : ControllerBase
 {
-    /// <summary>Register a new user account.</summary>
+    /// <summary>
+    /// Register a new user account (plan 97). Roles: `student` (default), `tutor`, `school_admin` —
+    /// `teacher` → 422 `ROLE_NOT_SELF_ASSIGNABLE` (a school's accepted invitation makes one);
+    /// `clientType: mobile` registers students only, else 422 `ROLE_NOT_ALLOWED_FOR_CLIENT`.
+    /// `consent { termsVersion, privacyVersion }` and `ageConfirmed: true` are required (422
+    /// `VALIDATION_ERROR` without them) and stored with the account. `locale` (`uk` / `ru` / `nb` /
+    /// `en`) is the language of the letters. A verification letter with a six-digit code and a link
+    /// goes out; no session until the address is confirmed.
+    /// </summary>
     [HttpPost("register")]
     [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request,
         CancellationToken ct)
     {
+        RefuseAdminClient(request.ClientType);
         var result = await mediator.Send(
-            new RegisterUserCommand(request.Email, request.Password, request.Role), ct);
+            new RegisterUserCommand(
+                request.Email,
+                request.Password,
+                request.Role,
+                request.Locale,
+                request.ClientType,
+                request.Consent,
+                request.AgeConfirmed), ct);
 
         return CreatedAtAction(nameof(Register), new { id = result.UserId }, result);
     }
@@ -240,8 +257,9 @@ public sealed class AuthController(
     }
 
     /// <summary>
-    /// Re-send the email verification link for the authenticated user.
-    /// Idempotent — returns 204 if the email is already verified.
+    /// Re-send the email verification letter (code and link) for the authenticated user.
+    /// Idempotent — returns 204 if the email is already verified, or when the last letter went
+    /// less than 60 seconds ago (nothing is sent then).
     /// </summary>
     [HttpPost("email/verify/request")]
     [Authorize]
@@ -270,6 +288,49 @@ public sealed class AuthController(
     {
         var tokens = await mediator.Send(new VerifyEmailCommand(request.Token), ct);
         return Ok(tokens);
+    }
+
+    /// <summary>
+    /// Confirm the address with the six-digit code from the verification letter (plan 97) and sign
+    /// in on the client that asks — `mobile` gets a mobile session (ADR-012). The code lives 30
+    /// minutes and takes 5 wrong tries: a wrong one → 400 `VERIFICATION_CODE_INVALID` with
+    /// `attemptsLeft`; none left, expired or never sent → 400 `VERIFICATION_CODE_EXPIRED` (ask for a
+    /// new letter). As with the link: a confirmed address → 409 `EMAIL_ALREADY_VERIFIED`, an account
+    /// behind 2FA → 409 `SIGN_IN_REQUIRED` (address confirmed), a blocked one → 403 `ACCOUNT_BLOCKED`.
+    /// Code store down → 503 `VERIFICATION_CODE_UNAVAILABLE` (the link still works).
+    /// </summary>
+    [HttpPost("email/verify/code")]
+    [ProducesResponseType(typeof(AuthTokensResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> VerifyEmailCode(
+        [FromBody] VerifyEmailCodeRequest request,
+        CancellationToken ct)
+    {
+        RefuseAdminClient(request.ClientType);
+        var deviceInfo = Request.Headers.UserAgent.ToString();
+        var tokens = await mediator.Send(
+            new VerifyEmailCodeCommand(request.Email, request.Code, request.ClientType, deviceInfo), ct);
+        return Ok(tokens);
+    }
+
+    /// <summary>
+    /// Send the verification letter again — a new code and link — from the "check your email"
+    /// screen, without a session (plan 97). Always 204, whatever the address: an unknown or
+    /// confirmed one gets nothing, and a second letter within 60 seconds of the last is not sent.
+    /// </summary>
+    [HttpPost("email/verify/resend")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ResendEmailVerification(
+        [FromBody] ResendEmailVerificationRequest request,
+        CancellationToken ct)
+    {
+        await mediator.Send(new ResendEmailVerificationCommand(request.Email), ct);
+        return NoContent();
     }
 
     /// <summary>

@@ -113,6 +113,7 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton<IBackupCodeService, BackupCodeService>();
         services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
         services.AddSingleton<IOtpReplayGuard, RedisOtpReplayGuard>();
+        services.AddSingleton<IEmailVerificationCodeStore, RedisEmailVerificationCodeStore>();
 
         return services;
     }

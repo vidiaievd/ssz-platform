@@ -23,6 +23,7 @@ public sealed class UserRepository(AuthDbContext db) : IUserRepository
     public async Task<User?> FindByIdWithBackupCodesAsync(Guid id, CancellationToken ct = default) =>
         await db.Users
             .Include(u => u.BackupCodes)
+            .Include(u => u.Consents)
             .Include(u => u.RefreshTokens)
             .Include(u => u.Roles).ThenInclude(ur => ur.Role)
             .FirstOrDefaultAsync(u => u.Id == id, ct);

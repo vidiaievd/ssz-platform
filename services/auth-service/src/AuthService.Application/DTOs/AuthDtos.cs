@@ -3,7 +3,21 @@ namespace AuthService.Application.DTOs;
 public sealed record RegisterRequest(
     string Email,
     string Password,
-    string Role = "student");
+    /// <summary>`student` (default), `tutor` or `school_admin`; `teacher` comes only from a school's invitation (plan 97).</summary>
+    string Role = "student",
+    /// <summary>The interface language at registration — `uk`, `ru`, `nb` or `en`; letters are written in it. Anything else is dropped.</summary>
+    string? Locale = null,
+    /// <summary>`web` (default) or `mobile`; the app registers students only (plan 97).</summary>
+    string? ClientType = null,
+    /// <summary>Versions of the terms and the privacy policy the user accepted; required.</summary>
+    RegistrationConsent? Consent = null,
+    /// <summary>The user confirmed being 18 or older; required (no date of birth is asked).</summary>
+    bool AgeConfirmed = false);
+
+/// <summary>Versions of the texts accepted at registration (plan 97, step 2), e.g. `2026-12-01`.</summary>
+public sealed record RegistrationConsent(
+    string TermsVersion,
+    string PrivacyVersion);
 
 public sealed record LoginRequest(
     string Email,
@@ -74,6 +88,17 @@ public sealed record ResetPasswordRequest(
 
 public sealed record VerifyEmailRequest(
     string Token);
+
+/// <summary>The six-digit code from the verification letter (plan 97, step 4).</summary>
+public sealed record VerifyEmailCodeRequest(
+    string Email,
+    string Code,
+    /// <summary>`web` (default) or `mobile` — decides the refresh-token lifetime (ADR-012).</summary>
+    string? ClientType = null);
+
+/// <summary>Asks for a new verification letter (code and link) without a session (plan 97, step 4).</summary>
+public sealed record ResendEmailVerificationRequest(
+    string Email);
 
 public sealed record DeleteAccountRequest(
     string Password);

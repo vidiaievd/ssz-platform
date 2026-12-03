@@ -79,6 +79,10 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("block_reason")
             .HasMaxLength(500);
 
+        builder.Property(u => u.Locale)
+            .HasColumnName("locale")
+            .HasMaxLength(8);
+
         builder.Property(u => u.CreatedAt)
             .HasColumnName("created_at");
 
@@ -104,6 +108,11 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasForeignKey(bc => bc.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasMany(u => u.Consents)
+            .WithOne()
+            .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(u => u.Roles)
             .WithOne(ur => ur.User)
             .HasForeignKey(ur => ur.UserId)
@@ -116,6 +125,10 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Navigation(u => u.BackupCodes)
             .UsePropertyAccessMode(PropertyAccessMode.Field)
             .HasField("_backupCodes");
+
+        builder.Navigation(u => u.Consents)
+            .UsePropertyAccessMode(PropertyAccessMode.Field)
+            .HasField("_consents");
 
         builder.Navigation(u => u.Roles)
             .UsePropertyAccessMode(PropertyAccessMode.Field)

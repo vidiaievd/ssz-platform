@@ -29,7 +29,8 @@ public sealed record UserDataExportAccount(
     bool IsLocked,
     DateTimeOffset? LockedUntil,
     DateTimeOffset? BlockedAt,
-    DateTimeOffset? DeletionRequestedAt);
+    DateTimeOffset? DeletionRequestedAt,
+    string? Locale);
 
 public sealed record UserDataExportRole(string Role, DateTimeOffset GrantedAt);
 
@@ -51,10 +52,14 @@ public sealed record UserDataExportBackupCode(DateTimeOffset CreatedAt, bool IsU
 /// <summary>A platform administrator's level (plan 90); who granted it is left out.</summary>
 public sealed record UserDataExportAdminLevel(string Level, DateTimeOffset GrantedAt);
 
+/// <summary>One acceptance at registration (plan 97, step 2): `terms` / `privacy` / `age` by version.</summary>
+public sealed record UserDataExportConsent(string Kind, string Version, DateTimeOffset AcceptedAt, string ClientType);
+
 /// <summary>Everything the reader found about one account.</summary>
 public sealed record UserDataExportRecord(
     UserDataExportAccount Account,
     IReadOnlyList<UserDataExportRole> Roles,
     IReadOnlyList<UserDataExportSession> Sessions,
     IReadOnlyList<UserDataExportBackupCode> BackupCodes,
-    UserDataExportAdminLevel? AdminLevel);
+    UserDataExportAdminLevel? AdminLevel,
+    IReadOnlyList<UserDataExportConsent> Consents);

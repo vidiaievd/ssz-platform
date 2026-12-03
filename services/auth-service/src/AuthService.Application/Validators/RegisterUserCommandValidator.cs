@@ -23,13 +23,63 @@ public sealed class RegisterUserCommandValidator
             .Matches("[0-9]").WithMessage("Password must contain at least one digit.")
             .Matches("[^a-zA-Z0-9]").WithMessage("Password must contain at least one special character.");
 
-        // Only self-assignable roles (student, tutor) are allowed at registration.
-        // Without this rule, the handler silently coerces any non-"tutor" string to
-        // [student], so a "school" registration would actually create a plain student.
+        // Which roles may register is the handler's (plan 97, step 1), with its own code.
         RuleFor(x => x.Role)
-            .NotEmpty().WithMessage("Role is required.")
-            .Must(role => RoleNames.SelfAssignable.Contains(role.Trim()))
-            .WithMessage($"Role must be one of: {string.Join(", ", RoleNames.SelfAssignable)}.");
+            .NotEmpty().WithMessage("Role is required.");
+
+        RuleFor(x => x.Locale)
+            .MaximumLength(35).WithMessage("Locale must not exceed 35 characters.");
+
+        // Plan 97, step 2: no account without the accepted versions and the age confirmation.
+        RuleFor(x => x.Consent)
+            .NotNull().WithMessage("Consent to the terms and the privacy policy is required.");
+
+        When(x => x.Consent is not null, () =>
+        {
+            RuleFor(x => x.Consent!.TermsVersion)
+                .Must(BeAVersion).WithMessage(VersionMessage)
+                .OverridePropertyName("consent.termsVersion");
+            RuleFor(x => x.Consent!.PrivacyVersion)
+                .Must(BeAVersion).WithMessage(VersionMessage)
+                .OverridePropertyName("consent.privacyVersion");
+        });
+
+        RuleFor(x => x.AgeConfirmed)
+            .Equal(true).WithMessage("Confirming you are 18 or older is required.");
+    }
+
+    private static readonly string VersionMessage =
+        $"A version is required: letters, digits, '.', '-' or '_', at most {UserConsent.MaxVersionLength} characters.";
+
+    private static bool BeAVersion(string? version) =>
+        !string.IsNullOrWhiteSpace(version)
+        && version.Trim().Length <= UserConsent.MaxVersionLength
+        && version.Trim().All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
+}
+
+public sealed class VerifyEmailCodeCommandValidator
+    : AbstractValidator<VerifyEmailCodeCommand>
+{
+    public VerifyEmailCodeCommandValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .MaximumLength(254).WithMessage("Email must not exceed 254 characters.");
+
+        RuleFor(x => x.Code)
+            .NotEmpty().WithMessage("Verification code is required.")
+            .Matches("^\\s*[0-9]{6}\\s*$").WithMessage("Verification code must be exactly 6 digits.");
+    }
+}
+
+public sealed class ResendEmailVerificationCommandValidator
+    : AbstractValidator<ResendEmailVerificationCommand>
+{
+    public ResendEmailVerificationCommandValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .MaximumLength(254).WithMessage("Email must not exceed 254 characters.");
     }
 }
 

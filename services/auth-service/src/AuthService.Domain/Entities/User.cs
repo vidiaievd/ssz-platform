@@ -9,6 +9,7 @@ public sealed class User : AggregateRoot
     private readonly List<UserRole> _roles = [];
     private readonly List<RefreshToken> _refreshTokens = [];
     private readonly List<BackupCode> _backupCodes = [];
+    private readonly List<UserConsent> _consents = [];
 
     private User() { }
 
@@ -46,21 +47,45 @@ public sealed class User : AggregateRoot
 
     public bool IsBlocked => BlockedAt is not null;
 
+    /// <summary>
+    /// The interface language the account registered in (plan 97, step 3) — one of
+    /// <see cref="Locales.Supported"/>, or null. Letters from auth are written in it.
+    /// </summary>
+    public string? Locale { get; private set; }
+
     public IReadOnlyList<UserRole> Roles => _roles.AsReadOnly();
     public IReadOnlyList<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
     public IReadOnlyList<BackupCode> BackupCodes => _backupCodes.AsReadOnly();
+    public IReadOnlyList<UserConsent> Consents => _consents.AsReadOnly();
 
-    public static User Create(string email, string passwordHash, IReadOnlyList<string> roles)
+    public static User Create(
+        string email,
+        string passwordHash,
+        IReadOnlyList<string> roles,
+        string? locale = null)
     {
         var user = new User
         {
             Email = email.Trim().ToLowerInvariant(),
             NormalizedEmail = email.Trim().ToUpperInvariant(),
             PasswordHash = passwordHash,
+            Locale = Locales.Normalize(locale),
         };
 
-        user.AddDomainEvent(new UserRegisteredEvent(user.Id, user.Email, roles));
+        user.AddDomainEvent(new UserRegisteredEvent(user.Id, user.Email, roles, user.Locale));
         return user;
+    }
+
+    /// <summary>
+    /// Records what the user accepted at registration (plan 97, step 2): the terms and the privacy
+    /// policy by version, and being 18 or older. Saved with the account, in the same transaction.
+    /// </summary>
+    public void AcceptRegistrationConsents(string termsVersion, string privacyVersion, string clientType)
+    {
+        var at = DateTimeOffset.UtcNow;
+        _consents.Add(UserConsent.Create(Id, ConsentKinds.Terms, termsVersion, clientType, at));
+        _consents.Add(UserConsent.Create(Id, ConsentKinds.Privacy, privacyVersion, clientType, at));
+        _consents.Add(UserConsent.Create(Id, ConsentKinds.Age, ConsentKinds.AgeThreshold, clientType, at));
     }
 
     /// <returns>True when this sign-in cancelled a pending account deletion.</returns>

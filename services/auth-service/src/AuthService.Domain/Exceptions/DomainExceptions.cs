@@ -156,3 +156,48 @@ public sealed class LockoutStoreUnavailableException : DomainException
     public LockoutStoreUnavailableException()
         : base("The lockout store is unavailable; nothing was changed. Try again later.", "LOCKOUT_STORE_UNAVAILABLE") { }
 }
+
+/// <summary>
+/// A role public registration does not give (plan 97, step 1): <c>teacher</c> comes only from a
+/// school's accepted invitation, the app (<c>clientType: mobile</c>) registers students only.
+/// Codes <c>ROLE_NOT_SELF_ASSIGNABLE</c> and <c>ROLE_NOT_ALLOWED_FOR_CLIENT</c>; answered 422.
+/// </summary>
+public sealed class RegistrationRoleRefusedException : DomainException
+{
+    private RegistrationRoleRefusedException(string message, string code) : base(message, code) { }
+
+    public static RegistrationRoleRefusedException NotSelfAssignable(string role) =>
+        new($"Role '{role}' cannot be chosen at registration.", "ROLE_NOT_SELF_ASSIGNABLE");
+
+    public static RegistrationRoleRefusedException NotForClient(string role, string clientType) =>
+        new($"Role '{role}' cannot register from the '{clientType}' client.", "ROLE_NOT_ALLOWED_FOR_CLIENT");
+}
+
+/// <summary>
+/// The six-digit code from the verification letter did not prove the address (plan 97, step 4).
+/// <c>VERIFICATION_CODE_INVALID</c> carries how many tries the code has left;
+/// <c>VERIFICATION_CODE_EXPIRED</c> means there is no code to try — it ran out of time, was used
+/// up by wrong tries or was never sent — and the client offers to send a new one. Answered 400,
+/// not 401, which clients read as an expired session.
+/// </summary>
+public sealed class VerificationCodeRejectedException : DomainException
+{
+    public int? AttemptsLeft { get; }
+
+    private VerificationCodeRejectedException(string message, string code, int? attemptsLeft)
+        : base(message, code) => AttemptsLeft = attemptsLeft;
+
+    public static VerificationCodeRejectedException Invalid(int attemptsLeft) =>
+        new("The verification code is incorrect.", "VERIFICATION_CODE_INVALID", attemptsLeft);
+
+    public static VerificationCodeRejectedException Expired() =>
+        new("There is no valid verification code. Please ask for a new one.", "VERIFICATION_CODE_EXPIRED", null);
+}
+
+/// <summary>The store of verification codes (Redis) could not be reached; nothing was checked.</summary>
+public sealed class VerificationCodeStoreUnavailableException : DomainException
+{
+    public VerificationCodeStoreUnavailableException()
+        : base("Verification codes are unavailable right now. Try again later or use the link in the letter.",
+            "VERIFICATION_CODE_UNAVAILABLE") { }
+}

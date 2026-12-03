@@ -107,3 +107,37 @@ public interface IOtpReplayGuard
     Task<bool> HasBeenUsedAsync(string userId, string code, CancellationToken ct = default);
     Task MarkAsUsedAsync(string userId, string code, CancellationToken ct = default);
 }
+/// <summary>What became of one try of an email verification code.</summary>
+public enum EmailCodeOutcome
+{
+    /// <summary>The code matched; it is spent.</summary>
+    Accepted,
+    /// <summary>Wrong code; the code still stands with <see cref="EmailCodeCheck.AttemptsLeft"/> tries.</summary>
+    Wrong,
+    /// <summary>Wrong code and that was its last try; the code is gone.</summary>
+    Exhausted,
+    /// <summary>No code stands for the account: never sent, expired or used up.</summary>
+    Missing,
+}
+
+public sealed record EmailCodeCheck(EmailCodeOutcome Outcome, int AttemptsLeft = 0);
+
+/// <summary>
+/// The six-digit codes of verification letters (plan 97, step 4). One code per account at a time —
+/// a new one replaces it and resets its tries; only a hash is kept. Every member throws
+/// <see cref="AuthService.Domain.Exceptions.VerificationCodeStoreUnavailableException"/> when the
+/// store cannot be reached.
+/// </summary>
+public interface IEmailVerificationCodeStore
+{
+    /// <summary>
+    /// Starts the pause between two letters to one account; false when one is already running, and
+    /// then no letter should go.
+    /// </summary>
+    Task<bool> TryStartResendCooldownAsync(Guid userId, TimeSpan cooldown, CancellationToken ct = default);
+
+    Task SaveAsync(Guid userId, string code, TimeSpan lifetime, CancellationToken ct = default);
+
+    /// <summary>Tries a code, atomically: a match spends it, the last wrong try removes it.</summary>
+    Task<EmailCodeCheck> CheckAsync(Guid userId, string code, int maxAttempts, CancellationToken ct = default);
+}

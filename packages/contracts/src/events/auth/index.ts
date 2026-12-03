@@ -25,6 +25,11 @@ export interface UserRegisteredPayload {
   userId: string;
   email: string;
   roles: string[];
+  /**
+   * Interface language at registration (plan 97, step 3): `uk` / `ru` / `nb` / `en`, or null when
+   * the client sent none or another one. Absent on events from before plan 97.
+   */
+  locale?: string | null;
 }
 
 /** `auth.user.role_assigned` / `auth.user.role_removed`: one role, lowercase, sent only when it changed. */
@@ -69,6 +74,15 @@ export interface EmailVerificationRequestedPayload {
   /** Full verification URL including the raw token */
   verificationUrl: string;
   expiresInMinutes: number;
+  /**
+   * Six-digit code to type on the screen that registered (plan 97, step 4). Null when auth's code
+   * store was unreachable — the letter then carries the link alone.
+   */
+  code?: string | null;
+  /** How long the code is good for (30 by default); null with no code. */
+  codeExpiresInMinutes?: number | null;
+  /** Language to write the letter in (`uk` / `ru` / `nb` / `en`); null → English. */
+  locale?: string | null;
 }
 
 export interface EmailVerifiedPayload {
