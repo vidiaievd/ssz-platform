@@ -44,6 +44,8 @@ interface ModuleReaderStructureItemWireDto {
   itemType: string;
   refId: string;
   title: string | null;
+  // Absent from a content-service image older than plan 91, 1.8-72.
+  templateCode?: string | null;
   position: number;
   lessonKind: string | null;
   durationMinutes: number | null;
@@ -242,6 +244,7 @@ export class ContentClient implements IContentClient {
         id: item.id,
         ref: ref.value,
         title: item.title,
+        templateCode: item.templateCode ?? null,
         position: item.position,
         lessonKind: item.lessonKind,
         durationMinutes: item.durationMinutes,

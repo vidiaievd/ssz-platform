@@ -25,7 +25,10 @@ export interface UnitContentsItem {
   id: string;
   contentType: string;
   contentId: string;
+  /** The author's title; `null` for an untitled exercise — name it by `templateCode` (1.8-72). */
   title: string | null;
+  /** The exercise's template; `null` for every other item type. */
+  templateCode: string | null;
   lessonKind: string | null;
   durationMinutes: number | null;
   xpReward: number | null;
@@ -94,6 +97,7 @@ export class GetUnitContentsHandler
       contentType: item.ref.type,
       contentId: item.ref.id,
       title: item.title,
+      templateCode: item.templateCode,
       lessonKind: item.lessonKind,
       durationMinutes: item.durationMinutes,
       xpReward: item.xpReward,
