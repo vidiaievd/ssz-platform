@@ -137,37 +137,37 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor mange år har Taras jobbet som backend-utvikler?",
-            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på hjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe lokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig team igjen. En kveld sitter han og scroller gjennom stillingsannonser på Finn.no. Plutselig stopper han opp."
+            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor vil Taras jobbe lokalt i stedet for på hjemmekontor for et utenlandsk firma?",
-            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på hjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe lokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig team igjen. En kveld sitter han og scroller gjennom stillingsannonser på Finn.no. Plutselig stopper han opp."
+            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva slags firma er Nordly Tech AS?",
-            "passage": "Backend-utvikler søkes til Nordly Tech AS Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter. Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo. Vi ønsker at du: - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java) - kan grunnleggende SQL og har jobbet med relasjonsdatabaser - har brukt Git og forstår vanlig arbeidsflyt med pull requests - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du har vært borti det, men vi lærer deg gjerne opp underveis - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det daglige, men engelsk går også fint i starten - trives med å samarbeide tett med resten av teamet Vi tilbyr: - konkurransedyktig lønn etter erfaring - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka - gode pensjons- og forsikringsordninger - et uformelt arbeidsmiljø med flat struktur Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta\n> kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Nevn to krav i annonsen.",
-            "passage": "Backend-utvikler søkes til Nordly Tech AS Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter. Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo. Vi ønsker at du: - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java) - kan grunnleggende SQL og har jobbet med relasjonsdatabaser - har brukt Git og forstår vanlig arbeidsflyt med pull requests - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du har vært borti det, men vi lærer deg gjerne opp underveis - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det daglige, men engelsk går også fint i starten - trives med å samarbeide tett med resten av teamet Vi tilbyr: - konkurransedyktig lønn etter erfaring - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka - gode pensjons- og forsikringsordninger - et uformelt arbeidsmiljø med flat struktur Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta\n> kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva er Taras usikker på etter å ha lest annonsen?",
-            "passage": "Taras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og han liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste han er litt usikker på, er kravet om norsk på B1-nivå — er norsken hans god nok til en jobbsøknad?"
+            "passage": "Taras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og\nhan liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste\nhan er litt usikker på, er kravet om norsk på B1-nivå — er norsken hans god\nnok til en jobbsøknad?"
           },
           {
             "id": "sa6",
             "kind": "reading",
             "prompt": "Hva sier Erik om B1-nivået?",
-            "passage": "Erik: Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det gjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår."
+            "passage": "**Erik:** Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det\ngjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår."
           }
         ],
         "settings": {
@@ -1029,31 +1029,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor lang bør en norsk CV vanligvis være, ifølge Erik?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor er det vanlig å ikke ha bilde på CV-en i Norge?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hvilke deler bør en norsk CV inneholde?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva slags tone anbefaler Erik i søknadsbrevet?",
-            "passage": "Deretter skriver han søknadsbrevet. Han forteller kort hvorfor han søker, hvorfor akkurat Nordly Tech AS, og hva han kan bidra med. Han unngår å skrive for mye om seg selv i overdrevne vendinger — Erik forklarer at nordmenn ofte foretrekker en nøktern og direkte tone framfor mye skryt."
+            "passage": "Deretter skriver han søknadsbrevet. Han forteller kort hvorfor han søker,\nhvorfor akkurat Nordly Tech AS, og hva han kan bidra med. Han unngår å skrive\nfor mye om seg selv i overdrevne vendinger — Erik forklarer at nordmenn ofte\nforetrekker en nøktern og direkte tone framfor mye skryt."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva gjør Erik med søknaden før Taras sender den?",
-            "passage": "Erik leser gjennom både CV-en og søknadsbrevet. Han retter noen få skrivefeil og foreslår å korte ned profilteksten litt. «Nå er den god,» sier han. «Send den i kveld, så venter du ikke unødvendig.»"
+            "passage": "Erik leser gjennom både CV-en og søknadsbrevet. Han retter noen få\nskrivefeil og foreslår å korte ned profilteksten litt. «Nå er den god,» sier\nhan. «Send den i kveld, så venter du ikke unødvendig.»"
           }
         ],
         "settings": {
@@ -1992,43 +1992,43 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvordan tar Silje imot Taras?",
-            "passage": "Han kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med et fast håndtrykk og et smil."
+            "passage": "Han kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med\net fast håndtrykk og et smil."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor søkte Taras på stillingen?",
-            "passage": "Taras: Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest med C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et utenlandsk firma, men jeg savner å være en del av et team fysisk. Annonsen deres passet godt med det jeg kan, og jeg liker at dere jobber smidig med Scrum."
+            "passage": "**Taras:** Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest\nmed C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et\nutenlandsk firma, men jeg savner å være en del av et team fysisk. Annonsen\nderes passet godt med det jeg kan, og jeg liker at dere jobber smidig med\nScrum."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva har Taras gjort med databaser tidligere?",
-            "passage": "Taras: Jeg har designet databasestrukturen for netthandelsplattformen vi brukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer som var trege. Jeg liker den typen problemløsning."
+            "passage": "**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbrukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg liker den typen problemløsning."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hvordan forholder Taras seg til tilbakemelding?",
-            "passage": "Taras: Jeg setter pris på tilbakemelding, selv når den er kritisk — det er sånn man blir bedre. Jeg liker code review og synes det er nyttig å diskutere løsninger med kollegaer før man går videre."
+            "passage": "**Taras:** Jeg setter pris på tilbakemelding, selv når den er kritisk — det\ner sånn man blir bedre. Jeg liker code review og synes det er nyttig å\ndiskutere løsninger med kollegaer før man går videre."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva spør Taras Silje om til slutt?",
-            "passage": "Taras: Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt har utviklerne med kundene direkte?"
+            "passage": "**Taras:** Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt\nhar utviklerne med kundene direkte?"
           },
           {
             "id": "sa6",
             "kind": "reading",
             "prompt": "Hva sier Silje om veien videre?",
-            "passage": "Silje forteller om arbeidsrutinene, standup-møtene og hvordan teamet samarbeider med produkteieren. Til slutt sier hun at de skal snakke med to kandidater til, og at de gir beskjed i løpet av uka."
+            "passage": "Silje forteller om arbeidsrutinene, standup-møtene og hvordan teamet\nsamarbeider med produkteieren. Til slutt sier hun at de skal snakke med to\nkandidater til, og at de gir beskjed i løpet av uka."
           },
           {
             "id": "sa7",
             "kind": "reading",
             "prompt": "Hvordan svarer Taras på spørsmålet om sky-erfaring?",
-            "passage": "Taras: Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i stor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så det ser jeg mest som en mulighet."
+            "passage": "**Taras:** Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i\nstor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så\ndet ser jeg mest som en mulighet."
           }
         ],
         "settings": {
@@ -2873,31 +2873,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvilket beløp foreslår Silje først?",
-            "passage": "Hei Taras, Tusen takk for at du kom til intervju hos oss. Vi har bestemt oss, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly Tech AS! Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie, innskuddspensjon og mulighet for hjemmekontor to dager i uka. Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål til tilbudet. Mvh Silje Berg"
+            "passage": "> Hei Taras,\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har bestemt oss, og vi\n> vil gjerne tilby deg stillingen som backend-utvikler hos Nordly Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg"
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva ber Taras om i telefonsamtalen?",
-            "passage": "Taras: Hei Silje, tusen takk for tilbudet! Jeg er veldig interessert i stillingen. Jeg lurte på om det ville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000."
+            "passage": "**Taras:** Hei Silje, tusen takk for tilbudet! Jeg er veldig interessert i\nstillingen. Jeg lurte på om det ville være mulig å se på lønnen en gang til —\nmed min erfaring håpet jeg på noe nærmere 660 000."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva blir de enige om til slutt?",
-            "passage": "Silje: Det forstår jeg godt at du spør om. La meg sjekke med budsjettet vårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter fire måneder i stedet for seks. Er det greit for deg?"
+            "passage": "**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?"
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva annet endres i det nye tilbudet?",
-            "passage": "Silje: Det forstår jeg godt at du spør om. La meg sjekke med budsjettet vårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter fire måneder i stedet for seks. Er det greit for deg?"
+            "passage": "**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?"
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva sier Erik om å forhandle i Norge?",
-            "passage": "Etterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke så skummelt å spørre. I Norge er det helt normalt å forhandle — den som ikke spør, får sjelden mer.»"
+            "passage": "Etterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke\nså skummelt å spørre. I Norge er det helt normalt å forhandle — den som ikke\nspør, får sjelden mer.»"
           }
         ],
         "settings": {
