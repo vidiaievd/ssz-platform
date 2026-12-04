@@ -116,6 +116,42 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(channel.ack).toHaveBeenCalledTimes(1);
     });
 
+    it('introduces no exercise card on an unjudged hand-in of a piece-graded template (1.8-68)', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(envelope({
+          userId: USER_ID, exerciseId: EXERCISE_ID, score: null, timeSpentSeconds: 30,
+          completed: false, templateCode: 'read_aloud', noReviewer: true,
+        })),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls.some((c) => c instanceof IntroduceCardCommand)).toBe(false);
+      expect(calls.some((c) => c instanceof ReviewCardCommand)).toBe(false);
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
+    it('still introduces the exercise card on a hand-in of a template graded as a whole', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(envelope({
+          userId: USER_ID, exerciseId: EXERCISE_ID, score: null, timeSpentSeconds: 30,
+          completed: false, templateCode: 'writing_task', noReviewer: true,
+        })),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      const introduced = calls.find((c) => c instanceof IntroduceCardCommand) as IntroduceCardCommand | undefined;
+      expect(introduced).toBeDefined();
+      expect(introduced!.contentType).toBe('EXERCISE');
+    });
+
     it('introduces card but does NOT review when score is null', async () => {
       const { consumer, commandBus } = makeConsumer();
       const channel = makeChannel();

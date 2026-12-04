@@ -59,6 +59,12 @@ export interface ExerciseAttemptCompletedPayload {
   /** Cleared the template's passing threshold. `score === 100` is "every gap right". */
   passed?: boolean;
   /**
+   * Additive (plan 91, 1.8-71) — on an unscored hand-in only: the work closed with nobody to
+   * review it (`NO_REVIEWER`), so no verdict will follow and the hand-in is the end of it.
+   * `false` — routed to a reviewer; absent — an older publisher, read as routed.
+   */
+  noReviewer?: boolean;
+  /**
    * Additive (plan 36 §C.1) — per-gap verdicts, in the order the gaps appear.
    *
    * Present only for the templates graded gap by gap. It exists so spaced repetition

@@ -1058,6 +1058,8 @@ export class Attempt extends AggregateRoot {
         focus: this._focus,
         containerId: this._containerId,
         ephemeral: this._ephemeral,
+        templateCode: this._templateCode,
+        noReviewer: status === 'NO_REVIEWER',
       }),
     );
 

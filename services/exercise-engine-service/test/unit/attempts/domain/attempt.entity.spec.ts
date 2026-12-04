@@ -374,6 +374,7 @@ describe('Attempt entity', () => {
       expect(ev.payload.score).toBeNull();
       expect(ev.payload.completed).toBe(false);
       expect(ev.payload.timeSpentSeconds).toBe(15);
+      expect(ev.payload.noReviewer).toBe(false);
     });
 
     it('announces the submission separately, with the context review needs', () => {
@@ -512,7 +513,19 @@ describe('Attempt entity', () => {
       expect((events[0] as AttemptCompletedUnscoredEvent).payload).toMatchObject({
         completed: false,
         score: null,
+        noReviewer: true,
       });
+    });
+
+    it('names the template, so learning knows how the work is graded (1.8-68)', () => {
+      const attempt = makeAttempt();
+      attempt.submit({}, 'h');
+      attempt.clearDomainEvents();
+      attempt.closeWithoutReviewer();
+
+      const payload = (attempt.getDomainEvents()[0] as AttemptCompletedUnscoredEvent).payload;
+      expect(typeof payload.templateCode).toBe('string');
+      expect(payload.templateCode.length).toBeGreaterThan(0);
     });
 
     it('fails when not SUBMITTED', () => {

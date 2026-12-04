@@ -21,6 +21,7 @@ import {
   evidenceStrength,
   strongerClaim,
 } from '@ssz/shared-kernel/evidence';
+import { isAddressableTemplate } from '@ssz/shared-kernel/exercise-items';
 import { gapCardContentId } from '../../srs/domain/gap-card-id.js';
 import { CanDoEvaluatorService } from '../../can-do/application/services/can-do-evaluator.service.js';
 import type { ReviewCardDto } from '../../srs/application/dto/srs.dto.js';
@@ -477,6 +478,11 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         // which is where a probe's evidence belongs.
       } else if (gapResults.length > 0) {
         if (rated) await this.reviewGapCards(p, gapResults);
+      } else if (!rated && p.templateCode !== undefined && isAddressableTemplate(p.templateCode)) {
+        // A hand-in nobody has judged yet, of a template graded piece by piece (plan 91,
+        // 1.8-68). Its memory lives on the gap cards that the verdict — a teacher's, the
+        // model's or the learner's own — introduces and rates; an exercise card made now
+        // would never be rated and would bring the whole task back beside its pieces.
       } else {
         const introduceResult = await this.commandBus.execute(
           new IntroduceCardCommand(p.userId, 'EXERCISE', p.exerciseId),

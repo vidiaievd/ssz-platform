@@ -28,6 +28,17 @@ export interface AttemptCompletedUnscoredPayload extends AttemptTiming {
    * exercise: the id names a row that is meant to be gone tomorrow.
    */
   ephemeral: boolean;
+  /**
+   * The template, added for plan 91 (1.8-68): learning introduces no exercise card on a
+   * hand-in of a template graded piece by piece — the verdict introduces the gap cards.
+   */
+  templateCode: string;
+  /**
+   * The work closed with nobody to review it (`NO_REVIEWER`, plan 91, 1.8-71): no verdict
+   * will follow, so learning counts the hand-in as done rather than as waiting.
+   * `false` = routed to a reviewer.
+   */
+  noReviewer: boolean;
 }
 
 export class AttemptCompletedUnscoredEvent implements IDomainEvent {
