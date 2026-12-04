@@ -35,6 +35,7 @@ export class UpdateProfileHandler implements ICommandHandler<UpdateProfileComman
         guardianAccountId: command.guardianAccountId,
         dateOfBirth: command.dateOfBirth,
         languagesOfInterest: command.languagesOfInterest,
+        explanationLanguage: command.explanationLanguage,
       },
       randomUUID(),
     );

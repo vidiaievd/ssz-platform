@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { AppConfig } from '../../config/configuration.js';
 import { EmailService } from '../../infrastructure/email/email.service.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { welcomeTemplate } from '../../infrastructure/email/templates/welcome.template.js';
@@ -13,6 +15,9 @@ import type { NotificationType, NotificationChannel } from '../../../generated/p
 export interface SendWelcomeEmailInput {
   recipientId: string;
   email: string;
+  /** Language chosen at registration (plan 97); `null` / absent = English. */
+  locale?: string | null;
+  roles?: string[];
 }
 
 export interface SendEmailVerificationInput {
@@ -20,6 +25,10 @@ export interface SendEmailVerificationInput {
   email: string;
   verificationUrl: string;
   expiresInMinutes: number;
+  /** Six-digit code (plan 97, step 4); `null` = the letter carries the link alone. */
+  code?: string | null;
+  codeExpiresInMinutes?: number | null;
+  locale?: string | null;
 }
 
 export interface SendPasswordResetInput {
@@ -75,10 +84,15 @@ export class NotificationsService {
   constructor(
     private readonly repo: NotificationsRepository,
     private readonly email: EmailService,
+    @Optional() private readonly config?: ConfigService<AppConfig>,
   ) {}
 
+  private get brand(): string {
+    return this.config?.get('email', { infer: true })?.brandName ?? 'SSZ';
+  }
+
   async sendWelcomeEmail(input: SendWelcomeEmailInput): Promise<void> {
-    const template = welcomeTemplate({ email: input.email });
+    const template = welcomeTemplate({ email: input.email, locale: input.locale, roles: input.roles, brand: this.brand });
 
     const notification = await this.repo.create({
       type: 'WELCOME_EMAIL' as NotificationType,
@@ -87,7 +101,7 @@ export class NotificationsService {
       recipientEmail: input.email,
       subject: template.subject,
       templateKey: 'welcome',
-      templateData: { email: input.email },
+      templateData: { email: input.email, locale: input.locale ?? null },
     });
 
     await this.sendEmail(notification.id, input.email, template);
@@ -98,6 +112,10 @@ export class NotificationsService {
       email: input.email,
       verificationUrl: input.verificationUrl,
       expiresInMinutes: input.expiresInMinutes,
+      code: input.code,
+      codeExpiresInMinutes: input.codeExpiresInMinutes,
+      locale: input.locale,
+      brand: this.brand,
     });
 
     const notification = await this.repo.create({
@@ -111,6 +129,9 @@ export class NotificationsService {
         email: input.email,
         verificationUrl: input.verificationUrl,
         expiresInMinutes: input.expiresInMinutes,
+        // The code itself is a secret for its 30 minutes: the log keeps only that one was sent.
+        withCode: Boolean(input.code),
+        locale: input.locale ?? null,
       },
     });
 

@@ -3,9 +3,10 @@ import { LEARNER_LANGUAGE_READER, type ILearnerLanguageReader } from '../review-
 import { SCHOOL_LANGUAGE_READER, type ISchoolLanguageReader } from '../review-draft/application/ports/school-language.reader.js';
 
 /**
- * The language a model explains a learner's work in (OPEN-QUESTIONS П-10, 28.11): the school's
- * `defaultExplanationLanguage` when it set one, else the learner's interface language (`uiLocale`),
- * else null — the caller's own default (English, or the exercise's label). The assistant decided
+ * The language a model explains a learner's work in (OPEN-QUESTIONS П-10, 28.11; plan 97, Р5): the
+ * school's `defaultExplanationLanguage` when it set one, else the learner's own explanation language,
+ * else the learner's interface language (`uiLocale`) — both from one profile read — else null, the
+ * caller's own default (English, or the exercise's label). The assistant decided
  * the same in plan 83 Q5; every other agent fell to English, so a Russian-speaking learner of a
  * school without a language read remarks in English.
  *
@@ -26,7 +27,7 @@ export class ExplanationLanguage {
       if (school !== null) return school;
     }
     if (who.userId === null) return null;
-    return this.read(`learner ${who.userId}`, () => this.learners.interfaceLanguage(who.userId!));
+    return this.read(`learner ${who.userId}`, () => this.learners.explanationLanguage(who.userId!));
   }
 
   private async read(whose: string, read: () => Promise<string | null>): Promise<string | null> {

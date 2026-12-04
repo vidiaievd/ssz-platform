@@ -8,6 +8,8 @@ export interface UserContact {
   email: string;
   displayName: string | null;
   uiLocale: string | null;
+  /** null = `uiLocale` (plan 97, Р5). */
+  explanationLanguage: string | null;
 }
 
 /**
@@ -27,7 +29,7 @@ export class GetUserContactHandler implements IQueryHandler<GetUserContactQuery>
 
     const profile = await (this.prisma as any).profile.findFirst({
       where: { userId: query.userId, deletedAt: null },
-      select: { displayName: true, uiLocale: true },
+      select: { displayName: true, uiLocale: true, explanationLanguage: true },
     });
 
     return {
@@ -35,6 +37,7 @@ export class GetUserContactHandler implements IQueryHandler<GetUserContactQuery>
       email: entry.email,
       displayName: profile?.displayName ?? null,
       uiLocale: profile?.uiLocale ?? null,
+      explanationLanguage: profile?.explanationLanguage ?? null,
     };
   }
 }

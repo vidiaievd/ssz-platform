@@ -11,7 +11,7 @@ function languages(school: Answer, learner: Answer) {
   };
   const resolver = new ExplanationLanguage(
     { explanationLanguage: async () => answer('school', school) },
-    { interfaceLanguage: async () => answer('learner', learner) },
+    { explanationLanguage: async () => answer('learner', learner) },
   );
   return { resolver, asked };
 }
@@ -23,7 +23,7 @@ describe('ExplanationLanguage (OPEN-QUESTIONS П-10)', () => {
     expect(asked).toEqual(['school']);
   });
 
-  it('falls to the learner’s interface language when the school set none or cannot be read', async () => {
+  it('falls to the learner’s language (explanation, else interface) when the school set none or cannot be read', async () => {
     for (const school of [null, new Error('organization down')]) {
       const { resolver } = languages(school, 'ru');
       expect(await resolver.of({ schoolId: 's-1', userId: 'u-1' })).toBe('ru');

@@ -1,4 +1,6 @@
 export const CefrLevel = {
+  // A0 — a beginner who knows nothing yet (onboarding questionnaire, plan 97)
+  A0: 'A0',
   A1: 'A1',
   A2: 'A2',
   B1: 'B1',
@@ -9,7 +11,18 @@ export const CefrLevel = {
 
 export type CefrLevel = (typeof CefrLevel)[keyof typeof CefrLevel];
 
-export interface TargetLanguage {
+/** Why the learner studies the language (plan 97, step 7); absent until the questionnaire is answered. */
+export interface LanguageGoal {
+  goal: string;
+  /** Exam or work field code (`checkLearnerGoal` in @ssz/contracts). */
+  goalDetail?: string;
+  /** Text of an `other` exam or field. */
+  goalNote?: string;
+  /** Calendar day `YYYY-MM-DD`; absent = no deadline or not said. */
+  deadline?: string;
+}
+
+export interface TargetLanguage extends Partial<LanguageGoal> {
   languageCode: string;
   level?: CefrLevel;
 }

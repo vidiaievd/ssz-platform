@@ -20,6 +20,8 @@ export type InternalProfileSummary = {
   avatarUrl?: string;
   /** The language the user reads the platform in — what ai-service writes a learner's review in (plan 79, step 2.2c). */
   uiLocale: string;
+  /** The language AI explains in when the user chose one apart from the interface; null = `uiLocale` (plan 97, Р5). */
+  explanationLanguage: string | null;
 };
 
 // Service-to-service profile lookups (e.g. organization-service enriching
@@ -42,6 +44,7 @@ export class InternalProfilesController {
         lastName: profile.lastName,
         avatarUrl: profile.avatarUrl,
         uiLocale: profile.uiLocale,
+        explanationLanguage: profile.explanationLanguage,
       };
     } catch (err) {
       if (err instanceof ProfileNotFoundException) throw new NotFoundException();

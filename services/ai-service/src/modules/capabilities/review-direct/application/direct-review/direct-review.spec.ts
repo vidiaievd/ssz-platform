@@ -130,7 +130,7 @@ function setup({
     },
   };
   const learners: ILearnerLanguageReader = {
-    interfaceLanguage: async () => {
+    explanationLanguage: async () => {
       if (language === 'throws') throw new Error('profiles down');
       return language;
     },

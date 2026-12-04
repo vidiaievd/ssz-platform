@@ -31,24 +31,7 @@ export class ProfilePrismaRepository implements IProfileRepository {
   }
 
   async save(profile: Profile): Promise<void> {
-    const data = ProfileMapper.toPersistence(profile);
-    await (this.prisma as any).profile.upsert({
-      where: { id: data.id },
-      create: data,
-      update: {
-        displayName: data.displayName,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        avatarUrl: data.avatarUrl,
-        bio: data.bio,
-        timezone: data.timezone,
-        uiLocale: data.uiLocale,
-        guardianAccountId: data.guardianAccountId,
-        dateOfBirth: data.dateOfBirth,
-        languagesOfInterest: data.languagesOfInterest,
-        deletedAt: data.deletedAt,
-      },
-    });
+    await writeProfile(this.prisma, profile);
   }
 
   async softDelete(id: string): Promise<void> {
@@ -57,4 +40,27 @@ export class ProfilePrismaRepository implements IProfileRepository {
       data: { deletedAt: new Date() },
     });
   }
+}
+
+/** Upserts the profile row — on the client or inside a caller's transaction. */
+export async function writeProfile(db: unknown, profile: Profile): Promise<void> {
+  const data = ProfileMapper.toPersistence(profile);
+  await (db as any).profile.upsert({
+    where: { id: data.id },
+    create: data,
+    update: {
+      displayName: data.displayName,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      avatarUrl: data.avatarUrl,
+      bio: data.bio,
+      timezone: data.timezone,
+      uiLocale: data.uiLocale,
+      explanationLanguage: data.explanationLanguage,
+      guardianAccountId: data.guardianAccountId,
+      dateOfBirth: data.dateOfBirth,
+      languagesOfInterest: data.languagesOfInterest,
+      deletedAt: data.deletedAt,
+    },
+  });
 }

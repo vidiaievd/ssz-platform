@@ -19,6 +19,9 @@ export class EmailVerificationHandler implements IMessageHandler<EmailVerificati
       email: payload.email,
       verificationUrl: payload.verificationUrl,
       expiresInMinutes: payload.expiresInMinutes,
+      code: payload.code ?? null,
+      codeExpiresInMinutes: payload.codeExpiresInMinutes ?? null,
+      locale: payload.locale ?? null,
     });
   }
 }

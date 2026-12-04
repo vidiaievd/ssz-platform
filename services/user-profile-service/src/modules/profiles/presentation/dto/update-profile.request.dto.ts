@@ -43,6 +43,17 @@ export class UpdateProfileRequestDto {
   uiLocale?: string;
 
   @ApiPropertyOptional({
+    example: 'uk',
+    description: 'Language AI explains in (ISO 639-1); null = the interface language',
+    nullable: true,
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z]{2,3}$/)
+  explanationLanguage?: string | null;
+
+  @ApiPropertyOptional({
     example: null,
     description: 'Guardian account ID (seam for minors — always null for current adults-only flow)',
     nullable: true,

@@ -10,6 +10,7 @@ type PrismaProfile = {
   bio: string | null;
   timezone: string;
   uiLocale: string;
+  explanationLanguage?: string | null;
   guardianAccountId: string | null;
   dateOfBirth: Date | null;
   languagesOfInterest: string[];
@@ -30,6 +31,7 @@ export class ProfileMapper {
       bio: raw.bio ?? undefined,
       timezone: raw.timezone,
       uiLocale: raw.uiLocale,
+      explanationLanguage: raw.explanationLanguage ?? undefined,
       guardianAccountId: raw.guardianAccountId ?? undefined,
       dateOfBirth: raw.dateOfBirth ?? undefined,
       languagesOfInterest: raw.languagesOfInterest,
@@ -50,6 +52,7 @@ export class ProfileMapper {
       bio: profile.bio ?? null,
       timezone: profile.timezone,
       uiLocale: profile.uiLocale,
+      explanationLanguage: profile.explanationLanguage ?? null,
       guardianAccountId: profile.guardianAccountId ?? null,
       dateOfBirth: profile.dateOfBirth ?? null,
       languagesOfInterest: profile.languagesOfInterest,

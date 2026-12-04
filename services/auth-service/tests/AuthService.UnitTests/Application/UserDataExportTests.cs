@@ -18,7 +18,7 @@ public sealed class UserDataExportTests
     private ExportUserDataQueryHandler Handler() => new(_reader);
 
     private static UserDataExportAccount Account() =>
-        new("ola@example.com", true, true, At, null, At, 0, null, false, null, null, null);
+        new("ola@example.com", true, true, At, null, At, 0, null, false, null, null, null, "nb");
 
     [Fact]
     public async Task UnknownAccount_AnswersEmptySections()
@@ -31,7 +31,7 @@ public sealed class UserDataExportTests
         section.Service.Should().Be("auth");
         section.FormatVersion.Should().Be(1);
         section.UserId.Should().Be(userId.ToString());
-        section.Sections.Keys.Should().BeEquivalentTo("account", "roles", "sessions", "backupCodes", "adminLevel");
+        section.Sections.Keys.Should().BeEquivalentTo("account", "roles", "sessions", "backupCodes", "adminLevel", "consents");
         section.Sections.Values.Should().OnlyContain(rows => rows.Count == 0);
         section.Assets.Should().BeEmpty();
     }
@@ -45,7 +45,10 @@ public sealed class UserDataExportTests
             [new UserDataExportRole("student", At)],
             [new UserDataExportSession("mobile", "SM-A266B", At, At.AddDays(1), At.AddDays(30), null)],
             [new UserDataExportBackupCode(At, true, At.AddDays(2)), new UserDataExportBackupCode(At, false, null)],
-            null));
+            null,
+            [new UserDataExportConsent("terms", "2026-12-01", At, "mobile"),
+             new UserDataExportConsent("privacy", "2026-12-01", At, "mobile"),
+             new UserDataExportConsent("age", "18", At, "mobile")]));
 
         var section = await Handler().Handle(new ExportUserDataQuery(userId), default);
 
@@ -54,6 +57,7 @@ public sealed class UserDataExportTests
         section.Sections["sessions"].Should().ContainSingle();
         section.Sections["backupCodes"].Should().HaveCount(2);
         section.Sections["adminLevel"].Should().BeEmpty();
+        section.Sections["consents"].Should().HaveCount(3);
     }
 
     [Fact]
@@ -62,7 +66,7 @@ public sealed class UserDataExportTests
         var userId = Guid.NewGuid();
         _reader.ReadAsync(userId, Arg.Any<CancellationToken>()).Returns(new UserDataExportRecord(
             Account(), [], [], [new UserDataExportBackupCode(At, false, null)],
-            new UserDataExportAdminLevel("support", At)));
+            new UserDataExportAdminLevel("support", At), []));
 
         var section = await Handler().Handle(new ExportUserDataQuery(userId), default);
         var json = JsonSerializer.Serialize(section, new JsonSerializerOptions(JsonSerializerDefaults.Web));

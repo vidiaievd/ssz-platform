@@ -52,7 +52,7 @@ describe('NotificationsService', () => {
       expect(repo.incrementAttempts).toHaveBeenCalledWith('notif-1');
       expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
         to: 'user@example.com',
-        subject: 'Welcome to SSZ Platform',
+        subject: 'Welcome to SSZ',
       }));
       expect(repo.update).toHaveBeenCalledWith('notif-1', expect.objectContaining({
         status: 'SENT',
@@ -86,8 +86,46 @@ describe('NotificationsService', () => {
       }));
       expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
         to: 'verify@example.com',
-        subject: 'Verify your email address',
+        subject: 'SSZ: Confirm your email address',
       }));
+    });
+
+    it('sends the code in the letter but never keeps it in the log', async () => {
+      repo.create.mockResolvedValue(baseNotification() as any);
+      repo.update.mockResolvedValue({} as any);
+      repo.incrementAttempts.mockResolvedValue({} as any);
+      email.send.mockResolvedValue(undefined as any);
+
+      await service.sendEmailVerification({
+        recipientId: 'user-2',
+        email: 'verify@example.com',
+        verificationUrl: 'https://example.com/verify?token=abc',
+        expiresInMinutes: 1440,
+        code: '654321',
+        codeExpiresInMinutes: 30,
+        locale: 'nb',
+      });
+
+      const created = repo.create.mock.calls[0][0];
+      expect(JSON.stringify(created)).not.toContain('654321');
+      expect(created.templateData).toEqual(expect.objectContaining({ withCode: true, locale: 'nb' }));
+      expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
+        subject: 'SSZ: Bekreft e-postadressen din',
+        text: expect.stringContaining('654321'),
+      }));
+    });
+
+    it('names the brand from configuration', async () => {
+      repo.create.mockResolvedValue(baseNotification() as any);
+      repo.update.mockResolvedValue({} as any);
+      repo.incrementAttempts.mockResolvedValue({} as any);
+      email.send.mockResolvedValue(undefined as any);
+      const config = { get: jest.fn().mockReturnValue({ brandName: 'VoxOrd' }) };
+      const branded = new NotificationsService(repo as any, email as any, config as any);
+
+      await branded.sendWelcomeEmail({ recipientId: 'u', email: 'a@b.c', locale: 'en' });
+
+      expect(email.send).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Welcome to VoxOrd' }));
     });
   });
 

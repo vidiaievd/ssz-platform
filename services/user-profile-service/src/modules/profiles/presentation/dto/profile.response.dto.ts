@@ -28,6 +28,14 @@ export class ProfileResponseDto {
   @ApiProperty({ example: 'uk' })
   uiLocale: string;
 
+  @ApiProperty({
+    example: 'uk',
+    nullable: true,
+    type: String,
+    description: 'Language AI explains in; null = the interface language',
+  })
+  explanationLanguage: string | null;
+
   @ApiPropertyOptional({
     example: null,
     description: 'Guardian account ID (seam for minors — always null for current adults-only flow)',

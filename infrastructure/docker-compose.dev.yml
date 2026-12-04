@@ -263,6 +263,7 @@ services:
       SMTP_PASS: ""
       EMAIL_FROM_NAME: SSZ Platform
       EMAIL_FROM_ADDRESS: noreply@ssz.local
+      BRAND_NAME: ${BRAND_NAME:-SSZ}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
       # The review digest (plan 47.5): the engine knows what is waiting, organization
       # knows who reviews it. Off unless asked for — a job that writes to teachers is

@@ -68,6 +68,7 @@ export class ProfilesController {
         dto.guardianAccountId,
         dto.dateOfBirth ? new Date(dto.dateOfBirth) : undefined,
         dto.languagesOfInterest,
+        dto.explanationLanguage,
       ),
     );
   }

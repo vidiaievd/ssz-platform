@@ -41,6 +41,7 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
                 bio: profile.bio,
                 timezone: profile.timezone,
                 uiLocale: profile.uiLocale,
+                explanationLanguage: profile.explanationLanguage,
                 dateOfBirth: profile.dateOfBirth,
                 languagesOfInterest: profile.languagesOfInterest,
                 guardianAccountId: profile.guardianAccountId,
@@ -56,10 +57,18 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
                 nativeLanguage: profile.studentProfile.nativeLanguage,
                 dailyGoalMin: profile.studentProfile.dailyGoalMin,
                 translationLanguage: profile.studentProfile.translationLanguage,
+                interests: profile.studentProfile.interests,
+                interestNote: profile.studentProfile.interestNote,
+                onboardingCompletedAt:
+                  profile.studentProfile.onboardingCompletedAt,
                 targetLanguages: profile.studentProfile.targetLanguages.map(
                   (l) => ({
                     languageCode: l.languageCode,
                     level: l.level,
+                    goal: l.goal,
+                    goalDetail: l.goalDetail,
+                    goalNote: l.goalNote,
+                    deadline: l.deadline?.toISOString().slice(0, 10) ?? null,
                     createdAt: l.createdAt,
                   }),
                 ),

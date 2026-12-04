@@ -24,6 +24,12 @@ public sealed class AuthOptions
     public int LockoutDurationMinutes { get; set; } = 15;
     public int PasswordResetTokenLifetimeMinutes { get; set; } = 30;
     public int EmailVerificationTokenLifetimeMinutes { get; set; } = 1440;
+    /// <summary>Plan 97: how long the six-digit code of a verification letter is good for.</summary>
+    public int EmailVerificationCodeLifetimeMinutes { get; set; } = 30;
+    /// <summary>Plan 97: wrong tries a code takes before it is gone.</summary>
+    public int EmailVerificationCodeMaxAttempts { get; set; } = 5;
+    /// <summary>Plan 97: the least time between two verification letters to one account.</summary>
+    public int EmailVerificationResendCooldownSeconds { get; set; } = 60;
     public string AppBaseUrl { get; set; } = "http://localhost:3000";
     public int LoginRateLimitMaxAttempts { get; set; } = 10;
     public int LoginRateLimitWindowSeconds { get; set; } = 300;
@@ -46,6 +52,10 @@ public sealed class AuthOptions
         TimeSpan.FromMinutes(PasswordResetTokenLifetimeMinutes);
     public TimeSpan EmailVerificationTokenLifetime =>
         TimeSpan.FromMinutes(EmailVerificationTokenLifetimeMinutes);
+    public TimeSpan EmailVerificationCodeLifetime =>
+        TimeSpan.FromMinutes(EmailVerificationCodeLifetimeMinutes);
+    public TimeSpan EmailVerificationResendCooldown =>
+        TimeSpan.FromSeconds(EmailVerificationResendCooldownSeconds);
     public TimeSpan LoginRateLimitWindow =>
         TimeSpan.FromSeconds(LoginRateLimitWindowSeconds);
     public TimeSpan AccountDeletionGrace =>

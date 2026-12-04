@@ -119,7 +119,7 @@ function setup({
   learnerLanguage = null,
   base = [],
 }: Setup = {}) {
-  const learners = { interfaceLanguage: async () => learnerLanguage };
+  const learners = { explanationLanguage: async () => learnerLanguage };
   const asked: Array<{ capability: string; context: CallContext; request: SpeechGatewayRequest }> = [];
   const explaining: Array<{ capability: string; context: CallContext; request: GatewayRequest }> = [];
   const availability: string[] = [];

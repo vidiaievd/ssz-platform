@@ -43,7 +43,8 @@ public sealed class VerifyEmailLinkTests
     }
 
     private VerifyEmailCommandHandler Handler() => new(
-        _userRepo, _roleRepo, _tokenService, _publisher, _unitOfWork, _opts, _lifetimes);
+        _userRepo, _tokenService,
+        new EmailConfirmation(_userRepo, _roleRepo, _tokenService, _publisher, _unitOfWork, _opts, _lifetimes));
 
     private User GivenLinkFor(User user)
     {

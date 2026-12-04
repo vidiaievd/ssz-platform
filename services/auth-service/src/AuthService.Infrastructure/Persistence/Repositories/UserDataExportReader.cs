@@ -29,7 +29,8 @@ public sealed class UserDataExportReader(AuthDbContext db) : IUserDataExportRead
                 u.IsLocked,
                 u.LockedUntil,
                 u.BlockedAt,
-                u.DeletionRequestedAt))
+                u.DeletionRequestedAt,
+                u.Locale))
             .SingleOrDefaultAsync(ct);
         if (account is null) return null;
 
@@ -59,7 +60,14 @@ public sealed class UserDataExportReader(AuthDbContext db) : IUserDataExportRead
             .Select(a => new UserDataExportAdminLevel(a.Level, a.GrantedAt))
             .SingleOrDefaultAsync(ct);
 
-        return new UserDataExportRecord(account, roles, ToSessions(tokens), backupCodes, adminLevel);
+        var consents = await db.UserConsents
+            .AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderBy(c => c.AcceptedAt).ThenBy(c => c.Kind)
+            .Select(c => new UserDataExportConsent(c.Kind, c.Version, c.AcceptedAt, c.ClientType))
+            .ToListAsync(ct);
+
+        return new UserDataExportRecord(account, roles, ToSessions(tokens), backupCodes, adminLevel, consents);
     }
 
     /// <summary>A refresh-token row without its hash; the family id only groups, it is not exported.</summary>

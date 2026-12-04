@@ -9,7 +9,7 @@ namespace AuthService.Application.Commands;
 /// <summary>
 /// Auth's section of a user's data export, asked by operations-service. The rows are the ones
 /// <see cref="PurgeAccountCommandHandler"/> removes with the account (roles, sessions, backup codes,
-/// admin level) — a table added to one belongs in the other. An unknown account answers empty sections.
+/// admin level, consents) — a table added to one belongs in the other. An unknown account answers empty sections.
 /// </summary>
 public sealed record ExportUserDataQuery(Guid UserId) : IRequest<UserDataExportResponse>;
 
@@ -33,6 +33,7 @@ public sealed class ExportUserDataQueryHandler(IUserDataExportReader reader)
             ["sessions"] = data?.Sessions.Cast<object>().ToList() ?? [],
             ["backupCodes"] = data?.BackupCodes.Cast<object>().ToList() ?? [],
             ["adminLevel"] = data?.AdminLevel is null ? [] : [data.AdminLevel],
+            ["consents"] = data?.Consents.Cast<object>().ToList() ?? [],
         };
 
         return new UserDataExportResponse(

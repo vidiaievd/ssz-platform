@@ -9,6 +9,7 @@ import type { Response } from 'express';
 import { ProfileAlreadyExistsException } from '../../modules/profiles/domain/exceptions/profile-already-exists.exception.js';
 import { ProfileNotFoundException } from '../../modules/profiles/domain/exceptions/profile-not-found.exception.js';
 import { StudentProfileAlreadyExistsException } from '../../modules/students/domain/exceptions/student-profile-already-exists.exception.js';
+import { StudentIntakeInvalidException } from '../../modules/students/domain/exceptions/student-intake-invalid.exception.js';
 import { StudentProfileNotFoundException } from '../../modules/students/domain/exceptions/student-profile-not-found.exception.js';
 import { TutorProfileAlreadyExistsException } from '../../modules/tutors/domain/exceptions/tutor-profile-already-exists.exception.js';
 import { TutorProfileNotFoundException } from '../../modules/tutors/domain/exceptions/tutor-profile-not-found.exception.js';
@@ -20,6 +21,7 @@ import { TutorProfileNotFoundException } from '../../modules/tutors/domain/excep
   ProfileAlreadyExistsException,
   StudentProfileNotFoundException,
   StudentProfileAlreadyExistsException,
+  StudentIntakeInvalidException,
   TutorProfileNotFoundException,
   TutorProfileAlreadyExistsException,
 )
@@ -38,6 +40,10 @@ export class DomainExceptionFilter implements ExceptionFilter {
       error: {
         code,
         message: exception.message,
+        // Which answer of the questionnaire broke the rule (plan 97)
+        ...(exception instanceof StudentIntakeInvalidException
+          ? { field: exception.problem.field }
+          : {}),
       },
     });
   }
@@ -54,6 +60,9 @@ export class DomainExceptionFilter implements ExceptionFilter {
     }
     if (exception instanceof StudentProfileAlreadyExistsException) {
       return { status: HttpStatus.CONFLICT, code: 'STUDENT_PROFILE_ALREADY_EXISTS' };
+    }
+    if (exception instanceof StudentIntakeInvalidException) {
+      return { status: HttpStatus.UNPROCESSABLE_ENTITY, code: exception.problem.code };
     }
     if (exception instanceof TutorProfileNotFoundException) {
       return { status: HttpStatus.NOT_FOUND, code: 'TUTOR_PROFILE_NOT_FOUND' };

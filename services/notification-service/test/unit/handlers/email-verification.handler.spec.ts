@@ -41,7 +41,31 @@ describe('EmailVerificationHandler', () => {
       email: 'verify@example.com',
       verificationUrl: 'https://app.example.com/verify?token=tok123',
       expiresInMinutes: 60,
+      code: null,
+      codeExpiresInMinutes: null,
+      locale: null,
     });
+  });
+
+  it('passes the code and the locale on (plan 97)', async () => {
+    notifications.sendEmailVerification.mockResolvedValue(undefined);
+
+    await handler.handle(
+      {
+        userId: 'u',
+        email: 'e@e.com',
+        verificationUrl: 'http://x',
+        expiresInMinutes: 1440,
+        code: '123456',
+        codeExpiresInMinutes: 30,
+        locale: 'ru',
+      },
+      makeMeta(),
+    );
+
+    expect(notifications.sendEmailVerification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: '123456', codeExpiresInMinutes: 30, locale: 'ru' }),
+    );
   });
 
   it('propagates errors from notification service', async () => {

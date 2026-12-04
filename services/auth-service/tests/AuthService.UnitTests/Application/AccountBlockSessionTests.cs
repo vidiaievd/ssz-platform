@@ -253,7 +253,8 @@ public sealed class AccountBlockSessionTests
     // ── Email verification link ───────────────────────────────────────────────
 
     private VerifyEmailCommandHandler VerifyEmailHandler() => new(
-        _userRepo, _roleRepo, _tokenService, _publisher, _unitOfWork, _opts, _lifetimes);
+        _userRepo, _tokenService,
+        new EmailConfirmation(_userRepo, _roleRepo, _tokenService, _publisher, _unitOfWork, _opts, _lifetimes));
 
     [Fact]
     public async Task VerifyEmail_ConfirmsTheAddress_ButOpensNoSession()

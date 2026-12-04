@@ -18,6 +18,8 @@ export interface CreateProfileProps {
 }
 
 export interface UpdateProfileProps {
+  /** `null` clears it — AI then explains in the interface language. */
+  explanationLanguage?: string | null;
   displayName?: string;
   firstName?: string;
   lastName?: string;
@@ -31,6 +33,7 @@ export interface UpdateProfileProps {
 }
 
 export interface RehydrateProfileProps extends CreateProfileProps {
+  explanationLanguage?: string;
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date;
@@ -49,6 +52,7 @@ export class Profile extends BaseEntity {
   private _dateOfBirth: Date | undefined;
   private _languagesOfInterest: string[];
   private _deletedAt: Date | undefined;
+  private _explanationLanguage: string | undefined;
 
   private constructor(
     id: string,
@@ -110,7 +114,7 @@ export class Profile extends BaseEntity {
   }
 
   static rehydrate(props: RehydrateProfileProps): Profile {
-    return new Profile(
+    const profile = new Profile(
       props.id,
       props.userId,
       props.displayName,
@@ -127,6 +131,8 @@ export class Profile extends BaseEntity {
       props.updatedAt,
       props.deletedAt,
     );
+    profile._explanationLanguage = props.explanationLanguage;
+    return profile;
   }
 
   updateBasicInfo(props: UpdateProfileProps, eventId: string): void {
@@ -158,6 +164,10 @@ export class Profile extends BaseEntity {
     if (props.uiLocale !== undefined && props.uiLocale !== this._uiLocale) {
       this._uiLocale = props.uiLocale;
       changedFields.push('uiLocale');
+    }
+    if (props.explanationLanguage !== undefined && (props.explanationLanguage ?? undefined) !== this._explanationLanguage) {
+      this._explanationLanguage = props.explanationLanguage ?? undefined;
+      changedFields.push('explanationLanguage');
     }
     if (props.guardianAccountId !== undefined && props.guardianAccountId !== this._guardianAccountId) {
       this._guardianAccountId = props.guardianAccountId;
@@ -191,6 +201,8 @@ export class Profile extends BaseEntity {
   get bio(): string | undefined { return this._bio; }
   get timezone(): string { return this._timezone; }
   get uiLocale(): string { return this._uiLocale; }
+  /** The language AI explains in when the learner chose one apart from the interface (plan 97, Р5). */
+  get explanationLanguage(): string | undefined { return this._explanationLanguage; }
   get guardianAccountId(): string | undefined { return this._guardianAccountId; }
   get dateOfBirth(): Date | undefined { return this._dateOfBirth; }
   get languagesOfInterest(): string[] { return this._languagesOfInterest; }

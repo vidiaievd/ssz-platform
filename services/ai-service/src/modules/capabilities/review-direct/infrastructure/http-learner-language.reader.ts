@@ -11,7 +11,7 @@ export class HttpLearnerLanguageReader implements ILearnerLanguageReader {
     private readonly timeoutMs = 3_000,
   ) {}
 
-  async interfaceLanguage(userId: string): Promise<string | null> {
+  async explanationLanguage(userId: string): Promise<string | null> {
     const url = new URL(`/api/v1/internal/profiles/${userId}`, this.baseUrl);
     const res = await fetch(url, {
       headers: { 'x-service-token': this.internalToken, accept: 'application/json' },
@@ -19,7 +19,12 @@ export class HttpLearnerLanguageReader implements ILearnerLanguageReader {
     });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`user-profile-service answered ${res.status} for user ${userId}`);
-    const body = (await res.json()) as { uiLocale?: unknown };
-    return typeof body.uiLocale === 'string' && body.uiLocale !== '' ? body.uiLocale : null;
+    const body = (await res.json()) as { explanationLanguage?: unknown; uiLocale?: unknown };
+    // A profile service before plan 97 sends no `explanationLanguage`: the interface language then.
+    return nonEmpty(body.explanationLanguage) ?? nonEmpty(body.uiLocale);
   }
+}
+
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null;
 }

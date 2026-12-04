@@ -318,7 +318,7 @@ describe('PrecheckHandler', () => {
     /** The learner's interface language — the fallback when the school set none (П-10). */
     learnerLanguage: string | null = null,
   ) {
-    const learners = { interfaceLanguage: async () => learnerLanguage };
+    const learners = { explanationLanguage: async () => learnerLanguage };
     const usageAsked: Array<{ from: Date; to: Date; exerciseId: string }> = [];
     const usageReader = {
       usage: async (q: { from: Date; to: Date; exerciseId: string }) => {
@@ -730,7 +730,7 @@ describe('PrecheckHandler limits (step 3)', () => {
     const h = new PrecheckHandler(
       gateway,
       new SchoolPayerResolver(),
-      new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { interfaceLanguage: async () => null }),
+      new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }),
       { fetch: async () => ({ kind: 'missing' }) },
       {
         usage: async (q) => {

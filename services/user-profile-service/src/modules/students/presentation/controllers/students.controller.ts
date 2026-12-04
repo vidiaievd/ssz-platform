@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
@@ -25,6 +26,8 @@ import { CreateStudentProfileCommand } from '../../application/commands/create-s
 import { RemoveTargetLanguageCommand } from '../../application/commands/remove-target-language/remove-target-language.command.js';
 import { UpdateStudentPreferencesCommand } from '../../application/commands/update-student-preferences/update-student-preferences.command.js';
 import { UpdateStudentProfileCommand } from '../../application/commands/update-student-profile/update-student-profile.command.js';
+import { SubmitStudentIntakeCommand } from '../../application/commands/submit-student-intake/submit-student-intake.command.js';
+import { GetStudentIntakeQuery } from '../../application/queries/get-student-intake/get-student-intake.query.js';
 import { GetStudentPreferencesQuery } from '../../application/queries/get-student-preferences/get-student-preferences.query.js';
 import { GetStudentProfileQuery } from '../../application/queries/get-student-profile/get-student-profile.query.js';
 import { AddTargetLanguageRequestDto } from '../dto/add-target-language.request.dto.js';
@@ -33,6 +36,8 @@ import { StudentPreferencesResponseDto } from '../dto/student-preferences.respon
 import { UpdateStudentPreferencesRequestDto } from '../dto/update-student-preferences.request.dto.js';
 import { UpdateStudentProfileRequestDto } from '../dto/update-student-profile.request.dto.js';
 import { StudentProfileResponseDto } from '../dto/student-profile.response.dto.js';
+import { StudentIntakeRequestDto } from '../dto/student-intake.request.dto.js';
+import { StudentIntakeResponseDto } from '../dto/student-intake.response.dto.js';
 
 @ApiTags('student-profiles')
 @ApiBearerAuth('JWT')
@@ -139,6 +144,71 @@ export class StudentsController {
       }),
     );
     return this.queryBus.execute(new GetStudentPreferencesQuery(user.sub));
+  }
+
+  @Get('intake')
+  @Roles('student')
+  @ApiOperation({
+    summary: 'Get my onboarding questionnaire',
+    description:
+      'The questionnaire as saved (plan 97). `onboardingCompletedAt: null` means onboarding is not done — ' +
+      'the clients open it on that mark alone. A learner without a student profile gets an empty one, not 404.',
+  })
+  @ApiResponse({ status: 200, type: StudentIntakeResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden — requires student role' })
+  @ApiResponse({ status: 404, description: 'Base profile not found' })
+  async getMyIntake(
+    @CurrentUser() user: JwtPayload,
+  ): Promise<StudentIntakeResponseDto> {
+    return this.queryBus.execute(new GetStudentIntakeQuery(user.sub));
+  }
+
+  @Put('intake')
+  @Roles('student')
+  @ApiOperation({
+    summary: 'Save my onboarding questionnaire',
+    description:
+      'The whole questionnaire in one request — the studied languages replace the saved set. Idempotent. ' +
+      'The first save marks onboarding done (`onboardingCompletedAt`); later saves keep that date. ' +
+      'Name, interface / explanation / native languages, at least one studied language with a level ' +
+      '(null = «I don\'t know»), a goal and minutes a day are required; deadline and interests are optional.',
+  })
+  @ApiResponse({ status: 200, type: StudentIntakeResponseDto })
+  @ApiResponse({ status: 400, description: 'Malformed body' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden — requires student role' })
+  @ApiResponse({ status: 404, description: 'Base profile not found' })
+  @ApiResponse({
+    status: 422,
+    description:
+      'A rule broken — `error.code` (e.g. GOAL_DETAIL_REQUIRED, LEVEL_UNKNOWN, INTERESTS_TOO_MANY) and `error.field`',
+  })
+  async submitMyIntake(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: StudentIntakeRequestDto,
+  ): Promise<StudentIntakeResponseDto> {
+    await this.commandBus.execute(
+      new SubmitStudentIntakeCommand(user.sub, {
+        displayName: dto.displayName,
+        uiLocale: dto.uiLocale,
+        explanationLanguage: dto.explanationLanguage,
+        nativeLanguage: dto.nativeLanguage,
+        languages: dto.languages.map((l) => ({
+          code: l.code,
+          level: l.level ?? null,
+          goal: l.goal,
+          goalDetail: l.goalDetail ?? null,
+          goalNote: l.goalNote ?? null,
+          deadline: l.deadline ?? null,
+        })),
+        languagesOfInterest: dto.languagesOfInterest,
+        interests: dto.interests,
+        interestNote: dto.interestNote ?? null,
+        dailyGoalMin: dto.dailyGoalMin,
+      }),
+    );
+    return this.queryBus.execute(new GetStudentIntakeQuery(user.sub));
   }
 
   @Post('languages')

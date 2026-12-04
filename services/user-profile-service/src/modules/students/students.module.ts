@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { PROFILE_REPOSITORY } from '../profiles/domain/repositories/profile.repository.interface.js';
 import { ProfilePrismaRepository } from '../profiles/infrastructure/persistence/profile.prisma.repository.js';
+import { SubmitStudentIntakeHandler } from './application/commands/submit-student-intake/submit-student-intake.handler.js';
+import { GetStudentIntakeHandler } from './application/queries/get-student-intake/get-student-intake.handler.js';
+import { STUDENT_INTAKE_WRITER } from './application/ports/student-intake.writer.js';
+import { StudentIntakePrismaWriter } from './infrastructure/persistence/student-intake.prisma.writer.js';
 import { AddTargetLanguageHandler } from './application/commands/add-target-language/add-target-language.handler.js';
 import { CreateStudentProfileHandler } from './application/commands/create-student-profile/create-student-profile.handler.js';
 import { RemoveTargetLanguageHandler } from './application/commands/remove-target-language/remove-target-language.handler.js';
@@ -19,9 +23,14 @@ const CommandHandlers = [
   AddTargetLanguageHandler,
   RemoveTargetLanguageHandler,
   UpdateStudentPreferencesHandler,
+  SubmitStudentIntakeHandler,
 ];
 
-const QueryHandlers = [GetStudentProfileHandler, GetStudentPreferencesHandler];
+const QueryHandlers = [
+  GetStudentProfileHandler,
+  GetStudentPreferencesHandler,
+  GetStudentIntakeHandler,
+];
 
 @Module({
   imports: [CqrsModule],
@@ -33,6 +42,7 @@ const QueryHandlers = [GetStudentProfileHandler, GetStudentPreferencesHandler];
       provide: STUDENT_PROFILE_REPOSITORY,
       useClass: StudentProfilePrismaRepository,
     },
+    { provide: STUDENT_INTAKE_WRITER, useClass: StudentIntakePrismaWriter },
     // Profile repository needed to look up the base profile by userId in handlers
     {
       provide: PROFILE_REPOSITORY,

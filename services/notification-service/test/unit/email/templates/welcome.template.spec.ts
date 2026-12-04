@@ -1,31 +1,41 @@
 import { welcomeTemplate } from '../../../../src/infrastructure/email/templates/welcome.template.js';
 
 describe('welcomeTemplate', () => {
-  const result = welcomeTemplate({ email: 'user@example.com' });
-
-  it('returns correct subject', () => {
-    expect(result.subject).toBe('Welcome to SSZ Platform');
+  it('defaults to English and the SSZ brand', () => {
+    const r = welcomeTemplate({ email: 'user@example.com' });
+    expect(r.subject).toBe('Welcome to SSZ');
+    expect(r.html).toContain('user@example.com');
   });
 
-  it('html includes the recipient email', () => {
-    expect(result.html).toContain('user@example.com');
+  it.each([
+    ['uk', 'Ласкаво просимо до SSZ'],
+    ['ru', 'Добро пожаловать в SSZ'],
+    ['nb', 'Velkommen til SSZ'],
+    ['en', 'Welcome to SSZ'],
+  ])('writes %s', (locale, subject) => {
+    const r = welcomeTemplate({ email: 'user@example.com', locale });
+    expect(r.subject).toBe(subject);
+    expect(r.text).toContain(subject);
   });
 
-  it('html contains welcome heading', () => {
-    expect(result.html).toContain('Welcome to SSZ Platform');
+  it('does not promise a session before the address is confirmed', () => {
+    const r = welcomeTemplate({ email: 'user@example.com' });
+    expect(r.text).not.toMatch(/log in|sign in/i);
+    expect(r.text).toContain('confirm your email address');
   });
 
-  it('text contains welcome message', () => {
-    expect(result.text).toContain('Welcome to SSZ Platform');
+  it('tells a learner about the questions ahead, not a tutor', () => {
+    expect(welcomeTemplate({ email: 'a@b.c', roles: ['student'] }).text).toContain('a few short questions');
+    expect(welcomeTemplate({ email: 'a@b.c', roles: ['tutor'] }).text).not.toContain('a few short questions');
+  });
+
+  it('uses the configured brand and escapes the address', () => {
+    const r = welcomeTemplate({ email: '<x>@example.com', brand: 'VoxOrd' });
+    expect(r.subject).toBe('Welcome to VoxOrd');
+    expect(r.html).toContain('&lt;x&gt;@example.com');
   });
 
   it('text does not contain html tags', () => {
-    expect(result.text).not.toMatch(/<[^>]+>/);
-  });
-
-  it('returns all three required fields', () => {
-    expect(result).toHaveProperty('subject');
-    expect(result).toHaveProperty('html');
-    expect(result).toHaveProperty('text');
+    expect(welcomeTemplate({ email: 'user@example.com', locale: 'ru' }).text).not.toMatch(/<[^>]+>/);
   });
 });

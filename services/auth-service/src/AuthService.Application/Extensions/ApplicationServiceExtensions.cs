@@ -31,6 +31,7 @@ public static class ApplicationServiceExtensions
         // Refresh-token lifetime by role and client (ADR-012)
         services.AddScoped<IRefreshTokenLifetimeResolver, RefreshTokenLifetimeResolver>();
         services.AddScoped<IAdminSessionGate, AdminSessionGate>();
+        services.AddScoped<EmailConfirmation>();
 
         return services;
     }
