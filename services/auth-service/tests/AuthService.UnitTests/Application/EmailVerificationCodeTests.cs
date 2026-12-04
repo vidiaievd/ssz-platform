@@ -105,7 +105,7 @@ public sealed class EmailVerificationCodeTests
             Arg.Is<EmailVerificationRequestedEvent>(e =>
                 e.Code == stored && e.Code!.Length == 6 &&
                 e.CodeExpiresInMinutes == 30 &&
-                e.VerificationUrl == "https://app.test/verify-email?token=link-token" &&
+                e.VerificationUrl == "https://app.test/uk/verify-email?token=link-token" &&
                 e.Locale == "uk"),
             Arg.Any<CancellationToken>());
         await _codes.Received(1).TryStartResendCooldownAsync(user.Id, TimeSpan.FromSeconds(60), Arg.Any<CancellationToken>());
@@ -121,7 +121,21 @@ public sealed class EmailVerificationCodeTests
         // The web page the link opens on the phone sends the learner back to the app (plan 97, step 15).
         await _publisher.Received(1).PublishAsync(
             Arg.Is<EmailVerificationRequestedEvent>(e =>
-                e.VerificationUrl == "https://app.test/verify-email?token=link-token&client=mobile"),
+                e.VerificationUrl == "https://app.test/ru/verify-email?token=link-token&client=mobile"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Letter_OfAUserWithoutALocale_LinksThePageWithoutOne()
+    {
+        // No supported locale → the web picks the browser's language (plan 91, 1.8-66).
+        var user = Given(NewUser("de"));
+
+        await RequestHandler().Handle(new RequestEmailVerificationCommand(user.Id), default);
+
+        await _publisher.Received(1).PublishAsync(
+            Arg.Is<EmailVerificationRequestedEvent>(e =>
+                e.VerificationUrl == "https://app.test/verify-email?token=link-token"),
             Arg.Any<CancellationToken>());
     }
 

@@ -19,4 +19,12 @@ public static class Locales
         var primary = locale.Trim().Split('-', '_')[0].ToLowerInvariant();
         return Supported.Contains(primary) ? primary : null;
     }
+
+    /// <summary>
+    /// The path prefix of a web link for this locale (<c>/ru</c>), or empty when the locale is not
+    /// supported: a link in a letter opens the web page in the letter's language instead of the
+    /// browser's (plan 91, 1.8-66). The web routes every page under one of the same four locales.
+    /// </summary>
+    public static string WebPathPrefix(string? locale) =>
+        Normalize(locale) is { } primary ? "/" + primary : "";
 }
