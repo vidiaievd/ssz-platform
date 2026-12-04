@@ -187,6 +187,18 @@ describe('UpsertProgressHandler', () => {
       expect(result.value.status).toBe('SUBMITTED');
     });
 
+    it('work closed with nobody to review it is COMPLETED and keeps the mark it had (1.8-71)', async () => {
+      const { handler, publisher } = withRow(existing('IN_PROGRESS'));
+
+      const result = await handler.execute(
+        new UpsertProgressCommand(USER_ID, 'EXERCISE', CONTENT_ID, 120, null, false, undefined, 'passed'),
+      );
+
+      expect(result.value.status).toBe('COMPLETED');
+      expect(result.value.score).toBe(70);
+      expect(publisher.publish).toHaveBeenCalledWith('learning.progress.completed', expect.any(Object));
+    });
+
     it('work sent back goes back to IN_PROGRESS, keeping its counters and score', async () => {
       const { handler, repo } = withRow(existing('SUBMITTED'));
 

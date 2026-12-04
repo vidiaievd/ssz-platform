@@ -351,6 +351,56 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(progress.outcome).toBe('submitted');
     });
 
+    it('counts a hand-in nobody will review as done, without a mark (1.8-71)', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 120,
+            completed: false,
+            templateCode: 'short_answer',
+            noReviewer: true,
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls.some((c) => c instanceof ReviewCardCommand)).toBe(false);
+      const progress = calls.find((c) => c instanceof UpsertProgressCommand) as UpsertProgressCommand;
+      expect(progress.outcome).toBe('passed');
+      expect(progress.score).toBeNull();
+    });
+
+    it('keeps a hand-in routed to a reviewer waiting', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 120,
+            completed: false,
+            templateCode: 'short_answer',
+            noReviewer: false,
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      const progress = calls.find((c) => c instanceof UpsertProgressCommand) as UpsertProgressCommand;
+      expect(progress.outcome).toBe('submitted');
+    });
+
     /** Plan 76, Q2-A: the engine scores every closed-form attempt; `passed` says how it went. */
     it.each([
       [{ passed: true }, 'passed'],

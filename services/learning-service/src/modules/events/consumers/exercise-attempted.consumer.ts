@@ -275,6 +275,9 @@ function stabilityOf(card: unknown): number | null {
  */
 function outcomeOf(p: ExerciseAttemptCompletedPayload): ExerciseOutcome {
   if (p.reviewOutcome === 'returned') return 'returned';
+  // Closed with nobody to review it (plan 91, 1.8-71): no verdict will ever follow, so the
+  // hand-in is the end of the work — done, without a mark — rather than waiting for one.
+  if (p.completed !== true && p.noReviewer === true) return 'passed';
   if (p.completed !== true) return 'submitted';
   return p.passed === false ? 'failed' : 'passed';
 }
