@@ -48,11 +48,13 @@ def _flat(s):
 
 
 def passage(sub, snippet):
-    """The paragraph of the sub-lesson text that holds `snippet` (whitespace-insensitive)."""
+    """The paragraph of the sub-lesson text that holds `snippet` (found whitespace-insensitive),
+    as written: its quotes, lists and bold stay Markdown, which the runners draw (plan 91, 1.8-64 —
+    a flattened passage ran a job ad's lists into one line)."""
     want = _flat(snippet)
     for para in re.split(r'\n\s*\n', lesson_text(sub)):
         if want in _flat(para):
-            return _flat(para)
+            return para.strip()
     raise SystemExit(f'{sub}: passage not found for «{snippet}»')
 
 
