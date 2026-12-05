@@ -6,7 +6,7 @@ import type { ModelFeatures, ProviderKind } from '../../providers/domain/model-f
 import { FakeLlmProvider } from '../../providers/infrastructure/fake/fake-llm.provider.js';
 import { FakeSpeechAssessor } from '../../providers/infrastructure/fake/fake-speech.assessor.js';
 import { FakeSpeechSynthesizer } from '../../providers/infrastructure/fake/fake-speech.synthesizer.js';
-import { silentWav } from '../../providers/domain/wav.fixture.js';
+import { levelledWav, silentWav } from '../../providers/domain/wav.fixture.js';
 import type { ModelForCall } from '../../registry/application/ports/registry.reader.js';
 import type { AiBinding } from '../../registry/domain/binding.js';
 import type { AiRegion } from '../../registry/domain/registry.types.js';
@@ -510,6 +510,62 @@ describe('ModelRouter', () => {
         ['fallback', 'ok', null],
       ]);
       expect(breaker.failures.map((f) => f.key)).toEqual(['primary']);
+    });
+
+    describe('a plain recognizer that heard no word in a voice (plan 91, 1.8-79)', () => {
+      const VOICE: SpeechGatewayRequest = {
+        ...HEAR,
+        audio: { format: 'wav', data: levelledWav([{ ms: 500, dbfs: -62 }, { ms: 2_500, dbfs: -22 }]) },
+      };
+      const assessor = (id: string, providerModelId: string): ModelForCall => {
+        const base = model(id, { providerModelId });
+        const features = { languages: ['nb'], wordTimings: true, pronunciation: true, maxAudioSeconds: 60 };
+        return { ...base, model: { ...base.model, modality: 'speech', features } };
+      };
+
+      it('is refused as an answer, billed, and the fallback hears it — the primary stays healthy', async () => {
+        const { router, breaker } = setup({
+          binding: binding({ capability: 'voice_review' }),
+          models: [recognizer('primary', ['nb'], 'fake-speech-silence'), recognizer('fallback', ['nb'])],
+        });
+        const routed = await router.callSpeech('voice_review', VOICE);
+        expect(routed.value.role).toBe('fallback');
+        expect(routed.value.result.words.length).toBeGreaterThan(0);
+        expect(routed.value.attempts.map((a) => [a.role, a.outcome, a.reason])).toEqual([
+          ['primary', 'error', 'invalid_response'],
+          ['fallback', 'ok', null],
+        ]);
+        expect(routed.value.attempts[0]).toHaveProperty('costMicros');
+        expect(breaker.failures).toEqual([]);
+      });
+
+      it('fails the call without a fallback, instead of answering "nothing read"', async () => {
+        const { router } = setup({
+          binding: binding({ capability: 'voice_review', fallbackModelId: null }),
+          models: [recognizer('primary', ['nb'], 'fake-speech-silence')],
+        });
+        const routed = await router.callSpeech('voice_review', VOICE);
+        expect(routed.isFail).toBe(true);
+        expect(routed.error).toMatchObject({ kind: 'error', error: { code: 'invalid_response' } });
+        expect(routed.error.kind === 'error' && routed.error.raw?.words).toEqual([]);
+      });
+
+      it('answers nothing heard in silence, and leaves a pronunciation assessor’s empty answer as it is', async () => {
+        const silent = setup({
+          binding: binding({ capability: 'voice_review', fallbackModelId: null }),
+          models: [recognizer('primary', ['nb'], 'fake-speech-silence')],
+        });
+        expect((await silent.router.callSpeech('voice_review', HEAR)).value.result.words).toEqual([]);
+
+        const azure = setup({
+          binding: binding({ capability: 'voice_review_pronunciation', fallbackModelId: null }),
+          models: [assessor('primary', 'fake-speech-silence')],
+        });
+        const assessed = await azure.router.callSpeech('voice_review_pronunciation', { ...VOICE, pronunciation: true });
+        expect(assessed.value.result.words).toEqual([]);
+        // Asked for plain recognition, the same model is judged as any recognizer.
+        expect((await azure.router.callSpeech('voice_review_pronunciation', VOICE)).isFail).toBe(true);
+      });
     });
 
     it('is refused as disabled without a binding', async () => {
