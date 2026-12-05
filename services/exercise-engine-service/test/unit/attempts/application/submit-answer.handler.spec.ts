@@ -2395,6 +2395,20 @@ describe('SubmitAnswerHandler — inflection_table', () => {
     expect(s.completed()[0]).toMatchObject({ score: 83, passed: true });
   });
 
+  // Plan 91, 1.8-70 (OQ-135 (а)): a re-check that turned a fail into a pass closes the item.
+  it('announces a re-check that passed after a failed first check as done, without a score', async () => {
+    const s = itSession();
+    const empty = Object.fromEntries(Object.keys(IT_ALL_RIGHT).map((k) => [k, '']));
+    await s.submit(empty);
+    expect(s.attempt.passed).toBe(false);
+    await s.submit(IT_ALL_RIGHT);
+
+    expect(s.completed()).toHaveLength(2);
+    expect(s.completed()[0]).toMatchObject({ score: 0, passed: false });
+    expect(s.completed()[1]).toMatchObject({ score: null, completed: true, passed: true, passedOnRecheck: true });
+    expect(s.completed()[1]).not.toHaveProperty('gapResults');
+  });
+
   it('shows the correct form once the budget is spent under afterLast (IT-R6)', async () => {
     const s = itSession();
     await s.submit(IT_FIRST);

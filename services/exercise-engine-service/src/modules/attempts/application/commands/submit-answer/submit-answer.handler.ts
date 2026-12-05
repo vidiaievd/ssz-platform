@@ -627,6 +627,7 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
         attempt.checkMode,
       ),
       now,
+      outcome.correct,
     );
     if (scoreResult.isFail) {
       return Result.fail(scoreResult.error as AttemptDomainError);

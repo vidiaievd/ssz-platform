@@ -2,6 +2,7 @@ import { Attempt } from '../../../../src/modules/attempts/domain/entities/attemp
 import { AttemptStartedEvent } from '../../../../src/modules/attempts/domain/events/attempt-started.event.js';
 import { AttemptScoredEvent } from '../../../../src/modules/attempts/domain/events/attempt-scored.event.js';
 import { AttemptCompletedUnscoredEvent } from '../../../../src/modules/attempts/domain/events/attempt-completed-unscored.event.js';
+import { AttemptPassedOnRecheckEvent } from '../../../../src/modules/attempts/domain/events/attempt-passed-on-recheck.event.js';
 import { AttemptRoutedForReviewEvent } from '../../../../src/modules/attempts/domain/events/attempt-routed-for-review.event.js';
 import {
   AttemptAlreadySubmittedError,
@@ -257,6 +258,57 @@ describe('Attempt entity', () => {
       expect(attempt.scoreValue).toBe(100);
       // Progress and the SRS heard about the first check. A correction is the
       // learner reading the feedback, not fresh evidence that they knew the word.
+      expect(attempt.getDomainEvents().some((e) => e instanceof AttemptScoredEvent)).toBe(false);
+    });
+
+    // Plan 91, 1.8-70 (OQ-135 (а)): the work is done, and the course has to hear it.
+    it('announces a re-check that passed as done, with no score and nothing for memory', () => {
+      const attempt = scored();
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(100, true, null, null, undefined, [{ gapKey: 'g1', correct: true }]);
+
+      const events = attempt.getDomainEvents();
+      expect(events).toHaveLength(1);
+      const ev = events[0] as AttemptPassedOnRecheckEvent;
+      expect(ev).toBeInstanceOf(AttemptPassedOnRecheckEvent);
+      expect(ev.eventType).toBe('exercise.attempt.completed');
+      expect(ev.payload).toMatchObject({
+        userId: 'user-1',
+        exerciseId: 'ex-1',
+        score: null,
+        completed: true,
+        passed: true,
+        passedOnRecheck: true,
+        templateCode: 'multiple_choice',
+        ephemeral: false,
+      });
+      expect(ev.payload).not.toHaveProperty('gapResults');
+      expect(ev.payload).not.toHaveProperty('practicedAtoms');
+      expect(ev.payload).not.toHaveProperty('targets');
+    });
+
+    it('says nothing on a re-check after a check that already passed', () => {
+      const attempt = makeAttempt();
+      attempt.submit({}, 'h');
+      attempt.score(80, true, null, null);
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(100, true, null, null);
+      expect(attempt.getDomainEvents()).toHaveLength(0);
+    });
+
+    it('says nothing about a re-check that still did not pass', () => {
+      const attempt = scored();
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(60, false, null, null);
       expect(attempt.getDomainEvents()).toHaveLength(0);
     });
 

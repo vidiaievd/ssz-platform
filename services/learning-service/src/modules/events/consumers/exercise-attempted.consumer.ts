@@ -435,6 +435,35 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         return;
       }
 
+      // A practice attempt brought to a pass by «Check again» (plan 91, 1.8-70; OQ-135 (а)).
+      // The first check was the evidence and was heard as such — its score stays, memory and
+      // atoms heard it. This says only that the work is done: the item closes, nothing else
+      // moves. Same path as a revised verdict: not a new attempt, no score of its own.
+      if (p.passedOnRecheck === true) {
+        if (!ephemeral) {
+          const done = await this.commandBus.execute(
+            new UpsertProgressCommand(
+              p.userId,
+              'EXERCISE',
+              p.exerciseId,
+              0,
+              null,
+              true,
+              attemptedAtOf(p),
+              'passed',
+              undefined,
+              true,
+            ),
+          );
+          if (done.isFail) {
+            this.logger.warn(`Recheck progress failed for event ${eventId}: ${done.error?.message}`);
+          }
+        }
+        await this.prisma.processedEvent.create({ data: { eventId, eventType } });
+        channel.ack(msg);
+        return;
+      }
+
       // 1. Progress tracking. Not for the learner's own rating (plan 91, step 1a.3c): the
       //    hand-in was counted when the work closed without a reviewer, and a learner does
       //    not mark their own work — the rating is for memory only.

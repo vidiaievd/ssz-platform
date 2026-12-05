@@ -238,6 +238,22 @@ describe('UserProgress', () => {
       return p;
     };
 
+    // Plan 91, 1.8-70 (OQ-135 (а)): a re-check that passed closes the item and keeps the
+    // first check's score — the same move with no score of its own.
+    it('closes a failed item on a pass with no score, keeping the score and the count', () => {
+      const p = freshProgress();
+      p.recordAttempt({ timeSpentSeconds: 60, score: 25, completed: false, now: NOW });
+      p.clearDomainEvents();
+
+      p.reviseVerdict({ passed: true, score: null, attemptedAt: LATER });
+
+      expect(p.status).toBe('COMPLETED');
+      expect(p.score).toBe(25);
+      expect(p.attemptsCount).toBe(1);
+      expect(p.completedAt).toEqual(LATER);
+      expect(p.getDomainEvents()[0]?.eventType).toBe('learning.progress.completed');
+    });
+
     it('undoes a pass the model’s verdict alone made, without counting an attempt', () => {
       const p = passedByModel();
       p.reviseVerdict({ passed: false, score: null, attemptedAt: NOW });

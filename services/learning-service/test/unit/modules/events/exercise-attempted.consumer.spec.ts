@@ -471,6 +471,70 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(channel.ack).toHaveBeenCalledTimes(1);
     });
 
+    // Plan 91, 1.8-70 (OQ-135 (а)): «Check again» brought the work to a pass. The item
+    // closes; the first check's score stays and memory hears nothing.
+    it('closes the item on a re-check that passed, and moves nothing else', async () => {
+      const { consumer, commandBus, publisher, prisma } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 240,
+            completed: true,
+            passed: true,
+            passedOnRecheck: true,
+            templateCode: 'word_bank_gap_fill',
+            containerId: null,
+            ephemeral: false,
+            attemptedAt: '2026-12-04T17:56:00.000Z',
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls).toHaveLength(1);
+      const progress = calls[0] as UpsertProgressCommand;
+      expect(progress).toBeInstanceOf(UpsertProgressCommand);
+      expect(progress.outcome).toBe('passed');
+      expect(progress.score).toBeNull();
+      expect(progress.timeSpentSeconds).toBe(0);
+      expect(progress.revisesVerdict).toBe(true);
+      expect(progress.reviewedBy).toBeUndefined();
+      expect(ratedPayload(publisher)).toBeUndefined();
+      expect(prisma.processedEvent.create).toHaveBeenCalled();
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes nothing for a probe brought to a pass by a re-check', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 30,
+            completed: true,
+            passed: true,
+            passedOnRecheck: true,
+            templateCode: 'word_bank_gap_fill',
+            ephemeral: true,
+          }),
+        ),
+      );
+
+      expect(commandBus.execute).not.toHaveBeenCalled();
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
     it('marks the event as processed and acks on success', async () => {
       const { consumer, prisma } = makeConsumer();
       const channel = makeChannel();

@@ -65,6 +65,13 @@ export interface ExerciseAttemptCompletedPayload {
    */
   noReviewer?: boolean;
   /**
+   * Additive (plan 91, 1.8-70; OQ-135 (а)) — a practice attempt brought to a pass by «Check
+   * again». The first check went out as evidence with its own score; this one is for progress
+   * only: `score: null`, `completed: true`, `passed: true`, no atoms, gaps or targets. The
+   * course item becomes done and keeps the first check's score; memory hears nothing.
+   */
+  passedOnRecheck?: boolean;
+  /**
    * Additive (plan 36 §C.1) — per-gap verdicts, in the order the gaps appear.
    *
    * Present only for the templates graded gap by gap. It exists so spaced repetition

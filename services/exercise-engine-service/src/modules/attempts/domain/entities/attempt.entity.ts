@@ -22,6 +22,7 @@ import type { RubricMarks, RubricSnapshot } from '@ssz/shared-kernel/writing-tas
 import type { AttemptTiming } from '../events/attempt-timing.js';
 import { AttemptScoredEvent } from '../events/attempt-scored.event.js';
 import { AttemptCompletedUnscoredEvent } from '../events/attempt-completed-unscored.event.js';
+import { AttemptPassedOnRecheckEvent } from '../events/attempt-passed-on-recheck.event.js';
 import { AttemptRoutedForReviewEvent } from '../events/attempt-routed-for-review.event.js';
 import { AttemptReviewedEvent } from '../events/attempt-reviewed.event.js';
 import { AttemptReturnedEvent } from '../events/attempt-returned.event.js';
@@ -783,6 +784,12 @@ export class Attempt extends AggregateRoot {
     evidenceLowered?: boolean,
     /** When the verdict was reached — the server's time, or a replayed call's. */
     now: Date = new Date(),
+    /**
+     * Every item is right as it stands now (plan 91, 1.8-70). Only a re-check reads it: the
+     * templates that keep the first check as the score keep its `passed` too, so a re-check
+     * that put everything right says so here, not there.
+     */
+    solvedNow = false,
   ): Result<void, InvalidScoreError | InvalidAttemptTransitionError> {
     if (this._status !== 'SUBMITTED') {
       return Result.fail(
@@ -797,6 +804,8 @@ export class Attempt extends AggregateRoot {
       return Result.fail(scoreResult.error);
     }
 
+    // The check before this one passed — the course heard then that the work is done.
+    const passedBefore = this._passed === true;
     this._score = scoreResult.value.value;
     this._passed = passed;
     this._validationDetails = validationDetails;
@@ -836,6 +845,27 @@ export class Attempt extends AggregateRoot {
           ...(this.wholeExerciseTargets().length === 0
             ? {}
             : { targets: this.wholeExerciseTargets() }),
+        }),
+      );
+    } else if ((passed || solvedNow) && !passedBefore) {
+      // A re-check brought the work to a pass (plan 91, 1.8-70; OQ-135 (а)). Still not
+      // evidence — see above — but the work is done, and without a word about it the course
+      // kept the item «in progress» for good. Progress only: no score, no atoms, no gaps.
+      // Not after a passed check: the course already knows. (A template that keeps the first
+      // `passed` may say it twice; learning reads a second «done» as nothing new.)
+      this.addDomainEvent(
+        new AttemptPassedOnRecheckEvent(this.id, {
+          ...this.timing(this._scoredAt),
+          userId: this._userId,
+          exerciseId: this._exerciseId,
+          score: null,
+          timeSpentSeconds: this._timeSpentSeconds,
+          completed: true,
+          passed: true,
+          passedOnRecheck: true,
+          containerId: this._containerId,
+          ephemeral: this._ephemeral,
+          templateCode: this._templateCode,
         }),
       );
     }
