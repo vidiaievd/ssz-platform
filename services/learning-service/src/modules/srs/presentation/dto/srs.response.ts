@@ -93,16 +93,17 @@ export class VocabularyReplicaResponse implements VocabularyReplicaEnvelope {
   })
   serverTime!: string;
 
-  @ApiProperty({ description: 'Vocabulary reviews counted today', example: 12 })
+  @ApiProperty({ description: 'Lexical-track reviews counted today', example: 12 })
   reviewedToday!: number;
 
-  @ApiProperty({ description: 'Daily cap on vocabulary reviews', example: 200 })
+  @ApiProperty({ description: 'Daily cap on lexical-track reviews', example: 200 })
   dailyLimit!: number;
 
   @ApiProperty({
     type: [ReplicaCardResponse],
     description:
-      'Every VOCABULARY_WORD card of the user, suspended included, ordered by dueAt. ' +
+      'Every card of the user in the copy, suspended included, ordered by dueAt: ' +
+      'VOCABULARY_WORD only from `cards/vocabulary`, with EXERCISE and EXERCISE_GAP from `cards/replica`. ' +
       '`predicted` is always empty and no word content is attached.',
   })
   cards!: ReplicaCardResponse[];
