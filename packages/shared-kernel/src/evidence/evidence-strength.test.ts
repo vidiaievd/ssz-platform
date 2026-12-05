@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { BY_TEMPLATE as SKILLS_BY_TEMPLATE } from '../skills/by-template.js';
-import { clampByEvidence, evidenceStrength, hasTemplateRow, ratingRank } from './evidence-strength.js';
+import {
+  ADVISORY_CONFIRMED,
+  clampByEvidence,
+  evidenceStrength,
+  hasTemplateRow,
+  ratingRank,
+} from './evidence-strength.js';
 
 describe('evidenceStrength', () => {
   describe('the answer form, when the template can describe it', () => {
@@ -233,6 +239,31 @@ describe('evidenceStrength', () => {
       const typed = { templateCode: 'translate_to_target' } as const;
       expect(evidenceStrength({ ...typed, reviewedBy: 'teacher' })).toEqual(evidenceStrength(typed));
       expect(evidenceStrength({ ...typed, reviewedBy: null })).toEqual(evidenceStrength(typed));
+    });
+  });
+
+  describe('a rating the learner confirmed after a model suggested one (plan 91, 1.8-91)', () => {
+    it("keeps a model's success ceiling and lets the learner's own lapse through", () => {
+      expect(ADVISORY_CONFIRMED).toEqual({ successCap: 'GOOD', failureFloor: 'AGAIN' });
+    });
+
+    it('does not take the essay row: a person stands behind the rating', () => {
+      expect(ADVISORY_CONFIRMED.successCap)
+        .not.toBe(evidenceStrength({ templateCode: 'writing_task', reviewedBy: 'ai' }).successCap);
+    });
+
+    it('leaves every rating a self-rating may give as it is (EASY is refused there)', () => {
+      for (const rating of ['GOOD', 'HARD', 'AGAIN'] as const) {
+        expect(clampByEvidence(rating, ADVISORY_CONFIRMED)).toBe(rating);
+      }
+    });
+
+    it('holds an EASY down to GOOD, should one ever arrive', () => {
+      expect(clampByEvidence('EASY', ADVISORY_CONFIRMED)).toBe('GOOD');
+    });
+
+    it('cannot be changed by a consumer', () => {
+      expect(Object.isFrozen(ADVISORY_CONFIRMED)).toBe(true);
     });
   });
 

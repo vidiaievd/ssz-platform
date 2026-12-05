@@ -322,6 +322,35 @@ const AI_VERDICT_BY_TEMPLATE: Readonly<Record<string, EvidenceStrength>> = {
 };
 
 /**
+ * The learner confirmed a rating after a model suggested one (plan 91, 1.8-91, OQ-141 (в)).
+ *
+ * A self-study learner on a plan with advisory review reads the model's remarks and its
+ * suggested GOOD / HARD / AGAIN beside the author's answer, then picks the rating
+ * themselves. That pick is weaker than a plain self-rating in one way: it was made with
+ * the model's choice already highlighted, so a success may be the model's word taken on
+ * trust. Hence the weaker of the two claims (decision 2):
+ *
+ *   - a success stops at GOOD — the model's own ceiling (`AI_VERDICT`). The essay row of
+ *     `AI_VERDICT_BY_TEMPLATE` is **not** applied (decision 6): it stands for a model's verdict
+ *     with no person behind it, and here a person stands behind the rating;
+ *   - a failure is not held off a lapse — AGAIN reaches FSRS only when the learner chose it
+ *     (the model's AGAIN is never preselected), and then it is their own admission, read as a
+ *     plain self-rating is.
+ *
+ * Today a self-rating takes no EASY and this ceiling is GOOD, so the clamp leaves every
+ * confirmed rating as it is: the card moves exactly as under a plain self-rating. It is
+ * applied anyway, so that an EASY button or a tighter row later cannot slip through unseen.
+ *
+ * Used directly with `clampByEvidence`, never through `evidenceStrength`: a learner's own
+ * rating bypasses the form's scale (it is a person's word on the whole answer), so the form
+ * and template rows do not apply here either.
+ */
+export const ADVISORY_CONFIRMED: Readonly<EvidenceStrength> = Object.freeze({
+  successCap: AI_VERDICT.successCap,
+  failureFloor: 'AGAIN',
+});
+
+/**
  * Whether the type has a row of its own, as opposed to falling through to `UNCLAMPED`.
  *
  * Asked by the test that holds every type of the skills table to a row here: a row whose

@@ -30,6 +30,20 @@ export interface ExerciseAttemptStartedPayload {
   ephemeral?: boolean;
 }
 
+/** A rating a learner may give their own work, and a model may suggest (plan 91, 1a.3c / 1.8-91). */
+export type SelfRatingValue = 'GOOD' | 'HARD' | 'AGAIN';
+
+/**
+ * What a model suggested on work it reviewed in advisory mode (plan 91, 1.8-91), carried by
+ * `exercise.attempt.completed` beside the learner's own rating.
+ */
+export interface AttemptAiSuggestion {
+  /** The rating the model suggested — `approved` above the bar GOOD, below it HARD, `returned` AGAIN. */
+  rating: SelfRatingValue;
+  /** The learner chose the same rating. Disagreement is a different button, never a dispute. */
+  agreed: boolean;
+}
+
 /**
  * Published after a closed-form attempt is scored OR a free-form attempt is
  * routed for human review. Consumed by Learning Service's ExerciseAttemptedConsumer.
@@ -174,6 +188,19 @@ export interface ExerciseAttemptCompletedPayload {
    * and a learner does not mark their own work. Absent on everything else.
    */
   selfRated?: boolean;
+  /**
+   * Additive (plan 91, 1.8-91, OQ-141 (в)) — only beside `selfRated: true`, when a model
+   * reviewed the work in advisory mode (`ai.review_advisory`) before the learner rated it:
+   * the rating the model suggested, and whether the learner's own rating (`score` above)
+   * is the same one.
+   *
+   * The learner's rating stays the one that counts. Memory reads it through the kernel's
+   * `ADVISORY_CONFIRMED` — a success no higher than a model's verdict may carry, a lapse only
+   * when the learner chose AGAIN themselves — instead of unclamped. Analytics counts how
+   * often learners agree. Absent when no advisory review was ready (a plain self-rating,
+   * read exactly as before) and on every other event.
+   */
+  aiSuggestion?: AttemptAiSuggestion;
   /**
    * Additive (plan 66, decision Q2-B) — the exercise was delivered in a way that hands part
    * of the answer over, so a success proves one step less than its form says.
