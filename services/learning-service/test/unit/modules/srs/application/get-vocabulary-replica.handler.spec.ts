@@ -77,6 +77,16 @@ describe('GetVocabularyReplicaHandler', () => {
     expect(getDailyReviewLimit).toHaveBeenCalledWith('lexis');
   });
 
+  // 1.8-77: the phone shows this beside `/srs/due` without a track — the same budget.
+  it('with scope `all` carries the budget of the day as a whole', async () => {
+    const { handler, getReviewedCount, getDailyReviewLimit } = makeHandler([]);
+
+    await handler.execute(new GetVocabularyReplicaQuery(USER_ID, 'all'));
+
+    expect(getReviewedCount).toHaveBeenCalledWith(USER_ID, NOW, undefined);
+    expect(getDailyReviewLimit).toHaveBeenCalledWith(undefined);
+  });
+
   // 1.8-75 (OQ-137 (a)): the phone counts and reviews from a copy of every visible card.
   it('with scope `all` carries words, exercises and gaps as one queue by due date', async () => {
     const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000);

@@ -19,7 +19,8 @@ export const REPLICA_CONTENT_TYPES: Record<ReplicaScope, readonly SrsContentType
 /**
  * Every card of the user in the scope with its full FSRS state, plus the day's review
  * budget — what a client keeps to go on reviewing without the server (VoxOrd offline plan,
- * B1). Every type in a copy is on the lexical track, so one budget covers them all.
+ * B1). The `vocabulary` copy carries the lexical track's budget; the `all` copy the day as a
+ * whole, as `/srs/due` without a track answers it (platform plan 91, 1.8-77).
  */
 export class GetVocabularyReplicaQuery {
   constructor(

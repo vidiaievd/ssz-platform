@@ -34,13 +34,18 @@ export class GetVocabularyReplicaHandler implements IQueryHandler<
 
   async execute(query: GetVocabularyReplicaQuery): Promise<VocabularyReplicaEnvelope> {
     const now = this.clock.now();
+    // The words' copy keeps the words' budget. The copy of every card is read beside the
+    // phone's online numbers — `/srs/due` without a track, the day as a whole — so it carries
+    // the same budget, or the quota reads «0 of 200» offline and «30 of 250» online
+    // (platform plan 91, 1.8-77).
+    const track = query.scope === 'all' ? undefined : 'lexis';
     const [byType, reviewedToday] = await Promise.all([
       Promise.all(
         REPLICA_CONTENT_TYPES[query.scope].map((type) =>
           this.repo.findByUserAndType(query.userId, type),
         ),
       ),
-      this.limitsPolicy.getReviewedCount(query.userId, now, 'lexis'),
+      this.limitsPolicy.getReviewedCount(query.userId, now, track),
     ]);
     // Each type arrives ordered by dueAt; the copy reads as one queue.
     const cards = byType.flat().sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
@@ -48,7 +53,7 @@ export class GetVocabularyReplicaHandler implements IQueryHandler<
     return {
       serverTime: now.toISOString(),
       reviewedToday,
-      dailyLimit: this.limitsPolicy.getDailyReviewLimit('lexis'),
+      dailyLimit: this.limitsPolicy.getDailyReviewLimit(track),
       cards: cards.map(toReplicaCardDto),
     };
   }
