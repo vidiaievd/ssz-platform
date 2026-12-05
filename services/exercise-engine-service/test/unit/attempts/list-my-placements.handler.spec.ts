@@ -106,6 +106,7 @@ describe('ListMyPlacementsHandler', () => {
           exerciseId: 'ex-1',
           courseId: 'course-1',
           unitId: 'module-1',
+          unitTitle: 'Leksjon 19',
           exerciseTitle: 'Familien',
           templateCode: 'word_bank_gap_fill',
         },
@@ -127,7 +128,7 @@ describe('ListMyPlacementsHandler', () => {
     const result = await handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']));
 
     expect(getExercisePlacement).toHaveBeenCalledWith('ex-1');
-    expect(result.items[0]).toMatchObject({ unitId: 'module-7', exerciseTitle: null });
+    expect(result.items[0]).toMatchObject({ unitId: 'module-7', unitTitle: 'M', exerciseTitle: null });
   });
 
   it('leaves the unit and the title null when content cannot place the exercise', async () => {

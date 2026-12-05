@@ -18,6 +18,11 @@ export interface MyPlacementEntry {
   /** The unit the runner is opened in; null when the exercise is in no unit any more. */
   unitId: string | null;
   /**
+   * The unit's title — what tells two untitled exercises of one type apart in a list (plan 91,
+   * 1.8-76). The snapshot's when the unit is the snapshot's, else content's; null when unknown.
+   */
+  unitTitle: string | null;
+  /**
    * The author's own title, read live; null when the exercise has none (it is named by
    * `templateCode`) or content cannot be read. Never the instruction (plan 91, 1.8-76).
    */
@@ -61,11 +66,13 @@ export class ListMyPlacementsHandler implements IQueryHandler<ListMyPlacementsQu
   private async toEntry(attempt: Attempt): Promise<MyPlacementEntry> {
     const placement = await this.content.getExercisePlacement(attempt.exerciseId);
     const live = placement.isOk ? placement.value : null;
+    const snapshotUnit = attempt.exercisePath?.moduleId;
     return {
       exerciseId: attempt.exerciseId,
       // The repository selects only attempts made in a course.
       courseId: attempt.containerId as string,
-      unitId: attempt.exercisePath?.moduleId || (live?.moduleId ?? null),
+      unitId: snapshotUnit || (live?.moduleId ?? null),
+      unitTitle: snapshotUnit ? (attempt.exercisePath?.module ?? null) : (live?.moduleTitle ?? null),
       exerciseTitle: live?.ownTitle ?? null,
       templateCode: attempt.templateCode,
     };
