@@ -46,6 +46,12 @@ export const FEATURE_KEYS: readonly FeatureKeyDefinition[] = [
   // The premium tier on top of it: pronunciation scores (Azure) beside the same verdict —
   // feedback only (plan 82 §2.3). Read by exercise-engine to pick the recognizer.
   { key: 'ai.voice_review_pronunciation', limitKind: 'ai_credits', limitNames: [] },
+  // A model reviewing a self-study learner's free-form work in advisory mode (plan 91, 1.8-91,
+  // OQ-141 (в)): it suggests GOOD / HARD / AGAIN beside its remarks and the learner confirms the
+  // rating. Its own pool, apart from `ai.review_direct` (which stays behind the review gate) —
+  // ai-service's gate checks it before the call, exercise-engine reads it to route the hand-in.
+  // A learner's key only: a school's learners are reviewed by its teachers.
+  { key: 'ai.review_advisory', limitKind: 'ai_credits', limitNames: [], audience: 'individual' },
   // The AI-first review modes of a school (plan 80, R7): organization-service refuses to
   // save them without the key, exercise-engine does not apply them without it.
   { key: 'school.review_ai_policy', limitKind: 'switch', limitNames: [] },
