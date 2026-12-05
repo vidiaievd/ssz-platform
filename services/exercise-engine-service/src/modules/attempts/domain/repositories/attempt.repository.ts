@@ -255,6 +255,12 @@ export interface IAttemptRepository {
     options: { courseId: string | null; limit: number },
   ): Promise<{ attempts: Attempt[]; total: number }>;
   /**
+   * The learner's latest attempt in a course at each of these exercises, any status, probes
+   * left out — where they met the exercise (platform plan 91, 1.8-75). An exercise never
+   * attempted in a course has no row.
+   */
+  findLatestInCourse(userId: string, exerciseIds: readonly string[]): Promise<Attempt[]>;
+  /**
    * Which of these attempts a teacher reviewed from a model's draft they sent or edited
    * (plan 79, `review_draft`) — the "AI drafted, teacher checked" line a learner reads.
    * A discarded draft does not count: the teacher wrote that review themselves.

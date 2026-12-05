@@ -427,6 +427,21 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     };
   }
 
+  async findLatestInCourse(userId: string, exerciseIds: readonly string[]): Promise<Attempt[]> {
+    if (exerciseIds.length === 0) return [];
+    const rows = await this.prisma.attempt.findMany({
+      where: {
+        userId,
+        exerciseId: { in: [...exerciseIds] },
+        ephemeral: false,
+        containerId: { not: null },
+      },
+      orderBy: [{ exerciseId: 'asc' }, { startedAt: 'desc' }, { id: 'desc' }],
+      distinct: ['exerciseId'],
+    });
+    return rows.map(AttemptMapper.toDomain);
+  }
+
   /**
    * The scope's work closed at the term (`Attempt.acceptedAtTerm`, plan 80, step 7f), paged
    * like the queue: delivered without a signature, the provisional verdict kept on it.

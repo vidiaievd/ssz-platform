@@ -33,6 +33,7 @@ import { GetReviewEffortHandler } from './application/queries/get-review-effort/
 import { ListReviewDecisionsHandler } from './application/queries/list-review-decisions/list-review-decisions.handler.js';
 import { ListMySubmissionsHandler } from './application/queries/list-my-submissions/list-my-submissions.handler.js';
 import { ListMyMistakesHandler } from './application/queries/list-my-mistakes/list-my-mistakes.handler.js';
+import { ListMyPlacementsHandler } from './application/queries/list-my-placements/list-my-placements.handler.js';
 import { GetSubmissionForReviewHandler } from './application/queries/get-submission-for-review/get-submission-for-review.handler.js';
 import { ReviewScoring } from './application/services/review-scoring.js';
 import { SchoolActivityGate } from './application/services/school-activity-gate.js';
@@ -78,6 +79,7 @@ const QueryHandlers = [
   ListReviewDecisionsHandler,
   ListMySubmissionsHandler,
   ListMyMistakesHandler,
+  ListMyPlacementsHandler,
 ];
 
 @Module({

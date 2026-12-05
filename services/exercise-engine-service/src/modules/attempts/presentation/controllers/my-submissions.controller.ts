@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   DefaultValuePipe,
   Get,
@@ -21,6 +22,9 @@ import { MySubmissionsResponseDto } from '../dto/my-submissions.dto.js';
 import { ListMyMistakesQuery } from '../../application/queries/list-my-mistakes/list-my-mistakes.query.js';
 import type { ListMyMistakesResult } from '../../application/queries/list-my-mistakes/list-my-mistakes.handler.js';
 import { MyMistakesResponseDto } from '../dto/my-mistakes.dto.js';
+import { ListMyPlacementsQuery } from '../../application/queries/list-my-placements/list-my-placements.query.js';
+import type { ListMyPlacementsResult } from '../../application/queries/list-my-placements/list-my-placements.handler.js';
+import { MyPlacementsResponseDto } from '../dto/my-placements.dto.js';
 
 /** A short list for a card, not a screen to page through; a hundred is the ceiling. */
 const DEFAULT_LIMIT = 20;
@@ -28,6 +32,10 @@ const DEFAULT_LIMIT = 20;
 /** The Practice tab shows three; a screen of them would page, which this list does not. */
 const MISTAKES_DEFAULT_LIMIT = 3;
 const MISTAKES_MAX_LIMIT = 20;
+
+/** The phone asks for the exercises of one due queue, which the server caps at a hundred. */
+const PLACEMENTS_MAX = 100;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * A learner's own submissions, read with their own token — the mobile «Today» screen
@@ -101,6 +109,34 @@ export class MySubmissionsController {
   ): Promise<ListMyMistakesResult> {
     return this.queryBus.execute<ListMyMistakesQuery, ListMyMistakesResult>(
       new ListMyMistakesQuery(user.userId, courseId ?? null, Math.min(Math.max(limit, 1), MISTAKES_MAX_LIMIT)),
+    );
+  }
+
+  @Get('placements')
+  @ApiOperation({
+    summary: 'Where my exercises sit — course, unit, title — by my latest attempt in a course',
+    description:
+      'For the phone to open the exercise cards of its review queue in the runner (platform plan 91, ' +
+      '1.8-75). An exercise I never worked on in a course is absent. Never the answer, the key or a score.',
+  })
+  @ApiQuery({
+    name: 'exerciseIds',
+    required: true,
+    description: `Comma-separated exercise ids, 1–${PLACEMENTS_MAX}`,
+  })
+  @ApiResponse({ status: 200, type: MyPlacementsResponseDto })
+  @ApiResponse({ status: 400, description: 'No ids, more than the cap, or one that is not a UUID' })
+  @ApiResponse({ status: 401, description: 'No or invalid token' })
+  async listMyPlacements(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('exerciseIds') raw?: string,
+  ): Promise<ListMyPlacementsResult> {
+    const ids = [...new Set((raw ?? '').split(',').map((id) => id.trim()).filter(Boolean))];
+    if (ids.length === 0 || ids.length > PLACEMENTS_MAX || !ids.every((id) => UUID.test(id))) {
+      throw new BadRequestException(`exerciseIds: 1–${PLACEMENTS_MAX} UUIDs`);
+    }
+    return this.queryBus.execute<ListMyPlacementsQuery, ListMyPlacementsResult>(
+      new ListMyPlacementsQuery(user.userId, ids),
     );
   }
 }
