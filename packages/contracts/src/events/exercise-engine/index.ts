@@ -43,6 +43,12 @@ export interface AttemptAiSuggestion {
   rating: SelfRatingValue;
   /** The learner chose the same rating. Disagreement is a different button, never a dispute. */
   agreed: boolean;
+  /**
+   * Additive (1.8-91, step 5) — ai-service registry id of the model that wrote the review, and
+   * its prompt version, for analytics' agreement per template × model. Null / absent when unknown.
+   */
+  modelId?: string | null;
+  promptVersion?: string | null;
 }
 
 /**
@@ -202,6 +208,13 @@ export interface ExerciseAttemptCompletedPayload {
    * read exactly as before) and on every other event.
    */
   aiSuggestion?: AttemptAiSuggestion;
+  /**
+   * Additive (plan 91, 1.8-91, step 5) — only beside `selfRated: true`: an advisory review was
+   * asked for at hand-in (`exercise.attempt.advisory_requested`), whatever came of it. With
+   * `aiSuggestion` absent the learner rated before a review was ready, or none came. Analytics
+   * only — memory reads such a rating as a plain self-rating. Absent everywhere else.
+   */
+  advisoryRequested?: true;
   /**
    * Additive (plan 66, decision Q2-B) — the exercise was delivered in a way that hands part
    * of the answer over, so a success proves one step less than its form says.

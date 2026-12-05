@@ -97,6 +97,16 @@ describe('Attempt.closeForAdvisory()', () => {
     attempt.clearDomainEvents();
     expect(attempt.rateSelf('GOOD').isOk).toBe(true);
     expect(scoredPayload(attempt).aiSuggestion).toBeUndefined();
+    // Analytics still learns the review was asked for — rated early, not left unconfirmed.
+    expect(scoredPayload(attempt).advisoryRequested).toBe(true);
+  });
+
+  it('marks nothing on a plain self-rating', () => {
+    const attempt = submitted();
+    attempt.closeWithoutReviewer();
+    attempt.clearDomainEvents();
+    attempt.rateSelf('GOOD');
+    expect(scoredPayload(attempt).advisoryRequested).toBeUndefined();
   });
 });
 
@@ -142,6 +152,18 @@ describe('Attempt.rateSelf() after an advisory review', () => {
     attempt.clearDomainEvents();
     attempt.rateSelf(rating);
     expect(scoredPayload(attempt)).toMatchObject({ selfRated: true, aiSuggestion: { rating: suggested, agreed } });
+  });
+
+  it('names the model that suggested, for analytics', () => {
+    const attempt = submitted();
+    attempt.closeForAdvisory();
+    attempt.settleAdvisory(ready({ modelId: 'model-1' }));
+    attempt.clearDomainEvents();
+    attempt.rateSelf('HARD');
+    expect(scoredPayload(attempt)).toMatchObject({
+      advisoryRequested: true,
+      aiSuggestion: { rating: 'HARD', agreed: true, modelId: 'model-1', promptVersion: 'review_direct@2' },
+    });
   });
 
   it('carries no suggestion when the review failed', () => {

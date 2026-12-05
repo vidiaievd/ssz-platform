@@ -16,6 +16,7 @@ import type { ReviewRatingValue } from '../../srs/domain/value-objects/review-ra
 // The table lives in the kernel (plan 55 §3.9): analytics weighs the same attempt into
 // the mastery profile, and a second copy of that judgement would drift from this one.
 import {
+  ADVISORY_CONFIRMED,
   atomEvidenceStrength,
   clampByEvidence,
   evidenceStrength,
@@ -91,7 +92,7 @@ function ratingForAttempt(
   // The learner's own word on work nobody reviews (plan 91, step 1a.3c), read as a teacher's
   // is: they compared their answer with the author's, and AGAIN from them is a lapse they
   // admit. The one softening is on rule cards (`softenedForSelfRating`, W2).
-  if (p.selfRated === true) return rating;
+  if (p.selfRated === true) return selfRatedWithAdvice(p, rating);
 
   return clampByEvidence(
     rating,
@@ -105,6 +106,24 @@ function ratingForAttempt(
       reviewedBy: p.reviewedBy,
     }),
   );
+}
+
+/**
+ * The learner's own rating, given after a model suggested one (plan 91, 1.8-91, OQ-141 (в),
+ * decisions 2 and 6): the weaker of the two claims — a success no higher than a model's
+ * verdict may carry (`ADVISORY_CONFIRMED`, the essay row not applied), a lapse only when the
+ * learner chose AGAIN themselves, which reaches FSRS as their own admission. A self-rating
+ * with no advisory review behind it (`aiSuggestion` absent) is left as it is.
+ *
+ * Today a self-rating takes no EASY and the ceiling is GOOD, so nothing moves; the clamp is
+ * here so that an EASY button or a tighter row cannot slip through unseen.
+ */
+export function selfRatedWithAdvice(
+  p: Pick<ExerciseAttemptCompletedPayload, 'selfRated' | 'aiSuggestion'>,
+  rating: ReviewRatingValue,
+): ReviewRatingValue {
+  if (p.selfRated !== true || !p.aiSuggestion) return rating;
+  return clampByEvidence(rating, ADVISORY_CONFIRMED);
 }
 
 /**
@@ -133,7 +152,7 @@ function ratingForAtom(
   if (p.reviewOutcome !== undefined && p.reviewedBy !== 'ai' && role === 'focus') return rating;
   // The same for the learner's own rating (plan 91, step 1a.3c): about what the item asked,
   // and no more — a background atom is still worth what background is worth.
-  if (p.selfRated === true && role === 'focus') return rating;
+  if (p.selfRated === true && role === 'focus') return selfRatedWithAdvice(p, rating);
 
   return clampByEvidence(
     rating,

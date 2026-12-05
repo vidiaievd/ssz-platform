@@ -4,6 +4,9 @@ import { AiCallCompletedConsumer } from './consumers/ai-call-completed.consumer.
 import { AttemptAiReviewConsumer } from './consumers/attempt-ai-review.consumer.js';
 import { AssistFeedbackConsumer } from './consumers/assist-feedback.consumer.js';
 import { AttemptReviewedDraftConsumer } from './consumers/attempt-reviewed-draft.consumer.js';
+import { AdvisoryAgreementConsumer } from './consumers/advisory-agreement.consumer.js';
+import { AdminAdvisoryAgreementController } from './controllers/admin-advisory-agreement.controller.js';
+import { GetAdvisoryAgreementHandler } from './queries/get-advisory-agreement.handler.js';
 import { AdminReviewGateController } from './controllers/admin-review-gate.controller.js';
 import { AdminUsageController } from './controllers/admin-usage.controller.js';
 import { AiUsageController } from './controllers/ai-usage.controller.js';
@@ -15,7 +18,7 @@ import { GetAdminAiUsageHandler } from './queries/get-admin-ai-usage.handler.js'
 
 @Module({
   imports: [CqrsModule],
-  controllers: [AiUsageController, AdminReviewGateController, AdminUsageController],
+  controllers: [AiUsageController, AdminReviewGateController, AdminUsageController, AdminAdvisoryAgreementController],
   providers: [
     AiCallCompletedConsumer,
     GetAiUsageHandler,
@@ -31,6 +34,9 @@ import { GetAdminAiUsageHandler } from './queries/get-admin-ai-usage.handler.js'
     GetReviewGateHandler,
     // Spend per payer / capability / week for the admin panel (plan 90, phase 7, step 12).
     GetAdminAiUsageHandler,
+    // Advisory review of self-study work: agreement and work left unconfirmed (plan 91, 1.8-91, step 5).
+    AdvisoryAgreementConsumer,
+    GetAdvisoryAgreementHandler,
   ],
 })
 export class AiUsageModule {}

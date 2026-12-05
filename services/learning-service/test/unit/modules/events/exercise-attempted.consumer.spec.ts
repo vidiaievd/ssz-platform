@@ -2074,4 +2074,45 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
     // A teacher's 90 on a rule card stays GOOD.
     expect(ratingsOf(commandBus)['GRAMMAR_ATOM:atom-1']).toBe('GOOD');
   });
+
+  describe('confirmed after a model suggested a rating (plan 91, 1.8-91)', () => {
+    const advised = (score: number, suggested: 'GOOD' | 'HARD' | 'AGAIN', agreed: boolean) =>
+      selfRated(score, { aiSuggestion: { rating: suggested, agreed } });
+
+    it('moves the cards exactly as a plain self-rating does — the essay row is not applied', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(90, 'GOOD', true)));
+
+      // writing_task: a model alone would be held at HARD; a confirmed GOOD stays GOOD (decision 6).
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'GOOD',
+        'VOCABULARY_WORD:word-1': 'GOOD',
+        'GRAMMAR_ATOM:atom-1': 'HARD',
+      });
+    });
+
+    it('lets the learner\'s own AGAIN through as a lapse, whatever the model suggested', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(0, 'HARD', false)));
+
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'AGAIN',
+        'VOCABULARY_WORD:word-1': 'AGAIN',
+        'GRAMMAR_ATOM:atom-1': 'AGAIN',
+      });
+    });
+
+    it('caps a success at GOOD — the weaker of the two claims', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      // No button gives EASY today; a score of 100 stands for one that might.
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(100, 'GOOD', true)));
+      expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('GOOD');
+    });
+
+    it('leaves a plain self-rating of 100 uncapped, as before', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(100)));
+      expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('EASY');
+    });
+  });
 });

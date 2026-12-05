@@ -85,7 +85,14 @@ export interface AttemptScoredPayload extends AttemptTiming {
    * With `selfRated`: a model reviewed the work in advisory mode (plan 91, 1.8-91) and
    * suggested this rating before the learner chose theirs. See `@ssz/contracts`.
    */
-  aiSuggestion?: { rating: 'GOOD' | 'HARD' | 'AGAIN'; agreed: boolean };
+  aiSuggestion?: {
+    rating: 'GOOD' | 'HARD' | 'AGAIN';
+    agreed: boolean;
+    modelId: string | null;
+    promptVersion: string | null;
+  };
+  /** With `selfRated`: an advisory review was asked for at hand-in, whatever came of it (step 5). */
+  advisoryRequested?: true;
 }
 
 export class AttemptScoredEvent implements IDomainEvent {

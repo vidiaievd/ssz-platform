@@ -1027,7 +1027,8 @@ export class Attempt extends AggregateRoot {
     this._selfRatedAt = now;
     // The model's suggestion travels only when the learner could have seen it: a review that
     // arrives after the rating suggested nothing to anyone.
-    const suggested = this._aiAdvisory?.status === 'ready' ? this._aiAdvisory.suggestedRating : null;
+    const advisory = this._aiAdvisory;
+    const suggested = advisory?.status === 'ready' ? advisory.suggestedRating : null;
 
     const score = SELF_RATING_SCORE[rating];
     const passed = rating !== 'AGAIN';
@@ -1056,7 +1057,18 @@ export class Attempt extends AggregateRoot {
         passed,
         modality: this._modality,
         selfRated: true,
-        ...(suggested === null ? {} : { aiSuggestion: { rating: suggested, agreed: suggested === rating } }),
+        ...(suggested === null
+          ? {}
+          : {
+              aiSuggestion: {
+                rating: suggested,
+                agreed: suggested === rating,
+                modelId: advisory?.modelId ?? null,
+                promptVersion: advisory?.promptVersion ?? null,
+              },
+            }),
+        // Analytics tells work left unconfirmed from work rated before the review came (step 5).
+        ...(advisory ? { advisoryRequested: true as const } : {}),
         ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
         ...(this.wholeExerciseTargets().length === 0
           ? {}
