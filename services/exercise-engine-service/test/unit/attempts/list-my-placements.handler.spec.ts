@@ -60,6 +60,20 @@ function attempt(props: Partial<AttemptPersistenceProps> = {}): Attempt {
   });
 }
 
+function placement(props: Record<string, unknown> = {}) {
+  return {
+    containerId: 'course-1',
+    containerTitle: 'C',
+    moduleId: null,
+    moduleTitle: 'M',
+    exerciseTitle: null,
+    ownTitle: null,
+    ownerSchoolId: null,
+    ownerUserId: null,
+    ...props,
+  };
+}
+
 function makeHandler(attempts: Attempt[], placement?: Result<any, ContentClientError>) {
   const findLatestInCourse = jest
     .fn<IAttemptRepository['findLatestInCourse']>()
@@ -77,12 +91,15 @@ function makeHandler(attempts: Attempt[], placement?: Result<any, ContentClientE
 // Platform plan 91, 1.8-75: the phone opens an exercise card of its review queue in the runner.
 describe('ListMyPlacementsHandler', () => {
   it('places each exercise by the learner\'s latest attempt in a course, field by field', async () => {
-    const { handler, findLatestInCourse, getExercisePlacement } = makeHandler([attempt()]);
+    const { handler, findLatestInCourse, getExercisePlacement } = makeHandler(
+      [attempt()],
+      Result.ok(placement({ moduleId: 'module-elsewhere', ownTitle: 'Familien' })),
+    );
 
     const result = await handler.execute(new ListMyPlacementsQuery(USER, ['ex-1', 'ex-never']));
 
     expect(findLatestInCourse).toHaveBeenCalledWith(USER, ['ex-1', 'ex-never']);
-    expect(getExercisePlacement).not.toHaveBeenCalled();
+    expect(getExercisePlacement).toHaveBeenCalledWith('ex-1');
     expect(result).toEqual({
       items: [
         {
@@ -104,15 +121,7 @@ describe('ListMyPlacementsHandler', () => {
     const old = attempt({ exercisePath: { course: 'C', module: 'M', exercise: null } });
     const { handler, getExercisePlacement } = makeHandler(
       [old],
-      Result.ok({
-        containerId: 'course-1',
-        containerTitle: 'C',
-        moduleId: 'module-7',
-        moduleTitle: 'M',
-        exerciseTitle: null,
-        ownerSchoolId: null,
-        ownerUserId: null,
-      }),
+      Result.ok(placement({ moduleId: 'module-7' })),
     );
 
     const result = await handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']));
@@ -121,12 +130,36 @@ describe('ListMyPlacementsHandler', () => {
     expect(result.items[0]).toMatchObject({ unitId: 'module-7', exerciseTitle: null });
   });
 
-  it('leaves the unit null when content cannot place the exercise', async () => {
+  it('leaves the unit and the title null when content cannot place the exercise', async () => {
     const { handler } = makeHandler([attempt({ exercisePath: null })]);
 
     const result = await handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']));
 
-    expect(result.items[0].unitId).toBeNull();
+    expect(result.items[0]).toMatchObject({ unitId: null, exerciseTitle: null });
+  });
+
+  // 1.8-76: the snapshot's `exercise` is the instruction's first line — never a list's name.
+  it("names the exercise by the author's live title, never by the snapshot's instruction", async () => {
+    const snapshotted = attempt({
+      exercisePath: { course: 'C', module: 'M', exercise: 'Ответьте на вопросы по тексту 1A.', moduleId: 'module-1' },
+    });
+    const titled = makeHandler([snapshotted], Result.ok(placement({ ownTitle: 'Husker du teksten? — 1A' })));
+    expect((await titled.handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']))).items[0].exerciseTitle).toBe(
+      'Husker du teksten? — 1A',
+    );
+
+    const untitled = makeHandler([snapshotted], Result.ok(placement({ ownTitle: null })));
+    expect((await untitled.handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']))).items[0]).toMatchObject({
+      exerciseTitle: null,
+      templateCode: 'word_bank_gap_fill',
+    });
+  });
+
+  it('reads a content-service older than ownTitle as untitled', async () => {
+    const { ownTitle: _drop, ...old } = placement({ exerciseTitle: 'Instruksjon' });
+    const { handler } = makeHandler([attempt()], Result.ok(old));
+
+    expect((await handler.execute(new ListMyPlacementsQuery(USER, ['ex-1']))).items[0].exerciseTitle).toBeNull();
   });
 
   it('asks the store nothing for no ids', async () => {

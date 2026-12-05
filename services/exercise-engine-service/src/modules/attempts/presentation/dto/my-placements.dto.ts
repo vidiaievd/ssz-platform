@@ -14,7 +14,11 @@ export class MyPlacementDto {
   })
   unitId!: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: 'Familien', description: 'Title as it read at the last start.' })
+  @ApiPropertyOptional({
+    nullable: true,
+    example: 'Familien',
+    description: "The author's own title, read live; null for an untitled exercise (name it by templateCode).",
+  })
   exerciseTitle!: string | null;
 
   @ApiProperty({ example: 'word_bank_gap_fill', description: 'Names an untitled exercise by its type.' })

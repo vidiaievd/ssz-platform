@@ -17,7 +17,10 @@ export interface MyPlacementEntry {
   courseId: string;
   /** The unit the runner is opened in; null when the exercise is in no unit any more. */
   unitId: string | null;
-  /** The title as it read when the learner last started; null when it had none. */
+  /**
+   * The author's own title, read live; null when the exercise has none (it is named by
+   * `templateCode`) or content cannot be read. Never the instruction (plan 91, 1.8-76).
+   */
   exerciseTitle: string | null;
   /** Names an untitled exercise by its type. */
   templateCode: string;
@@ -49,22 +52,22 @@ export class ListMyPlacementsHandler implements IQueryHandler<ListMyPlacementsQu
     return { items: await Promise.all(latest.map((attempt) => this.toEntry(attempt))) };
   }
 
+  /**
+   * The unit comes from the attempt's snapshot (the same rule as «exercises with mistakes»),
+   * content's placement only for an attempt older than the snapshot's `moduleId`. The title
+   * always comes from content (cached in Redis): the snapshot's `exercise` is the queue label
+   * — the instruction's first line for most exercises — and it froze at the start.
+   */
   private async toEntry(attempt: Attempt): Promise<MyPlacementEntry> {
+    const placement = await this.content.getExercisePlacement(attempt.exerciseId);
+    const live = placement.isOk ? placement.value : null;
     return {
       exerciseId: attempt.exerciseId,
       // The repository selects only attempts made in a course.
       courseId: attempt.containerId as string,
-      unitId: await this.unitOf(attempt),
-      exerciseTitle: attempt.exercisePath?.exercise ?? null,
+      unitId: attempt.exercisePath?.moduleId || (live?.moduleId ?? null),
+      exerciseTitle: live?.ownTitle ?? null,
       templateCode: attempt.templateCode,
     };
-  }
-
-  /** Attempts started before the snapshot kept `moduleId` ask content (cached in Redis). */
-  private async unitOf(attempt: Attempt): Promise<string | null> {
-    const snapshot = attempt.exercisePath?.moduleId;
-    if (snapshot) return snapshot;
-    const placement = await this.content.getExercisePlacement(attempt.exerciseId);
-    return placement.isOk ? placement.value.moduleId : null;
   }
 }

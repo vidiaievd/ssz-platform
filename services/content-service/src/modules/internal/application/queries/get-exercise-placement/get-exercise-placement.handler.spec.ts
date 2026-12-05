@@ -70,10 +70,12 @@ function makePrismaStub(
     placedIn = [MODULE_ID],
     parentOf = { [MODULE_ID]: COURSE_ID },
     instructions = [{ instructionText: INSTRUCTION, draftInstructionText: null }],
+    ownTitle = null,
   }: {
     placedIn?: string[];
     parentOf?: Record<string, string>;
     instructions?: { instructionText: string | null; draftInstructionText: string | null }[];
+    ownTitle?: string | null;
   } = {},
   overrides: Partial<Record<string, unknown>> = {},
 ) {
@@ -104,6 +106,7 @@ function makePrismaStub(
         Promise.resolve(CONTAINERS[where.id] ?? null),
       ),
     },
+    $queryRaw: jest.fn().mockResolvedValue([{ title: ownTitle }]),
     ...overrides,
   };
 }
@@ -120,6 +123,7 @@ describe('GetExercisePlacementHandler', () => {
       moduleId: MODULE_ID,
       moduleTitle: 'Leksjon 7 · I går',
       exerciseTitle: INSTRUCTION,
+      ownTitle: null,
       ownerSchoolId: SCHOOL_ID,
       ownerUserId: AUTHOR_ID,
       visibility: 'school_private',
@@ -227,6 +231,29 @@ describe('GetExercisePlacementHandler', () => {
 
       const result = await handler.execute(new GetExercisePlacementQuery(EXERCISE_ID));
 
+      expect(result.exerciseTitle).toBe('Multiple Choice');
+    });
+  });
+
+  /** Plan 91, 1.8-76: the phone's review list names an exercise by this, never by its instruction. */
+  describe('ownTitle', () => {
+    it("answers the author's title beside the instruction label", async () => {
+      const handler = new GetExercisePlacementHandler(
+        makePrismaStub({ ownTitle: 'Husker du teksten? — 1A' }) as never,
+      );
+
+      const result = await handler.execute(new GetExercisePlacementQuery(EXERCISE_ID));
+
+      expect(result.ownTitle).toBe('Husker du teksten? — 1A');
+      expect(result.exerciseTitle).toBe(INSTRUCTION);
+    });
+
+    it('is null for an untitled exercise — neither the instruction nor the template name', async () => {
+      const handler = new GetExercisePlacementHandler(makePrismaStub({ instructions: [] }) as never);
+
+      const result = await handler.execute(new GetExercisePlacementQuery(EXERCISE_ID));
+
+      expect(result.ownTitle).toBeNull();
       expect(result.exerciseTitle).toBe('Multiple Choice');
     });
   });
