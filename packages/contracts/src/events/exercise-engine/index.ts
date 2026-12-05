@@ -6,6 +6,7 @@ export const EXERCISE_ENGINE_EVENT_TYPES = {
   ATTEMPT_STARTED: 'exercise.attempt.started',
   ATTEMPT_COMPLETED: 'exercise.attempt.completed',
   ATTEMPT_ROUTED_FOR_REVIEW: 'exercise.attempt.routed_for_review',
+  ATTEMPT_ADVISORY_REQUESTED: 'exercise.attempt.advisory_requested',
   ATTEMPT_REVIEWED: 'exercise.attempt.reviewed',
   ATTEMPT_AI_REVIEWED: 'exercise.attempt.ai_reviewed',
   ATTEMPT_AI_REVIEW_DISPUTED: 'exercise.attempt.ai_review_disputed',
@@ -393,6 +394,22 @@ export interface ExerciseAttemptRoutedForReviewPayload {
   reviewAiMode?: ReviewAiMode | null;
 }
 
+/**
+ * Published when a learner without a school hands in free-form work that a model reads in
+ * advisory mode (plan 91, 1.8-91): the tariff has `ai.review_advisory`, not `ai.review_direct`.
+ * The attempt is already closed as `NO_REVIEWER` (progress counted at hand-in); the model's
+ * review lands beside it and suggests a rating the learner confirms or changes. Consumed by
+ * ai-service (agent `review_advisory`) and counted by analytics (share left unconfirmed).
+ */
+export interface ExerciseAttemptAdvisoryRequestedPayload {
+  attemptId: string;
+  userId: string;
+  exerciseId: string;
+  templateCode: string;
+  /** ISO 8601 — when the work was handed in. */
+  submittedAt: string;
+}
+
 /** A school's mode that has a model answer first (plan 80, R1); `teacher_only` never travels. */
 export type ReviewAiMode = 'ai_then_teacher' | 'ai_with_sampling';
 
@@ -644,3 +661,4 @@ export type ExerciseAttemptAiReviewDisputedEvent = BaseEvent<ExerciseAttemptAiRe
 export type ExerciseFeedbackAtomsFlaggedEvent = BaseEvent<ExerciseFeedbackAtomsFlaggedPayload>;
 export type ExerciseAttemptRoutedForReviewEvent =
   BaseEvent<ExerciseAttemptRoutedForReviewPayload>;
+export type ExerciseAttemptAdvisoryRequestedEvent = BaseEvent<ExerciseAttemptAdvisoryRequestedPayload>;

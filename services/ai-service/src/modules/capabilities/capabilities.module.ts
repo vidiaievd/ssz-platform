@@ -110,10 +110,14 @@ import { GetVoiceEvalRunHandler, ListVoiceEvalRunsHandler } from './voice-review
 import { VoiceEvalRunner } from './voice-review/eval/application/voice-eval-runner.js';
 import { HttpReadingCasesClient } from './voice-review/eval/infrastructure/http-reading-cases.client.js';
 import { AdminVoiceEvalsController } from './voice-review/eval/presentation/admin-voice-evals.controller.js';
+import { ADVISORY_ATTEMPTS_CLIENT } from './review-advisory/application/ports/advisory-attempts.client.js';
+import { AdvisoryReviewHandler } from './review-advisory/application/advisory-review/advisory-review.handler.js';
+import { HttpAdvisoryAttemptsClient } from './review-advisory/infrastructure/http-advisory-attempts.client.js';
+import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events/advisory-requested.consumer.js';
 
 /**
  * Agents: `diagnostic` (plan 77), `review_draft` and `review_direct` (plan 79), `voice_review`
- * (plan 82), `practice` (plan 84); each agent plan adds its own folder here.
+ * (plan 82), `practice` (plan 84), `review_advisory` (plan 91); each agent plan adds its own folder here.
  */
 @Module({
   imports: [GatewayModule, PronunciationModule, AccessModule],
@@ -209,6 +213,9 @@ import { AdminVoiceEvalsController } from './voice-review/eval/presentation/admi
     // review_direct for a learner without a school, from the same event (plan 79, step 2.2c)
     DirectReviewHandler,
     LearnerPayerResolver,
+    // review_advisory: a suggested rating the learner confirms (plan 91, 1.8-91, step 3)
+    AdvisoryReviewHandler,
+    AdvisoryRequestedConsumer,
     // voice_review of a reading aloud, from the same event (plan 82, step 8)
     VoiceReviewHandler,
     // a rehearsal before hand-in, asked by exercise-engine (plan 84, step 2), and its limits (step 3)
@@ -283,6 +290,12 @@ import { AdminVoiceEvalsController } from './voice-review/eval/presentation/admi
       inject: [ConfigService],
       useFactory: (config: ConfigService<AppConfig>) =>
         new HttpDirectReviewAttemptsClient(config.get<string>('exerciseEngineUrl')!, config.get<string>('internalServiceToken')!),
+    },
+    {
+      provide: ADVISORY_ATTEMPTS_CLIENT,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<AppConfig>) =>
+        new HttpAdvisoryAttemptsClient(config.get<string>('exerciseEngineUrl')!, config.get<string>('internalServiceToken')!),
     },
     {
       provide: VOICE_REVIEW_ATTEMPTS_CLIENT,

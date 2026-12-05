@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
 
 /** The keys a learner's own plan is billed for; a school's keys are the school's to read. */
-export const LEARNER_USAGE_FEATURES = ['ai.review_direct', 'ai.student_assist'] as const;
+export const LEARNER_USAGE_FEATURES = ['ai.review_direct', 'ai.review_advisory', 'ai.student_assist'] as const;
 
 export class UsageQueryDto {
   @ApiProperty({ enum: LEARNER_USAGE_FEATURES, example: 'ai.review_direct' })
