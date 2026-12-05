@@ -280,7 +280,9 @@ Not `active` → read only: `ActiveSchoolGuard` + `school-access.policy` answer 
 non-GET under a school id (except the owner's `DELETE`); paths without a school id use `School.assertWritable()`; seat
 `claim` reads the status `FOR SHARE`. Public lists and applications are `active` only. `closed`: no staff or student
 role is answered (`members/:userId/role`, `members-batch` → 404); `GET schools/:id` is visible to the owner only.
-`GET internal/schools/:id/status` → `{ schoolId, status }` (any status; unknown → 404). Admin reads answer on the stored
+`GET internal/schools/:id/status` → `{ schoolId, status }` (any status; unknown → 404). Public slice (plan 91, OQ-139):
+`GET schools/:schoolId/status` (any signed-in user, no membership) → `{ schoolId, status, closesAt, purgeAt }` — the course home
+of the web and VoxOrd reads it (a learner without a school got 403 from `GET schools/:id`). Admin reads answer on the stored
 status (`admin/schools`, card with `closesAt` / `purgeAt`).
 A tutor's SOLO workspace (live check, block 9): `tutoring/workspace` and provisioning return it in any status but `purged`
 (read only, nothing written into a non-active one); after a purge a new one opens as `solo-<tutorId>-<n>` (the tombstone keeps

@@ -21,3 +21,9 @@ export class SchoolLifecycleFieldsDto {
   @ApiProperty({ type: String, format: 'date-time', nullable: true, description: 'When a closed school is purged' })
   purgeAt!: Date | null;
 }
+
+/** `GET schools/:schoolId/status` — the lifecycle alone, readable by anyone signed in (plan 91, OQ-139). */
+export class SchoolLifecycleResponseDto extends SchoolLifecycleFieldsDto {
+  @ApiProperty({ format: 'uuid', example: 'fc111d07-0000-4000-8000-000000000000' })
+  schoolId!: string;
+}

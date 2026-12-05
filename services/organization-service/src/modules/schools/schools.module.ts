@@ -90,6 +90,7 @@ import { UpdateReviewAiPolicyHandler } from './application/commands/update-revie
 import { GetReviewEffortMinutesHandler } from './application/queries/get-review-effort-minutes/get-review-effort-minutes.handler.js';
 import { UpdateReviewEffortMinutesHandler } from './application/commands/update-review-effort-minutes/update-review-effort-minutes.handler.js';
 import { GetSchoolSeatsHandler } from './application/queries/get-school-seats/get-school-seats.handler.js';
+import { GetSchoolLifecycleHandler } from './application/queries/get-school-lifecycle/get-school-lifecycle.handler.js';
 import { LookupSchoolUserHandler } from './application/queries/lookup-school-user/lookup-school-user.handler.js';
 import { USER_EMAIL_LOOKUP } from './application/ports/user-email-lookup.port.js';
 import { LOOKUP_RATE_LIMITER } from './application/ports/lookup-rate-limiter.port.js';
@@ -213,6 +214,7 @@ const QueryHandlers = [
   GetReviewEffortMinutesHandler,
   GetAssistantAccessHandler,
   GetSchoolSeatsHandler,
+  GetSchoolLifecycleHandler,
   LookupSchoolUserHandler,
   GetAiPrecheckSettingsHandler,
   ListMembershipsHandler,
