@@ -26,6 +26,8 @@ import { AttemptPassedOnRecheckEvent } from '../events/attempt-passed-on-recheck
 import { AttemptRoutedForReviewEvent } from '../events/attempt-routed-for-review.event.js';
 import { AttemptReviewedEvent } from '../events/attempt-reviewed.event.js';
 import { AttemptReturnedEvent } from '../events/attempt-returned.event.js';
+import { AttemptAdvisoryRequestedEvent } from '../events/attempt-advisory-requested.event.js';
+import type { AiAdvisory, AiAdvisorySettlement } from '../ai-advisory.js';
 import { TEMPLATE_CODE as SOUND_SESSION_TEMPLATE } from '../../../sound-sessions/domain/sound-session-template.js';
 
 export type AttemptStatus =
@@ -253,6 +255,8 @@ export interface AttemptPersistenceProps {
   /** The learner's own rating of work nobody reviews (plan 91, step 1a.3c). */
   selfRating?: SelfRating | null;
   selfRatedAt?: Date | null;
+  /** A model's advisory review of that work (plan 91, 1.8-91). */
+  aiAdvisory?: AiAdvisory | null;
 }
 
 /**
@@ -447,6 +451,8 @@ export interface GapVerdict {
 }
 
 export class Attempt extends AggregateRoot {
+  private _aiAdvisoryChanged = false;
+
   private constructor(
     id: string,
     private _userId: string,
@@ -511,6 +517,7 @@ export class Attempt extends AggregateRoot {
     private _sessionState: unknown = null,
     private _selfRating: SelfRating | null = null,
     private _selfRatedAt: Date | null = null,
+    private _aiAdvisory: AiAdvisory | null = null,
   ) {
     super(id);
   }
@@ -637,6 +644,7 @@ export class Attempt extends AggregateRoot {
       props.sessionState ?? null,
       props.selfRating ?? null,
       props.selfRatedAt ?? null,
+      props.aiAdvisory ?? null,
     );
   }
 
@@ -1017,6 +1025,9 @@ export class Attempt extends AggregateRoot {
 
     this._selfRating = rating;
     this._selfRatedAt = now;
+    // The model's suggestion travels only when the learner could have seen it: a review that
+    // arrives after the rating suggested nothing to anyone.
+    const suggested = this._aiAdvisory?.status === 'ready' ? this._aiAdvisory.suggestedRating : null;
 
     const score = SELF_RATING_SCORE[rating];
     const passed = rating !== 'AGAIN';
@@ -1045,6 +1056,7 @@ export class Attempt extends AggregateRoot {
         passed,
         modality: this._modality,
         selfRated: true,
+        ...(suggested === null ? {} : { aiSuggestion: { rating: suggested, agreed: suggested === rating } }),
         ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
         ...(this.wholeExerciseTargets().length === 0
           ? {}
@@ -1053,6 +1065,73 @@ export class Attempt extends AggregateRoot {
     );
 
     return Result.ok();
+  }
+
+  /**
+   * Work nobody reviews, but a model reads in advisory mode (plan 91, 1.8-91): closed exactly as
+   * `closeWithoutReviewer` closes it — handed in, unscored, progress counted, the learner free to
+   * rate it at once — and a review asked for beside it. The model's word reaches nothing by
+   * itself: it becomes a suggested rating the learner confirms or changes (`rateSelf`).
+   */
+  closeForAdvisory(
+    counts?: { autoPassedItems: number | null; totalItems: number | null },
+    /**
+     * An essay's rubric, frozen as `routeForReview` freezes it: the model marks the criteria
+     * the learner wrote against, and its suggestion is scored on them.
+     */
+    rubricSnapshot?: RubricSnapshot | null,
+    now: Date = new Date(),
+  ): Result<void, InvalidAttemptTransitionError> {
+    if (this._schoolId !== null) {
+      return Result.fail(new InvalidAttemptTransitionError('A teacher reviews this submission'));
+    }
+    const closed = this.closeUnscored('NO_REVIEWER', counts);
+    if (closed.isFail) return closed;
+    if (rubricSnapshot) this._rubricSnapshot = rubricSnapshot;
+
+    this._aiAdvisory = {
+      status: 'pending',
+      requestedAt: now,
+      settledAt: null,
+      outcome: null,
+      score: null,
+      suggestedRating: null,
+      summary: null,
+      items: [],
+      marks: null,
+      errorCode: null,
+      aiCallId: null,
+      providerId: null,
+      modelId: null,
+      promptVersion: null,
+    };
+    this._aiAdvisoryChanged = true;
+    this.addDomainEvent(
+      new AttemptAdvisoryRequestedEvent(this.id, {
+        attemptId: this.id,
+        userId: this._userId,
+        exerciseId: this._exerciseId,
+        templateCode: this._templateCode,
+        submittedAt: (this._submittedAt ?? now).toISOString(),
+      }),
+    );
+    return Result.ok();
+  }
+
+  /**
+   * ai-service's one write onto the advisory record: the review with its suggestion, or why
+   * there is none. Once only — a settled record is what the learner read, and a second write
+   * (a redelivery after a lost answer) must not change it under them.
+   */
+  settleAdvisory(
+    settlement: AiAdvisorySettlement,
+    now: Date = new Date(),
+  ): Result<AiAdvisory, 'NO_ADVISORY_REQUESTED' | 'ADVISORY_EXISTS'> {
+    if (this._aiAdvisory === null) return Result.fail('NO_ADVISORY_REQUESTED');
+    if (this._aiAdvisory.status !== 'pending') return Result.fail('ADVISORY_EXISTS');
+    this._aiAdvisory = { ...settlement, requestedAt: this._aiAdvisory.requestedAt, settledAt: now };
+    this._aiAdvisoryChanged = true;
+    return Result.ok(this._aiAdvisory);
   }
 
   /** Both ways free-form work leaves `SUBMITTED` without a score: to a reviewer, or to nobody. */
@@ -2131,6 +2210,13 @@ export class Attempt extends AggregateRoot {
   get sessionState(): unknown { return this._sessionState; }
   get selfRating(): SelfRating | null { return this._selfRating; }
   get selfRatedAt(): Date | null { return this._selfRatedAt; }
+  get aiAdvisory(): AiAdvisory | null { return this._aiAdvisory; }
+  /**
+   * The advisory record moved in this unit of work. A whole-row save writes the column only
+   * then: the learner's rating and ai-service's write land on the same row at nearly the same
+   * moment, and a save of one must not put back the other's stale copy.
+   */
+  get aiAdvisoryChanged(): boolean { return this._aiAdvisoryChanged; }
 
   /**
    * Where a pronunciation session stands (plan 86, step 13.4): written once when it begins and

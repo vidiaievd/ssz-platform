@@ -47,7 +47,7 @@ const AI_FIRST = {
 
 const setup = (opts: {
   schoolId: string | null;
-  reviewer?: 'ai' | 'none' | 'unbound';
+  reviewer?: 'ai' | 'advisory' | 'none' | 'unbound';
   policy?: typeof AI_FIRST | null;
   exercise?: { content: unknown; expectedAnswers: unknown };
 }) => {
@@ -87,7 +87,7 @@ const setup = (opts: {
     resolve: jest.fn(async () => ({ schoolId: null, containerId: null, groupId: null, exercisePath: null })),
   };
   const resolve = jest.fn<ReviewerResolver['resolve']>().mockResolvedValue(
-    opts.reviewer === 'none' ? 'none' : 'ai',
+    opts.reviewer === 'none' ? 'none' : opts.reviewer === 'advisory' ? 'advisory' : 'ai',
   );
   const resolvePolicy = jest
     .fn<ReviewPolicyResolver['resolve']>()
@@ -214,6 +214,44 @@ describe('SubmitAnswerHandler — the key on hand-in (plan 91, 1a.3a)', () => {
 
   it('hands an afterSubmit key over with the routed hand-in', async () => {
     const s = setup({ schoolId: 'school-1', exercise: doc('afterSubmit') });
+    const result = await s.submit();
+    expect(result.value.key).toMatchObject({ templateCode: 'translate_to_target' });
+  });
+});
+
+// Plan 91, 1.8-91, step 4 — a model reads the work after hand-in and suggests the learner's rating.
+describe('SubmitAnswerHandler — advisory review (plan 91, 1.8-91)', () => {
+  it('closes the work as NO_REVIEWER and asks ai-service for a review', async () => {
+    const s = setup({ schoolId: null, reviewer: 'advisory' });
+    const result = await s.submit();
+
+    expect(result.value).toMatchObject({
+      requiresReview: true,
+      reviewer: 'advisory',
+      score: null,
+      advisory: { status: 'pending', suggestedRating: null, remarks: [] },
+    });
+    expect(result.value.feedback.summary).toMatch(/AI is reading/i);
+    expect(s.attempt.status).toBe('NO_REVIEWER');
+    expect(s.attempt.aiAdvisory?.status).toBe('pending');
+    // Progress hears the hand-in; nothing goes to a review queue.
+    expect(s.published()).toEqual(['exercise.attempt.completed', 'exercise.attempt.advisory_requested']);
+  });
+
+  it('opens the author\'s key at once, as for any NO_REVIEWER hand-in', async () => {
+    const s = setup({
+      schoolId: null,
+      reviewer: 'advisory',
+      exercise: {
+        content: {
+          dir: 'to_target',
+          format: 'set',
+          items: [{ id: 't1', dir: 'to_target', source: 'Я живу в Осло.', gloss: [] }],
+          flow: { showRefs: 'afterGraded' },
+        },
+        expectedAnswers: { items: { t1: { refs: ['Jeg bor i Oslo.'], require: [], forbid: [] } } },
+      },
+    });
     const result = await s.submit();
     expect(result.value.key).toMatchObject({ templateCode: 'translate_to_target' });
   });

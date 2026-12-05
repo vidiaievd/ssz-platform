@@ -267,6 +267,13 @@ model Attempt {
   selfRating  String?   @map("self_rating")
   selfRatedAt DateTime? @map("self_rated_at") @db.Timestamptz
 
+  // A model's advisory review of that work (plan 91, 1.8-91): the learner's plan has
+  // `ai.review_advisory`, so a model reads the work after hand-in and suggests a rating the
+  // learner confirms or changes. Its shape is the domain's `AiAdvisory` (status, outcome,
+  // score, suggested rating, summary, remarks, model, times); null — none was asked for.
+  // Written only by hand-in (pending) and by ai-service's settling write, never by a whole-row save.
+  aiAdvisory Json? @map("ai_advisory")
+
   // ── Teacher review ──────────────────────────────────────────────────────
   // Free-form attempts stop at ROUTED_FOR_REVIEW, where the only verdict left is a
   // person's. What that person decided lives here.

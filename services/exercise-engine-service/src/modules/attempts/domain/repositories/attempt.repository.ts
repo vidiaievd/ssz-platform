@@ -302,4 +302,9 @@ export interface IAttemptRepository {
    * between (a teacher's verdict landing beside the term job). Nothing is written then.
    */
   saveIfInReview(attempt: Attempt): Promise<boolean>;
+  /**
+   * Writes the attempt's advisory record (plan 91, 1.8-91) and nothing else, only while the
+   * stored one is still `pending` — false when another write settled it in between.
+   */
+  settleAdvisory(attempt: Attempt): Promise<boolean>;
 }

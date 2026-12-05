@@ -645,6 +645,19 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     }
   }
 
+  async settleAdvisory(attempt: Attempt): Promise<boolean> {
+    const advisory = attempt.aiAdvisory;
+    if (advisory === null) return false;
+    // The column alone, and only while the stored record still waits: the learner's rating may
+    // have landed on the row since it was read, and a second settling write must lose.
+    const { count } = await this.prisma.attempt.updateMany({
+      where: { id: attempt.id, aiAdvisory: { path: ['status'], equals: 'pending' } },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: { aiAdvisory: AttemptMapper.advisoryToPersistence(advisory) as any },
+    });
+    return count === 1;
+  }
+
   async saveIfInReview(attempt: Attempt): Promise<boolean> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { id, ...data } = AttemptMapper.toPersistence(attempt) as any;

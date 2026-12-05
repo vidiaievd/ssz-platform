@@ -1,6 +1,8 @@
 import { jest } from '@jest/globals';
 import { sampleDocument, toContent, toExpectedAnswers } from '@ssz/shared-kernel/read-aloud';
 import {
+  advisoryReads,
+  REVIEW_ADVISORY_FEATURE,
   REVIEW_DIRECT_FEATURE,
   ReviewerResolver,
   VOICE_REVIEW_FEATURE,
@@ -87,9 +89,64 @@ describe('ReviewerResolver', () => {
     expect(isEnabled).not.toHaveBeenCalled();
   });
 
-  it('routes as before when subscription-service does not answer — `none` would be final', async () => {
+  it('asks for an advisory review when subscription-service does not answer — `none` would cost a paying learner', async () => {
     const { resolver } = setup(Result.fail(new EntitlementsClientError(503, 'down')));
-    expect(await resolver.resolve(question())).toBe('ai');
+    expect(await resolver.resolve(question())).toBe('advisory');
+  });
+
+  // Plan 91, 1.8-91, step 4: without the direct review, a text form goes to advisory mode.
+  describe('advisory', () => {
+    const keys = (answers: Record<string, Result<boolean, EntitlementsClientError>>) => {
+      const isEnabled = jest
+        .fn<IEntitlementsClient['isEnabled']>()
+        .mockImplementation(async (_payer, key) => answers[key] ?? Result.ok(false));
+      return { resolver: new ReviewerResolver({ isEnabled }), isEnabled };
+    };
+
+    it('reads text work in advisory mode when the plan has ai.review_advisory and not the direct review', async () => {
+      const { resolver, isEnabled } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+      expect(await resolver.resolve(question())).toBe('advisory');
+      expect(isEnabled).toHaveBeenCalledWith({ type: 'user', id: 'user-1' }, 'ai.review_advisory');
+    });
+
+    it('keeps the direct review first — advisory is not asked about when ai.review_direct is on', async () => {
+      const { resolver, isEnabled } = keys({
+        [REVIEW_DIRECT_FEATURE]: Result.ok(true),
+        [REVIEW_ADVISORY_FEATURE]: Result.ok(true),
+      });
+      expect(await resolver.resolve(question())).toBe('ai');
+      expect(isEnabled).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the plan as advisory when only the advisory key is unreadable', async () => {
+      const { resolver } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.fail(new EntitlementsClientError(503, 'down')) });
+      expect(await resolver.resolve(question())).toBe('advisory');
+    });
+
+    it('says nobody when both keys are off', async () => {
+      const { resolver } = keys({});
+      expect(await resolver.resolve(question())).toBe('none');
+    });
+
+    it('does not take a school\'s work, whatever the plan', async () => {
+      const { resolver } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+      expect(await resolver.resolve(question({ schoolId: 'school-1' }))).toBe('teacher');
+    });
+
+    it('needs the author\'s AI switch, as the direct review does', async () => {
+      const { resolver, isEnabled } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+      const content = { ...TRANSLATE_CONTENT, ai: { ...TRANSLATE_CONTENT.ai, on: false } };
+      expect(
+        await resolver.resolve(question({ exercise: { content, expectedAnswers: TRANSLATE_ANSWERS } })),
+      ).toBe('none');
+      expect(isEnabled).not.toHaveBeenCalled();
+    });
+
+    it('reads the text forms only — a read_aloud is not advisory', () => {
+      expect(advisoryReads('translate_to_target')).toBe(true);
+      expect(advisoryReads('writing_task')).toBe(true);
+      expect(advisoryReads('read_aloud')).toBe(false);
+    });
   });
 
   // Plan 82, step 6: a `read` exercise is checked by ear, on its own keys.

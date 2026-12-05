@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AdvisoryDto } from './advisory.dto.js';
 import type { SegmentState } from '@ssz/shared-kernel/dictation';
 import { PendingAiVerdictDto } from './my-submissions.dto.js';
 
@@ -348,6 +349,15 @@ export class AttemptResponseDto {
 
   @ApiPropertyOptional({ nullable: true, example: '2026-11-29T12:00:00.000Z' })
   selfRatedAt!: string | null;
+
+  @ApiPropertyOptional({
+    type: AdvisoryDto,
+    nullable: true,
+    description:
+      'A model\'s advisory review of this NO_REVIEWER work (plan 91, 1.8-91): its remarks and the rating it ' +
+      'suggests beside the learner\'s three buttons. Null when none was asked for.',
+  })
+  advisory!: AdvisoryDto | null;
 }
 
 export class ListAttemptsResponseDto {

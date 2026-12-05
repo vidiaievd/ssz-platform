@@ -1,0 +1,140 @@
+import { Inject } from '@nestjs/common';
+import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
+import { Result } from '../../../../../shared/kernel/result.js';
+import { ReviewScoring } from '../../../../attempts/application/services/review-scoring.js';
+import {
+  suggestedRatingOf,
+  type AiAdvisory,
+  type AiAdvisorySettlement,
+} from '../../../../attempts/domain/ai-advisory.js';
+import type { Attempt } from '../../../../attempts/domain/entities/attempt.entity.js';
+import {
+  ATTEMPT_REPOSITORY,
+  type IAttemptRepository,
+} from '../../../../attempts/domain/repositories/attempt.repository.js';
+import { decisionsUnderMachine, marksOf, type AiVerdict } from '../../../domain/ai-verdict.js';
+import type { AiDraftMark } from '../../../domain/entities/attempt-ai-draft.entity.js';
+import { capabilityReads } from '../../queries/get-review-subject/review-subject.js';
+import { PutAiAdvisoryCommand, type AdvisoryWriteMeta } from './put-ai-advisory.command.js';
+
+export type PutAiAdvisoryError =
+  | { code: 'ATTEMPT_NOT_FOUND' }
+  /** No advisory review was asked for this attempt at hand-in. */
+  | { code: 'NO_ADVISORY_REQUESTED' }
+  /** The record is settled already — what the learner read stays as it is. */
+  | { code: 'ADVISORY_EXISTS' }
+  /** Advisory mode does not read this template (the text forms only). */
+  | { code: 'TEMPLATE_NOT_SUPPORTED' }
+  /** Items the machine left open, or rubric criteria, the verdict says nothing about. */
+  | { code: 'VERDICT_INCOMPLETE'; missing: string[] }
+  /** The exercise was deleted: the machine's part of the score cannot be recomputed. */
+  | { code: 'EXERCISE_GONE' }
+  /** content-service could not be read to recompute what the machine closed — retry. */
+  | { code: 'CONTENT_UNAVAILABLE' };
+
+/**
+ * ai-service's advisory review of work nobody reviews (plan 91, 1.8-91): the model's remarks,
+ * its verdict turned into a suggested rating — or why there is none. Written once onto the
+ * attempt's advisory record (`attempts.ai_advisory`).
+ *
+ * Nothing else moves: the attempt stays `NO_REVIEWER`, unscored; nothing is published — the
+ * learner's own rating (`rateSelf`) is what reaches memory, carrying the suggestion beside it.
+ * The verdict is scored as a model's verdict is (`PutAiReviewHandler.rule`): the machine
+ * decides every item it closed, the model the rest; an essay by its marks against the rubric
+ * frozen at hand-in. The score only places the suggestion (`suggestedRatingOf`).
+ *
+ * Once only, and the write is the column alone under "still pending" (`settleAdvisory`): a
+ * redelivery after a lost answer is refused with `ADVISORY_EXISTS`, and the learner's rating
+ * landing beside it is never overwritten.
+ */
+@CommandHandler(PutAiAdvisoryCommand)
+export class PutAiAdvisoryHandler implements ICommandHandler<PutAiAdvisoryCommand> {
+  constructor(
+    @Inject(ATTEMPT_REPOSITORY) private readonly attempts: IAttemptRepository,
+    private readonly scoring: ReviewScoring,
+  ) {}
+
+  async execute(command: PutAiAdvisoryCommand): Promise<Result<AiAdvisory, PutAiAdvisoryError>> {
+    const attempt = await this.attempts.findById(command.attemptId);
+    if (!attempt) return Result.fail({ code: 'ATTEMPT_NOT_FOUND' });
+    if (attempt.aiAdvisory === null) return Result.fail({ code: 'NO_ADVISORY_REQUESTED' });
+    if (attempt.aiAdvisory.status !== 'pending') return Result.fail({ code: 'ADVISORY_EXISTS' });
+
+    const settlement = await this.settlementOf(attempt, command);
+    if (settlement.isFail) return Result.fail(settlement.error);
+
+    const settled = attempt.settleAdvisory(settlement.value);
+    if (settled.isFail) return Result.fail({ code: settled.error });
+    if (!(await this.attempts.settleAdvisory(attempt))) return Result.fail({ code: 'ADVISORY_EXISTS' });
+    return Result.ok(settled.value);
+  }
+
+  private async settlementOf(
+    attempt: Attempt,
+    command: PutAiAdvisoryCommand,
+  ): Promise<Result<AiAdvisorySettlement, PutAiAdvisoryError>> {
+    const { write, meta } = command;
+    if (write.status === 'failed') return Result.ok(empty('failed', write.errorCode, meta));
+    if (write.status === 'refused') return Result.ok(empty('refused', write.reason, meta));
+
+    if (!capabilityReads('review_direct', attempt.templateCode)) return Result.fail({ code: 'TEMPLATE_NOT_SUPPORTED' });
+    const ruled = await this.rule(attempt, write.verdict, write.marks);
+    if (ruled.isFail) return Result.fail(ruled.error);
+
+    const { outcome, score } = ruled.value;
+    return Result.ok({
+      status: 'ready',
+      outcome,
+      score,
+      suggestedRating: suggestedRatingOf(outcome, score),
+      summary: (write.summary ?? '').trim() === '' ? null : write.summary,
+      items: write.items,
+      marks: write.marks,
+      errorCode: null,
+      ...meta,
+    });
+  }
+
+  /** The verdict's outcome and score, as `PutAiReviewHandler.rule` computes them for a verdict that counts. */
+  private async rule(
+    attempt: Attempt,
+    verdict: AiVerdict,
+    marks: AiDraftMark[] | null,
+  ): Promise<Result<{ outcome: 'approved' | 'returned'; score: number }, PutAiAdvisoryError>> {
+    const snapshot = attempt.rubricSnapshot;
+    if (snapshot) {
+      const scored = this.scoring.scoreOf([], [], { snapshot, marks: marksOf(marks) });
+      const outcome = scored.rubric;
+      if (outcome === null || !outcome.complete) {
+        return Result.fail({ code: 'VERDICT_INCOMPLETE', missing: outcome?.missing ?? [] });
+      }
+      return Result.ok({ outcome: outcome.passed ? 'approved' : 'returned', score: scored.score });
+    }
+
+    const auto = await this.scoring.autoOutcomes(attempt);
+    if (auto.isFail) {
+      return Result.fail({ code: auto.error.statusCode === 404 ? 'EXERCISE_GONE' : 'CONTENT_UNAVAILABLE' });
+    }
+    const { decisions, missing } = decisionsUnderMachine(auto.value, verdict.decisions);
+    if (missing.length > 0) return Result.fail({ code: 'VERDICT_INCOMPLETE', missing });
+    return Result.ok({ outcome: verdict.outcome, score: this.scoring.scoreOf(auto.value, decisions).score });
+  }
+}
+
+function empty(
+  status: 'failed' | 'refused',
+  errorCode: string,
+  meta: AdvisoryWriteMeta,
+): AiAdvisorySettlement {
+  return {
+    status,
+    outcome: null,
+    score: null,
+    suggestedRating: null,
+    summary: null,
+    items: [],
+    marks: null,
+    errorCode,
+    ...meta,
+  };
+}

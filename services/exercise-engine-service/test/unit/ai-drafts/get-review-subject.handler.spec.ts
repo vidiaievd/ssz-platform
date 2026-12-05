@@ -36,7 +36,14 @@ const ANSWERS = {
 };
 
 interface Setup {
-  attempt?: { status: AttemptStatus; schoolId: string | null; templateCode: string; rubricSnapshot?: unknown; reviewAiPolicy?: unknown } | null;
+  attempt?: {
+    status: AttemptStatus;
+    schoolId: string | null;
+    templateCode: string;
+    rubricSnapshot?: unknown;
+    reviewAiPolicy?: unknown;
+    aiAdvisory?: unknown;
+  } | null;
   draft?: boolean;
   content?: 'ok' | 404 | 503;
   submitted?: unknown;
@@ -75,7 +82,7 @@ function setup({ attempt, draft = false, content = 'ok', submitted, exercise }: 
 
 const run = (
   handler: GetReviewSubjectHandler,
-  capability: 'review_draft' | 'review_direct' | 'voice_review' = 'review_draft',
+  capability: 'review_draft' | 'review_direct' | 'voice_review' | 'review_advisory' = 'review_draft',
 ) =>
   handler.execute(new GetReviewSubjectQuery(ATTEMPT, capability));
 
@@ -434,5 +441,45 @@ describe('GetReviewSubjectHandler', () => {
       expect((await run(handler, 'voice_review')).value).toMatchObject({ skip: 'TEMPLATE_NOT_SUPPORTED', subject: null });
       expect(reads).toEqual([]);
     });
+  });
+});
+
+// Plan 91, 1.8-91, step 4 — the subject of an advisory review: closed work, an open record.
+describe('GetReviewSubjectHandler — review_advisory', () => {
+  const advisoryAttempt = (aiAdvisory: unknown, templateCode = 'translate_to_target') => ({
+    status: 'NO_REVIEWER' as AttemptStatus,
+    schoolId: null,
+    templateCode,
+    aiAdvisory,
+  });
+
+  it('reads the subject of NO_REVIEWER work whose record still waits', async () => {
+    const { handler, reads } = setup({ attempt: advisoryAttempt({ status: 'pending' }) });
+    const result = await run(handler, 'review_advisory');
+    expect(result.value.skip).toBeNull();
+    expect(result.value.subject).toMatchObject({ template: 'translate' });
+    expect(reads).toEqual(['ex-1:nb:PRACTICE']);
+  });
+
+  it('stops a redelivery at a settled record without reading content', async () => {
+    const { handler, reads } = setup({ attempt: advisoryAttempt({ status: 'ready' }) });
+    const result = await run(handler, 'review_advisory');
+    expect(result.value.skip).toBe('ADVISORY_EXISTS');
+    expect(reads).toEqual([]);
+  });
+
+  it('says no advisory was asked when the record is missing', async () => {
+    const { handler } = setup({ attempt: advisoryAttempt(null) });
+    expect((await run(handler, 'review_advisory')).value.skip).toBe('NO_ADVISORY_REQUESTED');
+  });
+
+  it('refuses a template advisory mode does not read', async () => {
+    const { handler } = setup({ attempt: advisoryAttempt({ status: 'pending' }, 'read_aloud') });
+    expect((await run(handler, 'review_advisory')).value.skip).toBe('TEMPLATE_NOT_SUPPORTED');
+  });
+
+  it('answers EXERCISE_GONE for a deleted exercise', async () => {
+    const { handler } = setup({ attempt: advisoryAttempt({ status: 'pending' }), content: 404 });
+    expect((await run(handler, 'review_advisory')).value.skip).toBe('EXERCISE_GONE');
   });
 });

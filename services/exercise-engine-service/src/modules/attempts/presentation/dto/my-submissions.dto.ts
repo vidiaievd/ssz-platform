@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AdvisorySummaryDto } from './advisory.dto.js';
 
 export class MySubmissionPathDto {
   @ApiProperty({ example: 'Ny i Norge — A2' })
@@ -145,6 +146,15 @@ export class MySubmissionDto {
       'other status.',
   })
   selfRating!: 'GOOD' | 'HARD' | 'AGAIN' | null;
+
+  @ApiPropertyOptional({
+    type: AdvisorySummaryDto,
+    nullable: true,
+    description:
+      'A `self` row a model read in advisory mode (plan 91, 1.8-91): the rating it suggested, shown beside ' +
+      '`selfRating`; the review itself from `GET …/attempts/:id`. Null when none was asked for, and on every other status.',
+  })
+  advisory!: AdvisorySummaryDto | null;
 }
 
 export class MySubmissionsResponseDto {
