@@ -109,9 +109,26 @@ export type SoundTargetVerdict =
     }
   | { atomId: string; measured: false; reason: TargetUnmeasured; passed: false; weakest: null; explained: boolean };
 
+/**
+ * The take's loudness in `stepMs` frames, 0..1, on the axis of the whole recording — the one of the
+ * feedback's times (plan 91, 1.8-107). The clients draw the step's word from it, finer than media's
+ * 100 peaks of the whole take.
+ */
+export interface TakeEnvelope {
+  stepMs: number;
+  levels: number[];
+}
+
 /** `POST /api/v1/internal/sentence-checks` — every outcome is its 200. */
 export type SoundTakeOutcome =
-  | { status: 'ok'; feedback: AiFeedback; target: SoundTargetVerdict | null; aiCallIds: string[] }
+  | {
+      status: 'ok';
+      feedback: AiFeedback;
+      target: SoundTargetVerdict | null;
+      /** Null from an ai-service before 1.8-107, or when the take was not PCM. */
+      envelope: TakeEnvelope | null;
+      aiCallIds: string[];
+    }
   | {
       status: 'refused';
       reason:

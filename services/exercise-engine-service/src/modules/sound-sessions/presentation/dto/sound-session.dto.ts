@@ -122,6 +122,13 @@ export class SoundTakeResponseDto {
   reason!: string | null;
   @ApiProperty({ nullable: true, description: '`{ measured, passed, key }`; null unless judged' }) verdict!: unknown;
   @ApiProperty({ nullable: true, description: 'Remarks of a sounds take (`AiFeedback`)' }) feedback!: unknown;
+  @ApiProperty({
+    nullable: true,
+    description:
+      'A sounds take: `{ stepMs, levels }` — loudness 0..1 per `stepMs` (20) of the whole recording, the axis of the ' +
+      "feedback's times; draw the step's word from it. Null for a toneme take or when not measured (use media's peaks)",
+  })
+  envelope!: unknown;
   @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`' }) toneme!: unknown;
   @ApiProperty({
     description:

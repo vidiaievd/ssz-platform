@@ -25,6 +25,7 @@ import {
   type SoundTakeOutcome,
   type SoundTakeRequest,
   type TonemeTakeOutcome,
+  type TakeEnvelope,
   type TonemeTakeRequest,
 } from '../../application/ports/sound-session.ports.js';
 
@@ -288,7 +289,7 @@ export class HttpSoundTakeJudge implements ISoundTakeJudge, ISoundSessionAdmissi
     const result = await this.post<SoundTakeOutcome>('sentence-checks', request, TAKE_OUTCOMES, request.exerciseId);
     // An `ok` without a target is read as «not measured» by the session; normalised here so the
     // reader never meets `undefined`.
-    return result.map((o) => (o.status === 'ok' ? { ...o, target: o.target ?? null } : o));
+    return result.map((o) => (o.status === 'ok' ? { ...o, target: o.target ?? null, envelope: envelopeOf(o.envelope) } : o));
   }
 
   async toneme(request: TonemeTakeRequest): Promise<Result<TonemeTakeOutcome, SoundSessionSourceError>> {
@@ -322,4 +323,13 @@ export class HttpSoundTakeJudge implements ISoundTakeJudge, ISoundSessionAdmissi
       return Result.fail(error);
     }
   }
+}
+
+/** The take's envelope as ai-service answered it, or null when it is missing or not of that shape. */
+function envelopeOf(value: unknown): TakeEnvelope | null {
+  if (!isObject(value)) return null;
+  const { stepMs, levels } = value as { stepMs?: unknown; levels?: unknown };
+  if (typeof stepMs !== 'number' || stepMs <= 0 || !Array.isArray(levels)) return null;
+  if (!levels.every((l) => typeof l === 'number' && Number.isFinite(l))) return null;
+  return { stepMs, levels: levels as number[] };
 }

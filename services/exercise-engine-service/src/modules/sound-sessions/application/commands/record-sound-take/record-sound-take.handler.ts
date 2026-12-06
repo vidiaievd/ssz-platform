@@ -18,6 +18,7 @@ import {
   SOUND_TAKE_JUDGE,
   type IRecordingDiscarder,
   type ISoundTakeJudge,
+  type TakeEnvelope,
   type TonemeVerdictKind,
 } from '../../ports/sound-session.ports.js';
 import { readSoundTake, readTonemeTake, type TakeReading } from '../../take-verdict.js';
@@ -69,6 +70,12 @@ export interface RecordSoundTakeResult {
   /** The remarks of a sounds take (`AiFeedback`, passage 0 is the sentence); null for a toneme take. */
   feedback: AiFeedback | null;
   /**
+   * A sounds take's loudness in 20 ms frames on the axis of the whole recording (plan 91, 1.8-107):
+   * the clients draw the step's word from it instead of media's 100 peaks. Null for a toneme take
+   * and when ai-service gave none (the clients fall back to the peaks).
+   */
+  envelope: TakeEnvelope | null;
+  /**
    * A toneme take: the reference's toneme, the verdict, and both melodies to draw. The verdict is
    * its kind as a plain string — what the web and VoxOrd read (plan 91, 1.8-113: an object here
    * made both clients drop the melodies).
@@ -85,6 +92,7 @@ export interface RecordSoundTakeResult {
 interface Judged {
   reading: TakeReading;
   feedback: AiFeedback | null;
+  envelope?: TakeEnvelope | null;
   toneme: RecordSoundTakeResult['toneme'];
 }
 
@@ -213,6 +221,7 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
     return {
       reading: readSoundTake(outcome),
       feedback: outcome.status === 'ok' ? outcome.feedback : null,
+      envelope: outcome.status === 'ok' ? outcome.envelope : null,
       toneme: null,
     };
   }
@@ -230,6 +239,7 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
       reason: reading.kind === 'verdict' ? null : reading.reason,
       verdict,
       feedback: judged.feedback,
+      envelope: judged.envelope ?? null,
       toneme: judged.toneme,
       events,
       session: sessionView({ ...session, state }, false),

@@ -177,8 +177,16 @@ describe('HttpSoundTakeJudge', () => {
       take,
       expect.objectContaining({ headers: { 'x-internal-token': 'test-token' }, timeout: 110000 }),
     );
-    // An ok without a target is normalised to `target: null`.
-    expect(result.value).toEqual({ status: 'ok', feedback: {}, aiCallIds: ['c1'], target: null });
+    // An ok without a target or an envelope is normalised to null for both.
+    expect(result.value).toEqual({ status: 'ok', feedback: {}, aiCallIds: ['c1'], target: null, envelope: null });
+  });
+
+  it('passes the take envelope on and drops one of another shape (plan 91, 1.8-107)', async () => {
+    const envelope = { stepMs: 20, levels: [0, 0.5, 1] };
+    http.post.mockReturnValueOnce(of({ data: { status: 'ok', feedback: {}, envelope, aiCallIds: ['c1'] } }));
+    expect((await judge().sounds(take)).value).toMatchObject({ envelope });
+    http.post.mockReturnValueOnce(of({ data: { status: 'ok', feedback: {}, envelope: { stepMs: 20, levels: ['x'] }, aiCallIds: ['c1'] } }));
+    expect((await judge().sounds(take)).value).toMatchObject({ envelope: null });
   });
 
   it('a toneme take goes to toneme-checks; unheard is an outcome', async () => {

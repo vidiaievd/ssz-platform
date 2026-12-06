@@ -11,6 +11,7 @@ import { hasSoundInventory } from '../../../../pronunciation/domain/sound-invent
 import { weakSounds } from '../../../../pronunciation/domain/weak-sounds.js';
 import { lexicalWord } from '../../../../providers/domain/lexical.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
+import { takeEnvelope, type TakeEnvelope } from '../../../../providers/domain/take-envelope.js';
 import { MIN_SPEECH_MS, shiftSpeechResult, trimTake } from '../../../../providers/domain/take-trim.js';
 import type { SpeechResult } from '../../../../providers/domain/speech-result.js';
 import { RECORDING_AUDIO_SOURCE, type IRecordingAudioSource } from '../../../voice-review/application/ports/recording-audio.source.js';
@@ -58,8 +59,18 @@ export type SentenceCheckRefusal =
 export type SentenceCheckTargetOutcome = TargetVerdict & { explained: boolean };
 
 export type SentenceCheckOutcome =
-  /** `target` only when one was asked for. */
-  | { status: 'ok'; feedback: AiFeedback; target?: SentenceCheckTargetOutcome; aiCallIds: string[] }
+  /**
+   * `target` only when one was asked for. `envelope` — the take's loudness in 20 ms frames on the
+   * axis of the whole recording (the one of `feedback`'s times), for the client to draw the word
+   * finer than media's peaks (plan 91, 1.8-107); null when the take could not be read as PCM.
+   */
+  | {
+      status: 'ok';
+      feedback: AiFeedback;
+      target?: SentenceCheckTargetOutcome;
+      envelope: TakeEnvelope | null;
+      aiCallIds: string[];
+    }
   /** `periodEnd` on `pool_empty`, when the gate knew it: when the allowance renews, ISO (plan 96, step 5). */
   | { status: 'refused'; reason: SentenceCheckRefusal; retryAfterMs: number | null; periodEnd?: string }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };
@@ -175,6 +186,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       status: 'ok',
       feedback,
       ...(verdict ? { target: { ...verdict, explained: targetExplained } } : {}),
+      envelope: take.envelope,
       aiCallIds: calls.map((c) => c.recorded.callId),
     };
   }
@@ -195,7 +207,9 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
    * from the front and how much voice is left (null: not judged, sent whole) — unless missing,
    * not ready or too quiet to be heard.
    */
-  private async take(assetId: string): Promise<{ wav: Uint8Array; leadMs: number; speechMs: number | null } | { errorCode: string }> {
+  private async take(
+    assetId: string,
+  ): Promise<{ wav: Uint8Array; leadMs: number; speechMs: number | null; envelope: TakeEnvelope | null } | { errorCode: string }> {
     let audio;
     try {
       audio = await this.recordings.fetch(assetId);
@@ -211,7 +225,8 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       return { errorCode: 'recording_inaudible' };
     }
     const trimmed = trimTake(audio.wav);
-    return trimmed ? trimmed : { wav: audio.wav, leadMs: 0, speechMs: null };
+    const envelope = takeEnvelope(audio.wav);
+    return trimmed ? { ...trimmed, envelope } : { wav: audio.wav, leadMs: 0, speechMs: null, envelope };
   }
 }
 

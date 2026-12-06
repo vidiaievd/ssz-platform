@@ -91,6 +91,8 @@ const recording = (over: Partial<MediaAssetDescription> = {}): MediaAssetDescrip
   ...over,
 });
 
+const ENVELOPE = { stepMs: 20, levels: [0, 0.4, 1, 0.3] };
+
 const passedTarget = (atomId: string): SoundTakeOutcome => ({
   status: 'ok',
   feedback: { passages: [] } as any,
@@ -101,6 +103,7 @@ const passedTarget = (atomId: string): SoundTakeOutcome => ({
     weakest: { word: 'kjenne', symbols: ['KJ'], ipa: 'ç', accuracy: 80, threshold: 53, severity: null, key: null },
     explained: false,
   },
+  envelope: ENVELOPE,
   aiCallIds: ['c1'],
 });
 
@@ -210,6 +213,8 @@ describe('RecordSoundTakeHandler — a take judged by its sound', () => {
       outcome: 'judged',
       reason: null,
       verdict: { measured: true, passed: true, key: null },
+      // The take's envelope comes back to draw the word (1.8-107).
+      envelope: ENVELOPE,
       events: [{ kind: 'element_passed', atomId: 'nb:kj' }],
       session: { takes: 1, takeIndex: 1, step: { phase: 'drill', element: { kind: 'word', word: 'kjøpe' }, sentence: 'Nå sier jeg kjøpe igjen.' } },
     });
@@ -388,6 +393,7 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       outcome: 'judged',
       verdict: { measured: true, passed: true },
       feedback: null,
+      envelope: null,
       toneme: { tone: 2, verdict: 'like_reference', melody: { stepMs: 10 } },
       session: { step: { element: { kind: 'pair', words: ['fisken', 'fiske'] }, say: 'fisken', sentence: 'Nå sier jeg fisken igjen.' } },
     });

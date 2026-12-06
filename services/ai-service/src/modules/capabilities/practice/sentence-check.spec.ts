@@ -183,6 +183,18 @@ describe('SentenceCheckHandler (plan 86, step 6g)', () => {
     if (outcome.status === 'ok') expect(outcome.feedback.words![0]!.startMs).toBe(850);
   });
 
+  it('answers the envelope of the whole take on the same axis as the shifted times (plan 91, 1.8-107)', async () => {
+    const wav = levelledWav([{ ms: 1_000, dbfs: -62 }, { ms: 600, dbfs: -20 }, { ms: 2_500, dbfs: -62 }]);
+    const { run } = setup({ audio: { kind: 'ready', wav } as RecordingAudio });
+    const outcome = await run();
+    if (outcome.status !== 'ok') throw new Error(outcome.status);
+    expect(outcome.envelope!.stepMs).toBe(20);
+    // Not the trimmed take: 4.1 s of frames, the voice from frame 50.
+    expect(outcome.envelope!.levels).toHaveLength(205);
+    expect(outcome.envelope!.levels[60]).toBe(1);
+    expect(outcome.envelope!.levels[10]).toBeLessThan(0.02);
+  });
+
   it('refuses a take with too little voice as no_speech, without a paid call', async () => {
     const wav = levelledWav([{ ms: 1_500, dbfs: -62 }, { ms: 180, dbfs: -20 }, { ms: 1_400, dbfs: -62 }]);
     const { run, speech } = setup({ audio: { kind: 'ready', wav } as RecordingAudio });

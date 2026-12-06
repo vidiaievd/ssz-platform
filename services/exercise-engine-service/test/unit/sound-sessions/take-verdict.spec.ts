@@ -22,6 +22,7 @@ const ok = (target: Extract<SoundTakeOutcome, { status: 'ok' }>['target']): Soun
   status: 'ok',
   feedback,
   target,
+  envelope: null,
   aiCallIds: ['c1'],
 });
 
