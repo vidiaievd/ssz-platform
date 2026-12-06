@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AI_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AI_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -77,7 +77,7 @@ export class AssistFeedbackConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -85,20 +85,20 @@ export class AssistFeedbackConsumer implements OnModuleInit, OnModuleDestroy {
     const fold = assistFoldOf(envelope.payload);
     if (!eventId || fold === null) {
       this.logger.warn(`AssistFeedbackConsumer: discarding malformed "${msg.fields.routingKey}" [${eventId}]`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const folded = await this.fold(eventId, eventType ?? msg.fields.routingKey, fold);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`AssistFeedbackConsumer: ${folded ? 'folded' : 'already folded'} [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `AssistFeedbackConsumer: failed [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

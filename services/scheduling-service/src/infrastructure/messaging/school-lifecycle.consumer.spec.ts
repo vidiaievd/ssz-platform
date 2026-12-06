@@ -5,6 +5,8 @@ jest.mock('amqp-connection-manager', () => ({ __esModule: true, default: { conne
 jest.mock(
   '@ssz/contracts',
   () => ({
+    settleMessage: (ch: { ack(m: unknown): void; nack(m: unknown, a?: boolean, r?: boolean): void }, m: unknown, how: string) =>
+      how === 'ack' ? ch.ack(m) : ch.nack(m, false, how === 'requeue'),
     EXCHANGES: { ORGANIZATION: 'organization.events' },
     ORGANIZATION_EVENT_TYPES: { SCHOOL_SUSPENDED: 'school.suspended', SCHOOL_CLOSED: 'school.closed', SCHOOL_PURGED: 'school.purged' },
   }),

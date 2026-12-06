@@ -5,7 +5,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { AppConfig } from '../../config/configuration.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { RABBITMQ_HANDLERS, type IMessageHandler, type MessageMeta } from './message-handler.interface.js';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 
 const QUEUE_NAME = 'media-service';
 const DLX_NAME = 'ssz.events.dlx';
@@ -92,7 +92,7 @@ export class RabbitmqConsumerService implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as typeof envelope;
     } catch {
       this.logger.error('Received non-JSON message — dead-lettering');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -100,14 +100,14 @@ export class RabbitmqConsumerService implements OnModuleInit, OnModuleDestroy {
 
     if (!eventId || !eventType) {
       this.logger.warn('Message missing eventId or eventType — dead-lettering');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const handler = this.handlerMap.get(msg.fields.routingKey);
     if (!handler) {
       this.logger.warn(`No handler for routing key "${msg.fields.routingKey}" — acking`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
 
@@ -119,7 +119,7 @@ export class RabbitmqConsumerService implements OnModuleInit, OnModuleDestroy {
 
     if (alreadyProcessed) {
       this.logger.debug(`Duplicate event "${eventType}" [${eventId}] — acking (already processed)`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
 
@@ -138,7 +138,7 @@ export class RabbitmqConsumerService implements OnModuleInit, OnModuleDestroy {
         data: { eventId, eventType },
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`Processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
@@ -146,7 +146,7 @@ export class RabbitmqConsumerService implements OnModuleInit, OnModuleDestroy {
         `Handler failed for "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'dead-lettering' : 'requeueing'}`,
       );
       // Requeue once; dead-letter on second failure
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

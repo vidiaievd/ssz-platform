@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel } from 'amqplib';
 import { randomUUID } from 'crypto';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import {
   PROCESSED_EVENTS_REPOSITORY,
   type IProcessedEventsRepository,
@@ -79,25 +79,25 @@ export class ProfileUpdatedConsumer implements OnModuleInit, OnModuleDestroy {
               envelope = JSON.parse(msg.content.toString()) as ProfileEventEnvelope;
             } catch {
               this.logger.error('Failed to parse profile event — nacking');
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
               return;
             }
 
             if (await this.processedEvents.isProcessed(envelope.eventId)) {
               this.logger.warn(`Duplicate event ignored: ${envelope.eventId}`);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
               return;
             }
 
             try {
               await this.handleEvent(envelope);
               await this.processedEvents.markProcessed(envelope.eventId, envelope.eventType);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
             } catch (err) {
               this.logger.error(
                 `Failed to process event ${envelope.eventId}: ${err instanceof Error ? err.message : String(err)}`,
               );
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
             }
           })();
         });

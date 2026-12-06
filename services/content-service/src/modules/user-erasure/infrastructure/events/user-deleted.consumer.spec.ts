@@ -5,6 +5,8 @@ jest.mock('../../../../infrastructure/database/prisma.service.js', () => ({
 jest.mock(
   '@ssz/contracts',
   () => ({
+    settleMessage: (ch: { ack(m: unknown): void; nack(m: unknown, a?: boolean, r?: boolean): void }, m: unknown, how: string) =>
+      how === 'ack' ? ch.ack(m) : ch.nack(m, false, how === 'requeue'),
     EXCHANGES: { AUTH: 'auth.events' },
     AUTH_EVENT_TYPES: { USER_DELETED: 'auth.user.deleted' },
   }),

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, type ExerciseAttemptAdvisoryRequestedPayload } from '@ssz/contracts';
+import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, type ExerciseAttemptAdvisoryRequestedPayload, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../../config/configuration.js';
 import { AdvisoryReviewCommand } from '../../application/advisory-review/advisory-review.command.js';
 import type { AdvisoryReviewOutcome } from '../../application/advisory-review/advisory-review.handler.js';
@@ -81,18 +81,18 @@ export class AdvisoryRequestedConsumer implements OnModuleInit, OnModuleDestroy 
       command = new AdvisoryReviewCommand(p.attemptId, p.userId, p.templateCode);
     } catch (err) {
       this.logger.error(`Malformed ${msg.fields.routingKey} — dropped: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const outcome = await this.commandBus.execute<AdvisoryReviewCommand, AdvisoryReviewOutcome>(command);
       this.logger.log(`Attempt ${command.attemptId} [${envelope.eventId ?? '?'}]: ${describeAdvisory(outcome)}`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // Before any model call (the engine unreachable): one redelivery, then the learner rates alone.
       this.logger.error(`Advisory review of ${command.attemptId} failed: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

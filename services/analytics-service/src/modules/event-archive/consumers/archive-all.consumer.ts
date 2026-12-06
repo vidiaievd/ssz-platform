@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AUTH_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -72,7 +72,7 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Partial<BaseEvent>;
     } catch {
       this.logger.error(`Non-JSON message on ${exchange} — dead-lettering`);
-      settle(channel, msg, 'drop', this.logger);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -80,7 +80,7 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
 
     if (!eventId || !eventType) {
       this.logger.warn(`Message on ${exchange} missing eventId/eventType — discarding`);
-      settle(channel, msg, 'drop', this.logger);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -103,14 +103,14 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
         skipDuplicates: true,
       });
 
-      settle(channel, msg, 'ack', this.logger);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`Archived "${eventType}" [${eventId}] from ${exchange}`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `Failed to archive "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      settle(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 
@@ -129,23 +129,4 @@ export function archivedPayload(routingKey: string, payload: unknown): object {
   if (routingKey !== AUTH_EVENT_TYPES.USER_DELETED) return p;
   const { email: _email, ...rest } = p;
   return rest;
-}
-
-/**
- * Acks or nacks a message, surviving a channel the broker already closed: the message goes back
- * to the queue by itself then, and the throw — from an un-awaited consume callback — was an
- * unhandled rejection that took the whole service down (plan 91, 1.8-118).
- */
-export function settle(
-  channel: Pick<ConfirmChannel, 'ack' | 'nack'>,
-  msg: ConsumeMessage,
-  how: 'ack' | 'requeue' | 'drop',
-  logger: Pick<Logger, 'warn'>,
-): void {
-  try {
-    if (how === 'ack') channel.ack(msg);
-    else channel.nack(msg, false, how === 'requeue');
-  } catch (err) {
-    logger.warn(`Could not ${how} a message (the broker will redeliver it): ${err instanceof Error ? err.message : String(err)}`);
-  }
 }

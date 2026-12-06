@@ -6,7 +6,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import type { ExerciseAttemptStartedPayload } from '@ssz/contracts';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import { UpsertProgressCommand } from '../../progress/application/commands/upsert-progress.command.js';
 
 interface EventEnvelope {
@@ -84,7 +84,7 @@ export class ExerciseStartedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -94,7 +94,7 @@ export class ExerciseStartedConsumer implements OnModuleInit, OnModuleDestroy {
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
         this.logger.debug(`Duplicate event ${eventId} — skipping`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -109,12 +109,12 @@ export class ExerciseStartedConsumer implements OnModuleInit, OnModuleDestroy {
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

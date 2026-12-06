@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { ADMIN_EVENT_TYPES } from '@ssz/contracts';
+import { ADMIN_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { Prisma } from '../../../../generated/prisma/client.js';
@@ -73,7 +73,7 @@ export class AdminActionConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString());
     } catch {
       this.logger.error(`AdminActionConsumer: non-JSON message on ${exchange} — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -81,20 +81,20 @@ export class AdminActionConsumer implements OnModuleInit, OnModuleDestroy {
     if (!row) {
       const eventId = (envelope as { eventId?: unknown } | null)?.eventId;
       this.logger.warn(`AdminActionConsumer: discarding malformed admin action on ${exchange} [${String(eventId)}]`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const filed = await this.file(row);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`AdminActionConsumer: ${filed ? 'filed' : 'already filed'} ${row.action} [${row.id}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `AdminActionConsumer: failed [${row.id}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

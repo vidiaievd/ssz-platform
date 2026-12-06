@@ -5,6 +5,8 @@ jest.mock('../../infrastructure/database/prisma.service.js', () => ({
 jest.mock(
   '@ssz/contracts',
   () => ({
+    settleMessage: (ch: { ack(m: unknown): void; nack(m: unknown, a?: boolean, r?: boolean): void }, m: unknown, how: string) =>
+      how === 'ack' ? ch.ack(m) : ch.nack(m, false, how === 'requeue'),
     // The operations contract has no imports of its own: its source stands in (plan 96, step 16).
     ...jest.requireActual('../../../../../packages/contracts/src/events/operations/index.ts'),
     EXCHANGES: { AUTH: 'auth.events', AI: 'ai.events' },

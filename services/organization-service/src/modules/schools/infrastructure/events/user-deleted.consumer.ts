@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, AUTH_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, AUTH_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { UserDeletedPayload } from '@ssz/contracts';
 import {
   PROCESSED_EVENTS_REPOSITORY,
@@ -71,30 +71,30 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error('Failed to parse auth.user.deleted — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     const userId = envelope.payload?.userId;
     if (!envelope.eventId || !userId) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.processedEvents.isProcessed(envelope.eventId)) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
       await this.commandBus.execute(new EraseDeletedUserCommand(userId, envelope.payload?.email || null));
       // Auth's `eventType` is its C# type name; the routing key is the event's name.
       await this.processedEvents.markProcessed(envelope.eventId, ROUTING_KEY);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry; the erase is idempotent and its events are announced again.
       this.logger.error(
         `Failed to erase user ${userId} [${envelope.eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

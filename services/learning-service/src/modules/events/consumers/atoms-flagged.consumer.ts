@@ -6,7 +6,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import type { ExerciseFeedbackAtomsFlaggedPayload } from '@ssz/contracts';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import { ApplyFlaggedAtomsCommand } from '../../srs/application/commands/apply-flagged-atoms.command.js';
 
 interface EventEnvelope {
@@ -74,7 +74,7 @@ export class AtomsFlaggedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -84,7 +84,7 @@ export class AtomsFlaggedConsumer implements OnModuleInit, OnModuleDestroy {
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
         this.logger.debug(`Duplicate event ${eventId} — skipping`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -96,12 +96,12 @@ export class AtomsFlaggedConsumer implements OnModuleInit, OnModuleDestroy {
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

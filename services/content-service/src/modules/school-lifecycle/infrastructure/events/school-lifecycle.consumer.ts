@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, ORGANIZATION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, ORGANIZATION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import {
@@ -83,7 +83,7 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('SchoolLifecycleConsumer: non-JSON — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -101,7 +101,7 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `SchoolLifecycleConsumer: malformed "${eventType}" [${eventId}] — discarding`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -110,7 +110,7 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -119,7 +119,7 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
       await this.prisma.processedEvent.create({
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry: every command is safe to run again (a purge reads its graph afresh). A purge
       // dropped here stays unfinished in `school_purges`; the cleanup job runs it again (4c).
@@ -127,7 +127,7 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `SchoolLifecycleConsumer: "${eventType}" for school ${schoolId} [${eventId}] failed: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

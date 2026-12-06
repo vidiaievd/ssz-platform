@@ -8,6 +8,7 @@ import {
   OPS_REPORT_EXCHANGES,
   USER_DATA_SERVICES,
   type UserDataService,
+  settleMessage,
 } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { RecordErasureReportCommand } from '../../application/commands/record-erasure-report.command.js';
@@ -78,12 +79,12 @@ export class UserErasedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error(`Malformed ops.user.erased from "${msg.fields.exchange}" — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     if (!service || typeof envelope.eventId !== 'string' || !envelope.eventId) {
       this.logger.error(`ops.user.erased without a known service or eventId ("${msg.fields.exchange}") — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -93,15 +94,15 @@ export class UserErasedConsumer implements OnModuleInit, OnModuleDestroy {
       );
       if (result === 'malformed') {
         this.logger.error(`ops.user.erased [${envelope.eventId}] is not a report of ${service} — dropped`);
-        channel.nack(msg, false, false);
+        settleMessage(channel, msg, 'drop', this.logger);
         return;
       }
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Failed to record the erasure report [${envelope.eventId}] of ${service}: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

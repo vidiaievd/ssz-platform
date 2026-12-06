@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../config/configuration.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { DataExportReadyHandler } from '../../modules/notifications/handlers/data-export-ready.handler.js';
@@ -66,13 +66,13 @@ export class OperationsConsumerService implements OnModuleInit, OnModuleDestroy 
     try {
       envelope = JSON.parse(msg.content.toString()) as typeof envelope;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType, occurredAt, source, payload } = envelope;
     if (!eventId || !eventType) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -82,7 +82,7 @@ export class OperationsConsumerService implements OnModuleInit, OnModuleDestroy 
         .then((r) => !!r)
         .catch(() => false);
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -97,11 +97,11 @@ export class OperationsConsumerService implements OnModuleInit, OnModuleDestroy 
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`Processed "${eventType}" [${eventId}]`);
     } catch (err) {
       this.logger.error(`Failed "${eventType}" [${eventId}]: ${String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

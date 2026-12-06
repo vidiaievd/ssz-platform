@@ -1,10 +1,11 @@
 import { jest } from '@jest/globals';
+import { settleMessage as settle } from '@ssz/contracts';
 
 jest.unstable_mockModule('../../../../src/infrastructure/database/prisma.service.js', () => ({
   PrismaService: class {},
 }));
 
-const { ArchiveAllConsumer, settle } = await import('../../../../src/modules/event-archive/consumers/archive-all.consumer.js');
+const { ArchiveAllConsumer } = await import('../../../../src/modules/event-archive/consumers/archive-all.consumer.js');
 
 // Plan 91, 1.8-118: a repeat event went round the queue, and a nack on a closed channel took the service down.
 
@@ -49,7 +50,8 @@ describe('ArchiveAllConsumer', () => {
   });
 });
 
-describe('settle', () => {
+// The shared helper every consumer settles with (`@ssz/contracts`, step 11 of the fix pass).
+describe('settleMessage', () => {
   const msg = message(event) as never;
   it('requeues, drops or acks as asked', () => {
     const channel = { ack: jest.fn(), nack: jest.fn() };

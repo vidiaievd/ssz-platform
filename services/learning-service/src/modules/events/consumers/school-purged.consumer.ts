@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, ORGANIZATION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, ORGANIZATION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 
@@ -74,7 +74,7 @@ export class SchoolPurgedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -83,13 +83,13 @@ export class SchoolPurgedConsumer implements OnModuleInit, OnModuleDestroy {
     if (!eventId || typeof schoolId !== 'string' || schoolId.length === 0) {
       // Without a school id the filters below would drop out and close every school's rows.
       this.logger.error(`${ROUTING_KEY} [${String(eventId)}] carries no schoolId — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.prisma.processedEvent.findUnique({ where: { eventId } })) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -108,12 +108,12 @@ export class SchoolPurgedConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.log(
         `School ${schoolId} purged: ${enrollments.count} enrolment(s) and ${assignments.count} assignment(s) completed`,
       );
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${ROUTING_KEY} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields?.redelivered);
+      settleMessage(channel, msg, msg.fields?.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

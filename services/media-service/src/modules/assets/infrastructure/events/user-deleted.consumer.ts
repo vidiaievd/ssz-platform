@@ -4,7 +4,7 @@ import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { UserDeletedPayload } from '@ssz/contracts';
-import { AUTH_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { EraseOwnerAssetsCommand } from '../../application/commands/erase-owner-assets/erase-owner-assets.command.js';
@@ -71,21 +71,21 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Failed to parse auth.user.deleted — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const eventId = envelope.eventId;
     const userId = envelope.payload?.userId;
     if (!eventId || !userId) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -93,13 +93,13 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
 
       // Auth's `eventType` is its C# type name; the routing key is the event's name.
       await this.prisma.processedEvent.create({ data: { eventId, eventType: ROUTING_KEY } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry; the erase is idempotent and picks up the assets a failed storage call kept.
       this.logger.error(
         `Failed to erase user ${userId} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

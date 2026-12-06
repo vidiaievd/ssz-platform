@@ -14,7 +14,7 @@ import { AddTeachingLanguageCommand } from '../../application/commands/add-teach
 import { TeachingProfileAlreadyExistsException } from '../../domain/exceptions/teaching-profile-already-exists.exception.js';
 import { TeachingLanguageAlreadyExistsException } from '../../domain/exceptions/teaching-language-already-exists.exception.js';
 import { SeedProfileNameCommand } from '../../../profiles/application/commands/seed-profile-name/seed-profile-name.command.js';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 
 interface TeacherLanguagePayload {
   code: string;
@@ -78,13 +78,13 @@ export class SchoolTeacherAcceptedConsumer implements OnModuleInit, OnModuleDest
               envelope = JSON.parse(msg.content.toString()) as SchoolTeacherAcceptedEnvelope;
             } catch {
               this.logger.error('Failed to parse school.teacher.accepted — nacking');
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
               return;
             }
 
             if (await this.processedEvents.isProcessed(envelope.eventId)) {
               this.logger.warn(`Duplicate event ignored: ${envelope.eventId}`);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
               return;
             }
 
@@ -119,14 +119,14 @@ export class SchoolTeacherAcceptedConsumer implements OnModuleInit, OnModuleDest
               }
 
               await this.processedEvents.markProcessed(envelope.eventId, envelope.eventType);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
 
               this.logger.log(`TeachingProfile materialized for userId: ${userId}`);
             } catch (err) {
               this.logger.error(
                 `Failed to process event ${envelope.eventId}: ${err instanceof Error ? err.message : String(err)}`,
               );
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
             }
           })();
         });

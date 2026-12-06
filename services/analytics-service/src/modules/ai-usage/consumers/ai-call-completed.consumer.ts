@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AI_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AI_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { AiCallCompletedPayload, BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -74,7 +74,7 @@ export class AiCallCompletedConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -82,13 +82,13 @@ export class AiCallCompletedConsumer implements OnModuleInit, OnModuleDestroy {
     const payload = envelope.payload as AiCallCompletedPayload | undefined;
     if (!eventId || !eventType || !isFoldable(payload)) {
       this.logger.warn(`AiCallCompletedConsumer: discarding malformed "${eventType}" [${eventId}]`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const folded = await this.fold(eventId, eventType, payload);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(
         `AiCallCompletedConsumer: ${folded ? 'folded' : 'already folded'} [${eventId}]`,
       );
@@ -97,7 +97,7 @@ export class AiCallCompletedConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `AiCallCompletedConsumer: failed [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

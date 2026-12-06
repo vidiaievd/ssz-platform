@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../config/configuration.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { NudgeRequestedHandler } from '../../modules/notifications/handlers/nudge-requested.handler.js';
@@ -57,16 +57,16 @@ export class AnalyticsConsumerService implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as typeof envelope;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType, occurredAt, source, payload } = envelope;
-    if (!eventId || !eventType) { channel.nack(msg, false, false); return; }
+    if (!eventId || !eventType) { settleMessage(channel, msg, 'drop', this.logger); return; }
 
     try {
       const alreadyProcessed = await this.prisma.processedEvent.findUnique({ where: { eventId } }).then((r) => !!r).catch(() => false);
-      if (alreadyProcessed) { channel.ack(msg); return; }
+      if (alreadyProcessed) { settleMessage(channel, msg, 'ack', this.logger); return; }
 
       const handler = msg.fields.routingKey === this.nudgeHandler.routingKey ? this.nudgeHandler : null;
       if (handler) {
@@ -74,12 +74,12 @@ export class AnalyticsConsumerService implements OnModuleInit, OnModuleDestroy {
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`Processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(`Failed "${eventType}" [${eventId}]: ${String(err)}`);
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 
