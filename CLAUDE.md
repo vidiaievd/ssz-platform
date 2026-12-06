@@ -432,6 +432,10 @@ Q32): the learner's roster school when its `ai-precheck` is on, else the learner
 take; takes carry `sessionId` = the attempt id.
 Step 14.2: diagnostic takes go with `explain: false` (no model call); toneme takes carry the probe as `exerciseId`. Live
 end-to-end run on Azure dev: `infrastructure/scripts/plan-86-session-live.mts`.
+The word alone (plan 91, П-23): `GET sound-sessions/:attemptId/words/:word/reference` — the reading trainer's word reference (plan 95;
+`linkWordReference` shared with `trainer/words/:word/reference`, same `ok` / `none` answer), only for a word the session says
+(`sessionWords`: diagnostic, ladders, both words of a pair, line carriers; else 422 `WORD_NOT_IN_SESSION`), any session state; the
+clients' «Слово» button beside each frame clip, no button on `none`.
 Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
