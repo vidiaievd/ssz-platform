@@ -975,6 +975,8 @@ All services must document:
 
 - **Synchronous**: HTTP/gRPC for immediate responses
 - **Asynchronous**: RabbitMQ events with idempotent consumers (via `processed_events` table)
+- **Settling a delivery**: never call `channel.ack` / `channel.nack` directly — use `settleMessage(channel, msg, 'ack' | 'requeue' | 'drop', this.logger)`
+  from `@ssz/contracts` (plan 91, 1.8-118): on a closed channel it logs instead of throwing out of the consume callback.
 
 ### Event naming convention
 
