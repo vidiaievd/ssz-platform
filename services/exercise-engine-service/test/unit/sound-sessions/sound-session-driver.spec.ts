@@ -388,7 +388,7 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       outcome: 'judged',
       verdict: { measured: true, passed: true },
       feedback: null,
-      toneme: { tone: 2, verdict: { kind: 'like_reference' }, melody: { stepMs: 10 } },
+      toneme: { tone: 2, verdict: 'like_reference', melody: { stepMs: 10 } },
       session: { step: { element: { kind: 'pair', words: ['fisken', 'fiske'] }, say: 'fisken', sentence: 'Nå sier jeg fisken igjen.' } },
     });
 

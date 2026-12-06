@@ -122,7 +122,7 @@ export class SoundTakeResponseDto {
   reason!: string | null;
   @ApiProperty({ nullable: true, description: '`{ measured, passed, key }`; null unless judged' }) verdict!: unknown;
   @ApiProperty({ nullable: true, description: 'Remarks of a sounds take (`AiFeedback`)' }) feedback!: unknown;
-  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody }`' }) toneme!: unknown;
+  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`' }) toneme!: unknown;
   @ApiProperty({
     description:
       'What happened: `retry`, `side_passed`, `element_passed`, `sound_passed`, `sound_failed` (show the drill of the base), ' +

@@ -68,10 +68,14 @@ export interface RecordSoundTakeResult {
   verdict: TakeVerdictView | null;
   /** The remarks of a sounds take (`AiFeedback`, passage 0 is the sentence); null for a toneme take. */
   feedback: AiFeedback | null;
-  /** A toneme take: the reference's toneme, the verdict, and both melodies to draw. */
+  /**
+   * A toneme take: the reference's toneme, the verdict, and both melodies to draw. The verdict is
+   * its kind as a plain string — what the web and VoxOrd read (plan 91, 1.8-113: an object here
+   * made both clients drop the melodies).
+   */
   toneme: {
     tone: 1 | 2;
-    verdict: TonemeVerdictKind;
+    verdict: TonemeVerdictKind['kind'];
     melody: { stepMs: number; learner: Array<number | null>; reference: Array<number | null> };
   } | null;
   events: StepEvent[];
@@ -185,7 +189,7 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
         feedback: null,
         toneme:
           outcome.status === 'ok'
-            ? { tone: outcome.comparison.tone, verdict: outcome.comparison.verdict, melody: outcome.melody }
+            ? { tone: outcome.comparison.tone, verdict: outcome.comparison.verdict.kind, melody: outcome.melody }
             : null,
       };
     }
