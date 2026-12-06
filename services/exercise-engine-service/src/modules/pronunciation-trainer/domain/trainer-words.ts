@@ -3,6 +3,14 @@ import { wordsOf } from '@ssz/shared-kernel/text';
 /** Below this Azure's score of a word reads as unclear — the result screens' `UNCLEAR_BELOW`. */
 export const UNCLEAR_BELOW = 60;
 
+/**
+ * A token with no letter in it — `10`, `000` of «10 000», `1990`, `12.5` — is a number: reading it is
+ * its own skill, not a sound to train, and no word reference is made of one (plan 91, 1.8-105).
+ */
+export function isNumberToken(word: string): boolean {
+  return !/\p{L}/u.test(word);
+}
+
 /** A passage of the exercise with its words as ai-service's review names them. */
 export interface TrainerPassage {
   itemId: string;
@@ -51,7 +59,7 @@ export function weakWordsOf(words: readonly ReviewedWord[], remarkedIndexes: rea
 /**
  * The trainer's words (plan 95 Q1 = A, Q2 = A): every distinct word of each passage, function
  * words left out unless the last review found them weak; weak ones first, then the rest — each
- * group in the exercise's order. A word is offered only when it is a word of the passage as the
+ * group in the exercise's order. Numbers are never offered (`isNumberToken`). A word is offered only when it is a word of the passage as the
  * engine splits it too (`wordsOf`), since its try goes through `sentence-checks`. Pure.
  */
 export function trainerWords(
@@ -66,7 +74,7 @@ export function trainerWords(
     passage.words.forEach((w, position) => {
       const word = w.text.toLowerCase();
       const isWeak = weak.has(word);
-      if (!engineWords.has(word)) return;
+      if (!engineWords.has(word) || isNumberToken(word)) return;
       const seen = byWord.get(word);
       if (seen) {
         seen.positions.push(position);
@@ -81,8 +89,8 @@ export function trainerWords(
   return [...all.filter((w) => w.weak), ...all.filter((w) => !w.weak)];
 }
 
-/** The word is one word of the passage, as the engine splits it — what a reference may be made of. */
+/** The word is one word of the passage, as the engine splits it, and not a number — what a reference may be made of. */
 export function isPassageWord(word: string, passage: string): boolean {
   const asked = wordsOf(word);
-  return asked.length === 1 && wordsOf(passage).includes(asked[0]!);
+  return asked.length === 1 && !isNumberToken(asked[0]!) && wordsOf(passage).includes(asked[0]!);
 }

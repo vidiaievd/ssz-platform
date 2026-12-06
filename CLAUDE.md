@@ -437,7 +437,8 @@ of the exercise's course (`placement.ownerSchoolId`), not the learner's school: 
 practising public courses; for staff and for a hand-in "to review" it is `attempt.schoolId`. Probes (no course) untouched.
 Other attempt mutations (`save-draft`, `check-row`, sound sessions …) have no gate; reads stay open.
 Pronunciation trainer (plan 95, step 4; module `pronunciation-trainer`, read_aloud only, the learner's own attempt):
-`GET exercises/:exerciseId/attempts/:attemptId/trainer` → the passage's words; function words are left out unless weak; weak
+`GET exercises/:exerciseId/attempts/:attemptId/trainer` → the passage's words; function words are left out unless weak, numbers
+(tokens without a letter: `10`, `000`) always (plan 91, 1.8-105); weak
 first, taken only from the last machine review of this exercise (`mispronunciation` or < 60, plus words remarked on a sound).
 «Сказать» tries are not stored by the server — the screen adds its own. `GET …/trainer/words/:word/reference?itemId=` → only a
 word of that passage (else 422 `WORD_NOT_IN_PASSAGE`); `ok` = signed link to the WAV with its length, peaks and sounds on its

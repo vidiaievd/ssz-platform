@@ -7,6 +7,7 @@ import { GetTrainerWordsQuery } from '../../../src/modules/pronunciation-trainer
 import { GetTrainerReferenceHandler } from '../../../src/modules/pronunciation-trainer/application/queries/get-trainer-reference/get-trainer-reference.handler.js';
 import { GetTrainerReferenceQuery } from '../../../src/modules/pronunciation-trainer/application/queries/get-trainer-reference/get-trainer-reference.query.js';
 import {
+  isNumberToken,
   isPassageWord,
   trainerWords,
   weakWordsOf,
@@ -56,6 +57,30 @@ describe('trainer words (domain)', () => {
   it('leaves out a word the engine would not find in the passage', () => {
     const odd = { ...passage, words: [...passage.words, { text: 'kaffe-kopp', functionWord: false }] };
     expect(trainerWords([odd], new Map()).map((w) => w.word)).not.toContain('kaffe-kopp');
+  });
+
+  it('leaves numbers out — «10 000» is neither «10» nor «000» to say (plan 91, 1.8-105)', () => {
+    const prices = {
+      itemId: 'p2',
+      text: 'Det koster 10 000 kroner i 2026.',
+      words: [
+        { text: 'det', functionWord: true },
+        { text: 'koster', functionWord: false },
+        { text: '10', functionWord: false },
+        { text: '000', functionWord: false },
+        { text: 'kroner', functionWord: false },
+        { text: 'i', functionWord: true },
+        { text: '2026', functionWord: false },
+      ],
+    };
+    // Even a number the last review heard badly stays out; the places of the words keep counting it.
+    expect(trainerWords([prices], new Map([['p2', new Set(['000'])]]))).toEqual([
+      { itemId: 'p2', word: 'koster', positions: [1], weak: false },
+      { itemId: 'p2', word: 'kroner', positions: [4], weak: false },
+    ]);
+    expect(isPassageWord('000', prices.text)).toBe(false);
+    expect(isNumberToken('12.5')).toBe(true);
+    expect(isNumberToken('b1-nivå')).toBe(false);
   });
 
   it('calls weak what the result screen calls unclear and what a sound remark points at', () => {
