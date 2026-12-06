@@ -216,6 +216,18 @@ export interface ExerciseAttemptCompletedPayload {
    */
   advisoryRequested?: true;
   /**
+   * Additive (plan 91, 1.8-95) — the learner saw a model's remarks on this attempt before
+   * handing it in («Проверить», plan 84) and could correct the answer by them. The answer
+   * that counts is no longer one they produced unaided.
+   *
+   * Memory holds a success (GOOD / EASY) at HARD whoever judged the work — a teacher, a model,
+   * or the learner's own rating; a lapse stays a lapse, and HARD is never lowered to AGAIN
+   * (correcting oneself by a hint is learning, not failure). Progress, score and `passed` do
+   * not hear it. Not set for `read_aloud`: a hint cannot be copied into a reading, and a new
+   * take is the learner's own performance. Absent everywhere else, read as «unaided».
+   */
+  assisted?: true;
+  /**
    * Additive (plan 66, decision Q2-B) — the exercise was delivered in a way that hands part
    * of the answer over, so a success proves one step less than its form says.
    *

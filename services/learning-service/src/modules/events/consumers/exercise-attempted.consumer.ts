@@ -78,6 +78,18 @@ function ratingForAttempt(
   /** Where in its block the gap sat, so a spent bank can decay across it (§B.3). */
   gapPosition: number | null = null,
 ): ReviewRatingValue {
+  return heldForAssistance(p, judgedRatingForAttempt(p, score, gapPosition));
+}
+
+/**
+ * The rating as the judge of the work gave it — before `heldForAssistance` asks whether the
+ * learner was helped to the answer.
+ */
+function judgedRatingForAttempt(
+  p: ExerciseAttemptCompletedPayload,
+  score: number,
+  gapPosition: number | null,
+): ReviewRatingValue {
   const rating = scoreToRating(score);
 
   // A person read this one. The floor under a free-form failure is there because a
@@ -144,6 +156,15 @@ function ratingForAtom(
   role: 'focus' | 'context',
   gapPosition: number | null,
 ): ReviewRatingValue {
+  return heldForAssistance(p, judgedRatingForAtom(p, score, role, gapPosition));
+}
+
+function judgedRatingForAtom(
+  p: ExerciseAttemptCompletedPayload,
+  score: number,
+  role: 'focus' | 'context',
+  gapPosition: number | null,
+): ReviewRatingValue {
   const rating = scoreToRating(score);
 
   // A person read this one, so the doubt the form-based ceilings exist for is gone —
@@ -166,6 +187,21 @@ function ratingForAtom(
       reviewedBy: p.reviewedBy,
     }),
   );
+}
+
+/**
+ * Work the learner corrected by a model's remarks before handing it in (plan 91, 1.8-95;
+ * `assisted` in `@ssz/contracts`): the answer that counts is not one they produced unaided, so a
+ * success is written as HARD whoever judged it — a teacher, a model or the learner themselves.
+ * A lapse stays a lapse and HARD is never lowered: correcting oneself by a hint is learning, and
+ * punishing it would teach the learner not to ask. Progress does not read this; memory only.
+ */
+export function heldForAssistance(
+  p: Pick<ExerciseAttemptCompletedPayload, 'assisted'>,
+  rating: ReviewRatingValue,
+): ReviewRatingValue {
+  if (p.assisted !== true) return rating;
+  return rating === 'GOOD' || rating === 'EASY' ? 'HARD' : rating;
 }
 
 /**

@@ -257,6 +257,8 @@ export interface AttemptPersistenceProps {
   selfRatedAt?: Date | null;
   /** A model's advisory review of that work (plan 91, 1.8-91). */
   aiAdvisory?: AiAdvisory | null;
+  /** Rehearsals («Проверить») whose model remarks the learner saw (plan 91, 1.8-95). */
+  assistedChecks?: number;
 }
 
 /**
@@ -518,6 +520,7 @@ export class Attempt extends AggregateRoot {
     private _selfRating: SelfRating | null = null,
     private _selfRatedAt: Date | null = null,
     private _aiAdvisory: AiAdvisory | null = null,
+    private _assistedChecks: number = 0,
   ) {
     super(id);
   }
@@ -645,6 +648,7 @@ export class Attempt extends AggregateRoot {
       props.selfRating ?? null,
       props.selfRatedAt ?? null,
       props.aiAdvisory ?? null,
+      props.assistedChecks ?? 0,
     );
   }
 
@@ -850,6 +854,7 @@ export class Attempt extends AggregateRoot {
           // never has to join a key back to an address the author may have moved since.
           ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
           ...(evidenceLowered === true ? { evidenceLowered: true } : {}),
+          ...this.assistedField(),
           ...(this.wholeExerciseTargets().length === 0
             ? {}
             : { targets: this.wholeExerciseTargets() }),
@@ -1069,6 +1074,7 @@ export class Attempt extends AggregateRoot {
             }),
         // Analytics tells work left unconfirmed from work rated before the review came (step 5).
         ...(advisory ? { advisoryRequested: true as const } : {}),
+        ...this.assistedField(),
         ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
         ...(this.wholeExerciseTargets().length === 0
           ? {}
@@ -1762,6 +1768,7 @@ export class Attempt extends AggregateRoot {
           ? { reviewOutcome: 'approved' as const, reviewedBy: 'ai' as const }
           : {}),
         ...revision,
+        ...this.assistedField(),
         // A free-form template grades as one, so the address it carries is the whole
         // exercise's — and this is the strongest evidence the platform has, because a
         // person read the answer.
@@ -2069,6 +2076,15 @@ export class Attempt extends AggregateRoot {
       .map(({ atomType, atomId, role }) => ({ atomType, atomId, role }));
   }
 
+  /**
+   * `assisted: true` when the learner saw a model's remarks before handing the work in (plan 91,
+   * 1.8-95): the answer that counts was corrected by them, so memory reads its success as no more
+   * than HARD whoever judges it. Progress and the score are not touched.
+   */
+  private assistedField(): { assisted?: true } {
+    return this._assistedChecks > 0 ? { assisted: true } : {};
+  }
+
   /** Each gap verdict with whatever this attempt snapshotted about that gap. */
   private addressed(gapResults: GapVerdict[]): GapVerdict[] {
     return gapResults.map((result) => {
@@ -2223,6 +2239,12 @@ export class Attempt extends AggregateRoot {
   get selfRating(): SelfRating | null { return this._selfRating; }
   get selfRatedAt(): Date | null { return this._selfRatedAt; }
   get aiAdvisory(): AiAdvisory | null { return this._aiAdvisory; }
+  /**
+   * How many rehearsals («Проверить», plan 84) gave the learner a model's remarks on this attempt
+   * before hand-in (plan 91, 1.8-95). Counted by the repository straight on the row
+   * (`noteAssistedCheck`), never by a whole-row save — see `assistedField`.
+   */
+  get assistedChecks(): number { return this._assistedChecks; }
   /**
    * The advisory record moved in this unit of work. A whole-row save writes the column only
    * then: the learner's rating and ai-service's write land on the same row at nearly the same

@@ -307,4 +307,10 @@ export interface IAttemptRepository {
    * stored one is still `pending` — false when another write settled it in between.
    */
   settleAdvisory(attempt: Attempt): Promise<boolean>;
+  /**
+   * Count one rehearsal whose model remarks reached the learner (plan 91, 1.8-95) — on the row
+   * alone and only while the attempt is open: an increment, so two checks at once both count and
+   * a draft save from an older copy cannot undo it. False when the attempt was no longer open.
+   */
+  noteAssistedCheck(attemptId: string): Promise<boolean>;
 }

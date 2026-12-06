@@ -658,6 +658,14 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     return count === 1;
   }
 
+  async noteAssistedCheck(attemptId: string): Promise<boolean> {
+    const { count } = await this.prisma.attempt.updateMany({
+      where: { id: attemptId, status: 'IN_PROGRESS' },
+      data: { assistedChecks: { increment: 1 } },
+    });
+    return count === 1;
+  }
+
   async saveIfInReview(attempt: Attempt): Promise<boolean> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { id, ...data } = AttemptMapper.toPersistence(attempt) as any;

@@ -175,6 +175,11 @@ model Attempt {
   // spending, so that a client cannot buy itself more by asking again.
   selfChecksUsed Int @default(0) @map("self_checks_used")
 
+  // Rehearsals («Проверить», plan 84) on which a model's remarks reached the learner before
+  // hand-in (plan 91, 1.8-95). Above zero, memory holds a success at HARD: the answer that
+  // counts was corrected by the hints. Incremented on the row only — never by a whole-row save.
+  assistedChecks Int @default(0) @map("assisted_checks")
+
   // ── Work in progress ────────────────────────────────────────────────────
   // The unfinished answer, autosaved while the attempt is open, in the same
   // template-shaped JSON `submittedAnswer` will hold. Written for `writing_task`

@@ -1272,6 +1272,76 @@ describe('Attempt entity', () => {
       expect(attempt.getDomainEvents()).toHaveLength(0);
     });
   });
+  describe('a hand-in after a rehearsal that helped (plan 91, 1.8-95)', () => {
+    const open = (assistedChecks: number, templateCode = 'writing_task') =>
+      Attempt.reconstitute({
+        id: 'att-a',
+        userId: 'user-1',
+        exerciseId: 'ex-1',
+        assignmentId: null,
+        enrollmentId: null,
+        templateCode,
+        targetLanguage: 'nb',
+        difficultyLevel: 'B1',
+        checkMode: 'PRACTICE',
+        practicedAtoms: [],
+        status: 'IN_PROGRESS',
+        score: null,
+        passed: null,
+        timeSpentSeconds: 0,
+        submittedAnswer: null,
+        validationDetails: null,
+        feedback: null,
+        answerHash: null,
+        revisionCount: 0,
+        recheckCount: 0,
+        answersRevealed: false,
+        selfChecksUsed: 0,
+        startedAt: new Date(),
+        submittedAt: null,
+        scoredAt: null,
+        assistedChecks,
+      } as never);
+    const scored = (attempt: Attempt) =>
+      attempt.getDomainEvents().find((e) => e instanceof AttemptScoredEvent) as AttemptScoredEvent | undefined;
+
+    it('tells memory on a machine score', () => {
+      const attempt = open(1);
+      attempt.submit({}, 'h');
+      attempt.score(100, true, null, null);
+      expect(scored(attempt)!.payload.assisted).toBe(true);
+    });
+
+    it('tells memory on a teacher’s approval', () => {
+      const attempt = open(2);
+      attempt.submit({}, 'h');
+      attempt.routeForReview();
+      attempt.review({ outcome: 'approved', decisions: [], comment: 'Bra.', score: 95, passed: true, reviewerId: 't-1' });
+      expect(scored(attempt)!.payload).toMatchObject({ score: 95, assisted: true });
+    });
+
+    it('tells memory on the learner’s own rating', () => {
+      const attempt = open(1);
+      attempt.submit({}, 'h');
+      attempt.closeWithoutReviewer();
+      attempt.rateSelf('GOOD');
+      expect(scored(attempt)!.payload).toMatchObject({ selfRated: true, assisted: true });
+    });
+
+    it('says nothing when no rehearsal helped', () => {
+      const attempt = open(0);
+      attempt.submit({}, 'h');
+      attempt.score(100, true, null, null);
+      expect(scored(attempt)!.payload).not.toHaveProperty('assisted');
+    });
+
+    it('is read from the row and never written back by a whole-row save', () => {
+      const attempt = open(3);
+      expect(attempt.assistedChecks).toBe(3);
+      expect(AttemptMapper.toPersistence(attempt)).not.toHaveProperty('assistedChecks');
+    });
+  });
+
   describe('useSelfCheck()', () => {
     it('spends checks up to the exercise\'s budget and then refuses', () => {
       const attempt = makeAttempt();

@@ -92,9 +92,16 @@ function setup(opts: {
   outcome?: AiPrecheckOutcome | AiPrecheckClientError;
   assets?: MediaAssetDescription[];
   publishFails?: boolean;
+  assistWriteFails?: boolean;
 } = {}) {
   const attempt = opts.attempt ?? makeAttempt();
-  const attempts = { findById: jest.fn(() => Promise.resolve(attempt)), save: jest.fn() };
+  const attempts = {
+    findById: jest.fn(() => Promise.resolve(attempt)),
+    save: jest.fn(),
+    noteAssistedCheck: jest.fn((_id: string) =>
+      opts.assistWriteFails ? Promise.reject(new Error('db down')) : Promise.resolve(true),
+    ),
+  };
   const contentClient = {
     getExerciseForAttempt: jest.fn(() =>
       Promise.resolve(Result.ok({ exercise: opts.document ?? { content: writingContent, expectedAnswers: {} } })),
@@ -346,6 +353,55 @@ describe('CheckAttemptHandler (plan 84, step 5)', () => {
     });
   });
 
+  describe('a rehearsal that helped (plan 91, 1.8-95)', () => {
+    const remark = {
+      kind: 'grammar',
+      target: {},
+      original: 'jeg har',
+      suggestion: 'har jeg',
+      explanation: 'Inversjon.',
+      atomRef: null,
+      severity: 'minor',
+    };
+
+    it('counts a rehearsal whose remarks reach the learner on the attempt row', async () => {
+      const { check, attempts } = setup({ outcome: ok({ summary: '', items: [remark] }) });
+
+      const result = await check({ text: 'I helgen jeg har vært på hytta.' });
+
+      expect(result.isOk).toBe(true);
+      expect(attempts.noteAssistedCheck).toHaveBeenCalledTimes(1);
+      expect(attempts.noteAssistedCheck).toHaveBeenCalledWith('att-1');
+      // On the row alone: a whole-row save could put back an older draft.
+      expect(attempts.save).not.toHaveBeenCalled();
+    });
+
+    it('counts nothing when the model found nothing, refused or failed', async () => {
+      const clean = setup();
+      await clean.check({ text: 'I helgen har jeg vært på hytta.' });
+      expect(clean.attempts.noteAssistedCheck).not.toHaveBeenCalled();
+
+      const refused = setup({
+        outcome: { status: 'refused', reason: 'exercise_limit', detail: null, remaining: { exercise: 0, learnerCredits: null, learnerChecksApprox: null } },
+      });
+      await refused.check({ text: 'Tekst.' });
+      expect(refused.attempts.noteAssistedCheck).not.toHaveBeenCalled();
+
+      const failed = setup({ outcome: new AiPrecheckClientError(503, 'timeout') });
+      await failed.check({ text: 'Tekst.' });
+      expect(failed.attempts.noteAssistedCheck).not.toHaveBeenCalled();
+    });
+
+    it('still answers the learner when the mark cannot be written', async () => {
+      const { check } = setup({ outcome: ok({ summary: '', items: [remark] }), assistWriteFails: true });
+
+      const result = await check({ text: 'Tekst.' });
+
+      expect(result.isOk).toBe(true);
+      expect(result.value.feedback).toMatchObject({ items: [remark] });
+    });
+  });
+
   describe('a template with a deterministic self-check', () => {
     const ec = (over: Parameters<typeof setup>[0] = {}) =>
       setup({
@@ -517,6 +573,22 @@ describe('CheckAttemptHandler (plan 84, step 5)', () => {
       expect(first!.check.missed).toBe(2);
       expect(first!.percent).toBeLessThan(100);
       expect(result.value.reading!.prompts.some((p) => p.itemId === P2)).toBe(false);
+    });
+
+    it('never counts as help: a hint cannot be copied into a reading (plan 91, 1.8-95)', async () => {
+      const { check, attempts } = setup({
+        ...reading(),
+        assets: [asset('a1')],
+        outcome: ok({
+          summary: '',
+          items: [{ kind: 'pronunciation', target: { wordIndex: 0 }, explanation: '…', atomRef: null, severity: 'minor' }],
+          words: [],
+        }),
+      });
+
+      await check({ recordings: [{ itemId: P1, assetId: 'a1', seconds: 20, takes: 1 }] });
+
+      expect(attempts.noteAssistedCheck).not.toHaveBeenCalled();
     });
   });
 });

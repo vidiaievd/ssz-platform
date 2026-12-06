@@ -18,6 +18,7 @@ import { isTranslateCode } from '@ssz/shared-kernel/translate';
 import type { StudentEdits } from '@ssz/shared-kernel/error-correction';
 import { CheckAttemptCommand } from './check-attempt.command.js';
 import type { Attempt } from '../../../domain/entities/attempt.entity.js';
+import { rehearsalAssists } from '../../../domain/assisted-check.js';
 import {
   ATTEMPT_REPOSITORY,
   type IAttemptRepository,
@@ -304,6 +305,7 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
     if (outcome.status === 'failed') {
       return Result.ok(answered(base, selfCheck, { status: 'failed', errorCode: outcome.errorCode }, outcome.remaining));
     }
+    if (rehearsalAssists(attempt.templateCode, outcome.feedback)) await this.noteAssisted(attempt.id);
     await publishAtomsFlagged(
       this.publisher,
       this.logger,
@@ -314,6 +316,19 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
       feedback: outcome.feedback,
       reading: subject.template === 'read_aloud' ? readingOf(subject, outcome.feedback) : null,
     });
+  }
+
+  /**
+   * The learner is about to read a model's remarks (plan 91, 1.8-95): the attempt remembers it, so
+   * that memory holds the hand-in's success at HARD. A failed write is logged, not answered: the
+   * check is already paid for, and losing the mark costs one card an interval too long.
+   */
+  private async noteAssisted(attemptId: string): Promise<void> {
+    try {
+      await this.attempts.noteAssistedCheck(attemptId);
+    } catch (err) {
+      this.logger.warn(`Could not mark attempt ${attemptId} as assisted: ${(err as Error).message}`);
+    }
   }
 
   /**

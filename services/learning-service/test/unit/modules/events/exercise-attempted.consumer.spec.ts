@@ -2115,4 +2115,48 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
       expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('EASY');
     });
   });
+
+  describe('work corrected by a rehearsal\'s remarks (plan 91, 1.8-95)', () => {
+    it('holds a teacher\'s success at HARD on every card', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(selfRated(95, { selfRated: undefined, reviewOutcome: 'approved', assisted: true })),
+      );
+      expect(new Set(Object.values(ratingsOf(commandBus)))).toEqual(new Set(['HARD']));
+    });
+
+    it('holds the learner\'s own GOOD at HARD', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, { assisted: true })));
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'HARD',
+        'VOCABULARY_WORD:word-1': 'HARD',
+        'GRAMMAR_ATOM:atom-1': 'HARD',
+      });
+    });
+
+    it('never turns help into a lapse, and keeps an admitted lapse', async () => {
+      const hard = tracedConsumer();
+      await (hard.consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(70, { assisted: true })));
+      expect(new Set(Object.values(ratingsOf(hard.commandBus)))).toEqual(new Set(['HARD']));
+
+      const again = tracedConsumer();
+      await (again.consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(0, { assisted: true })));
+      expect(new Set(Object.values(ratingsOf(again.commandBus)))).toEqual(new Set(['AGAIN']));
+    });
+
+    it('leaves progress to the verdict', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(selfRated(95, { selfRated: undefined, reviewOutcome: 'approved', assisted: true })),
+      );
+      const progress = commandBus.execute.mock.calls
+        .map((c: unknown[]) => c[0])
+        .find((c: unknown) => c instanceof UpsertProgressCommand) as UpsertProgressCommand | undefined;
+      expect(progress).toBeDefined();
+      expect(progress).toMatchObject({ score: 95 });
+    });
+  });
 });

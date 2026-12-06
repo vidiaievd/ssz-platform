@@ -80,6 +80,7 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
           recheckCount: a.recheckCount,
           answersRevealed: a.answersRevealed,
           selfChecksUsed: a.selfChecksUsed,
+          assistedChecks: a.assistedChecks,
           recordedOffline: a.recordedOffline,
           selfRating: a.selfRating,
           selfRatedAt: a.selfRatedAt,

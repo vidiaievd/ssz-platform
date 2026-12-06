@@ -93,6 +93,11 @@ export interface AttemptScoredPayload extends AttemptTiming {
   };
   /** With `selfRated`: an advisory review was asked for at hand-in, whatever came of it (step 5). */
   advisoryRequested?: true;
+  /**
+   * The learner saw a model's remarks («Проверить») before handing in (plan 91, 1.8-95): memory
+   * holds a success at HARD whoever judged it. See `@ssz/contracts`.
+   */
+  assisted?: true;
 }
 
 export class AttemptScoredEvent implements IDomainEvent {

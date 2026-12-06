@@ -378,6 +378,9 @@ Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow c
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
 HARD; `context` atoms keep their ceiling. `learning.attempt.rated` forwards `selfRated`.
+Help before hand-in (plan 91, 1.8-95): an `attempt.completed` with `assisted: true` — the learner corrected the work by a
+rehearsal's remarks — is held at HARD for a success on every card (`heldForAssistance`, after every other rule: teacher, model,
+self-rating, confirmed advice); AGAIN stays AGAIN, HARD is never lowered; progress and score untouched.
 Started exercises (plan 90, Q18): `ExerciseStartedConsumer` (queue `learning-service.exercise-started`, prefetch 1, `processed_events`)
 takes `exercise.attempt.started` → progress `NOT_STARTED` → `IN_PROGRESS` only (no attempt counted, nothing further along moved);
 `ephemeral: true` (probe) or no `ephemeral` field (older engine) → nothing written.
@@ -440,6 +443,11 @@ first, taken only from the last machine review of this exercise (`mispronunciati
 word of that passage (else 422 `WORD_NOT_IN_PASSAGE`); `ok` = signed link to the WAV with its length, peaks and sounds on its
 time axis, `none` = why (the screen keeps the learner's own wave). Synthesis is paid by the platform. A try is `sentence-checks`
 with the word as the sentence. 503 `REFERENCE_UNAVAILABLE` / `PASSAGE_WORDS_UNAVAILABLE` — ask again. Gateway: `location ~ ^/api/v1/exercises/[^/]+/attempts`.
+Rehearsal that helped (plan 91, 1.8-95): a `check` whose model remarks reach the learner (any `items`; never `read_aloud` — a
+hint cannot be copied into a reading) adds one to `attempts.assisted_checks` straight on the row (`noteAssistedCheck`, increment
+while `IN_PROGRESS`; whole-row `save` never writes the column; a failed write is only logged). Above zero, every
+`attempt.completed` with a score (machine, teacher / model approval, self-rating) carries `assisted: true`. The deterministic
+self-check of `error_correction` / `translate` does not count (the author's own budgeted hint).
 Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is dropped on `content.exercise.deleted` and on
 `content.exercise.released` (`ExerciseReleasedConsumer`, queue `exercise-engine.content-exercise-released`, prefetch 1, no
 `processed_events` — a repeat drop is harmless; one retry, then the TTL). Without it a publish left grading on the old key.
