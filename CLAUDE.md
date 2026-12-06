@@ -370,6 +370,10 @@ Consumes `exercise.feedback.atoms_flagged` (plan 85; queue `learning-service.ato
 applies it to `GRAMMAR_ATOM` cards: `ai_precheck` / `ai_review` pull `dueAt` to at most +1 day, no FSRS rating;
 `teacher` outside the exercise targets → one `AGAIN` (lapse); table `atom_flags` dedups by (learner, exercise, atom,
 source, UTC day). Internal: `GET internal/learners/:userId/grammar-atoms?courseId=` (`x-service-token`).
+Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRated` + `aiSuggestion` is rated by `clampByEvidence(rating,
+ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
+and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
+only for a verdict without a human). `advisoryRequested` is not read here.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
@@ -464,6 +468,18 @@ Learner without a school (plan 91, phase 1a):
 - «Мои работы» (plan 96, П-15): `attempts/mine` and `internal/attempts/review/mine` take `status=self` — `NO_REVIEWER`
   work (free-form only, no probes), also inside `all`; every row carries `selfRating` (`null` = not rated, and on other
   statuses). Selection in `infrastructure/persistence/my-submissions.where.ts`.
+- Advisory review (plan 91, 1.8-91, step 4; OQ-141 (в)): a learner without a school on `ai.review_advisory` (Student+ v4) — `ReviewerResolver`
+  → `advisory` for the text forms (`read_aloud` keeps its routing); no school and `ai.review_direct` on → `ai` as before; else `none`
+  (tariff unreadable → `advisory`, ai-service asks the gate). `Attempt.closeForAdvisory` closes `NO_REVIEWER` (progress at hand-in as
+  before), freezes the rubric, writes `attempts.ai_advisory` (jsonb, one record per work: status `pending` / `ready` / `unavailable`,
+  outcome, score, comment, remarks, model) and raises `exercise.attempt.advisory_requested`. The suggestion is a domain rule: `approved`
+  and score ≥ `ADVISORY_GOOD_SCORE` (**80**, above the usual pass mark 70; owner-approved 06.12) → GOOD, `approved` below → HARD,
+  `returned` → AGAIN. `PUT internal/attempts/:id/ai-advisory` (`updateMany` while `pending`; a repeat → 422 `ADVISORY_EXISTS`; ai-service
+  overwrites an unaccepted answer as `failed`); `GET internal/attempts/:id/ai-review-subject?capability=review_advisory`. `pending` older
+  than `ADVISORY_WAIT_MS` (10 min) reads as `unavailable`, a late record is still taken. `rateSelf` adds `aiSuggestion { rating, agreed,
+  modelId, promptVersion }` only when the review was `ready` before the rating, and `advisoryRequested: true`. Reads (submit answer,
+  `GET …/attempts/:id`) carry `advisory { status, suggestedRating, comment, remarks, marks }`, «Мои работы» rows `{ status,
+  suggestedRating }`; submit answers `reviewer: 'advisory'`. The author's key (1а.3a) opens as before. No appeal.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -579,6 +595,12 @@ AI spend per payer (step 12): `GET admin/ai/usage?from=&to=&groupBy=capability|p
 = `total`); money is `credits` as a six-decimal string, sorted by exact micro-credits. Names of schools are not here — the
 panel reads them from organization `admin/schools?ids=`. Both routes need an exact nginx `location =` (`/api/v1/admin/ai/
 review-gate`, `/api/v1/admin/ai/usage`): ai-service owns `admin/ai/usage/:payerType/:payerId` and everything under the gate.
+Advisory agreement (plan 91, 1.8-91, step 5): table `ai_advisory_agreement_daily` (day of hand-in × template × model × prompt; `requested`,
+`rated`, suggested × chosen; no userId), queue `analytics-service.ai-advisory-agreement` (`advisory_requested` + every
+`attempt.completed`; only self-ratings with `advisoryRequested` are written; `processed_events` key `ai-advisory-agreement-daily`).
+`GET admin/ai/advisory-agreement?from=&to=` (level `support`; exact nginx `location =` in all three configs) → `{ from, to, totals,
+templates[] { …counts, models[] { modelId, confirmed, agreed, agreementRate, matrix } } }`; `unconfirmed` = requested − rated. The newest
+days over-state unconfirmed (learners have not rated yet). Nothing goes into `ai_draft_quality_daily` (the gate).
 
 ### 10. API Gateway (nginx — exists)
 Request routing, rate limiting, CORS, SSL termination.
@@ -756,6 +778,13 @@ media's `trimSilence` (a phone take's room noise is near −50 dB): 20 ms frames
 250 ms after. Every time Azure answers is moved back by `leadMs` (`shiftSpeechResult`) so it matches the media peaks of the
 whole recording; `audioMs` stays the full take. Less than 200 ms of voice → `refused` `no_speech`, Azure is not called and
 the limit is still spent. Applies to every `sentence-checks` (trainer and session takes), not to the hand-in review.
+Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
+`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
+`self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
+prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from the engine, calls the gateway with the learner as payer
+and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
+gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
+plain self-check.
 Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
@@ -849,6 +878,9 @@ between (raced) is `skipped` and taken by the next call. Grants stay. Journal: o
 phase 4, nobody is evicted.
 Archiving the free plan of an audience is refused (422 `free_plan_not_archivable`): new accounts would open without a
 subscription (`no_free_plan`).
+Advisory key (plan 91, 1.8-91, step 2): `ai.review_advisory` (kind `ai_credits`, audience `individual` only — a workspace plan → 422
+`feature_not_for_audience`). `student_plus` v4 carries it (1 500 credits), `free_individual` v4 has it off. A subscriber on v3 has no key
+until moved by `plans/student_plus/migrate`.
 
 ### 14. Scheduling Service (NestJS)
 Lessons, slots, review blocks, absences and exam marks for schools and tutors.
