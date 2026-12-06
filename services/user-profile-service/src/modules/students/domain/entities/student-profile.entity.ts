@@ -13,7 +13,9 @@ export interface RehydrateStudentProfileProps extends CreateStudentProfileProps 
   dailyGoalMin?: number;
   translationLanguage?: string;
   interests?: string[];
+  extraInterests?: string[];
   interestNote?: string;
+  interestNoteExtra?: boolean;
   onboardingCompletedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -32,8 +34,12 @@ export interface StudentPreferencesPatch {
 export interface StudentIntakeAnswer {
   nativeLanguage: string;
   targetLanguages: TargetLanguage[];
+  /** Main interests (≤ 3 with a main own one). */
   interests: string[];
+  extraInterests: string[];
   interestNote: string | undefined;
+  /** The own interest is an extra one. */
+  interestNoteExtra: boolean;
   dailyGoalMin: number;
 }
 
@@ -44,7 +50,9 @@ export class StudentProfile extends BaseEntity {
   private _dailyGoalMin: number | undefined;
   private _translationLanguage: string | undefined;
   private _interests: string[] = [];
+  private _extraInterests: string[] = [];
   private _interestNote: string | undefined;
+  private _interestNoteExtra = false;
   private _onboardingCompletedAt: Date | undefined;
 
   private constructor(
@@ -110,7 +118,9 @@ export class StudentProfile extends BaseEntity {
       props.translationLanguage,
     );
     entity._interests = props.interests ?? [];
+    entity._extraInterests = props.extraInterests ?? [];
     entity._interestNote = props.interestNote;
+    entity._interestNoteExtra = !!props.interestNote && (props.interestNoteExtra ?? false);
     entity._onboardingCompletedAt = props.onboardingCompletedAt;
     return entity;
   }
@@ -122,9 +132,14 @@ export class StudentProfile extends BaseEntity {
    */
   answerIntake(answer: StudentIntakeAnswer, now: Date = new Date()): void {
     this._nativeLanguage = answer.nativeLanguage;
-    this._targetLanguages = answer.targetLanguages.map((l) => ({ ...l }));
+    this._targetLanguages = answer.targetLanguages.map((l) => ({
+      ...l,
+      goals: l.goals?.map((g) => ({ ...g })),
+    }));
     this._interests = [...answer.interests];
+    this._extraInterests = [...answer.extraInterests];
     this._interestNote = answer.interestNote;
+    this._interestNoteExtra = !!answer.interestNote && answer.interestNoteExtra;
     this._dailyGoalMin = answer.dailyGoalMin;
     this._onboardingCompletedAt ??= now;
     this._updatedAt = now;
@@ -189,8 +204,14 @@ export class StudentProfile extends BaseEntity {
   get interests(): string[] {
     return [...this._interests];
   }
+  get extraInterests(): string[] {
+    return [...this._extraInterests];
+  }
   get interestNote(): string | undefined {
     return this._interestNote;
+  }
+  get interestNoteExtra(): boolean {
+    return this._interestNoteExtra;
   }
   get onboardingCompletedAt(): Date | undefined {
     return this._onboardingCompletedAt;

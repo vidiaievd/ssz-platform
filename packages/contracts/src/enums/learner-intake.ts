@@ -73,10 +73,14 @@ export const INTAKE_LIMITS = {
   goalNote: 60,
   /** The learner's own interest. */
   interestNote: 40,
-  interests: 5,
+  /**
+   * Main interests, the learner's own one counted among them when it is main (plan 91, П-22б).
+   * Extra interests have no limit of their own — at most the whole list and the own one.
+   */
+  mainInterests: 3,
 } as const;
 
-/** Why a goal block is refused; `null` when it is consistent. */
+/** Why one goal is refused; `null` when it is consistent. */
 export type LearnerGoalProblem =
   | 'GOAL_UNKNOWN'
   | 'GOAL_DETAIL_REQUIRED'
@@ -114,4 +118,109 @@ export function checkLearnerGoal(input: {
     return note.length > INTAKE_LIMITS.goalNote ? 'GOAL_NOTE_TOO_LONG' : null;
   }
   return note !== null ? 'GOAL_NOTE_NOT_ALLOWED' : null;
+}
+
+/** One goal of a studied language as the questionnaire answers it. */
+export interface LearnerGoalAnswer {
+  goal: string;
+  goalDetail?: string | null;
+  goalNote?: string | null;
+}
+
+/** Why the goals of a language are refused: one goal's problem, or the set's. */
+export type LearnerGoalsProblem = LearnerGoalProblem | 'GOALS_REQUIRED' | 'GOAL_REPEATED';
+
+/**
+ * The goals of one studied language (plan 91, П-22): the first is the main one (course choice reads
+ * it), the others stand beside it (the tutor of plan 94 reads them all). At least one, none twice;
+ * each takes its own detail by `checkLearnerGoal`. `index` — which goal, `null` for the set.
+ */
+export function checkLearnerGoals(
+  language: string,
+  goals: readonly LearnerGoalAnswer[],
+): { problem: LearnerGoalsProblem; index: number | null } | null {
+  if (goals.length === 0) return { problem: 'GOALS_REQUIRED', index: null };
+  const seen = new Set<string>();
+  for (const [index, goal] of goals.entries()) {
+    if (seen.has(goal.goal)) return { problem: 'GOAL_REPEATED', index };
+    seen.add(goal.goal);
+    const problem = checkLearnerGoal({ language, ...goal });
+    if (problem !== null) return { problem, index };
+  }
+  return null;
+}
+
+/** The learner's interests as stored: main ones, extra ones, and the own one on either side. */
+export interface LearnerInterestsAnswer {
+  interests: readonly string[];
+  extraInterests: readonly string[];
+  interestNote?: string | null;
+  /** The own interest is an extra one; `false` (or no note) — a main one. */
+  interestNoteExtra?: boolean;
+}
+
+export type LearnerInterestsProblem =
+  | 'INTERESTS_UNKNOWN'
+  | 'INTEREST_REPEATED'
+  | 'INTERESTS_TOO_MANY'
+  | 'INTEREST_NOTE_TOO_LONG';
+
+/**
+ * Interests (plan 91, П-22б): up to three main ones, the own one counted among them when it is main;
+ * extra ones without a limit. Every tag from `LEARNER_INTERESTS`, none on both sides or twice.
+ * `field` — `interests`, `extraInterests` or `interestNote`.
+ */
+export function checkLearnerInterests(
+  input: LearnerInterestsAnswer,
+): { problem: LearnerInterestsProblem; field: 'interests' | 'extraInterests' | 'interestNote' } | null {
+  const known = LEARNER_INTERESTS as readonly string[];
+  if (input.interests.some((tag) => !known.includes(tag))) return { problem: 'INTERESTS_UNKNOWN', field: 'interests' };
+  if (input.extraInterests.some((tag) => !known.includes(tag))) {
+    return { problem: 'INTERESTS_UNKNOWN', field: 'extraInterests' };
+  }
+  const all = [...input.interests, ...input.extraInterests];
+  if (new Set(all).size !== all.length) {
+    const inMain = new Set(input.interests).size !== input.interests.length;
+    return { problem: 'INTEREST_REPEATED', field: inMain ? 'interests' : 'extraInterests' };
+  }
+  const note = input.interestNote?.trim() ?? '';
+  if (note.length > INTAKE_LIMITS.interestNote) return { problem: 'INTEREST_NOTE_TOO_LONG', field: 'interestNote' };
+  const noteIsMain = note !== '' && !input.interestNoteExtra;
+  if (input.interests.length + (noteIsMain ? 1 : 0) > INTAKE_LIMITS.mainInterests) {
+    return { problem: 'INTERESTS_TOO_MANY', field: 'interests' };
+  }
+  return null;
+}
+
+/** Stands for the learner's own interest in an order of choices (`splitInterests`, `orderOfInterests`). */
+export const OWN_INTEREST = '~own';
+
+/**
+ * The clients keep interests in the order they were chosen; the first three are main, the rest extra
+ * (plan 91, П-22б). `OWN_INTEREST` in the order is the learner's own one. Repeats are dropped.
+ */
+export function splitInterests(order: readonly string[]): {
+  interests: string[];
+  extraInterests: string[];
+  interestNoteExtra: boolean;
+} {
+  const unique = [...new Set(order)];
+  const main = unique.slice(0, INTAKE_LIMITS.mainInterests);
+  const extra = unique.slice(INTAKE_LIMITS.mainInterests);
+  return {
+    interests: main.filter((i) => i !== OWN_INTEREST),
+    extraInterests: extra.filter((i) => i !== OWN_INTEREST),
+    interestNoteExtra: extra.includes(OWN_INTEREST),
+  };
+}
+
+/** The order of choices a saved answer reads back as: main ones (own one last), then extra ones. */
+export function orderOfInterests(saved: LearnerInterestsAnswer): string[] {
+  const hasNote = !!saved.interestNote?.trim();
+  return [
+    ...saved.interests,
+    ...(hasNote && !saved.interestNoteExtra ? [OWN_INTEREST] : []),
+    ...saved.extraInterests,
+    ...(hasNote && saved.interestNoteExtra ? [OWN_INTEREST] : []),
+  ];
 }

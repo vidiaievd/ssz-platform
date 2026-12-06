@@ -42,8 +42,11 @@ model StudentProfile {
   dailyGoalMin        Int?                    @map("daily_goal_min")
   translationLanguage String?                 @map("translation_language")
   // Onboarding questionnaire (plan 97, step 7): codes from @ssz/contracts LEARNER_INTERESTS
+  // Main interests (≤ 3 with a main own one); extra ones beside them (plan 91, П-22б)
   interests             String[]  @default([])
+  extraInterests        String[]  @default([]) @map("extra_interests")
   interestNote          String?   @map("interest_note")
+  interestNoteExtra     Boolean   @default(false) @map("interest_note_extra")
   onboardingCompletedAt DateTime? @map("onboarding_completed_at")
   targetLanguages StudentTargetLanguage[]
   createdAt       DateTime                @default(now())
@@ -58,10 +61,12 @@ model StudentTargetLanguage {
   studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id])
   languageCode     String
   level            String?        // CEFR: A0 | A1 | A2 | B1 | B2 | C1 | C2; null = not known
-  // Onboarding questionnaire (plan 97, step 7): @ssz/contracts checkLearnerGoal
+  // Onboarding questionnaire (plan 97, step 7): @ssz/contracts checkLearnerGoals — the main goal here,
+  // the others in `extraGoals` as [{ goal, goalDetail?, goalNote? }] in the learner's order (plan 91, П-22)
   goal             String?
   goalDetail       String?        @map("goal_detail")
   goalNote         String?        @map("goal_note")
+  extraGoals       Json           @default("[]") @map("extra_goals")
   deadline         DateTime?      @db.Date
   createdAt        DateTime       @default(now())
 

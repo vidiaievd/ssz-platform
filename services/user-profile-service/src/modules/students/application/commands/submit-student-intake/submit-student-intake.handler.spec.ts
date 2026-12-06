@@ -48,12 +48,19 @@ const answers = (over: Partial<StudentIntakeAnswers> = {}): StudentIntakeAnswers
   explanationLanguage: 'uk',
   nativeLanguage: 'uk',
   languages: [
-    { code: 'nb', level: 'A2', goal: 'exam', goalDetail: 'norskproven_a2_b1', deadline: '2027-05-18' },
-    { code: 'en', level: null, goal: 'work', goalDetail: 'it' },
+    {
+      code: 'nb',
+      level: 'A2',
+      goals: [{ goal: 'exam', goalDetail: 'norskproven_a2_b1' }, { goal: 'life' }],
+      deadline: '2027-05-18',
+    },
+    { code: 'en', level: null, goals: [{ goal: 'work', goalDetail: 'it' }] },
   ],
   languagesOfInterest: ['de'],
-  interests: ['technology'],
+  interests: ['technology', 'travel', 'news'],
+  extraInterests: ['nature'],
   interestNote: 'fjellturer',
+  interestNoteExtra: true,
   dailyGoalMin: 20,
   ...over,
 });
@@ -70,7 +77,9 @@ describe('student intake (plan 97, step 7)', () => {
       languages: [],
       languagesOfInterest: [],
       interests: [],
+      extraInterests: [],
       interestNote: null,
+      interestNoteExtra: false,
       dailyGoalMin: null,
     });
   });
@@ -99,16 +108,31 @@ describe('student intake (plan 97, step 7)', () => {
         {
           code: 'nb',
           level: 'A2',
+          goals: [
+            { goal: 'exam', goalDetail: 'norskproven_a2_b1', goalNote: null },
+            { goal: 'life', goalDetail: null, goalNote: null },
+          ],
+          // The main goal again, for clients that know one goal only
           goal: 'exam',
           goalDetail: 'norskproven_a2_b1',
           goalNote: null,
           deadline: '2027-05-18',
         },
-        { code: 'en', level: null, goal: 'work', goalDetail: 'it', goalNote: null, deadline: null },
+        {
+          code: 'en',
+          level: null,
+          goals: [{ goal: 'work', goalDetail: 'it', goalNote: null }],
+          goal: 'work',
+          goalDetail: 'it',
+          goalNote: null,
+          deadline: null,
+        },
       ],
       languagesOfInterest: ['de'],
-      interests: ['technology'],
+      interests: ['technology', 'travel', 'news'],
+      extraInterests: ['nature'],
       interestNote: 'fjellturer',
+      interestNoteExtra: true,
       dailyGoalMin: 20,
     });
     // The display name moved — other services follow it from profile.updated
@@ -137,14 +161,24 @@ describe('student intake (plan 97, step 7)', () => {
     await submit.execute(
       new SubmitStudentIntakeCommand(
         'u1',
-        answers({ languages: [{ code: 'nb', level: 'B1', goal: 'life' }], interests: [], interestNote: null }),
+        answers({
+          languages: [{ code: 'nb', level: 'B1', goals: [{ goal: 'life' }] }],
+          interests: [],
+          extraInterests: [],
+          interestNote: null,
+        }),
       ),
     );
 
     const saved = stored()!;
     expect(saved.onboardingCompletedAt).toEqual(first);
     expect(saved.targetLanguages.map((l) => l.languageCode)).toEqual(['nb']);
-    expect([saved.interests, saved.interestNote]).toEqual([[], undefined]);
+    expect([saved.interests, saved.extraInterests, saved.interestNote, saved.interestNoteExtra]).toEqual([
+      [],
+      [],
+      undefined,
+      false,
+    ]);
     // A preference the questionnaire does not ask stays
     expect(saved.translationLanguage).toBe('ru');
   });
@@ -152,11 +186,11 @@ describe('student intake (plan 97, step 7)', () => {
   it('refuses a broken answer before reading or writing anything', async () => {
     const { submit, writer } = setup();
     const refused = submit.execute(
-      new SubmitStudentIntakeCommand('u1', answers({ languages: [{ code: 'nb', level: 'A2', goal: 'exam' }] })),
+      new SubmitStudentIntakeCommand('u1', answers({ languages: [{ code: 'nb', level: 'A2', goals: [{ goal: 'exam' }] }] })),
     );
     await expect(refused).rejects.toBeInstanceOf(StudentIntakeInvalidException);
     await expect(refused).rejects.toMatchObject({
-      problem: { code: 'GOAL_DETAIL_REQUIRED', field: 'languages[0].goalDetail' },
+      problem: { code: 'GOAL_DETAIL_REQUIRED', field: 'languages[0].goals[0].goalDetail' },
     });
     expect(writer.save).not.toHaveBeenCalled();
   });

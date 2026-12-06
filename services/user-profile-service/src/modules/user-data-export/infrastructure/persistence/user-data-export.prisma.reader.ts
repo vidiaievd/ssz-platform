@@ -58,7 +58,9 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
                 dailyGoalMin: profile.studentProfile.dailyGoalMin,
                 translationLanguage: profile.studentProfile.translationLanguage,
                 interests: profile.studentProfile.interests,
+                extraInterests: profile.studentProfile.extraInterests,
                 interestNote: profile.studentProfile.interestNote,
+                interestNoteExtra: profile.studentProfile.interestNoteExtra,
                 onboardingCompletedAt:
                   profile.studentProfile.onboardingCompletedAt,
                 targetLanguages: profile.studentProfile.targetLanguages.map(
@@ -68,6 +70,7 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
                     goal: l.goal,
                     goalDetail: l.goalDetail,
                     goalNote: l.goalNote,
+                    extraGoals: l.extraGoals,
                     deadline: l.deadline?.toISOString().slice(0, 10) ?? null,
                     createdAt: l.createdAt,
                   }),

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { StudentProfile } from '../../domain/entities/student-profile.entity.js';
 import { IStudentProfileRepository } from '../../domain/repositories/student-profile.repository.interface.js';
-import { dateOfCalendarDay, StudentProfileMapper } from './student-profile.mapper.js';
+import { dateOfCalendarDay, extraGoalsOf, StudentProfileMapper } from './student-profile.mapper.js';
 
 const INCLUDE_LANGUAGES = { targetLanguages: true } as const;
 
@@ -36,7 +36,9 @@ export async function writeStudentProfile(
     dailyGoalMin: studentProfile.dailyGoalMin ?? null,
     translationLanguage: studentProfile.translationLanguage ?? null,
     interests: studentProfile.interests,
+    extraInterests: studentProfile.extraInterests,
     interestNote: studentProfile.interestNote ?? null,
+    interestNoteExtra: studentProfile.interestNoteExtra,
     onboardingCompletedAt: studentProfile.onboardingCompletedAt ?? null,
   };
   await db.studentProfile.upsert({
@@ -60,9 +62,10 @@ export async function writeStudentProfile(
         studentProfileId: studentProfile.id,
         languageCode: l.languageCode,
         level: l.level ?? null,
-        goal: l.goal ?? null,
-        goalDetail: l.goalDetail ?? null,
-        goalNote: l.goalNote ?? null,
+        goal: l.goals?.[0]?.goal ?? null,
+        goalDetail: l.goals?.[0]?.goalDetail ?? null,
+        goalNote: l.goals?.[0]?.goalNote ?? null,
+        extraGoals: extraGoalsOf(l.goals),
         deadline: dateOfCalendarDay(l.deadline),
       })),
     });

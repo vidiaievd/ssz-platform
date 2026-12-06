@@ -194,10 +194,15 @@ phase 5, step 9).
 A profile born from `auth.user.registered` takes `uiLocale` = the event's `locale` (`uk` / `ru` / `nb` / `en`, else `en`; plan 97, step 6).
 Learner questionnaire (plan 97, step 7; Р11–Р13): `profiles.explanation_language` (`null` = as the interface; also in `GET/PATCH
 profiles/me` and `internal/profiles/:userId`), `student_target_languages.goal` / `goal_detail` (exam or work-field code) / `goal_note`
-(text of `other`, ≤ 60) / `deadline`, `student_profiles.interests text[]` + `interest_note` (≤ 40, counts in the five) +
-`onboarding_completed_at`. `PUT profiles/me/student/intake` (role `student`) — the whole questionnaire in one transaction
+(text of `other`, ≤ 60) / `deadline`, `student_profiles.interests text[]` + `interest_note` (≤ 40) + `onboarding_completed_at`.
+Main + extra (plan 91, П-22 / П-22б): a language has `goals[]` in the learner's order — the first is the main one and stays in `goal` /
+`goal_detail` / `goal_note` (course choice reads it), the rest in `extra_goals jsonb` `[{ goal, goalDetail?, goalNote? }]`; each goal its
+own detail, none twice, one `deadline` per language (`checkLearnerGoals`). Interests: `interests` = up to 3 main, `extra_interests text[]`
+without a limit, `interest_note_extra` — the own one is main (counts in the three) or extra (`checkLearnerInterests`; clients keep one
+order of choices, `splitInterests` / `orderOfInterests`, `OWN_INTEREST`). The answer repeats the main goal as `goal…` and the request
+still takes one `goal` and an unsplit `interests` list (first three main) from older clients. `PUT profiles/me/student/intake` (role `student`) — the whole questionnaire in one transaction
 (`StudentIntakePrismaWriter`), languages replace the stored set, the first completion mark is never overwritten, `profile.updated`
-after commit; rules `checkStudentIntake` → 422 `{ error: { code, field } }` (`field` like `languages[1].goalDetail`; minutes 1–240).
+after commit; rules `checkStudentIntake` → 422 `{ error: { code, field } }` (`field` like `languages[1].goals[0].goalDetail`; minutes 1–240).
 `GET …/intake` → the same with `onboardingCompletedAt` (no student part → empty fields, `null`). Clients send a learner to onboarding
 on `onboardingCompletedAt: null` — not on a missing `student_profiles` row (VoxOrd's settings PATCH makes an empty one). Codes of goals,
 work fields, exams per language (`examsFor`), levels `A0`…`C1` (`null` = "don't know"), interests, minutes and `checkLearnerGoal`

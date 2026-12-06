@@ -33,17 +33,27 @@ export class GetStudentIntakeHandler implements IQueryHandler<GetStudentIntakeQu
       uiLocale: profile.uiLocale,
       explanationLanguage: profile.explanationLanguage ?? null,
       nativeLanguage: student?.nativeLanguage ?? null,
-      languages: (student?.targetLanguages ?? []).map((l) => ({
-        code: l.languageCode,
-        level: l.level ?? null,
-        goal: l.goal ?? null,
-        goalDetail: l.goalDetail ?? null,
-        goalNote: l.goalNote ?? null,
-        deadline: l.deadline ?? null,
-      })),
+      languages: (student?.targetLanguages ?? []).map((l) => {
+        const goals = (l.goals ?? []).map((g) => ({
+          goal: g.goal,
+          goalDetail: g.goalDetail ?? null,
+          goalNote: g.goalNote ?? null,
+        }));
+        return {
+          code: l.languageCode,
+          level: l.level ?? null,
+          goals,
+          goal: goals[0]?.goal ?? null,
+          goalDetail: goals[0]?.goalDetail ?? null,
+          goalNote: goals[0]?.goalNote ?? null,
+          deadline: l.deadline ?? null,
+        };
+      }),
       languagesOfInterest: profile.languagesOfInterest,
       interests: student?.interests ?? [],
+      extraInterests: student?.extraInterests ?? [],
       interestNote: student?.interestNote ?? null,
+      interestNoteExtra: student?.interestNoteExtra ?? false,
       dailyGoalMin: student?.dailyGoalMin ?? null,
     };
   }
