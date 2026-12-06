@@ -4,8 +4,8 @@ import { MEDIA_ASSETS, type IMediaAssets } from '../../../../../shared/applicati
 import {
   WORD_REFERENCES,
   type IWordReferences,
-  type ReferenceSound,
 } from '../../../../../shared/application/ports/pronunciation-trainer.port.js';
+import { linkWordReference, type LinkedWordReference } from '../../../../../shared/application/word-reference-link.js';
 import { Result } from '../../../../../shared/kernel/result.js';
 import { isPassageWord } from '../../../domain/trainer-words.js';
 import { TrainerAccess, type TrainerAccessError } from '../../trainer-access.js';
@@ -18,25 +18,8 @@ export type GetTrainerReferenceError =
   /** media-service (or the synthesis behind it) did not answer: nothing is known about the word. */
   | { code: 'REFERENCE_UNAVAILABLE' };
 
-/**
- * - `ok` — a signed link to the clip (WAV, silence trimmed), and on its time axis the length,
- *   the 100-point waveform and the sounds;
- * - `none` — no reference for this word, and why (`tone_mismatch`, `not_in_lexicon`,
- *   `tone_ambiguous`, …): the screen says so and keeps the learner's own wave.
- */
-export type TrainerReference =
-  | {
-      status: 'ok';
-      word: string;
-      voice: string;
-      clipUrl: string;
-      expiresAt: string;
-      durationMs: number;
-      peaks: number[];
-      sounds: ReferenceSound[] | null;
-      tone: 1 | 2 | null;
-    }
-  | { status: 'none'; word: string; reason: string; tone: 1 | 2 | null };
+/** The reference as the trainer's screen plays it — the same as the pronunciation session's. */
+export type TrainerReference = LinkedWordReference;
 
 /**
  * The reference of one passage word (plan 95, step 4): media-service's word reference — made on
@@ -58,25 +41,7 @@ export class GetTrainerReferenceHandler implements IQueryHandler<GetTrainerRefer
     if (!prompt || !isPassageWord(query.word, prompt.text)) return Result.fail({ code: 'WORD_NOT_IN_PASSAGE' });
     const word = query.word.trim().toLowerCase();
 
-    const asked = await this.references.reference(subject.value.attempt.targetLanguage, word);
-    if (asked.isFail) return Result.fail({ code: 'REFERENCE_UNAVAILABLE' });
-    const answer = asked.value;
-    if (answer.status !== 'ok') return Result.ok({ status: 'none', word, reason: answer.reason, tone: answer.tone });
-
-    if (this.media === null) return Result.fail({ code: 'REFERENCE_UNAVAILABLE' });
-    const played = await this.media.playback([answer.assetId]);
-    const link = played.isOk ? played.value.find((p) => p.id === answer.assetId) : undefined;
-    if (!link) return Result.fail({ code: 'REFERENCE_UNAVAILABLE' });
-    return Result.ok({
-      status: 'ok',
-      word,
-      voice: answer.voice,
-      clipUrl: link.url,
-      expiresAt: link.expiresAt,
-      durationMs: answer.durationMs,
-      peaks: answer.peaks,
-      sounds: answer.sounds,
-      tone: answer.tone,
-    });
+    const linked = await linkWordReference(this.references, this.media, subject.value.attempt.targetLanguage, word);
+    return linked.isOk ? Result.ok(linked.value) : Result.fail({ code: 'REFERENCE_UNAVAILABLE' });
   }
 }

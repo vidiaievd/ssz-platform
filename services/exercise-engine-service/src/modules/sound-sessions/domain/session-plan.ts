@@ -237,3 +237,25 @@ function shuffled<T>(items: readonly T[], rand: Rand): T[] {
   }
   return out;
 }
+
+/**
+ * Every word the session may say, lower case (plan 91, П-23): the diagnostic's, each ladder's —
+ * words, both words of a pair, the carrier words of a line — the candidates' included, so that a
+ * step after the diagnostic is covered too. Only these have a word reference asked for: the
+ * platform pays its synthesis.
+ */
+export function sessionWords(plan: SessionPlan): Set<string> {
+  const words = new Set<string>();
+  const add = (word: string): void => {
+    words.add(word.trim().toLowerCase());
+  };
+  for (const d of plan.diagnostic) add(d.word.word);
+  for (const sound of [...plan.sounds, ...plan.candidates]) {
+    for (const e of sound.elements) {
+      if (e.kind === 'word') add(e.word.word);
+      else if (e.kind === 'pair') e.words.forEach((w) => add(w.word));
+      else e.carriers.forEach(add);
+    }
+  }
+  return words;
+}

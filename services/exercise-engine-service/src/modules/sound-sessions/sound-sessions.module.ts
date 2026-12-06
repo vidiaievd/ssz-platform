@@ -24,6 +24,7 @@ import { StartSoundSessionHandler } from './application/commands/start-sound-ses
 import { RecordSoundTakeHandler } from './application/commands/record-sound-take/record-sound-take.handler.js';
 import { SubmitSoundSessionHandler } from './application/commands/submit-sound-session/submit-sound-session.handler.js';
 import { GetSoundSessionItemsHandler } from './application/queries/get-sound-session-items/get-sound-session-items.handler.js';
+import { GetSessionWordReferenceHandler } from './application/queries/get-session-word-reference/get-session-word-reference.handler.js';
 import { SoundSessionLoader } from './application/session-loader.js';
 import { SoundSessionPayer } from './application/session-payer.js';
 import { SoundSessionsController } from './presentation/controllers/sound-sessions.controller.js';
@@ -32,7 +33,8 @@ import { SoundSessionsController } from './presentation/controllers/sound-sessio
  * The pronunciation session — the «speech therapist» of plan 86, step 13.4: its sources (13.4b),
  * its start (13.4c) and the driver of its takes — items, takes, hand-in (13.4d); the day's
  * sessions and the payer's budget at ai-service's door (14.1); the timer that hands in a session
- * its learner left before its probe runs out (plan 96, step 6).
+ * its learner left before its probe runs out (plan 96, step 6); the word alone beside the frame
+ * (plan 91, П-23 — the reading trainer's reference, `WORD_REFERENCES` from the global HTTP module).
  */
 @Module({
   imports: [HttpModule, CqrsModule, AttemptsModule, ProbesModule],
@@ -55,6 +57,7 @@ import { SoundSessionsController } from './presentation/controllers/sound-sessio
     RecordSoundTakeHandler,
     SubmitSoundSessionHandler,
     GetSoundSessionItemsHandler,
+    GetSessionWordReferenceHandler,
     HandInLapsingSoundSessionsHandler,
     SoundSessionSweepJob,
   ],
