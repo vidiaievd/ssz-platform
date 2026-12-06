@@ -72,7 +72,7 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Partial<BaseEvent>;
     } catch {
       this.logger.error(`Non-JSON message on ${exchange} — dead-lettering`);
-      channel.nack(msg, false, false);
+      settle(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -80,34 +80,37 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
 
     if (!eventId || !eventType) {
       this.logger.warn(`Message on ${exchange} missing eventId/eventType — discarding`);
-      channel.nack(msg, false, false);
+      settle(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
-      // Idempotent upsert: duplicate eventId is silently ignored via unique constraint.
-      await this.prisma.eventArchive.upsert({
-        where: { eventId },
-        create: {
-          eventId,
-          eventType,
-          exchange,
-          routingKey: msg.fields.routingKey,
-          source: source ?? 'unknown',
-          payload: archivedPayload(msg.fields.routingKey, payload),
-          occurredAt: occurredAt ? new Date(occurredAt) : new Date(),
-        },
-        update: {},
+      // INSERT … ON CONFLICT DO NOTHING: a repeat of the eventId — even two copies handled at once
+      // (no prefetch here) — is skipped in one statement. `upsert` reads, then inserts, and the
+      // second copy failed the unique key and went round the queue (plan 91, 1.8-118).
+      await this.prisma.eventArchive.createMany({
+        data: [
+          {
+            eventId,
+            eventType,
+            exchange,
+            routingKey: msg.fields.routingKey,
+            source: source ?? 'unknown',
+            payload: archivedPayload(msg.fields.routingKey, payload),
+            occurredAt: occurredAt ? new Date(occurredAt) : new Date(),
+          },
+        ],
+        skipDuplicates: true,
       });
 
-      channel.ack(msg);
+      settle(channel, msg, 'ack', this.logger);
       this.logger.debug(`Archived "${eventType}" [${eventId}] from ${exchange}`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `Failed to archive "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settle(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 
@@ -126,4 +129,23 @@ export function archivedPayload(routingKey: string, payload: unknown): object {
   if (routingKey !== AUTH_EVENT_TYPES.USER_DELETED) return p;
   const { email: _email, ...rest } = p;
   return rest;
+}
+
+/**
+ * Acks or nacks a message, surviving a channel the broker already closed: the message goes back
+ * to the queue by itself then, and the throw — from an un-awaited consume callback — was an
+ * unhandled rejection that took the whole service down (plan 91, 1.8-118).
+ */
+export function settle(
+  channel: Pick<ConfirmChannel, 'ack' | 'nack'>,
+  msg: ConsumeMessage,
+  how: 'ack' | 'requeue' | 'drop',
+  logger: Pick<Logger, 'warn'>,
+): void {
+  try {
+    if (how === 'ack') channel.ack(msg);
+    else channel.nack(msg, false, how === 'requeue');
+  } catch (err) {
+    logger.warn(`Could not ${how} a message (the broker will redeliver it): ${err instanceof Error ? err.message : String(err)}`);
+  }
 }
