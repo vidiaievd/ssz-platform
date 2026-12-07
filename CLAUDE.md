@@ -800,6 +800,11 @@ Take envelope (plan 91, 1.8-107): every `sentence-checks` `ok` carries `envelope
 of each 20 ms frame of the whole take (before the trim, the axis of the shifted times), loudest = 1; null when not 16-bit PCM or
 over 1 000 frames (`providers/domain/take-envelope.ts`). The engine passes it on as `envelope` of a session's take answer
 (null for a toneme take); the clients draw the step's word from it instead of media's 100 peaks (those stay the fallback).
+Toneme syllables (plan 91, П-25; OQ-144 (в)): `toneme-checks` `ok` also carries `syllables { labels, reference, learner }` — two arrows
+`up` / `down` / `level` per take (`pronunciation/domain/toneme-syllables.ts`); both takes cut alike by Azure's timing of the stressed vowel
+(the vowel, then the rest of the word + 30 ms — a stored reference keeps only `stressedVowel` / `wordSpan`), < 1 semitone = level, < 3 voiced
+frames in a window → `null`; labels split by spelling, `null` when the vowel groups do not match the sounds' syllables. The verdict is
+unchanged. The engine passes `syllables` beside `melody` (kept for older apps); the clients draw the arrows, not the curves.
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
 `ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
