@@ -393,47 +393,47 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
     texts: {
       en: {
         description:
-          'Norwegian words of two or more syllables carry one of two melodies on the stressed syllable. Toneme 1 starts low and rises; toneme 2 first falls, then rises. The melody can tell words apart: «bønder» (farmers, toneme 1) — «bønner» (beans, toneme 2).',
+          'Norwegian words of two or more syllables carry one of two melodies on the stressed syllable. Toneme 1 starts low and rises; toneme 2 falls, and its rise comes later — often only on the next word. The melody can tell words apart: «bønder» (farmers, toneme 1) — «bønner» (beans, toneme 2).',
         howTo:
-          'Toneme 1: say the stressed syllable low and let the voice climb on the next one («huset»). Toneme 2: start the stressed syllable higher, let it drop, and rise again on the following syllable («jente», «gate»). Most two-syllable words ending in -e have toneme 2; a one-syllable word with an ending (-en, -et) keeps toneme 1.',
+          'Listen to the step from the stressed syllable to the next one — that is where the two tonemes part. Toneme 1: say the stressed syllable low; on the next one the voice is not lower — it holds or climbs («huset»). Toneme 2: start the stressed syllable higher and let the voice drop onto the next syllable («jente», «gate»); the rise comes only after that — at the end of the word or on the next word. Most two-syllable words ending in -e have toneme 2; a one-syllable word with an ending (-en, -et) keeps toneme 1.',
         commonError:
           'Speakers of Russian and Ukrainian mark stress by loudness and say every word with the same flat or falling melody, so toneme 2 is lost and «bønner» sounds like «bønder». Sometimes the whole sentence gets a question-like rise instead.',
         ukNote: null,
         drill:
-          'Hum the melody first with closed lips — «mm-MM» for toneme 1, «MM-mm-MM» falling then rising for toneme 2 — then put the word on it. Pairs: «bønder — bønner», «tanken (the tank) — tanken (the thought)», «huset — huse».',
+          'Hum the melody with closed lips — «mm-MM» for toneme 1 (the second syllable not lower), «MM-mm» for toneme 2 (down onto the second syllable, the rise after it) — then put the word on it and say it in the frame «Nå sier jeg … igjen»: the voice rises on «igjen». Pairs: «bønder — bønner», «tanken (the tank) — tanken (the thought)», «huset — huse».',
       },
       nb: {
         description:
-          'Norske ord med to eller flere stavelser har en av to melodier på den trykksterke stavelsen. Tonem 1 begynner lavt og stiger; tonem 2 faller først og stiger så. Melodien kan skille ord: «bønder» (tonem 1) — «bønner» (tonem 2).',
+          'Norske ord med to eller flere stavelser har en av to melodier på den trykksterke stavelsen. Tonem 1 begynner lavt og stiger; tonem 2 faller, og stigningen kommer senere — ofte på neste ord. Melodien kan skille ord: «bønder» (tonem 1) — «bønner» (tonem 2).',
         howTo:
-          'Tonem 1: si den trykksterke stavelsen lavt og la stemmen stige på den neste («huset»). Tonem 2: begynn den trykksterke stavelsen høyere, la den falle og stig igjen på stavelsen etter («jente», «gate»). De fleste tostavelsesord på -e har tonem 2; et enstavelsesord med endelse (-en, -et) beholder tonem 1.',
+          'Hør på steget fra den trykksterke stavelsen til den neste — der skilles de to tonemene. Tonem 1: si den trykksterke stavelsen lavt; på den neste er stemmen ikke lavere — den holder seg eller stiger («huset»). Tonem 2: begynn den trykksterke stavelsen høyere og la stemmen falle ned på stavelsen etter («jente», «gate»); stigningen kommer etterpå — på slutten av ordet eller på neste ord. De fleste tostavelsesord på -e har tonem 2; et enstavelsesord med endelse (-en, -et) beholder tonem 1.',
         commonError:
           'De som snakker russisk og ukrainsk, markerer trykket med styrke og sier hvert ord med samme flate eller fallende melodi, så tonem 2 forsvinner og «bønner» høres ut som «bønder». Noen ganger får hele setningen en spørrende stigning i stedet.',
         ukNote: null,
         drill:
-          'Nynn melodien først med lukket munn — «mm-MM» for tonem 1, «MM-mm-MM» fallende og så stigende for tonem 2 — og legg så ordet på den. Par: «bønder — bønner», «tanken (stridsvogn) — tanken (tanke)», «huset — huse».',
+          'Nynn melodien med lukket munn — «mm-MM» for tonem 1 (den andre stavelsen ikke lavere), «MM-mm» for tonem 2 (ned på den andre stavelsen, stigningen etter den) — legg så ordet på den og si det i rammen «Nå sier jeg … igjen»: stemmen stiger på «igjen». Par: «bønder — bønner», «tanken (stridsvogn) — tanken (tanke)», «huset — huse».',
       },
       ru: {
         description:
-          'Норвежские слова из двух и более слогов несут на ударном слоге одну из двух мелодий. Тонема 1 начинается низко и поднимается; тонема 2 сначала падает, потом поднимается. Мелодия может различать слова: «bønder» (крестьяне, тонема 1) — «bønner» (бобы, тонема 2).',
+          'Норвежские слова из двух и более слогов несут на ударном слоге одну из двух мелодий. Тонема 1 начинается низко и поднимается; тонема 2 падает, а подъём приходит позже — часто уже на следующем слове. Мелодия может различать слова: «bønder» (крестьяне, тонема 1) — «bønner» (бобы, тонема 2).',
         howTo:
-          'Тонема 1: ударный слог низко, голос поднимается на следующем («huset»). Тонема 2: ударный слог начните выше, дайте голосу упасть и снова подняться на следующем слоге («jente», «gate»). Большинство двусложных слов на -e — с тонемой 2; односложное слово с окончанием (-en, -et) сохраняет тонему 1.',
+          'Слушайте шаг от ударного слога к следующему — именно там тонемы расходятся. Тонема 1: ударный слог низко, на следующем голос не ниже — держится или поднимается («huset»). Тонема 2: ударный слог начните выше, и голос падает на следующий слог («jente», «gate»); подъём приходит только после — в конце слова или на следующем слове. Большинство двусложных слов на -e — с тонемой 2; односложное слово с окончанием (-en, -et) сохраняет тонему 1.',
         commonError:
           'Говорящие по-русски и по-украински выделяют ударение силой голоса и произносят каждое слово с одной и той же ровной или падающей мелодией — тонема 2 пропадает, и «bønner» звучит как «bønder». Иногда вместо этого вся фраза получает вопросительный подъём.',
         ukNote: null,
         drill:
-          'Сначала промычите мелодию с закрытым ртом — «мм-ММ» для тонемы 1, «ММ-мм-ММ» (вниз, потом вверх) для тонемы 2 — и наложите на неё слово. Пары: «bønder — bønner», «tanken (танк) — tanken (мысль)», «huset — huse».',
+          'Промычите мелодию с закрытым ртом — «мм-ММ» для тонемы 1 (второй слог не ниже), «ММ-мм» для тонемы 2 (вниз на второй слог, подъём уже после него) — наложите на неё слово и скажите его в рамке «Nå sier jeg … igjen»: голос поднимается на «igjen». Пары: «bønder — bønner», «tanken (танк) — tanken (мысль)», «huset — huse».',
       },
       uk: {
         description:
-          'Норвезькі слова з двох і більше складів мають на наголошеному складі одну з двох мелодій. Тонема 1 починається низько й піднімається; тонема 2 спершу падає, потім піднімається. Мелодія може розрізняти слова: «bønder» (селяни, тонема 1) — «bønner» (боби, тонема 2).',
+          'Норвезькі слова з двох і більше складів мають на наголошеному складі одну з двох мелодій. Тонема 1 починається низько й піднімається; тонема 2 падає, а підйом приходить пізніше — часто вже на наступному слові. Мелодія може розрізняти слова: «bønder» (селяни, тонема 1) — «bønner» (боби, тонема 2).',
         howTo:
-          'Тонема 1: наголошений склад низько, голос піднімається на наступному («huset»). Тонема 2: наголошений склад почніть вище, дайте голосу впасти й знову піднятися на наступному складі («jente», «gate»). Більшість двоскладових слів на -e мають тонему 2; односкладове слово із закінченням (-en, -et) зберігає тонему 1.',
+          'Слухайте крок від наголошеного складу до наступного — саме там тонеми розходяться. Тонема 1: наголошений склад низько, на наступному голос не нижчий — тримається або піднімається («huset»). Тонема 2: наголошений склад почніть вище, і голос падає на наступний склад («jente», «gate»); підйом приходить лише після — наприкінці слова або на наступному слові. Більшість двоскладових слів на -e мають тонему 2; односкладове слово із закінченням (-en, -et) зберігає тонему 1.',
         commonError:
           'Ті, хто говорить українською чи російською, виділяють наголос силою голосу й вимовляють кожне слово з однаковою рівною чи спадною мелодією — тонема 2 зникає, і «bønner» звучить як «bønder». Іноді натомість уся фраза отримує питальний підйом.',
         ukNote: null,
         drill:
-          'Спершу промугикайте мелодію із закритим ротом — «мм-ММ» для тонеми 1, «ММ-мм-ММ» (униз, потім угору) для тонеми 2 — і накладіть на неї слово. Пари: «bønder — bønner», «tanken (танк) — tanken (думка)», «huset — huse».',
+          'Промугикайте мелодію із закритим ротом — «мм-ММ» для тонеми 1 (другий склад не нижчий), «ММ-мм» для тонеми 2 (униз на другий склад, підйом уже після нього) — накладіть на неї слово й скажіть його в рамці «Nå sier jeg … igjen»: голос піднімається на «igjen». Пари: «bønder — bønner», «tanken (танк) — tanken (думка)», «huset — huse».',
       },
     },
   },
