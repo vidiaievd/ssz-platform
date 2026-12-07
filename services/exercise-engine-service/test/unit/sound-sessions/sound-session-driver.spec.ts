@@ -374,6 +374,7 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       accuracy: 90,
       comparison: { tone: 2, gap: 0.1, verdict: { kind: 'like_reference' } },
       melody: { stepMs: 10, learner: [100, 110], reference: [100, 112] },
+      syllables: { labels: ['jen', 'te'], reference: ['down', 'down'], learner: ['down', 'up'] },
       aiCallIds: [],
     };
     const s = setup({ plan, toneme });
@@ -394,7 +395,12 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       verdict: { measured: true, passed: true },
       feedback: null,
       envelope: null,
-      toneme: { tone: 2, verdict: 'like_reference', melody: { stepMs: 10 } },
+      toneme: {
+        tone: 2,
+        verdict: 'like_reference',
+        melody: { stepMs: 10 },
+        syllables: { labels: ['jen', 'te'], reference: ['down', 'down'], learner: ['down', 'up'] },
+      },
       session: { step: { element: { kind: 'pair', words: ['fisken', 'fiske'] }, say: 'fisken', sentence: 'Nå sier jeg fisken igjen.' } },
     });
 

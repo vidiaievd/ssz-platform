@@ -97,6 +97,25 @@ export class TonemeMelodyDto {
   reference!: Array<number | null>;
 }
 
+export class TonemeSyllablesDto {
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    example: ['jen', 'te'],
+    description: "The stressed syllable and the next as written; null when the spelling does not split into the sounds' syllables",
+  })
+  labels!: [string, string] | null;
+  @ApiProperty({
+    enum: ['up', 'down', 'level'],
+    isArray: true,
+    example: ['down', 'up'],
+    description: "The reference's arrows: the stressed vowel, then the rest of the word",
+  })
+  reference!: string[];
+  @ApiProperty({ enum: ['up', 'down', 'level'], isArray: true, example: ['up', 'level'], description: 'The same cut of the take' })
+  learner!: string[];
+}
+
 export class SoundAtomRefDto {
   @ApiProperty({ example: 'sound' }) atomType!: 'sound';
   @ApiProperty({ example: 'nb:tone' }) atomId!: string;
@@ -110,6 +129,14 @@ export class TonemeCheckResponseDto {
   accuracy?: number | null;
   @ApiPropertyOptional({ type: TonemeComparisonDto, description: 'When ok' }) comparison?: TonemeComparisonDto;
   @ApiPropertyOptional({ type: TonemeMelodyDto, description: 'When ok' }) melody?: TonemeMelodyDto;
+  @ApiPropertyOptional({
+    type: TonemeSyllablesDto,
+    nullable: true,
+    description:
+      'When ok (plan 91, П-25): the toneme as two syllables with arrows, both takes cut by Azure\'s timing of the ' +
+      'stressed vowel; null when a syllable of either take has too little voice — show the verdict line alone',
+  })
+  syllables?: TonemeSyllablesDto | null;
   @ApiPropertyOptional({
     type: SoundAtomRefDto,
     nullable: true,

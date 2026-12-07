@@ -1,4 +1,5 @@
 import type { TonemeComparison } from '../../../pronunciation/domain/toneme-comparison.js';
+import type { TonemeSyllables } from '../../../pronunciation/domain/toneme-syllables.js';
 
 /**
  * Why no word was heard, on purpose:
@@ -64,6 +65,11 @@ export type TonemeCheckOutcome =
       accuracy: number;
       comparison: TonemeComparison & { frameRange: TonemeFrameRange };
       melody: TonemeMelody;
+      /**
+       * The toneme as two syllables with arrows (plan 91, П-25) — what the clients draw; null when
+       * a syllable of either take has too little voice (the verdict line is shown alone).
+       */
+      syllables: TonemeSyllables | null;
       atomRef: { atomType: 'sound'; atomId: string } | null;
       aiCallIds: string[];
     }

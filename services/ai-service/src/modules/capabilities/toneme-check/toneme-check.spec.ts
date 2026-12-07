@@ -211,6 +211,8 @@ describe('toneme check (plan 88, step 8.3)', () => {
         frameRange: { learner: null, reference: 7.18 },
       },
       melody: { stepMs: 10, learner: TONE_2, reference: TONE_2 },
+      // П-25: the stressed vowel, then the rest of the word — the same cut of both takes.
+      syllables: { labels: ['bøn', 'ner'], reference: ['down', 'down'], learner: ['down', 'down'] },
       atomRef: null,
       aiCallIds: ['heard-1'],
     });
@@ -234,6 +236,7 @@ describe('toneme check (plan 88, step 8.3)', () => {
     expect(await check({ schoolId: null })).toMatchObject({
       status: 'ok',
       comparison: { learner: { score: -3, tone: 1 }, gap: -6.3, verdict: { kind: 'other_tone', heardAs: 1 } },
+      syllables: { reference: ['down', 'down'], learner: ['level', 'up'] },
       atomRef: { atomType: 'sound', atomId: 'nb:tone' },
     });
     expect(contexts[0]!.payer).toEqual({ type: 'user', id: 'learner-1' });
@@ -245,6 +248,8 @@ describe('toneme check (plan 88, step 8.3)', () => {
       status: 'ok',
       comparison: { learner: null, gap: null, verdict: { kind: 'not_measured' } },
       melody: { learner: unvoiced },
+      // The stressed syllable is unvoiced: no scheme, the verdict line alone.
+      syllables: null,
       atomRef: null,
     });
   });

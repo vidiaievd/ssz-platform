@@ -129,7 +129,7 @@ export class SoundTakeResponseDto {
       "feedback's times; draw the step's word from it. Null for a toneme take or when not measured (use media's peaks)",
   })
   envelope!: unknown;
-  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`' }) toneme!: unknown;
+  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody, syllables }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`; `syllables` — `{ labels: [string, string] | null, reference, learner }`, two arrows `up` | `down` | `level` each (stressed syllable, then the next; plan 91, П-25), null without voice in a syllable' }) toneme!: unknown;
   @ApiProperty({
     description:
       'What happened: `retry`, `side_passed`, `element_passed`, `sound_passed`, `sound_failed` (show the drill of the base), ' +

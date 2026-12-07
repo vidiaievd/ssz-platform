@@ -19,6 +19,7 @@ import {
   type IRecordingDiscarder,
   type ISoundTakeJudge,
   type TakeEnvelope,
+  type TonemeSyllables,
   type TonemeVerdictKind,
 } from '../../ports/sound-session.ports.js';
 import { readSoundTake, readTonemeTake, type TakeReading } from '../../take-verdict.js';
@@ -78,12 +79,14 @@ export interface RecordSoundTakeResult {
   /**
    * A toneme take: the reference's toneme, the verdict, and both melodies to draw. The verdict is
    * its kind as a plain string — what the web and VoxOrd read (plan 91, 1.8-113: an object here
-   * made both clients drop the melodies).
+   * made both clients drop the melodies). `syllables` is what the clients draw since plan 91, П-25
+   * (two arrows per take); `melody` stays for older apps.
    */
   toneme: {
     tone: 1 | 2;
     verdict: TonemeVerdictKind['kind'];
     melody: { stepMs: number; learner: Array<number | null>; reference: Array<number | null> };
+    syllables: TonemeSyllables | null;
   } | null;
   events: StepEvent[];
   session: SoundSessionView;
@@ -197,7 +200,12 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
         feedback: null,
         toneme:
           outcome.status === 'ok'
-            ? { tone: outcome.comparison.tone, verdict: outcome.comparison.verdict.kind, melody: outcome.melody }
+            ? {
+                tone: outcome.comparison.tone,
+                verdict: outcome.comparison.verdict.kind,
+                melody: outcome.melody,
+                syllables: outcome.syllables ?? null,
+              }
             : null,
       };
     }

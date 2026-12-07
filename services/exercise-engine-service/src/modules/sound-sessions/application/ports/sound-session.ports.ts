@@ -160,6 +160,15 @@ export type TonemeVerdictKind =
   | { kind: 'unsure' }
   | { kind: 'not_measured' };
 
+export type SyllableArrow = 'up' | 'down' | 'level';
+
+/** ai-service's two syllables of a toneme: the stressed one and the next, as written, and their arrows. */
+export interface TonemeSyllables {
+  labels: [string, string] | null;
+  reference: [SyllableArrow, SyllableArrow];
+  learner: [SyllableArrow, SyllableArrow];
+}
+
 /** `POST /api/v1/internal/toneme-checks` — every outcome is its 200. */
 export type TonemeTakeOutcome =
   | {
@@ -169,6 +178,8 @@ export type TonemeTakeOutcome =
       accuracy: number;
       comparison: { tone: 1 | 2; gap: number | null; verdict: TonemeVerdictKind };
       melody: { stepMs: number; learner: Array<number | null>; reference: Array<number | null> };
+      /** The toneme as two syllables with arrows (plan 91, П-25); null without voice in a syllable. Absent from an older ai-service. */
+      syllables?: TonemeSyllables | null;
       aiCallIds: string[];
     }
   | {

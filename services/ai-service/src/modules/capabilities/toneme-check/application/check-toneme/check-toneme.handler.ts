@@ -23,6 +23,12 @@ import {
 } from '../../../../pronunciation/domain/toneme-comparison.js';
 import { frameRange, frameSpans } from '../../../../pronunciation/domain/frame-range.js';
 import { measureToneme, POST_TAIL_MS, tonemeWindow } from '../../../../pronunciation/domain/toneme-feature.js';
+import {
+  syllableArrows,
+  syllableLabels,
+  type TonemeSyllables,
+} from '../../../../pronunciation/domain/toneme-syllables.js';
+import type { AlignedSound } from '../../../../pronunciation/domain/align-word.js';
 import { lexicalWords } from '../../../../providers/domain/lexical.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
 import { wavDurationMs } from '../../../../providers/domain/wav.js';
@@ -204,6 +210,15 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
         learner: learnerCurve.points,
         reference: referenceCurves.curves[0]!.points,
       },
+      syllables: syllablesOf({
+        word,
+        sounds: alignment.sounds,
+        primaryIndex: alignment.primaryIndex!,
+        stepMs: learnerCurves.stepMs,
+        learner: learnerCurve.points,
+        reference: referenceCurves.curves[0]!.points,
+        referenceStressedMs: reference.stored.stressedVowel.endMs - reference.stored.stressedVowel.startMs,
+      }),
       atomRef:
         comparison.verdict.kind === 'other_tone'
           ? { atomType: 'sound', atomId: soundAtomId(request.language, 'tone') }
@@ -288,6 +303,30 @@ function referenceFrameOf(reference: { wav: Uint8Array; stored: StoredReference 
     wordSpan,
     durationMs,
   );
+}
+
+/**
+ * The two syllables of the toneme (П-25): both takes cut by the same rule — the stressed vowel,
+ * then the rest of the word — from the learner's aligned sounds and the reference's stored
+ * stressed vowel. Null when either take leaves a syllable without voice.
+ */
+function syllablesOf(input: {
+  word: string;
+  sounds: readonly AlignedSound[];
+  primaryIndex: number;
+  stepMs: number;
+  learner: ReadonlyArray<number | null>;
+  reference: ReadonlyArray<number | null>;
+  referenceStressedMs: number;
+}): TonemeSyllables | null {
+  const vowel = input.sounds[input.primaryIndex]!;
+  const learner = syllableArrows(input.learner, input.stepMs, vowel.durationMs);
+  const reference = syllableArrows(input.reference, input.stepMs, input.referenceStressedMs);
+  if (!learner || !reference) return null;
+  const syllabic = (s: AlignedSound): boolean => s.stress !== null;
+  const stressedIndex = input.sounds.slice(0, input.primaryIndex).filter(syllabic).length;
+  const labels = syllableLabels(input.word, stressedIndex, input.sounds.filter(syllabic).length);
+  return { labels, reference, learner };
 }
 
 /** The school when there is one (Q15), else the learner under their own plan. */
