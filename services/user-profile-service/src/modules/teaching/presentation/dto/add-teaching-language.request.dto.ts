@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, Length, IsOptional, Matches } from 'class-validator';
 
-export class AddTeachingLanguageRequestDto {
+export class AddTeachingProfileLanguageRequestDto {
   @ApiProperty({ example: 'nb', description: 'ISO 639-1 language code' })
   @IsString()
   @Length(2, 2)
