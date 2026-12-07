@@ -156,7 +156,7 @@ describe('reference clips (plan 88, step 6b.2)', () => {
     });
     expect(spans).toEqual([
       [
-        { startMs: 850, endMs: 1070 },
+        { startMs: 850, endMs: 1120 },
         { startMs: 100, endMs: 300 },
         { startMs: 300, endMs: 560 },
         { startMs: 560, endMs: 790 },
@@ -186,8 +186,8 @@ describe('reference clips (plan 88, step 6b.2)', () => {
       tries: [{ voice: 'nb-NO-PernilleNeural', outcome: 'kept', accuracy: 95, measure: { tone: 2 } }],
       aiCallIds: ['tts-0', 'check-0'],
     });
-    // From the stressed vowel to the post-tonic one's end and its tail.
-    expect(spans).toEqual([[{ startMs: 850, endMs: 1070 }]]);
+    // From the stressed vowel to the post-tonic syllable's end (the *r* of «bønner») and its tail.
+    expect(spans).toEqual([[{ startMs: 850, endMs: 1120 }]]);
     expect(contexts.every((c) => c.payer.type === 'platform' && c.surface === 'authoring' && c.actor === null)).toBe(
       true,
     );

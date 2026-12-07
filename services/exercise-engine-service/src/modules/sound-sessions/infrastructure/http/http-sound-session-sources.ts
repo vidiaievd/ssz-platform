@@ -165,7 +165,8 @@ export class HttpSoundDrillReader implements ISoundDrillReader {
 
 /**
  * media-service `POST /api/v1/internal/media/assets/:assetId/discard` — the owner's take deleted
- * as the owner would delete it. Already gone counts as done.
+ * as the owner would delete it. Already gone counts as done. With `SOUND_SESSION_KEEP_TAKES`
+ * (dev, plan 91, 1.8-122) nothing is deleted: the take is kept to be heard and tracked again.
  */
 @Injectable()
 export class HttpRecordingDiscarder implements IRecordingDiscarder {
@@ -173,6 +174,7 @@ export class HttpRecordingDiscarder implements IRecordingDiscarder {
   private readonly baseUrl: string;
   private readonly token: string;
   private readonly timeout: number;
+  private readonly keepTakes: boolean;
 
   constructor(
     private readonly http: HttpService,
@@ -182,9 +184,14 @@ export class HttpRecordingDiscarder implements IRecordingDiscarder {
     this.baseUrl = cfg.baseUrl;
     this.timeout = cfg.timeoutMs;
     this.token = config.get<string>('internalServiceToken' as any)!;
+    this.keepTakes = config.get<AppConfig['soundSessionSweep']>('soundSessionSweep')?.keepTakes ?? false;
   }
 
   async discard(assetId: string, ownerId: string): Promise<boolean> {
+    if (this.keepTakes) {
+      this.logger.log(`Take ${assetId} kept (SOUND_SESSION_KEEP_TAKES)`);
+      return true;
+    }
     try {
       await firstValueFrom(
         this.http.post(

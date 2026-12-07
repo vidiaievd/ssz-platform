@@ -439,6 +439,7 @@ clients' «Слово» button beside each frame clip, no button on `none`.
 Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
+`SOUND_SESSION_KEEP_TAKES=true` (dev only, plan 91, 1.8-122): a measured take is not discarded — kept in media for a toneme analysis.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner
@@ -807,6 +808,10 @@ step to the next syllable from each take's toneme score (`onset − post`): down
 level — the reference's from its stored score. A learner's value within `SYLLABLE_SAME_WITHIN` (1.5 semitones) of the reference's gets the
 reference's arrow; not measured → `null`. Labels split by spelling, `null` when the vowel groups do not match the sounds' syllables. The
 verdict is unchanged. The engine passes `syllables` beside `melody` (kept for older apps); the clients draw the arrows, not the curves.
+Toneme window (plan 91, 1.8-122): a post-tonic vowel with no voiced frame (a reduced *e* said as a syllabic *l*, *onkel*) is read over its
+whole syllable — to the next syllabic sound or the word's end, +30 ms (`TonemeWindow.postFallback`); a score with |score| ≥ `MAX_TONEME_SCORE`
+(10) is the tracker's octave error → not measured (a reference is then not kept). A reference kept before the sidecar's octave fix (plan 88,
+step 9.4) can carry one: `onkel` on dev was remade 07.12.
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
 `ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,

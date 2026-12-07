@@ -335,6 +335,8 @@ services:
       SOUND_SESSION_SWEEP_INTERVAL_MS: ${SOUND_SESSION_SWEEP_INTERVAL_MS:-600000}
       SOUND_SESSION_SWEEP_AHEAD_MS: ${SOUND_SESSION_SWEEP_AHEAD_MS:-900000}
       SOUND_SESSION_SWEEP_BATCH: ${SOUND_SESSION_SWEEP_BATCH:-100}
+      # Plan 91, 1.8-122: true keeps a session's takes in media for a toneme analysis (dev only).
+      SOUND_SESSION_KEEP_TAKES: ${SOUND_SESSION_KEEP_TAKES:-false}
     ports:
       - "3006:3006"
     depends_on:
