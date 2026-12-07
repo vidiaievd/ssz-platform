@@ -1,4 +1,4 @@
-import type { TakeVerdict } from '../domain/session-step.js';
+import type { TakeVerdict, UnmeasuredReason } from '../domain/session-step.js';
 import type { SoundTakeOutcome, TonemeTakeOutcome } from './ports/sound-session.ports.js';
 
 /**
@@ -20,7 +20,10 @@ export type TakeReading =
   | { kind: 'stop'; reason: 'pool_empty' | 'not_available' | 'take_limit' }
   | { kind: 'retry'; reason: string };
 
-const NOT_MEASURED: TakeReading = { kind: 'verdict', verdict: { measured: false } };
+/** A take that measured nothing, and why — what the learner is told (plan 91, 1.8-123). */
+function notMeasured(reason: UnmeasuredReason): TakeReading {
+  return { kind: 'verdict', verdict: { measured: false, reason } };
+}
 
 /** A take of a word in its frame or of a course line, judged on the target's sound (step 13.3). */
 export function readSoundTake(outcome: SoundTakeOutcome): TakeReading {
@@ -30,7 +33,7 @@ export function readSoundTake(outcome: SoundTakeOutcome): TakeReading {
     }
     if (outcome.reason === 'session_limit') return { kind: 'stop', reason: 'take_limit' };
     // No voice once the silence is cut (plan 95, step 13a): a silent take, as `recording_inaudible`.
-    if (outcome.reason === 'no_speech') return NOT_MEASURED;
+    if (outcome.reason === 'no_speech') return notMeasured('quiet');
     // `target_not_*` and `language_not_supported` are the plan's own fault — the material was
     // checked against the same rules; the take is not the learner's miss.
     return { kind: 'retry', reason: outcome.reason };
@@ -38,7 +41,7 @@ export function readSoundTake(outcome: SoundTakeOutcome): TakeReading {
   if (outcome.status === 'failed') return failed(outcome.errorCode);
 
   const target = outcome.target;
-  if (!target || !target.measured) return NOT_MEASURED;
+  if (!target || !target.measured) return notMeasured('not_heard');
   return {
     kind: 'verdict',
     verdict: {
@@ -65,7 +68,7 @@ export function readTonemeTake(outcome: TonemeTakeOutcome): TakeReading {
     return { kind: 'retry', reason: outcome.reason };
   }
   if (outcome.status === 'failed') return failed(outcome.errorCode);
-  if (outcome.status === 'unheard') return NOT_MEASURED;
+  if (outcome.status === 'unheard') return notMeasured('not_heard');
 
   const verdict = outcome.comparison.verdict;
   if (verdict.kind === 'like_reference') {
@@ -77,7 +80,8 @@ export function readTonemeTake(outcome: TonemeTakeOutcome): TakeReading {
       verdict: { measured: true, passed: false, key: `TONE:${verdict.heardAs}`, explained: false },
     };
   }
-  return NOT_MEASURED;
+  // `unsure`: the melody was traced and lies between the tonemes; `not_measured`: it was not traced.
+  return notMeasured(verdict.kind === 'unsure' ? 'between_tones' : 'melody_unclear');
 }
 
 /**
@@ -85,6 +89,7 @@ export function readTonemeTake(outcome: TonemeTakeOutcome): TakeReading {
  * nothing; anything else (the provider away, a recording still uploading) costs no take.
  */
 function failed(errorCode: string): TakeReading {
-  if (errorCode === 'recording_inaudible' || errorCode === 'recording_unreadable') return NOT_MEASURED;
+  if (errorCode === 'recording_inaudible') return notMeasured('quiet');
+  if (errorCode === 'recording_unreadable') return notMeasured('unreadable');
   return { kind: 'retry', reason: errorCode };
 }

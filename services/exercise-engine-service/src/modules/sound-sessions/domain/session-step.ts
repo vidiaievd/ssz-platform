@@ -19,6 +19,22 @@ export const MAX_TAKES = 10;
 export const MAX_FAILS_PER_ELEMENT = 3;
 /** Takes of one diagnostic word when it cannot be measured; then the family is left unknown. */
 export const MAX_DIAGNOSTIC_TAKES = 2;
+/**
+ * Takes of one word of the drill in a row that measured nothing; then the session leaves the
+ * element and goes on (plan 91, 1.8-123): a word the checks cannot hear in this learner's voice
+ * would otherwise eat every take of the session and leave the other sounds unreached.
+ */
+export const MAX_UNMEASURED_PER_ELEMENT = 2;
+
+/**
+ * Why a take measured nothing, as the learner is told (plan 91, 1.8-123):
+ * - `quiet` — too little voice over the room's noise, or no voice at all;
+ * - `unreadable` — the recording could not be read;
+ * - `not_heard` — the word was not heard where the frame puts it, or its sounds not named;
+ * - `between_tones` — the melody was heard, but it lies between the two tonemes (`unsure`);
+ * - `melody_unclear` — the melody of the word could not be traced (`not_measured`).
+ */
+export type UnmeasuredReason = 'quiet' | 'unreadable' | 'not_heard' | 'between_tones' | 'melody_unclear';
 
 /**
  * The verdict of one take, from whichever check judged it (`sentence-checks` target or
@@ -30,7 +46,7 @@ export const MAX_DIAGNOSTIC_TAKES = 2;
  *   is remembered on the element, so a miss whose explanation failed is explained next time (§5.5a).
  */
 export type TakeVerdict =
-  | { measured: false }
+  | { measured: false; reason?: UnmeasuredReason }
   | { measured: true; passed: boolean; key: string | null; explained: boolean };
 
 export interface ElementProgress {
@@ -38,9 +54,15 @@ export interface ElementProgress {
   side: number;
   takes: number;
   fails: number;
+  /**
+   * Takes of the word being said, in a row, that measured nothing (plan 91, 1.8-123); a measured
+   * take and the next side of a pair start it again. Absent in a state stored before 1.8-123.
+   */
+  unmeasured?: number;
   /** Keys of the misses the model has explained on this element, sent with every take (§5.5a). */
   explained: string[];
-  status: 'open' | 'passed' | 'failed';
+  /** `skipped` — left after `MAX_UNMEASURED_PER_ELEMENT` takes in a row that measured nothing. */
+  status: 'open' | 'passed' | 'failed' | 'skipped';
 }
 
 export interface SoundProgress {
@@ -51,7 +73,12 @@ export interface SoundProgress {
   /** Measured takes that passed, and that missed, over the whole ladder. */
   passes: number;
   fails: number;
-  status: 'pending' | 'open' | 'passed' | 'failed';
+  /**
+   * `passed` — the ladder ended and something on it passed (a rung left unmeasured is not a miss);
+   * `skipped` — the ladder ended on rungs left unmeasured with nothing passed (plan 91, 1.8-123):
+   * not passed, rated on what it measured, as a sound the session did not finish.
+   */
+  status: 'pending' | 'open' | 'passed' | 'failed' | 'skipped';
 }
 
 export interface DiagnosticProgress {
@@ -88,6 +115,8 @@ export type StepEvent =
   | { kind: 'retry'; atomId: string }
   | { kind: 'side_passed'; atomId: string }
   | { kind: 'element_passed'; atomId: string }
+  /** The word measured nothing `MAX_UNMEASURED_PER_ELEMENT` times in a row: the session goes on (1.8-123). */
+  | { kind: 'element_skipped'; atomId: string; reason: UnmeasuredReason | null }
   /** The sound closed as not passed: the session shows the base's drill and the course lesson (§5.5). */
   | { kind: 'sound_failed'; atomId: string }
   | { kind: 'sound_passed'; atomId: string }
@@ -194,7 +223,10 @@ export function currentStep(plan: SessionPlan, state: SessionState): CurrentStep
  * - passed → the next judged member of a pair, else the next rung, else the next sound;
  * - missed → the same element again, up to `MAX_FAILS_PER_ELEMENT` measured misses; then the
  *   sound closes as not passed and the session goes on to the next one — no fourth try (§5.5);
- * - not measured → the same element again; it costs a take of `MAX_TAKES` and nothing else.
+ * - not measured → the same element again; it costs a take of `MAX_TAKES` and nothing else —
+ *   until `MAX_UNMEASURED_PER_ELEMENT` such takes in a row: then the element is left (`skipped`)
+ *   for the next rung, else the next sound (plan 91, 1.8-123). A ladder that ends so is `passed`
+ *   when something on it passed, else `skipped`.
  * In the diagnostic each family is one word, measured once; a word not measured in
  * `MAX_DIAGNOSTIC_TAKES` leaves its family unknown. Its weak families become the drill.
  *
@@ -220,6 +252,7 @@ export function nextState(
   ep.takes += 1;
 
   if (verdict.measured) {
+    ep.unmeasured = 0;
     if (!verdict.passed && verdict.explained && verdict.key && !ep.explained.includes(verdict.key)) {
       ep.explained.push(verdict.key);
     }
@@ -229,18 +262,12 @@ export function nextState(
       const place = judged.indexOf(ep.side);
       if (element.kind === 'pair' && place >= 0 && place < judged.length - 1) {
         ep.side = judged[place + 1]!;
+        ep.unmeasured = 0;
         events.push({ kind: 'side_passed', atomId: progress.atomId });
       } else {
         ep.status = 'passed';
         events.push({ kind: 'element_passed', atomId: progress.atomId });
-        progress.at += 1;
-        if (progress.at < sound.elements.length) {
-          progress.elements.push(freshElement(sound.elements[progress.at]!));
-        } else {
-          progress.status = 'passed';
-          events.push({ kind: 'sound_passed', atomId: progress.atomId });
-          openNextSound(plan, s);
-        }
+        nextRung(plan, s, progress, sound, events);
       }
     } else {
       progress.fails += 1;
@@ -256,7 +283,14 @@ export function nextState(
       }
     }
   } else {
-    events.push({ kind: 'retry', atomId: progress.atomId });
+    ep.unmeasured = (ep.unmeasured ?? 0) + 1;
+    if (ep.unmeasured >= MAX_UNMEASURED_PER_ELEMENT) {
+      ep.status = 'skipped';
+      events.push({ kind: 'element_skipped', atomId: progress.atomId, reason: verdict.reason ?? null });
+      nextRung(plan, s, progress, sound, events);
+    } else {
+      events.push({ kind: 'retry', atomId: progress.atomId });
+    }
   }
 
   if (!s.sounds.some((p) => p.status === 'open')) return finish(s, 'finished', events);
@@ -452,6 +486,31 @@ function openDrill(
   };
 }
 
+/**
+ * After an element is left — passed or skipped: the next rung of the ladder, else the sound
+ * closes (`passed` when anything on it passed, else `skipped`) and the next one opens.
+ */
+function nextRung(
+  plan: SessionPlan,
+  s: SessionState,
+  progress: SoundProgress,
+  sound: PlannedSound,
+  events: StepEvent[],
+): void {
+  progress.at += 1;
+  if (progress.at < sound.elements.length) {
+    progress.elements.push(freshElement(sound.elements[progress.at]!));
+    return;
+  }
+  if (progress.passes > 0) {
+    progress.status = 'passed';
+    events.push({ kind: 'sound_passed', atomId: progress.atomId });
+  } else {
+    progress.status = 'skipped';
+  }
+  openNextSound(plan, s);
+}
+
 /** Opens the first pending sound; its ladder's first element is set up when it opens. */
 function openNextSound(plan: SessionPlan, s: SessionState): void {
   const next = s.sounds.find((p) => p.status === 'pending');
@@ -478,6 +537,7 @@ function freshElement(element: SessionElement): ElementProgress {
     side: element.kind === 'pair' ? (element.judged[0] ?? 0) : 0,
     takes: 0,
     fails: 0,
+    unmeasured: 0,
     explained: [],
     status: 'open',
   };

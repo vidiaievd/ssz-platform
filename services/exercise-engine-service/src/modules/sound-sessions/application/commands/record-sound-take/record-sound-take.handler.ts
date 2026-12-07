@@ -32,6 +32,7 @@ import {
   type CurrentStep,
   type SessionState,
   type StepEvent,
+  type UnmeasuredReason,
 } from '../../../domain/session-step.js';
 import { sentenceOf, sessionView, type SoundSessionView } from '../../session-view.js';
 import { SoundSessionPayer } from '../../session-payer.js';
@@ -55,6 +56,8 @@ export interface TakeVerdictView {
   passed: boolean | null;
   /** The kind of miss (`KJ:major`, `TONE:1`); null when passed or not measured. */
   key: string | null;
+  /** Why nothing was measured (plan 91, 1.8-123); null when measured. */
+  unmeasured: UnmeasuredReason | null;
 }
 
 export interface RecordSoundTakeResult {
@@ -240,8 +243,8 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
       reading.kind !== 'verdict'
         ? null
         : reading.verdict.measured
-          ? { measured: true, passed: reading.verdict.passed, key: reading.verdict.key }
-          : { measured: false, passed: null, key: null };
+          ? { measured: true, passed: reading.verdict.passed, key: reading.verdict.key, unmeasured: null }
+          : { measured: false, passed: null, key: null, unmeasured: reading.verdict.reason ?? null };
     return {
       outcome: reading.kind === 'verdict' ? 'judged' : reading.kind === 'stop' ? 'stopped' : 'retry',
       reason: reading.kind === 'verdict' ? null : reading.reason,

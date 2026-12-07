@@ -19,7 +19,11 @@ export class StartSoundSessionRequestDto {
 class SessionSoundDto {
   @ApiProperty({ example: 'nb:kj' }) atomId!: string;
   @ApiProperty({ example: 'kj' }) family!: string;
-  @ApiProperty({ enum: ['pending', 'open', 'passed', 'failed'] }) status!: string;
+  @ApiProperty({
+    enum: ['pending', 'open', 'passed', 'failed', 'skipped'],
+    description: '`skipped` — its ladder ended on words that could not be measured, nothing passed (plan 91, 1.8-123)',
+  })
+  status!: string;
 }
 
 class SessionDiagnosticDto {
@@ -120,7 +124,13 @@ export class SoundTakeResponseDto {
   outcome!: string;
   @ApiProperty({ nullable: true, example: 'recording_not_ready', description: 'stopped: `pool_empty` / `not_available`; retry: why' })
   reason!: string | null;
-  @ApiProperty({ nullable: true, description: '`{ measured, passed, key }`; null unless judged' }) verdict!: unknown;
+  @ApiProperty({
+    nullable: true,
+    description:
+      '`{ measured, passed, key, unmeasured }`; null unless judged. `unmeasured` (when not measured): `quiet` (too little ' +
+      'voice — ask to speak louder or nearer), `unreadable`, `not_heard`, `between_tones` (a toneme between the two), `melody_unclear`',
+  })
+  verdict!: unknown;
   @ApiProperty({ nullable: true, description: 'Remarks of a sounds take (`AiFeedback`)' }) feedback!: unknown;
   @ApiProperty({
     nullable: true,
@@ -132,7 +142,8 @@ export class SoundTakeResponseDto {
   @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody, syllables }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`; `syllables` — `{ labels: [string, string] | null, reference, learner }`, two arrows `up` | `down` | `level` each (stressed syllable, then the next; plan 91, П-25), null without voice in a syllable' }) toneme!: unknown;
   @ApiProperty({
     description:
-      'What happened: `retry`, `side_passed`, `element_passed`, `sound_passed`, `sound_failed` (show the drill of the base), ' +
+      'What happened: `retry`, `side_passed`, `element_passed`, `element_skipped` (`reason`: the word measured nothing twice in a ' +
+      'row, the session goes on), `sound_passed`, `sound_failed` (show the drill of the base), ' +
       '`diagnostic_measured`, `diagnostic_done`, `session_done`',
   })
   events!: unknown[];

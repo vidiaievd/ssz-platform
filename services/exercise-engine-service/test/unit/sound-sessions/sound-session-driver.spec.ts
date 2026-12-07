@@ -272,7 +272,7 @@ describe('RecordSoundTakeHandler — a take judged by its sound', () => {
     const result = await s.take.execute(takeOf());
     expect(result.value).toMatchObject({
       outcome: 'judged',
-      verdict: { measured: false, passed: null, key: null },
+      verdict: { measured: false, passed: null, key: null, unmeasured: 'quiet' },
       session: { takes: 1, step: { element: { kind: 'word', word: 'kino' }, fails: 0 } },
     });
     expect(s.discarder.discard).toHaveBeenCalled();

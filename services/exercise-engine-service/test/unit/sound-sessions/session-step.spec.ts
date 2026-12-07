@@ -8,6 +8,7 @@ import {
   MAX_DIAGNOSTIC_TAKES,
   MAX_FAILS_PER_ELEMENT,
   MAX_TAKES,
+  MAX_UNMEASURED_PER_ELEMENT,
   nextState,
   noteIncidental,
   sessionFlags,
@@ -129,7 +130,9 @@ describe('nextState — the drill (§5.2)', () => {
       { phase: 'done', doneReason: 'finished' },
       ['failed'],
     ],
-    ['unmeasured takes are not misses', 'nb:kj', [U, U, U, U, P, P, P], { phase: 'done' }, ['passed']],
+    ['unmeasured takes are not misses', 'nb:kj', [U, P, U, P, U, P], { phase: 'done' }, ['passed']],
+    ['a rung left unmeasured is not a miss: the rest passed, the sound passes', 'nb:kj', [U, U, P, P], { phase: 'done' }, ['passed']],
+    ['nothing on the ladder measured — the sound is skipped', 'nb:kj', [U, U, U, U, U, U], { phase: 'done', doneReason: 'finished' }, ['skipped']],
     ['a toneme pair needs both words', 'nb:tone', [P, P], { phase: 'drill' }, ['open']],
     ['…and passes on the second', 'nb:tone', [P, P, P], { phase: 'done' }, ['passed']],
     ['a length pair is one take', 'nb:vowel_length', [P, P], { phase: 'done' }, ['passed']],
@@ -138,6 +141,48 @@ describe('nextState — the drill (§5.2)', () => {
     const { state } = run(plan, takes);
     expect(state).toMatchObject(expected);
     expect(state.sounds.map((s) => s.status)).toEqual(statuses);
+  });
+
+  it(`${MAX_UNMEASURED_PER_ELEMENT} takes in a row that measure nothing leave the word, and say why (1.8-123)`, () => {
+    const plan = chosen('nb:kj');
+    let state = startState(plan);
+    state = nextState(plan, state, { measured: false, reason: 'quiet' }).state;
+    const { state: after, events } = nextState(plan, state, { measured: false, reason: 'melody_unclear' });
+    expect(events).toEqual([{ kind: 'element_skipped', atomId: 'nb:kj', reason: 'melody_unclear' }]);
+    expect(after.sounds[0]!.elements[0]).toMatchObject({ status: 'skipped', unmeasured: 2, fails: 0 });
+    expect(currentStep(plan, after)).toMatchObject({ elementIndex: 1, takes: 0 });
+  });
+
+  it('a measured take between them starts the count again', () => {
+    const plan = chosen('nb:kj');
+    const { state, events } = run(plan, [U, M, U]);
+    expect(events.map((e) => e.kind)).toEqual(['retry', 'retry', 'retry']);
+    expect(currentStep(plan, state)).toMatchObject({ elementIndex: 0, fails: 1 });
+  });
+
+  it('the second word of a pair counts on its own', () => {
+    const plan = chosen('nb:tone');
+    // The first word, then the pair: one unmeasured on its first word, which then passes.
+    const { state } = run(plan, [P, U, P, U]);
+    expect(currentStep(plan, state)).toMatchObject({ say: { word: 'fiske' }, elementIndex: 1 });
+    const skipped = run(plan, [P, U, P, U, U]);
+    expect(skipped.events.map((e) => e.kind)).toContain('element_skipped');
+    expect(skipped.state.sounds[0]!.status).toBe('passed');
+  });
+
+  it('a word that cannot be measured no longer eats the session: the next sound is reached', () => {
+    const plan = record(['nb:tone', 'nb:kj']);
+    const { state } = run(plan, [U, U, U, U]);
+    expect(state.sounds.map((s) => s.status)).toEqual(['skipped', 'open']);
+    expect(currentStep(plan, state)).toMatchObject({ atomId: 'nb:kj', elementIndex: 0 });
+  });
+
+  it('a state stored before 1.8-123 (no count on the element) moves on the same way', () => {
+    const plan = chosen('nb:kj');
+    const old = startState(plan);
+    delete old.sounds[0]!.elements[0]!.unmeasured;
+    const once = nextState(plan, old, UNMEASURED).state;
+    expect(nextState(plan, once, UNMEASURED).events[0]).toMatchObject({ kind: 'element_skipped', reason: null });
   });
 
   it('a miss on the second word of a pair stays on it', () => {

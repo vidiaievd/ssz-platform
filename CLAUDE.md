@@ -439,6 +439,9 @@ clients' «Слово» button beside each frame clip, no button on `none`.
 Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
+A word of the drill that measures nothing twice in a row (plan 91, 1.8-123) is left (`element_skipped { reason }`): the next rung, else
+the next sound; a ladder with nothing passed closes as `skipped`. A not-measured verdict carries `unmeasured` (`quiet` / `unreadable` /
+`not_heard` / `between_tones` / `melody_unclear`) — the clients say why.
 `SOUND_SESSION_KEEP_TAKES=true` (dev only, plan 91, 1.8-122): a measured take is not discarded — kept in media for a toneme analysis.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
