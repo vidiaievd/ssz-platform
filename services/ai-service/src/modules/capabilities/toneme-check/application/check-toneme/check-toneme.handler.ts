@@ -24,6 +24,7 @@ import {
 import { frameRange, frameSpans } from '../../../../pronunciation/domain/frame-range.js';
 import { measureToneme, POST_TAIL_MS, tonemeWindow } from '../../../../pronunciation/domain/toneme-feature.js';
 import {
+  stressedChange,
   syllableArrows,
   syllableLabels,
   type TonemeSyllables,
@@ -218,6 +219,8 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
         learner: learnerCurve.points,
         reference: referenceCurves.curves[0]!.points,
         referenceStressedMs: reference.stored.stressedVowel.endMs - reference.stored.stressedVowel.startMs,
+        learnerScore: learner?.score ?? null,
+        referenceScore: reference.stored.score,
       }),
       atomRef:
         comparison.verdict.kind === 'other_tone'
@@ -306,9 +309,10 @@ function referenceFrameOf(reference: { wav: Uint8Array; stored: StoredReference 
 }
 
 /**
- * The two syllables of the toneme (П-25): both takes cut by the same rule — the stressed vowel,
- * then the rest of the word — from the learner's aligned sounds and the reference's stored
- * stressed vowel. Null when either take leaves a syllable without voice.
+ * The two syllables of the toneme (П-25, 1.8-120): the change inside the stressed vowel — the
+ * learner's by Azure's timing of it, the reference's by its stored one — and the step to the next
+ * syllable from each take's toneme score, the one the verdict was given by. Null when the learner's
+ * toneme was not measured or either stressed vowel has too little voice.
  */
 function syllablesOf(input: {
   word: string;
@@ -318,15 +322,21 @@ function syllablesOf(input: {
   learner: ReadonlyArray<number | null>;
   reference: ReadonlyArray<number | null>;
   referenceStressedMs: number;
+  learnerScore: number | null;
+  referenceScore: number;
 }): TonemeSyllables | null {
   const vowel = input.sounds[input.primaryIndex]!;
-  const learner = syllableArrows(input.learner, input.stepMs, vowel.durationMs);
-  const reference = syllableArrows(input.reference, input.stepMs, input.referenceStressedMs);
-  if (!learner || !reference) return null;
+  const learnerChange = stressedChange(input.learner, input.stepMs, vowel.durationMs);
+  const referenceChange = stressedChange(input.reference, input.stepMs, input.referenceStressedMs);
+  if (learnerChange === null || referenceChange === null || input.learnerScore === null) return null;
+  const arrows = syllableArrows(
+    { stressedChange: referenceChange, score: input.referenceScore },
+    { stressedChange: learnerChange, score: input.learnerScore },
+  );
   const syllabic = (s: AlignedSound): boolean => s.stress !== null;
   const stressedIndex = input.sounds.slice(0, input.primaryIndex).filter(syllabic).length;
   const labels = syllableLabels(input.word, stressedIndex, input.sounds.filter(syllabic).length);
-  return { labels, reference, learner };
+  return { labels, ...arrows };
 }
 
 /** The school when there is one (Q15), else the learner under their own plan. */

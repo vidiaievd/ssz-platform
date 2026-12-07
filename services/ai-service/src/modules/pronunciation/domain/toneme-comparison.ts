@@ -17,8 +17,11 @@ export const LEARNER_TONEME_BOUNDS: TonemeBounds = { tone1Below: 0.5, tone2Above
  */
 export const MIN_GAP_FROM_REFERENCE = 3;
 
-/** Where a score leans when it is not past the bounds: the middle of the reference's dead zone. */
-const LEANING_AT = (REFERENCE_TONEME_BOUNDS.tone1Below + REFERENCE_TONEME_BOUNDS.tone2Above) / 2;
+/**
+ * Where a score leans when it is not past the bounds: the middle of the reference's dead zone. The
+ * second syllable arrow (П-25, 1.8-120) turns down on the same line, so it never contradicts the verdict.
+ */
+export const LEANING_AT = (REFERENCE_TONEME_BOUNDS.tone1Below + REFERENCE_TONEME_BOUNDS.tone2Above) / 2;
 
 /**
  * A learner's toneme against the reference of the same word (Q4):

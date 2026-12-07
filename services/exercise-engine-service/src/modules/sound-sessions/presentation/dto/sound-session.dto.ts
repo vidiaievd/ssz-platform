@@ -125,7 +125,7 @@ export class SoundTakeResponseDto {
   @ApiProperty({
     nullable: true,
     description:
-      'A sounds take: `{ stepMs, levels }` — loudness 0..1 per `stepMs` (20) of the whole recording, the axis of the ' +
+      'A sounds take: `{ stepMs, levels }` — loudness (RMS) 0..1 per `stepMs` (10) of the whole recording, the axis of the ' +
       "feedback's times; draw the step's word from it. Null for a toneme take or when not measured (use media's peaks)",
   })
   envelope!: unknown;

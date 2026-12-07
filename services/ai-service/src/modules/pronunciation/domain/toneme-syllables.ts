@@ -1,15 +1,28 @@
+import { LEANING_AT } from './toneme-comparison.js';
+
 /**
  * The toneme drawn as two syllables (plan 91, П-25; OQ-144 (в)): the stressed one and the next,
  * each with an arrow — up, down or level — for «as it should be» and «as you said it».
  *
- * The two windows are cut from Azure's timing of the stressed vowel, never from breaks in the
- * curve: a voiceless consonant between the syllables (*jen·te*, *gut·ten*) leaves the curve
- * unvoiced there and only thins the second window. Both takes are cut by the same rule, from
- * what a stored reference keeps (its stressed vowel and the word's end, plan 88 step 8.2):
- * - first syllable — the stressed vowel itself;
- * - second — from the stressed vowel's end to the word's end, its tail included.
- * The second window therefore holds a voiced coda of the first syllable (*n* of *jente*) too;
- * it is the same in both takes, so «as it should be» and «as you said it» stay comparable.
+ * 1.8-120 (07.12, the 86 toneme references of `nb`): a rise or fall measured inside each window
+ * turned the arrows over when the windows moved by a few frames — a learner who sent the
+ * reference itself was shown other arrows — and it did not tell the tonemes apart (toneme 1 and
+ * toneme 2 both came out ↘ ↘ or ↘ → about as often). In the carrier the tonemes differ by the step
+ * between the syllables, which is what the verdict measures (`onset − post`): toneme 1 stays low
+ * (score ≈ 0.5), toneme 2 falls from a high onset (≈ 4.3). So:
+ * - first arrow — where the voice goes inside the stressed vowel (Azure's timing of it; the
+ *   stored one for a reference): median of the last third of its voiced frames against the first
+ *   third's. Nearly always a fall, for either toneme;
+ * - second arrow — the step into the next syllable, from the toneme score: down past
+ *   `LEANING_AT` (where the verdict leans to toneme 2), up when the next syllable is at least
+ *   `STEP_RISE_BY` above the onset, else level. A reference needs no new cut: its score is stored.
+ * The learner's arrow is the reference's whenever the learner's value is within
+ * `SYLLABLE_SAME_WITHIN` of the reference's: the same voice cut a few frames apart is the same
+ * melody, and a sliver either side of a threshold is not a difference to show. With it, the first
+ * arrow of a reference against itself held under ±10 ms of both vowel edges in 81 of 83 clips
+ * (±20 ms: 75), against 67 / 54 with no tolerance; the second is read from a measure the verdict
+ * already trusts.
+ * The voice rises on «igjen» after the word for both tonemes alike, so nothing past the word is read.
  */
 
 export type SyllableArrow = 'up' | 'down' | 'level';
@@ -21,35 +34,59 @@ export interface TonemeSyllables {
   learner: [SyllableArrow, SyllableArrow];
 }
 
-/** A rise or fall smaller than this, in semitones, is drawn level. */
+/** A rise or fall inside the stressed vowel smaller than this, in semitones, is drawn level. */
 export const SYLLABLE_LEVEL_WITHIN = 1;
 
-/** Fewer voiced frames than this in a window tell nothing about its direction. */
+/** Fewer voiced frames than this in the stressed vowel tell nothing about its direction. */
 export const SYLLABLE_MIN_VOICED = 3;
 
-/**
- * The arrows of one take's melody: `points` from the stressed vowel's start, `stressedMs` the
- * vowel's length. Null when either window has too little voice — then no scheme is drawn.
- * The direction is the median of the last third of a window's voiced frames against the first
- * third's: one wild frame turns no arrow. Pure.
- */
-export function syllableArrows(
-  points: ReadonlyArray<number | null>,
-  stepMs: number,
-  stressedMs: number,
-): [SyllableArrow, SyllableArrow] | null {
-  const voiced = (fromMs: number, toMs: number): number[] =>
-    points.flatMap((p, i) => (p !== null && i * stepMs >= fromMs && i * stepMs < toMs ? [p] : []));
-  const first = arrowOf(voiced(0, stressedMs));
-  const second = arrowOf(voiced(stressedMs, Number.POSITIVE_INFINITY));
-  return first && second ? [first, second] : null;
+/** How far above the onset, in semitones, the next syllable must be to be drawn as a rise. */
+export const STEP_RISE_BY = 1;
+
+/** A learner's value this close to the reference's, in semitones, is drawn with the reference's arrow. */
+export const SYLLABLE_SAME_WITHIN = 1.5;
+
+/** One take's two values: the change inside the stressed vowel and its toneme score. */
+export interface SyllableValues {
+  stressedChange: number;
+  score: number;
 }
 
-function arrowOf(values: number[]): SyllableArrow | null {
+/**
+ * The change inside the stressed vowel, in semitones: `points` from its start, `stressedMs` its
+ * length. Null when it has too little voice — then no scheme is drawn. Median of the last third
+ * of the voiced frames against the first third's: one wild frame turns no arrow. Pure.
+ */
+export function stressedChange(points: ReadonlyArray<number | null>, stepMs: number, stressedMs: number): number | null {
+  const values = points.flatMap((p, i) => (p !== null && i * stepMs < stressedMs ? [p] : []));
   if (values.length < SYLLABLE_MIN_VOICED) return null;
   const third = Math.max(1, Math.floor(values.length / 3));
-  const change = median(values.slice(-third)) - median(values.slice(0, third));
+  return median(values.slice(-third)) - median(values.slice(0, third));
+}
+
+/** The arrows of both takes; the learner's falls back on the reference's within the tolerance. Pure. */
+export function syllableArrows(
+  reference: SyllableValues,
+  learner: SyllableValues,
+): { reference: [SyllableArrow, SyllableArrow]; learner: [SyllableArrow, SyllableArrow] } {
+  const ref: [SyllableArrow, SyllableArrow] = [changeArrow(reference.stressedChange), stepArrow(reference.score)];
+  const same = (a: number, b: number): boolean => Math.abs(a - b) < SYLLABLE_SAME_WITHIN;
+  return {
+    reference: ref,
+    learner: [
+      same(learner.stressedChange, reference.stressedChange) ? ref[0] : changeArrow(learner.stressedChange),
+      same(learner.score, reference.score) ? ref[1] : stepArrow(learner.score),
+    ],
+  };
+}
+
+function changeArrow(change: number): SyllableArrow {
   return change >= SYLLABLE_LEVEL_WITHIN ? 'up' : change <= -SYLLABLE_LEVEL_WITHIN ? 'down' : 'level';
+}
+
+/** `score` = onset − post: a fall to the next syllable is positive. */
+function stepArrow(score: number): SyllableArrow {
+  return score > LEANING_AT ? 'down' : score <= -STEP_RISE_BY ? 'up' : 'level';
 }
 
 const VOWELS = new Set([...'aeiouyæøå']);

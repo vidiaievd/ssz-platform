@@ -796,15 +796,17 @@ media's `trimSilence` (a phone take's room noise is near −50 dB): 20 ms frames
 250 ms after. Every time Azure answers is moved back by `leadMs` (`shiftSpeechResult`) so it matches the media peaks of the
 whole recording; `audioMs` stays the full take. Less than 200 ms of voice → `refused` `no_speech`, Azure is not called and
 the limit is still spent. Applies to every `sentence-checks` (trainer and session takes), not to the hand-in review.
-Take envelope (plan 91, 1.8-107): every `sentence-checks` `ok` carries `envelope { stepMs: 20, levels[] }` — the largest sample
-of each 20 ms frame of the whole take (before the trim, the axis of the shifted times), loudest = 1; null when not 16-bit PCM or
-over 1 000 frames (`providers/domain/take-envelope.ts`). The engine passes it on as `envelope` of a session's take answer
+Take envelope (plan 91, 1.8-107, 1.8-121): every `sentence-checks` `ok` carries `envelope { stepMs: 10, levels[] }` — the RMS
+of each 10 ms frame of the whole take (before the trim, the axis of the shifted times), loudest = 1; null when not 16-bit PCM or
+over 1 500 frames (`providers/domain/take-envelope.ts`). The engine passes it on as `envelope` of a session's take answer
 (null for a toneme take); the clients draw the step's word from it instead of media's 100 peaks (those stay the fallback).
 Toneme syllables (plan 91, П-25; OQ-144 (в)): `toneme-checks` `ok` also carries `syllables { labels, reference, learner }` — two arrows
-`up` / `down` / `level` per take (`pronunciation/domain/toneme-syllables.ts`); both takes cut alike by Azure's timing of the stressed vowel
-(the vowel, then the rest of the word + 30 ms — a stored reference keeps only `stressedVowel` / `wordSpan`), < 1 semitone = level, < 3 voiced
-frames in a window → `null`; labels split by spelling, `null` when the vowel groups do not match the sounds' syllables. The verdict is
-unchanged. The engine passes `syllables` beside `melody` (kept for older apps); the clients draw the arrows, not the curves.
+`up` / `down` / `level` per take (`pronunciation/domain/toneme-syllables.ts`). 1.8-120: the first = the change inside the stressed vowel
+(Azure's timing of the take, the stored `stressedVowel` of the reference; < 1 semitone = level, < 3 voiced frames → `null`); the second = the
+step to the next syllable from each take's toneme score (`onset − post`): down past `LEANING_AT` (2, the verdict's own line), up at ≤ −1, else
+level — the reference's from its stored score. A learner's value within `SYLLABLE_SAME_WITHIN` (1.5 semitones) of the reference's gets the
+reference's arrow; not measured → `null`. Labels split by spelling, `null` when the vowel groups do not match the sounds' syllables. The
+verdict is unchanged. The engine passes `syllables` beside `melody` (kept for older apps); the clients draw the arrows, not the curves.
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
 `ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,

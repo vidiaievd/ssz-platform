@@ -188,10 +188,11 @@ describe('SentenceCheckHandler (plan 86, step 6g)', () => {
     const { run } = setup({ audio: { kind: 'ready', wav } as RecordingAudio });
     const outcome = await run();
     if (outcome.status !== 'ok') throw new Error(outcome.status);
-    expect(outcome.envelope!.stepMs).toBe(20);
-    // Not the trimmed take: 4.1 s of frames, the voice from frame 50.
-    expect(outcome.envelope!.levels).toHaveLength(205);
-    expect(outcome.envelope!.levels[60]).toBe(1);
+    expect(outcome.envelope!.stepMs).toBe(10);
+    // Not the trimmed take: 4.1 s of 10 ms frames (1.8-121), the voice from frame 100.
+    expect(outcome.envelope!.levels).toHaveLength(410);
+    expect(outcome.envelope!.levels[120]).toBeGreaterThan(0.9);
+    expect(Math.max(...outcome.envelope!.levels.slice(100, 160))).toBe(1);
     expect(outcome.envelope!.levels[10]).toBeLessThan(0.02);
   });
 

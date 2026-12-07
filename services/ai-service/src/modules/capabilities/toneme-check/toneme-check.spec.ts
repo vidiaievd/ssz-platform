@@ -211,7 +211,7 @@ describe('toneme check (plan 88, step 8.3)', () => {
         frameRange: { learner: null, reference: 7.18 },
       },
       melody: { stepMs: 10, learner: TONE_2, reference: TONE_2 },
-      // П-25: the stressed vowel, then the rest of the word — the same cut of both takes.
+      // П-25 / 1.8-120: the change inside the stressed vowel, then the step from each take's score.
       syllables: { labels: ['bøn', 'ner'], reference: ['down', 'down'], learner: ['down', 'down'] },
       atomRef: null,
       aiCallIds: ['heard-1'],
