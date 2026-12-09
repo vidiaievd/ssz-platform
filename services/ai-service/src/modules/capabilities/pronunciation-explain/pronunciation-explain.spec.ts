@@ -129,6 +129,22 @@ describe('pronunciation_explain', () => {
   describe('pronunciation_explain@2 (plan 86, step 9.2)', () => {
     const v2 = (over: Partial<ExplainSoundsInput> = {}) => pronunciationExplainRequest('pronunciation_explain@2', input(over));
 
+    it('says how far below natives a remark is in words, never as a bare label (1.8-129)', () => {
+      const { messages, system } = v2();
+      expect(messages[0]!.parts[0]).toEqual({
+        type: 'text',
+        text: [
+          'Remarks:',
+          '0. «kjenner» [çɛnər] — kj-sound [ç], far below natives',
+          '1. «tak» [tɑːk] — Long and short vowels, a little below natives',
+          '2. «kino» [çiːnʊ] — kj-sound [ç], a little below natives',
+        ].join('\n'),
+      });
+      expect(system).not.toMatch(/`(major|minor)`/);
+      expect(system).toContain('never how far below a remark is');
+      expect(system).toContain('Describe a sound the same way in every word');
+    });
+
     it('joins the inventory note of a family with its base, one line per text, in the base’s language', () => {
       const { system } = v2({ base: soundBaseFor([KJ_BASE], 'uk') });
       const kj = system.slice(system.indexOf('- kj-sound [ç]'), system.indexOf('- Long and short vowels'));
@@ -159,9 +175,12 @@ describe('pronunciation_explain', () => {
       expect(v2().system).toContain('Never say or guess what the learner actually said');
     });
 
-    it('asks the same remarks with the same schema as v1', () => {
+    it('asks the same remarks with the same schema as v1, the severity in words (1.8-129)', () => {
       const v1 = pronunciationExplainRequest('pronunciation_explain@1', input());
-      expect(v2().messages).toEqual(v1.messages);
+      const words = (text: string) =>
+        text.replace(/, major$/gm, ', far below natives').replace(/, minor$/gm, ', a little below natives');
+      const asked = v1.messages[0]!.parts[0] as { type: 'text'; text: string };
+      expect(v2().messages).toEqual([{ ...v1.messages[0], parts: [{ type: 'text', text: words(asked.text) }] }]);
       expect(v2().responseSchema!.schema).toEqual(v1.responseSchema!.schema);
     });
   });
