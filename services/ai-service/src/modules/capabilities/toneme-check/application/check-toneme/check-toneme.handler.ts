@@ -312,7 +312,10 @@ function referenceFrameOf(reference: { wav: Uint8Array; stored: StoredReference 
  * The two syllables of the toneme (П-25, 1.8-120): the change inside the stressed vowel — the
  * learner's by Azure's timing of it, the reference's by its stored one — and the step to the next
  * syllable from each take's toneme score, the one the verdict was given by. Null when the learner's
- * toneme was not measured or either stressed vowel has too little voice.
+ * toneme was not measured or the reference's stressed vowel has too little voice.
+ * 1.8-127: a learner's stressed vowel with too little voice (a short *o* in *onkel*, a take through
+ * a speaker) takes the reference's first arrow — that arrow falls for either toneme and tells them
+ * nothing apart — so a measured toneme is never shown without its scheme; the step is still the take's.
  */
 function syllablesOf(input: {
   word: string;
@@ -328,10 +331,10 @@ function syllablesOf(input: {
   const vowel = input.sounds[input.primaryIndex]!;
   const learnerChange = stressedChange(input.learner, input.stepMs, vowel.durationMs);
   const referenceChange = stressedChange(input.reference, input.stepMs, input.referenceStressedMs);
-  if (learnerChange === null || referenceChange === null || input.learnerScore === null) return null;
+  if (referenceChange === null || input.learnerScore === null) return null;
   const arrows = syllableArrows(
     { stressedChange: referenceChange, score: input.referenceScore },
-    { stressedChange: learnerChange, score: input.learnerScore },
+    { stressedChange: learnerChange ?? referenceChange, score: input.learnerScore },
   );
   const syllabic = (s: AlignedSound): boolean => s.stress !== null;
   const stressedIndex = input.sounds.slice(0, input.primaryIndex).filter(syllabic).length;

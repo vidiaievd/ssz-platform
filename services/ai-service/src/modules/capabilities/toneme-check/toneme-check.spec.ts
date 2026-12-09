@@ -254,6 +254,16 @@ describe('toneme check (plan 88, step 8.3)', () => {
     });
   });
 
+  it('draws the scheme of a measured toneme whose stressed vowel has too little voice, its first arrow the reference’s (1.8-127)', async () => {
+    // Two voiced frames inside the stressed vowel (70 ms): its own direction is not read.
+    const shortVowel = TONE_2.map((p, i) => (i < 7 && i !== 0 && i !== 6 ? null : p));
+    expect(await setup({ learnerCurve: shortVowel }).check()).toMatchObject({
+      status: 'ok',
+      comparison: { verdict: { kind: 'like_reference' } },
+      syllables: { labels: ['bøn', 'ner'], reference: ['down', 'down'], learner: ['down', 'down'] },
+    });
+  });
+
   it.each([
     ['tømmer', 'nb', 'tone_ambiguous'],
     ['hus', 'nb', 'no_toneme'],

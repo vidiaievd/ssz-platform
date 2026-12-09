@@ -54,7 +54,8 @@ export interface SyllableValues {
 
 /**
  * The change inside the stressed vowel, in semitones: `points` from its start, `stressedMs` its
- * length. Null when it has too little voice — then no scheme is drawn. Median of the last third
+ * length. Null when it has too little voice (the reference's then draws no scheme; a learner's takes the
+ * reference's arrow, 1.8-127). Median of the last third
  * of the voiced frames against the first third's: one wild frame turns no arrow. Pure.
  */
 export function stressedChange(points: ReadonlyArray<number | null>, stepMs: number, stressedMs: number): number | null {
