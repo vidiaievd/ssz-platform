@@ -40,10 +40,12 @@ const HOUR_MS = 60 * 60 * 1000;
  * A mode with a model applies only if everything holds, cheapest first: a model can read the
  * work at all (the same test as for a learner without a school), the school chose such a
  * mode, and the school's plan has `school.review_ai_policy` — checked here, not trusted from
- * the saved mode, because a plan can lapse after the mode was saved (R7). A `read_aloud`
- * reading also needs the voice check on the school's plan (plan 82, Q3/Q5): the school's
- * mode covers it only once its plan has `ai.voice_review` — off until the shadow run agrees
- * with teachers — so switching a mode on does not hand recordings to a check nobody measured.
+ * the saved mode, because a plan can lapse after the mode was saved (R7). The school's plan
+ * must also carry the key of the model that would rule, which ai-service charges to the
+ * school: `ai.review_direct` for text, the voice check for a `read_aloud` reading (plan 82,
+ * Q3/Q5). Both stay off until the review gate passes (plan 90 Q6), and a mode without its
+ * model is worse than none — ai-service is refused, the teacher gets no draft, and the
+ * learner is promised a provisional verdict that never comes (plan 91, 1.8-140).
  *
  * Every doubt reads as "a teacher reviews it": no policy, a neighbour down, the plan
  * unreadable. That is the platform's behaviour before this plan, and it costs nobody
@@ -80,9 +82,7 @@ export class ReviewPolicyResolver {
       return null;
     }
     if (!enabled.value) return null;
-    if (hasVoiceCheck(question.templateCode)) {
-      if (!(await this.voiceCheckEnabled(question.schoolId, question.templateCode))) return null;
-    }
+    if (!(await this.rulingModelEnabled(question.schoolId, question.templateCode))) return null;
 
     return {
       mode: terms.mode,
@@ -97,14 +97,16 @@ export class ReviewPolicyResolver {
     };
   }
 
-  private async voiceCheckEnabled(schoolId: string, templateCode: string): Promise<boolean> {
+  /** The key of the model that would rule on this work, on the school's plan. */
+  private async rulingModelEnabled(schoolId: string, templateCode: string): Promise<boolean> {
     const enabled = await anyEnabled(
       this.entitlements,
       { type: 'workspace', id: schoolId },
       reviewFeatures(templateCode),
     );
     if (enabled === null) {
-      this.logger.warn(`Entitlements unknown for school ${schoolId}; its recordings go to a teacher only`);
+      const what = hasVoiceCheck(templateCode) ? 'its recordings go' : 'its work goes';
+      this.logger.warn(`Entitlements unknown for school ${schoolId}; ${what} to a teacher only`);
     }
     return enabled === true;
   }
