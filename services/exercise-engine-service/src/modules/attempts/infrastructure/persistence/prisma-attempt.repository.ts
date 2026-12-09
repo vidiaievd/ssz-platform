@@ -20,6 +20,7 @@ import { Attempt } from '../../domain/entities/attempt.entity.js';
 import type { HandlingTimeStat } from '../../domain/value-objects/review-effort-norm.js';
 import { AttemptMapper } from './attempt.mapper.js';
 import { mySubmissionsPageWhere } from './my-submissions.where.js';
+import { latestHandInQuery, returnedOrNull } from './latest-returned.query.js';
 import { OpenAttemptExistsError } from '../../domain/exceptions/attempt.errors.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 
@@ -92,10 +93,7 @@ export class PrismaAttemptRepository implements IAttemptRepository {
   }
 
   async findLatestReturned(userId: string, exerciseId: string): Promise<Attempt | null> {
-    const row = await this.prisma.attempt.findFirst({
-      where: { userId, exerciseId, status: 'RETURNED' },
-      orderBy: { startedAt: 'desc' },
-    });
+    const row = returnedOrNull(await this.prisma.attempt.findFirst(latestHandInQuery(userId, exerciseId)));
     return row ? AttemptMapper.toDomain(row) : null;
   }
 

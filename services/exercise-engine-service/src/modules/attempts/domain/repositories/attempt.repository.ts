@@ -150,7 +150,12 @@ export interface IAttemptRepository {
    * else, closed included.
    */
   findOpenBoard(userId: string, exerciseId: string): Promise<Attempt | null>;
-  /** The most recent RETURNED attempt for this exercise — feeds attemptNo/previousAttemptId on the next try. */
+  /**
+   * The returned attempt a next try redoes — feeds attemptNo/previousAttemptId on it and
+   * `canResubmit` in "Мои работы". It is the learner's newest hand-in of this exercise when
+   * that one is `RETURNED`; a later hand-in of any outcome makes an older return history,
+   * so then `null` (plan 91, 1.8-141).
+   */
   findLatestReturned(userId: string, exerciseId: string): Promise<Attempt | null>;
   findAllInProgressByExercise(exerciseId: string): Promise<Attempt[]>;
   /**
