@@ -1,4 +1,4 @@
-import type { TakeVerdict, UnmeasuredReason } from '../domain/session-step.js';
+import type { SkipReason, TakeVerdict, UnmeasuredReason } from '../domain/session-step.js';
 import type { SoundTakeOutcome, TonemeTakeOutcome } from './ports/sound-session.ports.js';
 
 /**
@@ -11,14 +11,21 @@ import type { SoundTakeOutcome, TonemeTakeOutcome } from './ports/sound-session.
  *   the takes it hears for one session (`session_limit` → `take_limit`, step 14.1): the session
  *   closes with what it measured (§5.5a);
  * - `retry` — nothing was spent and nothing judged (a provider away, a recording not ready, the
- *   daily limit of a sentence): the same step again, the take not counted.
+ *   daily limit of a sentence): the same step again, the take not counted;
+ * - `skip` — the word cannot be checked at all as the plan stands (plan 91, 1.8-125): its stored
+ *   reference is gone or is not one of this word, or the lexicon gives it no single toneme. A retry
+ *   would refuse the same way for ever; the session leaves the word at once.
  *
  * Pure; the HTTP answers come in as they are.
  */
 export type TakeReading =
   | { kind: 'verdict'; verdict: TakeVerdict }
   | { kind: 'stop'; reason: 'pool_empty' | 'not_available' | 'take_limit' }
-  | { kind: 'retry'; reason: string };
+  | { kind: 'retry'; reason: string }
+  | { kind: 'skip'; reason: SkipReason };
+
+/** Toneme refusals that no retry can change: the word has no reference to compare a take with. */
+const NO_REFERENCE_REFUSALS: ReadonlySet<string> = new Set(['not_a_reference', 'no_toneme', 'not_in_lexicon', 'tone_ambiguous']);
 
 /** A take that measured nothing, and why — what the learner is told (plan 91, 1.8-123). */
 function notMeasured(reason: UnmeasuredReason): TakeReading {
@@ -65,6 +72,9 @@ export function readTonemeTake(outcome: TonemeTakeOutcome): TakeReading {
       return { kind: 'stop', reason: outcome.reason };
     }
     if (outcome.reason === 'session_limit') return { kind: 'stop', reason: 'take_limit' };
+    // The reference is not one of this word (re-made for another toneme), or the lexicon gives the
+    // word no single toneme: nothing to compare a take with, now or on the next try (1.8-125).
+    if (NO_REFERENCE_REFUSALS.has(outcome.reason)) return { kind: 'skip', reason: 'no_reference' };
     return { kind: 'retry', reason: outcome.reason };
   }
   if (outcome.status === 'failed') return failed(outcome.errorCode);
@@ -91,5 +101,9 @@ export function readTonemeTake(outcome: TonemeTakeOutcome): TakeReading {
 function failed(errorCode: string): TakeReading {
   if (errorCode === 'recording_inaudible') return notMeasured('quiet');
   if (errorCode === 'recording_unreadable') return notMeasured('unreadable');
+  // The plan's reference clip was deleted (re-made, as in 1.8-122): the session's plan still names
+  // it and is never re-planned, so every retry would fail the same way (1.8-125). A reference that
+  // could not be read (`reference_unreadable`, media away) or is still being made stays a retry.
+  if (errorCode === 'reference_missing') return { kind: 'skip', reason: 'no_reference' };
   return { kind: 'retry', reason: errorCode };
 }

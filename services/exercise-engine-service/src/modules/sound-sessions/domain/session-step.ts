@@ -37,6 +37,13 @@ export const MAX_UNMEASURED_PER_ELEMENT = 2;
 export type UnmeasuredReason = 'quiet' | 'unreadable' | 'not_heard' | 'between_tones' | 'melody_unclear';
 
 /**
+ * Why the session left a word without measuring it on this take (plan 91, 1.8-125):
+ * - `no_reference` — the word has no reference a toneme take can be set against (the clip the
+ *   plan names was deleted or re-made, or the lexicon gives the word no single toneme).
+ */
+export type SkipReason = 'no_reference';
+
+/**
  * The verdict of one take, from whichever check judged it (`sentence-checks` target or
  * `toneme-checks`), reduced to what the session moves on:
  * - not measured — the word was not heard, its sounds not named, the take silent, the provider
@@ -61,7 +68,7 @@ export interface ElementProgress {
   unmeasured?: number;
   /** Keys of the misses the model has explained on this element, sent with every take (§5.5a). */
   explained: string[];
-  /** `skipped` — left after `MAX_UNMEASURED_PER_ELEMENT` takes in a row that measured nothing. */
+  /** `skipped` — left after `MAX_UNMEASURED_PER_ELEMENT` takes in a row that measured nothing, or at once when it cannot be checked (1.8-125). */
   status: 'open' | 'passed' | 'failed' | 'skipped';
 }
 
@@ -115,8 +122,12 @@ export type StepEvent =
   | { kind: 'retry'; atomId: string }
   | { kind: 'side_passed'; atomId: string }
   | { kind: 'element_passed'; atomId: string }
-  /** The word measured nothing `MAX_UNMEASURED_PER_ELEMENT` times in a row: the session goes on (1.8-123). */
-  | { kind: 'element_skipped'; atomId: string; reason: UnmeasuredReason | null }
+  /**
+   * The session left the word and goes on: it measured nothing `MAX_UNMEASURED_PER_ELEMENT` times
+   * in a row (1.8-123, `reason` the last take's), or it cannot be checked at all (`no_reference`,
+   * 1.8-125 — in the diagnostic too, its family then left unknown).
+   */
+  | { kind: 'element_skipped'; atomId: string; reason: UnmeasuredReason | SkipReason | null }
   /** The sound closed as not passed: the session shows the base's drill and the course lesson (§5.5). */
   | { kind: 'sound_failed'; atomId: string }
   | { kind: 'sound_passed'; atomId: string }
@@ -292,6 +303,49 @@ export function nextState(
       events.push({ kind: 'retry', atomId: progress.atomId });
     }
   }
+
+  if (!s.sounds.some((p) => p.status === 'open')) return finish(s, 'finished', events);
+  if (s.takes >= MAX_TAKES) return finish(s, 'take_limit', events);
+  return { state: s, events };
+}
+
+/**
+ * The word in front of the learner cannot be checked at all (plan 91, 1.8-125): the session leaves
+ * it at once instead of asking for it again and again. The take counts as recorded (`takeIndex`
+ * moves on, so a resend of it is refused as stale), measures nothing and is no miss.
+ * - drill — the element is `skipped` as after two unmeasured takes, the ladder goes to its next rung;
+ * - diagnostic — the family is left `unknown`, as a word never measured in its takes.
+ *
+ * A done session does not move.
+ */
+export function skipStep(
+  plan: SessionPlan,
+  state: SessionState,
+  reason: SkipReason,
+): { state: SessionState; events: StepEvent[] } {
+  const s = clone(state);
+  const events: StepEvent[] = [];
+  if (s.phase === 'diagnostic') {
+    const entry = s.diagnostic.find((d) => d.status === 'open');
+    if (!entry) return endDiagnostic(plan, s, events);
+    entry.takes += 1;
+    entry.status = 'unknown';
+    events.push({ kind: 'element_skipped', atomId: entry.atomId, reason });
+    if (s.diagnostic.some((d) => d.status === 'open')) return { state: s, events };
+    return endDiagnostic(plan, s, events);
+  }
+  if (s.phase !== 'drill') return { state: s, events };
+
+  const progress = s.sounds.find((p) => p.status === 'open');
+  const sound = progress ? ladderFor(plan, progress.atomId) : null;
+  const ep = progress?.elements[progress.at];
+  if (!progress || !sound || !ep || !sound.elements[progress.at]) return finish(s, 'finished', events);
+
+  s.takes += 1;
+  ep.takes += 1;
+  ep.status = 'skipped';
+  events.push({ kind: 'element_skipped', atomId: progress.atomId, reason });
+  nextRung(plan, s, progress, sound, events);
 
   if (!s.sounds.some((p) => p.status === 'open')) return finish(s, 'finished', events);
   if (s.takes >= MAX_TAKES) return finish(s, 'take_limit', events);

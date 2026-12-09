@@ -440,7 +440,10 @@ Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_S
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
 A word of the drill that measures nothing twice in a row (plan 91, 1.8-123) is left (`element_skipped { reason }`): the next rung, else
-the next sound; a ladder with nothing passed closes as `skipped`. A not-measured verdict carries `unmeasured` (`quiet` / `unreadable` /
+the next sound; a ladder with nothing passed closes as `skipped`. A word that cannot be checked at all (1.8-125: the plan's reference
+`reference_missing`, `not_a_reference`, `no_toneme`, `not_in_lexicon`, `tone_ambiguous`) is left at once — `judged` with `reason:
+'no_reference'` and `element_skipped { reason: 'no_reference' }` (the diagnostic leaves its family `unknown`); `reference_unreadable` /
+`reference_not_ready` stay a retry. A not-measured verdict carries `unmeasured` (`quiet` / `unreadable` /
 `not_heard` / `between_tones` / `melody_unclear`) — the clients say why.
 `SOUND_SESSION_KEEP_TAKES=true` (dev only, plan 91, 1.8-122): a measured take is not discarded — kept in media for a toneme analysis.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409

@@ -409,6 +409,31 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
   });
 });
 
+describe('RecordSoundTakeHandler — a word that cannot be checked (plan 91, 1.8-125)', () => {
+  it('a reference deleted since the plan was made: the word is left, the session moves, the take is deleted', async () => {
+    const plan = plans.tone();
+    const s = setup({ plan, toneme: { status: 'failed', errorCode: 'reference_missing', aiCallIds: [] } });
+    const result = await s.take.execute(takeOf());
+    expect(result.value).toMatchObject({
+      outcome: 'judged',
+      reason: 'no_reference',
+      verdict: { measured: false, passed: null, key: null, unmeasured: null },
+      toneme: null,
+      events: [{ kind: 'element_skipped', atomId: 'nb:tone', reason: 'no_reference' }],
+      session: { takeIndex: 1 },
+    });
+    expect(s.attempt.recordSessionState).toHaveBeenCalled();
+    expect(s.discarder.discard).toHaveBeenCalled();
+  });
+
+  it('a reference media could not give is still a retry: the same word, nothing written', async () => {
+    const s = setup({ plan: plans.tone(), toneme: { status: 'failed', errorCode: 'reference_unreadable', aiCallIds: [] } });
+    const result = await s.take.execute(takeOf());
+    expect(result.value).toMatchObject({ outcome: 'retry', reason: 'reference_unreadable', events: [] });
+    expect(s.attempt.recordSessionState).not.toHaveBeenCalled();
+  });
+});
+
 describe('RecordSoundTakeHandler — refusals', () => {
   it('a take for a step the session has left → STALE_TAKE with the current index; nothing judged', async () => {
     const s = setup({ plan: plans.kj() });

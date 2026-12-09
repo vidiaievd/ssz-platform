@@ -27,6 +27,7 @@ import {
   currentStep,
   nextState,
   noteIncidental,
+  skipStep,
   stopSession,
   takeIndex,
   type CurrentStep,
@@ -67,6 +68,9 @@ export interface RecordSoundTakeResult {
    *   it hears for one session (`take_limit`): the session is done
    *   with what it measured, and is to be handed in;
    * - `retry` — nothing judged, nothing spent: the same step again (`reason` says why).
+   *
+   * A word that cannot be checked at all (1.8-125) is `judged` with `reason` `no_reference`, a
+   * verdict that measured nothing and an `element_skipped` event: the session moved past it.
    */
   outcome: 'judged' | 'stopped' | 'retry';
   reason: string | null;
@@ -164,6 +168,10 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
       moved = { ...moved, state: noteIncidental(moved.state, step.atomId, soundsNamed(judged.feedback)) };
     }
     if (judged.reading.kind === 'stop') moved = stopSession(state, judged.reading.reason);
+    if (judged.reading.kind === 'skip') {
+      this.logger.warn(`Session ${attempt.id} left a word of ${step.atomId}: ${judged.reading.reason}`);
+      moved = skipStep(plan, state, judged.reading.reason);
+    }
 
     if (moved) {
       const recorded = attempt.recordSessionState(moved.state);
@@ -240,13 +248,15 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
   private answer(session: LoadedSession, state: SessionState, judged: Judged, events: StepEvent[]): RecordSoundTakeResult {
     const { reading } = judged;
     const verdict: TakeVerdictView | null =
-      reading.kind !== 'verdict'
+      reading.kind === 'skip'
+        ? { measured: false, passed: null, key: null, unmeasured: null }
+        : reading.kind !== 'verdict'
         ? null
         : reading.verdict.measured
           ? { measured: true, passed: reading.verdict.passed, key: reading.verdict.key, unmeasured: null }
           : { measured: false, passed: null, key: null, unmeasured: reading.verdict.reason ?? null };
     return {
-      outcome: reading.kind === 'verdict' ? 'judged' : reading.kind === 'stop' ? 'stopped' : 'retry',
+      outcome: reading.kind === 'verdict' || reading.kind === 'skip' ? 'judged' : reading.kind === 'stop' ? 'stopped' : 'retry',
       reason: reading.kind === 'verdict' ? null : reading.reason,
       verdict,
       feedback: judged.feedback,

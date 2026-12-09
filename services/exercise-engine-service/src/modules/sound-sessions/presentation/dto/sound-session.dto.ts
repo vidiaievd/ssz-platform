@@ -122,7 +122,7 @@ export class SoundTakeResponseDto {
     description: '`judged` — the take counted; `stopped` — the payer may not go on, hand the session in; `retry` — nothing judged, record the same step again',
   })
   outcome!: string;
-  @ApiProperty({ nullable: true, example: 'recording_not_ready', description: 'stopped: `pool_empty` / `not_available`; retry: why' })
+  @ApiProperty({ nullable: true, example: 'recording_not_ready', description: 'stopped: `pool_empty` / `not_available`; retry: why; judged: `no_reference` when the word was left unchecked (plan 91, 1.8-125), else null' })
   reason!: string | null;
   @ApiProperty({
     nullable: true,
@@ -142,8 +142,8 @@ export class SoundTakeResponseDto {
   @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody, syllables }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`; `syllables` — `{ labels: [string, string] | null, reference, learner }`, two arrows `up` | `down` | `level` each (stressed syllable, then the next; plan 91, П-25), null without voice in a syllable' }) toneme!: unknown;
   @ApiProperty({
     description:
-      'What happened: `retry`, `side_passed`, `element_passed`, `element_skipped` (`reason`: the word measured nothing twice in a ' +
-      'row, the session goes on), `sound_passed`, `sound_failed` (show the drill of the base), ' +
+      'What happened: `retry`, `side_passed`, `element_passed`, `element_skipped` (the session left the word and goes on; `reason` — ' +
+      'why the last of two takes in a row measured nothing, or `no_reference`: the word cannot be checked at all, plan 91, 1.8-125), `sound_passed`, `sound_failed` (show the drill of the base), ' +
       '`diagnostic_measured`, `diagnostic_done`, `session_done`',
   })
   events!: unknown[];

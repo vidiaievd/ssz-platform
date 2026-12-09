@@ -14,8 +14,10 @@ import {
   sessionFlags,
   soundGapResults,
   soundOutcomes,
+  skipStep,
   startState,
   stopSession,
+  takeIndex,
   type SessionState,
   type StepEvent,
   type TakeVerdict,
@@ -317,6 +319,56 @@ describe('stopSession', () => {
     const plan = chosen('nb:y');
     const done = run(plan, [P]).state;
     expect(stopSession(done, 'stopped')).toEqual({ state: done, events: [] });
+  });
+});
+
+describe('skipStep — a word that cannot be checked (1.8-125)', () => {
+  it('leaves the element at once, as no miss, and the ladder goes on', () => {
+    const plan = chosen('nb:tone');
+    const state = startState(plan);
+    const { state: after, events } = skipStep(plan, state, 'no_reference');
+    expect(events).toEqual([{ kind: 'element_skipped', atomId: 'nb:tone', reason: 'no_reference' }]);
+    expect(after.sounds[0]!.elements[0]).toMatchObject({ status: 'skipped', takes: 1, fails: 0 });
+    expect(after.sounds[0]!.fails).toBe(0);
+    expect(currentStep(plan, after)).toMatchObject({ elementIndex: 1, takes: 0 });
+  });
+
+  it('moves the take index, so the same recording sent again is stale', () => {
+    const plan = chosen('nb:tone');
+    const state = startState(plan);
+    expect(takeIndex(skipStep(plan, state, 'no_reference').state)).toBe(takeIndex(state) + 1);
+  });
+
+  it('a ladder left word by word with nothing passed is skipped, and the next sound opens', () => {
+    const plan = record(['nb:tone', 'nb:kj']);
+    let state = startState(plan);
+    const rungs = plan.sounds[0]!.elements.length;
+    for (let i = 0; i < rungs; i++) state = skipStep(plan, state, 'no_reference').state;
+    expect(state.sounds.map((s) => s.status)).toEqual(['skipped', 'open']);
+    expect(currentStep(plan, state)).toMatchObject({ atomId: 'nb:kj', elementIndex: 0 });
+  });
+
+  it('the last word of the last sound finishes the session', () => {
+    const plan = chosen('nb:y');
+    let state = startState(plan);
+    let events: StepEvent[] = [];
+    for (let i = 0; i < plan.sounds[0]!.elements.length; i++) ({ state, events } = skipStep(plan, state, 'no_reference'));
+    expect(state).toMatchObject({ phase: 'done', doneReason: 'finished' });
+    expect(events.map((e) => e.kind)).toEqual(['element_skipped', 'session_done']);
+  });
+
+  it('in the diagnostic the family is left unknown at once', () => {
+    const plan = planSession({ material: material(), learner: noRecord, rand: keep }) as SessionPlan;
+    const { state, events } = skipStep(plan, startState(plan), 'no_reference');
+    expect(state.diagnostic[0]).toMatchObject({ status: 'unknown', takes: 1 });
+    expect(events).toEqual([{ kind: 'element_skipped', atomId: state.diagnostic[0]!.atomId, reason: 'no_reference' }]);
+    expect(currentStep(plan, state)).toMatchObject({ phase: 'diagnostic', index: 1 });
+  });
+
+  it('a done session does not move', () => {
+    const plan = chosen('nb:y');
+    const done = run(plan, [P]).state;
+    expect(skipStep(plan, done, 'no_reference')).toEqual({ state: done, events: [] });
   });
 });
 

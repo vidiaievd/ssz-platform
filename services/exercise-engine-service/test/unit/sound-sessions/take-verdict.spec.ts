@@ -109,7 +109,20 @@ describe('readTonemeTake (plan 88 Q4)', () => {
     expect(readTonemeTake({ status: 'refused', reason: 'session_limit' })).toEqual({ kind: 'stop', reason: 'take_limit' });
   });
 
-  it('a reference that is not one — the same step, no take', () => {
-    expect(readTonemeTake({ status: 'refused', reason: 'not_a_reference' })).toMatchObject({ kind: 'retry' });
+  it.each([
+    ['a reference that is not one of this word', { status: 'refused', reason: 'not_a_reference' }],
+    ['a reference with no toneme', { status: 'refused', reason: 'no_toneme' }],
+    ['a word outside the lexicon', { status: 'refused', reason: 'not_in_lexicon' }],
+    ['a word of either toneme', { status: 'refused', reason: 'tone_ambiguous' }],
+    ['a reference deleted since the plan was made', { status: 'failed', errorCode: 'reference_missing', aiCallIds: [] }],
+  ] as Array<[string, TonemeTakeOutcome]>)('%s → the word is left at once (1.8-125)', (_name, outcome) => {
+    expect(readTonemeTake(outcome)).toEqual({ kind: 'skip', reason: 'no_reference' });
+  });
+
+  it.each([
+    ['a reference media could not give', { status: 'failed', errorCode: 'reference_unreadable', aiCallIds: [] }],
+    ['a reference still being made', { status: 'failed', errorCode: 'reference_not_ready', aiCallIds: [] }],
+  ] as Array<[string, TonemeTakeOutcome]>)('%s → the same step, no take', (_name, outcome) => {
+    expect(readTonemeTake(outcome)).toMatchObject({ kind: 'retry' });
   });
 });
