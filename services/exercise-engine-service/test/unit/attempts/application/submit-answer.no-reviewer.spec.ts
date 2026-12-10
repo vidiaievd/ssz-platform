@@ -54,6 +54,7 @@ const setup = (opts: {
   const attempt = makeAttempt(opts.schoolId);
   const repo = {
     findById: jest.fn<IAttemptRepository['findById']>().mockResolvedValue(attempt),
+    findLatestReturned: jest.fn<IAttemptRepository['findLatestReturned']>().mockResolvedValue(null),
     save: jest.fn<IAttemptRepository['save']>().mockResolvedValue(undefined),
   };
   const content = {

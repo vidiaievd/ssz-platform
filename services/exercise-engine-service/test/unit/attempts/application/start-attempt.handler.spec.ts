@@ -97,6 +97,7 @@ const makeRepo = (): jest.Mocked<IAttemptRepository> => ({
     .mockResolvedValue(null),
   findAllInProgressByExercise: jest.fn<IAttemptRepository['findAllInProgressByExercise']>(),
   findAllByUser: jest.fn<IAttemptRepository['findAllByUser']>(),
+  linkToReturned: jest.fn<IAttemptRepository['linkToReturned']>().mockResolvedValue(true),
   save: jest.fn<IAttemptRepository['save']>().mockResolvedValue(undefined),
   saveAll: jest.fn<IAttemptRepository['saveAll']>().mockResolvedValue(undefined),
 });
@@ -741,4 +742,47 @@ describe('StartAttemptHandler', () => {
     });
   });
 
+
+  // Plan 91, 1.8-142: the learner reopened the exercise after handing it in, the teacher then
+  // returned the hand-in, and the redo goes through the attempt that was already open.
+  describe('an open attempt resumed after the return it answers', () => {
+    const answered = () =>
+      inProgress([{ questionId: 'q1', text: 'I tre år.', verdict: 'pass', answeredAt: new Date() }]);
+    const contentWith = () => {
+      const contentClient = makeContentClient();
+      contentClient.getExerciseForAttempt.mockResolvedValue(
+        Result.ok(
+          makeExerciseDef({
+            templateCode: 'short_answer',
+            content: { instruction: '', questions: [{ id: 'q1', kind: 'reading', passage: '', prompt: 'Hvor lenge?' }] },
+            expectedAnswers: { questions: {} },
+          }),
+        ),
+      );
+      return contentClient;
+    };
+
+    it('is linked to the returned work as the next try, on the row alone', async () => {
+      const repo = makeRepo();
+      repo.findInProgress.mockResolvedValue(answered());
+      repo.findLatestReturned.mockResolvedValue({ id: 'attempt-returned', revisionCount: 1 } as any);
+
+      const handler = makeHandler(repo, contentWith(), makeOrganizationClient(), makePublisher());
+      const result = await handler.execute(cmd);
+
+      expect(result.isOk).toBe(true);
+      expect(repo.findLatestReturned).toHaveBeenCalledWith('user-1', 'ex-1');
+      expect(repo.linkToReturned).toHaveBeenCalledWith('attempt-open', 'attempt-returned', 2);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing when there is no return to follow', async () => {
+      const repo = makeRepo();
+      repo.findInProgress.mockResolvedValue(answered());
+
+      const handler = makeHandler(repo, contentWith(), makeOrganizationClient(), makePublisher());
+      expect((await handler.execute(cmd)).isOk).toBe(true);
+      expect(repo.linkToReturned).not.toHaveBeenCalled();
+    });
+  });
 });

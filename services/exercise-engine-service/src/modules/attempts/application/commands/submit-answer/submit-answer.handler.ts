@@ -405,6 +405,11 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
     }
     await this.schoolGate?.assertExerciseOpen(attempt.exerciseId);
 
+    // An attempt opened before the return it answers carries no link to it from its start;
+    // it is linked here, before the recordings are carried and the reviewer is told which try
+    // this is (plan 91, 1.8-142). Saved with the hand-in below.
+    attempt.followReturned(await this.attempts.findLatestReturned(attempt.userId, attempt.exerciseId));
+
     attempt.addTimeSpent(command.timeSpentSeconds);
     const now = stampReplayedCall(attempt, command.clientTime, this.clock.now());
 

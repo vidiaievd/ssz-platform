@@ -318,4 +318,10 @@ export interface IAttemptRepository {
    * a draft save from an older copy cannot undo it. False when the attempt was no longer open.
    */
   noteAssistedCheck(attemptId: string): Promise<boolean>;
+  /**
+   * Write the link to the returned work an open attempt redoes (plan 91, 1.8-142) — on the row
+   * alone and only while the attempt is open, so a resume never overwrites a draft saved in
+   * between. False when the attempt was no longer open.
+   */
+  linkToReturned(attemptId: string, previousAttemptId: string, revisionCount: number): Promise<boolean>;
 }

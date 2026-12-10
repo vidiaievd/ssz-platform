@@ -1888,6 +1888,26 @@ export class Attempt extends AggregateRoot {
   }
 
   /**
+   * Links an open attempt to the returned work it now redoes (plan 91, 1.8-142).
+   *
+   * The link is snapshotted at start, but an attempt can be opened before the return it answers:
+   * the learner reopens the exercise after handing it in, the teacher returns the hand-in, and
+   * the resubmission goes through the attempt that was already open. Without relinking it went
+   * to the teacher as a first try, with no previous work beside it.
+   *
+   * `returned` is the learner's newest hand-in of this exercise when it is `RETURNED` (the
+   * repository's `findLatestReturned`). Only an open attempt is relinked, never to itself, and a
+   * missing return never clears a link made at start. True when the link changed.
+   */
+  followReturned(returned: { id: string; revisionCount: number } | null): boolean {
+    if (this._status !== 'IN_PROGRESS' || returned === null || returned.id === this.id) return false;
+    if (returned.id === this._previousAttemptId) return false;
+    this._previousAttemptId = returned.id;
+    this._revisionCount = returned.revisionCount + 1;
+    return true;
+  }
+
+  /**
    * Who, if anyone, is looking at this submission right now (plan 44 §44.8).
    *
    * Expiry is read here rather than swept in the background, so the marker of a teacher

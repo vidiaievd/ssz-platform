@@ -24,6 +24,8 @@ const OPEN_ATTEMPT = {
   checkMode: 'PRACTICE',
   previousAttemptId: null,
   totalItems: null,
+  // No return to follow here (plan 91, 1.8-142).
+  followReturned: () => false,
 };
 
 const ENVELOPE = {

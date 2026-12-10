@@ -1706,3 +1706,34 @@ describe('Attempt addresses', () => {
     ]);
   });
 });
+
+// Plan 91, 1.8-142: an attempt opened before the return it answers is linked to it later.
+describe('Attempt.followReturned', () => {
+  it('links an open attempt to the returned work as the next try', () => {
+    const attempt = makeAttempt();
+
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 1 })).toBe(true);
+    expect(attempt.previousAttemptId).toBe('returned-1');
+    expect(attempt.revisionCount).toBe(2);
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 1 })).toBe(false);
+  });
+
+  it('keeps the link made at start when there is no return to follow', () => {
+    const attempt = makeAttempt();
+    attempt.followReturned({ id: 'returned-1', revisionCount: 0 });
+
+    expect(attempt.followReturned(null)).toBe(false);
+    expect(attempt.previousAttemptId).toBe('returned-1');
+    expect(attempt.revisionCount).toBe(1);
+  });
+
+  it('never links a handed-in attempt, nor an attempt to itself', () => {
+    const attempt = makeAttempt();
+    expect(attempt.followReturned({ id: attempt.id, revisionCount: 0 })).toBe(false);
+
+    attempt.submit({}, 'h');
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 0 })).toBe(false);
+    expect(attempt.previousAttemptId).toBeNull();
+    expect(attempt.revisionCount).toBe(0);
+  });
+});

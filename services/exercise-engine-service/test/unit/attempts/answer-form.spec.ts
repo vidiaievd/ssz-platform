@@ -64,7 +64,7 @@ async function publishedPayload(
   const published: Array<{ type: string; payload: Record<string, unknown> }> = [];
 
   const handler = new SubmitAnswerHandler(
-    { findById: jest.fn(() => Promise.resolve(attempt)), save: jest.fn() } as never,
+    { findById: jest.fn(() => Promise.resolve(attempt)), findLatestReturned: jest.fn(() => Promise.resolve(null)), save: jest.fn() } as never,
     {
       getExerciseForAttempt: jest.fn(() =>
         Promise.resolve(
