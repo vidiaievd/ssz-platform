@@ -50,6 +50,7 @@ import {
 import { SOUND_SESSION_LIMITER, type ISoundSessionLimiter } from '../../../sound-session/application/ports/sound-session.limiter.js';
 import { SOUND_SESSION_SURFACE } from '../../../sound-session/domain/sound-session.js';
 import { CheckTonemeCommand, type TonemeCheckRequest } from './check-toneme.command.js';
+import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
 
 /** Where a toneme check is paid from: a pronunciation drill (plan 88, step 8.3, Q15). */
 export const PRONUNCIATION_DRILL_SURFACE = 'pronunciation_drill';
@@ -103,7 +104,7 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
 
     let variants: LexiconVariant[];
     try {
-      variants = (await this.lexicon.variantsOf(request.language, [word])).get(word) ?? [];
+      variants = dictionaryVariants((await this.lexicon.variantsOf(request.language, [word])).get(word) ?? []);
     } catch (err) {
       this.logger.warn(`Lexicon unreadable for a toneme of «${word}»: ${messageOf(err)}`);
       return failed('lexicon_unavailable');

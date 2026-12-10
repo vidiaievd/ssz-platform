@@ -17,6 +17,7 @@ import type { WordClipOutcome, WordClipRejection, WordClipSound } from '../../do
 import { REFERENCE_CHECK, REFERENCE_SYNTHESIS } from '../../reference-synthesis.capability.js';
 import { REFERENCE_SURFACE } from '../make-reference-clip/make-reference-clip.handler.js';
 import { MakeWordClipCommand } from './make-word-clip.command.js';
+import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
 
 const CONTEXT: CallContext = { payer: PLATFORM_PAYER, actor: null, surface: REFERENCE_SURFACE };
 
@@ -140,7 +141,7 @@ export class MakeWordClipHandler implements ICommandHandler<MakeWordClipCommand,
     }
     let variants: LexiconVariant[];
     try {
-      variants = (await this.lexicon.variantsOf(language, [word])).get(word) ?? [];
+      variants = dictionaryVariants((await this.lexicon.variantsOf(language, [word])).get(word) ?? []);
     } catch (err) {
       this.logger.warn(`Lexicon unreadable for a word clip «${word}»: ${err instanceof Error ? err.message : String(err)}`);
       return checkTone

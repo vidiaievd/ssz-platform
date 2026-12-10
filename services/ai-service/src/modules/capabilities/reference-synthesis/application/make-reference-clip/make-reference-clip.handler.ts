@@ -25,6 +25,7 @@ import {
 } from '../../domain/reference-clip.js';
 import { REFERENCE_CHECK, REFERENCE_SYNTHESIS } from '../../reference-synthesis.capability.js';
 import { MakeReferenceClipCommand } from './make-reference-clip.command.js';
+import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
 
 /** Where a reference clip is paid from: the platform, for course material (Q13). */
 export const REFERENCE_SURFACE = 'authoring';
@@ -61,7 +62,7 @@ export class MakeReferenceClipHandler implements ICommandHandler<MakeReferenceCl
 
     let variants: LexiconVariant[];
     try {
-      variants = (await this.lexicon.variantsOf(request.language, [word])).get(word) ?? [];
+      variants = dictionaryVariants((await this.lexicon.variantsOf(request.language, [word])).get(word) ?? []);
     } catch (err) {
       this.logger.warn(
         `Lexicon unreadable for a reference of «${word}»: ${err instanceof Error ? err.message : String(err)}`,

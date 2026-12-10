@@ -15,7 +15,7 @@ export class PrismaPronunciationLexiconReader implements IPronunciationLexiconRe
     if (!lexicon || keys.length === 0) return new Map();
     const rows = await this.prisma.pronunciationEntry.findMany({
       where: { language, dialect: lexicon.dialect, source: lexicon.source, wordKey: { in: keys } },
-      select: { wordKey: true, nofabet: true, pos: true, feats: true },
+      select: { wordKey: true, wordform: true, nofabet: true, pos: true, feats: true },
       orderBy: { id: 'asc' },
     });
     return variantsByWord(rows);

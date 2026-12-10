@@ -15,6 +15,11 @@ export interface LexiconVariant {
   pos?: string;
   /** The lexicon's features (`PLU|IND|NOM|MAS`); what part of speech alone cannot tell apart (step 4b). */
   feats?: string;
+  /**
+   * The form as the lexicon writes it — `kinn`, the name `Kinn`, the abbreviation `BI`: what tells
+   * a name or an abbreviation from the word spelt the same (plan 91, 1.8-146 / 1.8-150).
+   */
+  wordform?: string;
 }
 
 /** A word as Azure scored it, sound by sound. */

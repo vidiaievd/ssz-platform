@@ -6,6 +6,7 @@ import {
 } from '../../../../pronunciation/application/ports/pronunciation-lexicon.reader.js';
 import { referenceToneOf, referenceWordOf, type ReferenceWordCheck } from '../../domain/reference-clip.js';
 import { CheckReferenceWordsQuery } from './check-reference-words.query.js';
+import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
 
 /**
  * The refusals of `MakeReferenceClipHandler` that need no synthesis — not one word, no carrier
@@ -24,7 +25,7 @@ export class CheckReferenceWordsHandler implements IQueryHandler<CheckReferenceW
 
     return named.map(({ raw, named: n }): ReferenceWordCheck => {
       if ('refusal' in n) return { word: raw, status: 'refused', reason: n.refusal };
-      const toned = referenceToneOf(variants.get(n.word) ?? []);
+      const toned = referenceToneOf(dictionaryVariants(variants.get(n.word) ?? []));
       return 'refusal' in toned
         ? { word: raw, status: 'refused', reason: toned.refusal }
         : { word: raw, status: 'ok', tone: toned.tone };

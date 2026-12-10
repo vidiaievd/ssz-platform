@@ -14,6 +14,15 @@ const LEXICON: Record<string, LexiconVariant[]> = {
   bønner: [{ nofabet: 'B OEH2 N AX0 R' }],
   bønder: [{ nofabet: 'B OEH1 N AX0 R' }],
   hus: [{ nofabet: 'H UU1 S' }],
+  // A surname spelt like the word, with another first sound, and the abbreviation BI (plan 91, 1.8-146 / 1.8-150).
+  kinn: [
+    { nofabet: 'K IH1 N', pos: 'PM|person|SUR', wordform: 'Kinn' },
+    { nofabet: 'KJ IH1 N', pos: 'NN', wordform: 'kinn' },
+  ],
+  bi: [
+    { nofabet: 'B EE2 II3', pos: 'PM|group|ORG', wordform: 'BI' },
+    { nofabet: 'B II1', pos: 'VB', wordform: 'bi' },
+  ],
   tømmer: [
     { nofabet: 'T OEH1 M AX0 R', pos: 'NN' },
     { nofabet: 'T OEH2 M AX0 R', pos: 'VB' },
@@ -187,6 +196,21 @@ describe('word clips as trainer references (plan 95, step 1)', () => {
     expect(outcome.clip.sounds!.every((s) => s.symbol.length > 0)).toBe(true);
     const body = toWordClipResponse(outcome);
     expect(body.clip?.sounds).toHaveLength(3);
+  });
+
+  it('names the sound a name spelt like the word reads otherwise: kinn starts with ç, not an unnamed one (1.8-150)', async () => {
+    const { make } = setup({ words: heardWith(THREE) });
+    const outcome = await make('kinn');
+    if (outcome.status !== 'ok') throw new Error(outcome.status);
+    expect(outcome.clip.sounds!.map((s) => s.symbol)).toEqual(['ç', 'ɪ', 'n']);
+  });
+
+  it('does not take a clip read letter by letter as the word: bi has no «be-i» reading to fit (1.8-146)', async () => {
+    // Three sounds heard («b-eː-iː») fit only the abbreviation BI; without it the clip has no sounds to name.
+    const { trainer } = setup({ words: heardWith(THREE) });
+    const outcome = await trainer('bi');
+    // bi alone is one syllable: no toneme, kept unmeasured — and not checked as the toneme 2 of BI.
+    expect(outcome).toMatchObject({ status: 'ok', clip: { tone: null, sounds: null } });
   });
 
   it('gives no sounds when Azure counts other sounds than the lexicon', async () => {

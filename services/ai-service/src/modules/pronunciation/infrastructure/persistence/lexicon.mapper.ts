@@ -7,6 +7,7 @@ export const LEXICON_OF_LANGUAGE: Readonly<Record<string, { dialect: string; sou
 
 export interface LexiconRow {
   wordKey: string;
+  wordform: string;
   nofabet: string;
   pos: string;
   feats: string;
@@ -23,6 +24,7 @@ export function variantsByWord(rows: readonly LexiconRow[]): Map<string, Lexicon
   for (const row of rows) {
     const variant: LexiconVariant = { nofabet: row.nofabet, pos: row.pos };
     if (row.feats) variant.feats = row.feats;
+    variant.wordform = row.wordform;
     const list = out.get(row.wordKey);
     if (list) list.push(variant);
     else out.set(row.wordKey, [variant]);
