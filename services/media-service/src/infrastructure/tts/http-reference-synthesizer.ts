@@ -119,7 +119,13 @@ function soundsOf(value: unknown): WordAloneSound[] | null {
     ) {
       return null;
     }
-    sounds.push({ symbol: sound.symbol, startMs: sound.startMs, durationMs: sound.durationMs });
+    sounds.push({
+      symbol: sound.symbol,
+      startMs: sound.startMs,
+      durationMs: sound.durationMs,
+      ...(typeof sound.syllable === 'number' ? { syllable: sound.syllable } : {}),
+      ...(typeof sound.atomRef === 'string' ? { atomRef: sound.atomRef } : {}),
+    });
   }
   return sounds;
 }

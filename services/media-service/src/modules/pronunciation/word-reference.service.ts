@@ -259,7 +259,7 @@ export function trimmed(clip: Pick<WordAloneAudio, 'wav' | 'sounds'>): TrimmedCl
     clip.sounds?.map((s) => {
       const startMs = Math.min(durationMs, Math.max(0, Math.round(s.startMs - cutMs)));
       const endMs = Math.min(durationMs, Math.max(startMs, Math.round(s.startMs + s.durationMs - cutMs)));
-      return { symbol: s.symbol, startMs, durationMs: endMs - startMs };
+      return { ...s, startMs, durationMs: endMs - startMs };
     }) ?? null;
   // The voices answer 16-bit mono; the waveform is of the first channel otherwise.
   const samples = pcmSamples(pcm.data).filter((_, i) => i % pcm.channels === 0);

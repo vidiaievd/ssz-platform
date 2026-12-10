@@ -49,6 +49,8 @@ export interface AlignedSound {
   startMs: number;
   durationMs: number;
   accuracy: number;
+  /** The syllable the sound belongs to, 0-based in the word (plan 91, Ф4 / F3b). */
+  syllable: number;
 }
 
 export type UnalignedReason =
@@ -138,8 +140,10 @@ export function alignWord(word: AssessedWord, variants: LexiconVariant[]): WordA
       startMs: phoneme.startMs,
       durationMs: phoneme.durationMs,
       accuracy: phoneme.accuracy,
+      syllable: 0,
     };
   });
+  syllablesOf(sounds);
 
   const primaries = sounds.flatMap((s, i) => (s.primary ? [i] : []));
   const primaryIndex = primaries.length === 1 ? primaries[0]! : null;
@@ -192,4 +196,39 @@ function toneOf(tokens: NofabetToken[]): 1 | 2 | null {
 /** The one value all variants have here, or null when they differ. */
 function agreed<T>(values: T[]): T | null {
   return values.every((v) => v === values[0]) ? values[0]! : null;
+}
+
+/**
+ * Gives each sound its syllable, in place (plan 91, Ф4 / F3b). A vowel or a syllabic consonant — a sound
+ * with a stress mark, or a vowel / diphthong of the inventory where the readings disagree on the mark — is
+ * a syllable's nucleus. Of the consonants between two nuclei the last begins the next syllable and the
+ * rest end the previous one (*hes·ten*, *gu·ten*, *ka·ker*); those before the first nucleus join the
+ * first syllable, those after the last join the last. The same cut `syllableLabels` makes in the spelling.
+ */
+export function syllablesOf(sounds: AlignedSound[]): void {
+  const isNucleus = (s: AlignedSound): boolean => {
+    if (s.stress !== null) return true;
+    const kind = s.symbol === null ? null : soundOf(s.symbol)?.kind;
+    return kind === 'vowel' || kind === 'diphthong';
+  };
+  const nuclei = sounds.flatMap((s, i) => (isNucleus(s) ? [i] : []));
+  if (nuclei.length === 0) return;
+  sounds.forEach((sound, i) => {
+    const before = nuclei.filter((n) => n < i).length; // nuclei already passed
+    if (nuclei.includes(i)) {
+      sound.syllable = before;
+      return;
+    }
+    if (before === 0) {
+      sound.syllable = 0;
+      return;
+    }
+    if (before === nuclei.length) {
+      sound.syllable = nuclei.length - 1;
+      return;
+    }
+    // Between nuclei `before - 1` and `before`: only the last consonant of the run goes forward.
+    const next = nuclei[before]!;
+    sound.syllable = i === next - 1 ? before : before - 1;
+  });
 }

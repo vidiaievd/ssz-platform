@@ -39,6 +39,10 @@ export interface PronouncedPhoneme {
   /** ms from the start of the take, the clock of the word's own times. */
   startMs?: number;
   durationMs?: number;
+  /** The syllable of the word the sound is in, 0-based (plan 91, Ф4). */
+  syllable?: number;
+  /** The sound's card (`nb:kj`) when the sound is of a family. */
+  atomRef?: string;
 }
 
 /** Pronunciation scores, 0–100 — feedback only, never part of the verdict (plan 82 §2.3). */

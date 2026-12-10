@@ -14,6 +14,7 @@ import {
   type LexiconVariant,
   type WordAlignment,
 } from '../../../../pronunciation/domain/align-word.js';
+import { cardOf } from '../../../../pronunciation/domain/sound-remarks.js';
 import { hasSoundInventory } from '../../../../pronunciation/domain/sound-inventory.js';
 import { measureToneme, tonemeWindow, type TonemeMeasure } from '../../../../pronunciation/domain/toneme-feature.js';
 import { lexicalWords } from '../../../../providers/domain/lexical.js';
@@ -97,7 +98,15 @@ export class MakeWordClipHandler implements ICommandHandler<MakeWordClipCommand,
       : null;
     const sounds: WordClipSound[] | null =
       alignment?.status === 'aligned'
-        ? alignment.sounds.map((s) => ({ symbol: s.ipa ?? '', startMs: s.startMs, durationMs: s.durationMs }))
+        ? alignment.sounds.map((s) => ({
+            symbol: s.ipa ?? '',
+            startMs: s.startMs,
+            durationMs: s.durationMs,
+            syllable: s.syllable,
+            ...(cardOf(request.language, s.family) !== undefined
+              ? { atomRef: cardOf(request.language, s.family) }
+              : {}),
+          }))
         : null;
     const kept = (measure: TonemeMeasure | null, keptTone: 1 | 2 | null): WordClipOutcome => ({
       status: 'ok',

@@ -164,7 +164,7 @@ export class VoiceReviewHandler implements ICommandHandler<VoiceReviewCommand, V
         return this.giveUp(command.attemptId, schoolId, 'failed', heard.errorCode, heard.call.recorded.callId);
       }
       const sounds = await this.soundsOf(subject.targetLanguage, prompt.text, heard.hearing);
-      hearings.push({ ...heard.hearing, sounds: namedSoundsOfPrompt(sounds) });
+      hearings.push({ ...heard.hearing, sounds: namedSoundsOfPrompt(sounds, subject.targetLanguage) });
       measured.push({ itemId: prompt.itemId, scored: heard.hearing.pronunciation?.words ?? [], sounds });
       calls.push(heard.call);
     }

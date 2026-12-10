@@ -236,6 +236,7 @@ const named = (symbol: string, accuracy: number): AlignedSound => ({
   startMs: 0,
   durationMs: 80,
   accuracy,
+  syllable: 0,
 });
 
 /**

@@ -23,6 +23,7 @@ const sound = (symbols: string[], accuracy: number): AlignedSound => ({
   startMs: 0,
   durationMs: 80,
   accuracy,
+  syllable: 0,
 });
 
 const aligned = (text: string, sounds: AlignedSound[]): WordSounds => ({

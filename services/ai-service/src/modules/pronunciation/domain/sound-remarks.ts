@@ -24,6 +24,18 @@ export interface NamedSound {
   accuracy: number;
   startMs: number;
   durationMs: number;
+  /** The syllable of the word the sound is in, 0-based (plan 91, Ф4 / F3b). */
+  syllable: number;
+  /** The sound's card, `nb:kj`, when the sound is named and of a family. */
+  atomRef?: string;
+}
+
+/** Families that are only a kind of sound (vowel, consonant): no scored atom, so no card to open. */
+const GENERIC_FAMILIES: ReadonlySet<SoundFamily> = new Set(['vowel', 'diphthong', 'consonant']);
+
+/** The card a sound opens (`nb:kj`); none for a sound of no family or of a generic one (plan 91, Ф4 / F3b). */
+export function cardOf(language: string, family: SoundFamily | null): string | undefined {
+  return family === null || GENERIC_FAMILIES.has(family) ? undefined : soundAtomId(language, family);
 }
 
 /** The `sound` atom of a family (plan 86 Q5): the language's inventory and the family in it. */
@@ -58,13 +70,17 @@ export function transcriptionOf(alignment: WordAlignment): string {
 }
 
 /** The word's sounds with their scores and times; null when they could not be named against the lexicon. */
-export function namedSoundsOf(alignment: WordAlignment): NamedSound[] | null {
+export function namedSoundsOf(alignment: WordAlignment, language?: string): NamedSound[] | null {
   return alignment.status === 'aligned'
     ? alignment.sounds.map((s) => ({
         symbol: s.ipa ?? '',
         accuracy: s.accuracy,
         startMs: s.startMs,
         durationMs: s.durationMs,
+        syllable: s.syllable,
+        ...(language !== undefined && cardOf(language, s.family) !== undefined
+          ? { atomRef: cardOf(language, s.family) }
+          : {}),
       }))
     : null;
 }
