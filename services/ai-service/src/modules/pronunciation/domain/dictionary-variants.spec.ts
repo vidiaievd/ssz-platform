@@ -53,6 +53,14 @@ describe('dictionaryVariants', () => {
     expect(dictionaryVariants(anna)).toEqual(anna);
   });
 
+  it('drops a name stressed last beside a word with a toneme: Andre beside andre (1.8-152)', () => {
+    const andre = [
+      { wordform: 'Andre', nofabet: 'AH0 N D R EE1', pos: 'PM|person|FIR|MAS' },
+      { wordform: 'andre', nofabet: 'AH2 N D R AX0', pos: 'PN' },
+    ];
+    expect(dictionaryVariants(andre)).toEqual([andre[1]]);
+  });
+
   it('keeps a name that is the only reading (Oslo)', () => {
     const oslo = [{ wordform: 'Oslo', nofabet: 'OH2 S L OH0', pos: 'PM|place|GEO' }];
     expect(dictionaryVariants(oslo)).toEqual(oslo);

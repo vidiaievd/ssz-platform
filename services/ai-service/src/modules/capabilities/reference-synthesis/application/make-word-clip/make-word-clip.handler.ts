@@ -8,7 +8,12 @@ import {
   PRONUNCIATION_LEXICON_READER,
   type IPronunciationLexiconReader,
 } from '../../../../pronunciation/application/ports/pronunciation-lexicon.reader.js';
-import { alignWord, type LexiconVariant, type WordAlignment } from '../../../../pronunciation/domain/align-word.js';
+import {
+  alignWord,
+  fitsOneSyllable,
+  type LexiconVariant,
+  type WordAlignment,
+} from '../../../../pronunciation/domain/align-word.js';
 import { hasSoundInventory } from '../../../../pronunciation/domain/sound-inventory.js';
 import { measureToneme, tonemeWindow, type TonemeMeasure } from '../../../../pronunciation/domain/toneme-feature.js';
 import { lexicalWords } from '../../../../providers/domain/lexical.js';
@@ -116,7 +121,14 @@ export class MakeWordClipHandler implements ICommandHandler<MakeWordClipCommand,
     if (tone === null) return kept(null, null);
 
     // The variants the sounds fit must be the toneme's: a homograph heard as its other reading is another word.
-    if (alignment.tone !== tone) return rejected('not_aligned', scored.accuracy);
+    // Except a reading of one syllable, which has no toneme to say: the verb *er* [æːr] is the word a passage
+    // has, though the lexicon's noun 'eː.ər gives the word toneme 1 (plan 91, 1.8-152). A longer reading
+    // without a toneme (stressed last: *viser* vɪ.'seːr beside "vɪː.sər) counts as many sounds as the
+    // toneme's — which one was said cannot be told, so it stays rejected.
+    if (alignment.tone !== tone) {
+      if (alignment.tone === null && fitsOneSyllable(alignment)) return kept(null, null);
+      return rejected('not_aligned', scored.accuracy);
+    }
     const window = tonemeWindow(alignment.sounds, alignment.primaryIndex);
     if (!window) return rejected('not_measured', scored.accuracy);
     let measure: TonemeMeasure | null;

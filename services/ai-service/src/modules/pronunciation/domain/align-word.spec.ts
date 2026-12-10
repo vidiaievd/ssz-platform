@@ -1,6 +1,6 @@
 import { lexicalWord } from '../../providers/domain/lexical.js';
 import { errorOf, phonemesOf, type AzureWord } from '../../providers/infrastructure/azure-speech/azure-result.js';
-import { alignWord, tonemeOfVariants, type AssessedWord, type WordAlignment } from './align-word.js';
+import { alignWord, fitsOneSyllable, tonemeOfVariants, type AssessedWord, type WordAlignment } from './align-word.js';
 import { tonemeWindow } from './toneme-feature.js';
 import { LEXICON, REST_WORDS, SDK_WORDS } from './align-word.fixture.js';
 
@@ -239,5 +239,24 @@ describe('tonemeOfVariants (plan 88, step 6b.2)', () => {
     expect(tonemeOfVariants([{ nofabet: 'H UU1 S' }])).toBeNull();
     expect(tonemeOfVariants([{ nofabet: 'H XX1 S' }])).toBeNull();
     expect(tonemeOfVariants([])).toBeNull();
+  });
+});
+
+describe('fitsOneSyllable (plan 91, 1.8-152)', () => {
+  const heard = (count: number, text = 'er'): AssessedWord => ({
+    text,
+    error: 'none',
+    phonemes: Array.from({ length: count }, (_, i) => ({ startMs: i * 50, durationMs: 50, accuracy: 95 })),
+  });
+  const er = [{ nofabet: 'EE1 AX0 R' }, { nofabet: 'AE1 R' }, { nofabet: 'AX0 R' }];
+
+  it('is true when every reading of that length has one syllable (the verb er, full or reduced)', () => {
+    expect(fitsOneSyllable(aligned(alignWord(heard(2), er)))).toBe(true);
+  });
+
+  it('is false on the reading of two syllables (the noun er), and on one stressed last (viser)', () => {
+    expect(fitsOneSyllable(aligned(alignWord(heard(3), er)))).toBe(false);
+    const viser = [{ nofabet: 'V II2 S AX0 R' }, { nofabet: 'V IH0 S EE1 R' }];
+    expect(fitsOneSyllable(aligned(alignWord(heard(5, 'viser'), viser)))).toBe(false);
   });
 });

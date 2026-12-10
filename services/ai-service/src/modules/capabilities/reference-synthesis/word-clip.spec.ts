@@ -23,6 +23,22 @@ const LEXICON: Record<string, LexiconVariant[]> = {
     { nofabet: 'B EE2 II3', pos: 'PM|group|ORG', wordform: 'BI' },
     { nofabet: 'B II1', pos: 'VB', wordform: 'bi' },
   ],
+  // A word whose toneme comes from a rare reading (the noun 'eː.ər), said as the verb of one syllable (1.8-152).
+  er: [
+    { nofabet: 'EE1 AX0 R', pos: 'NN', wordform: 'er' },
+    { nofabet: 'AE1 R', pos: 'VB', wordform: 'er' },
+    { nofabet: 'AX0 R', pos: 'VB', wordform: 'er' },
+  ],
+  // The noun's toneme 2 beside the imperative stressed last, both of five sounds.
+  viser: [
+    { nofabet: 'V II2 S AX0 R', pos: 'NN', wordform: 'viser' },
+    { nofabet: 'V IH0 S EE1 R', pos: 'VB', wordform: 'viser' },
+  ],
+  // A first name stressed last, spelt like the pronoun of toneme 2.
+  andre: [
+    { nofabet: 'AH0 N D R EE1', pos: 'PM|person|FIR|MAS', wordform: 'Andre' },
+    { nofabet: 'AH2 N D R AX0', pos: 'PN', wordform: 'andre' },
+  ],
   tømmer: [
     { nofabet: 'T OEH1 M AX0 R', pos: 'NN' },
     { nofabet: 'T OEH2 M AX0 R', pos: 'VB' },
@@ -223,6 +239,42 @@ describe('word clips as trainer references (plan 95, step 1)', () => {
   it('rejects a trainer clip of a word without a toneme whose sounds fit no reading', async () => {
     const { trainer } = setup({ words: heardWith(FIVE) });
     expect(await trainer('hus')).toMatchObject({ status: 'rejected', reason: 'not_aligned' });
+  });
+
+  it('keeps er said as the verb of one syllable, though the noun of two gives the word toneme 1 (1.8-152)', async () => {
+    const { trainer, pitch } = setup({ words: heardWith(FIVE.slice(0, 2)) });
+    const outcome = await trainer('er');
+    if (outcome.status !== 'ok') throw new Error(outcome.status);
+    expect(outcome.clip).toMatchObject({ tone: null, measure: null });
+    expect(outcome.clip.sounds).toHaveLength(2);
+    expect(pitch.track).not.toHaveBeenCalled();
+  });
+
+  it('measures er said as the noun: three sounds fit the reading with the toneme', async () => {
+    const { trainer, pitch } = setup({ words: heardWith(THREE), curve: TONE_1 });
+    expect(await trainer('er')).toMatchObject({ status: 'ok', clip: { tone: 1, measure: { tone: 1 } } });
+    expect(pitch.track).toHaveBeenCalledTimes(1);
+  });
+
+  it('still rejects viser: the toneme-2 noun and the imperative stressed last count the same sounds', async () => {
+    const { trainer, pitch } = setup({ words: heardWith(FIVE), curve: TONE_2 });
+    expect(await trainer('viser')).toMatchObject({ status: 'rejected', reason: 'not_aligned', tone: 2 });
+    expect(pitch.track).not.toHaveBeenCalled();
+  });
+
+  it('checks andre by its toneme: the name Andre stressed last no longer hides it (1.8-152)', async () => {
+    // The stressed vowel first, at 150 ms as in FIVE; the post-tonic one at 300.
+    const ANDRE = [
+      [150, 70],
+      [220, 30],
+      [250, 20],
+      [270, 30],
+      [300, 40],
+    ].map(([startMs, durationMs]) => ({ startMs: startMs!, durationMs: durationMs!, accuracy: 95 }));
+    const said2 = setup({ words: heardWith(ANDRE), curve: TONE_2 });
+    expect(await said2.trainer('andre')).toMatchObject({ status: 'ok', clip: { tone: 2, measure: { tone: 2 } } });
+    const said1 = setup({ words: heardWith(ANDRE), curve: TONE_1 });
+    expect(await said1.trainer('andre')).toMatchObject({ status: 'rejected', reason: 'tone_mismatch' });
   });
 
   it('gives no sounds when Azure counts other sounds than the lexicon', async () => {

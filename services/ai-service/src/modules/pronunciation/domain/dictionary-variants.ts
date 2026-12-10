@@ -11,7 +11,9 @@ import { tonemeOfVariants, type LexiconVariant } from './align-word.js';
  *   agree with the names in toneme — its other sound (*Kinn* [k] beside *kinn* [ç], *Fin* short
  *   beside *fin* long) would leave that sound of the word unnamed. A name whose toneme differs
  *   (*Anna* 1 beside the pronoun *anna* 2) stays: the word comes lowercased, which of the two is
- *   meant is unknown, and it stays `tone_ambiguous`.
+ *   meant is unknown, and it stays `tone_ambiguous`. A name without a toneme (stressed last: *Andre*
+ *   ɑn.'dreː beside *andre* "ɑn.drə) is dropped too (1.8-152): it does not compete for the toneme,
+ *   and counting as many sounds as the word it hid the word's toneme from the reference check.
  * A row without a form (an older read) counts as lowercase. Pure.
  */
 export function dictionaryVariants(variants: readonly LexiconVariant[]): LexiconVariant[] {
@@ -20,7 +22,8 @@ export function dictionaryVariants(variants: readonly LexiconVariant[]): Lexicon
   const names = rest.filter(isName);
   const lowercase = rest.filter((v) => !isName(v));
   if (names.length === 0 || lowercase.length === 0) return rest;
-  return tonemeOfVariants(names) === tonemeOfVariants(lowercase) ? lowercase : rest;
+  const namesTone = tonemeOfVariants(names);
+  return namesTone === null || namesTone === tonemeOfVariants(lowercase) ? lowercase : rest;
 }
 
 function isAbbreviation(v: LexiconVariant): boolean {

@@ -169,6 +169,17 @@ export function tonemeOfVariants(variants: readonly LexiconVariant[]): 1 | 2 | n
   return tones.size === 1 ? [...tones][0]! : null;
 }
 
+/**
+ * Whether every reading the sounds were fitted to has a single syllable — a word that, as said,
+ * carries no toneme: the verb *er* `AE1 R` beside the noun's `EE1 AX0 R` (plan 91, 1.8-152).
+ */
+export function fitsOneSyllable(alignment: Extract<WordAlignment, { status: 'aligned' }>): boolean {
+  return alignment.variants.every((nofabet) => {
+    const tokens = parseNofabet(nofabet);
+    return tokens !== null && tokens.filter((t) => t.stress !== null).length === 1;
+  });
+}
+
 /** The toneme of one variant: of its single primary stress, if a syllable follows it. */
 function toneOf(tokens: NofabetToken[]): 1 | 2 | null {
   const primaries = tokens.flatMap((t, i) => (t.stress === 1 || t.stress === 2 ? [i] : []));
