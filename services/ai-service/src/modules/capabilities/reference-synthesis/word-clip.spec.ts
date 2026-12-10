@@ -206,11 +206,23 @@ describe('word clips as trainer references (plan 95, step 1)', () => {
   });
 
   it('does not take a clip read letter by letter as the word: bi has no «be-i» reading to fit (1.8-146)', async () => {
-    // Three sounds heard («b-eː-iː») fit only the abbreviation BI; without it the clip has no sounds to name.
+    // Three sounds heard («b-eː-iː») fit only the abbreviation BI, which a reference never reads.
     const { trainer } = setup({ words: heardWith(THREE) });
+    expect(await trainer('bi')).toMatchObject({ status: 'rejected', reason: 'not_aligned', tone: null });
+  });
+
+  it('keeps bi said as the word: two sounds, one syllable, no toneme to measure', async () => {
+    const { trainer, pitch } = setup({ words: heardWith(FIVE.slice(0, 2)) });
     const outcome = await trainer('bi');
-    // bi alone is one syllable: no toneme, kept unmeasured — and not checked as the toneme 2 of BI.
-    expect(outcome).toMatchObject({ status: 'ok', clip: { tone: null, sounds: null } });
+    if (outcome.status !== 'ok') throw new Error(outcome.status);
+    expect(outcome.clip).toMatchObject({ tone: null, measure: null });
+    expect(outcome.clip.sounds!.map((s) => s.symbol)).toEqual(['b', 'iː']);
+    expect(pitch.track).not.toHaveBeenCalled();
+  });
+
+  it('rejects a trainer clip of a word without a toneme whose sounds fit no reading', async () => {
+    const { trainer } = setup({ words: heardWith(FIVE) });
+    expect(await trainer('hus')).toMatchObject({ status: 'rejected', reason: 'not_aligned' });
   });
 
   it('gives no sounds when Azure counts other sounds than the lexicon', async () => {

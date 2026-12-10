@@ -31,7 +31,8 @@ type Lexicon =
  * `reference_synthesis` and heard back through `reference_check`, both paid by the platform like
  * a reference clip. Kept when Azure hears the word asked for at `MIN_WORD_ACCURACY` or better.
  * Its sounds are named by the lexicon and timed by Azure's hearing (plan 95, step 1), for the
- * trainer's wave; with `checkTone` (plan 95 Q4) the stressed vowel's F0 must also say the
+ * trainer's wave; with `checkTone` (plan 95 Q4) the sounds must fit one of the lexicon's readings
+ * (a word without a toneme too, plan 91, 1.8-146) and the stressed vowel's F0 must say the
  * lexicon's toneme, as for a reference in a carrier (plan 88, §0.5c). Without it, which voice may
  * speak which contrast is the kernel pack's `checkedVoices`, not decided here.
  */
@@ -108,10 +109,14 @@ export class MakeWordClipHandler implements ICommandHandler<MakeWordClipCommand,
     });
 
     if (!checkTone) return kept(null, alignment?.status === 'aligned' ? alignment.tone : null);
+
+    // A reference the learner copies must be the word: its sounds fit one of the lexicon's readings, a word
+    // without a toneme included — a clip read letter by letter (bi → «be-i», plan 91, 1.8-146) fits none.
+    if (alignment?.status !== 'aligned') return rejected('not_aligned', scored.accuracy);
     if (tone === null) return kept(null, null);
 
     // The variants the sounds fit must be the toneme's: a homograph heard as its other reading is another word.
-    if (alignment?.status !== 'aligned' || alignment.tone !== tone) return rejected('not_aligned', scored.accuracy);
+    if (alignment.tone !== tone) return rejected('not_aligned', scored.accuracy);
     const window = tonemeWindow(alignment.sounds, alignment.primaryIndex);
     if (!window) return rejected('not_measured', scored.accuracy);
     let measure: TonemeMeasure | null;
