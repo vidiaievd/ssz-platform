@@ -110,6 +110,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       explanationLanguage: command.explanationLanguage,
       sentence: command.sentence,
       recordingAssetId: command.recordingAssetId,
+      explainMemoryId: attempt.id,
     });
     const base = { attemptId: attempt.id, itemId: command.itemId };
     if (asked.isFail) return Result.ok({ ...base, status: 'failed', errorCode: 'ai_unavailable', aiCallIds: [] });

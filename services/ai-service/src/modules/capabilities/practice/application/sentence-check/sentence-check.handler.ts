@@ -29,6 +29,7 @@ import { PRACTICE_VOICE } from '../../practice.capability.js';
 import { SoundExplainer } from '../../../pronunciation-explain/application/sound-explainer.js';
 import { PRONUNCIATION_EXPLAIN } from '../../../pronunciation-explain/pronunciation-explain.capability.js';
 import { SENTENCE_CHECK_LIMITER, type ISentenceCheckLimiter } from '../ports/sentence-check.limiter.js';
+import { EXPLAINED_MEMORY, type IExplainedMemory } from '../ports/explained-memory.js';
 import { SOUND_SESSION_LIMITER, type ISoundSessionLimiter } from '../../../sound-session/application/ports/sound-session.limiter.js';
 import { SOUND_SESSION_SURFACE } from '../../../sound-session/domain/sound-session.js';
 import { SentenceCheckCommand, type SentenceCheckRequest } from './sentence-check.command.js';
@@ -106,6 +107,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     private readonly passageSounds: PassageSounds,
     private readonly languages: ExplanationLanguage,
     private readonly explainer: SoundExplainer,
+    @Inject(EXPLAINED_MEMORY) private readonly memory: IExplainedMemory,
   ) {}
 
   async execute({ request }: SentenceCheckCommand): Promise<SentenceCheckOutcome> {
@@ -147,7 +149,12 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     const hearings: PassageHearing[] = [{ passageIndex: 0, heard, sounds }];
     let feedback = toVoiceFeedback(hearings, request.language);
     const weak = soundFindings(hearings, request.language);
-    const asked = weak.map((finding) => request.explain && (!target || !verdict || worthExplaining(finding, target, verdict)));
+    // A drill take names no target: what the model explained on this attempt is not paid for twice (W9).
+    const memoryId = target === null ? request.explainMemoryId : null;
+    const known = memoryId ? await this.memory.recall(memoryId, weak.map(missKey)) : new Set<string>();
+    const asked = weak.map(
+      (finding) => request.explain && (!target || !verdict || worthExplaining(finding, target, verdict)) && !known.has(missKey(finding)),
+    );
     const explainedHere = weak.map(() => false);
     let targetExplained = false;
     let language: string | null = null;
@@ -167,6 +174,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
       if (lines) {
         feedback = withSoundExplanations(feedback, lines, asked);
         asked.forEach((a, i) => (explainedHere[i] = a));
+        if (memoryId && explained.explanations) await this.memory.remember(memoryId, weak.filter((_, i) => asked[i]).map(missKey));
       }
       // Only the model's own word counts as explained: the base's line leaves it to try next take.
       if (explained.explanations) targetExplained = target !== null && weak.some((f, i) => asked[i] && isOfTarget(f, target));
@@ -243,6 +251,11 @@ function inContext(
   return sounds.map((s, j) =>
     target.words.includes(lexicalWord(scored[j]?.text ?? '')) ? { ...s, weak: weakSounds(s.alignment, target.context, false) } : s,
   );
+}
+
+/** One kind of miss on one word: what the trainer's memory of explained misses is keyed by. */
+function missKey(finding: SoundToExplain): string {
+  return `${lexicalWord(finding.word)}:${finding.family}:${finding.symbols.join('+')}`;
 }
 
 /** A remark on the target's family in a target word. */

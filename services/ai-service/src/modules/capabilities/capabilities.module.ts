@@ -12,6 +12,8 @@ import { PrecheckHandler } from './practice/application/precheck/precheck.handle
 import { PrismaPracticeUsageReader } from './practice/infrastructure/prisma-practice-usage.reader.js';
 import { SentenceCheckHandler } from './practice/application/sentence-check/sentence-check.handler.js';
 import { SENTENCE_CHECK_LIMITER } from './practice/application/ports/sentence-check.limiter.js';
+import { EXPLAINED_MEMORY } from './practice/application/ports/explained-memory.js';
+import { RedisExplainedMemory } from './practice/infrastructure/redis-explained-memory.js';
 import { RedisSentenceCheckLimiter } from './practice/infrastructure/redis-sentence-check.limiter.js';
 import { InternalSentenceChecksController } from './practice/presentation/internal-sentence-checks.controller.js';
 import { InternalPrecheckController } from './practice/presentation/internal-precheck.controller.js';
@@ -222,6 +224,7 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     PrecheckHandler,
     SentenceCheckHandler,
     { provide: SENTENCE_CHECK_LIMITER, useClass: RedisSentenceCheckLimiter },
+    { provide: EXPLAINED_MEMORY, useClass: RedisExplainedMemory },
     MakeReferenceClipHandler,
     // a minimal-pairs word spoken alone by a named voice (plan 86, step 4z.2)
     MakeWordClipHandler,

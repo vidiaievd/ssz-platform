@@ -9,6 +9,7 @@ import type { ISchoolLanguageReader } from '../review-draft/application/ports/sc
 import type { RecordingAudio } from '../voice-review/application/ports/recording-audio.source.js';
 import type { ISentenceCheckLimiter, SentenceCheckDecision } from './application/ports/sentence-check.limiter.js';
 import { SentenceCheckCommand, type SentenceCheckRequest } from './application/sentence-check/sentence-check.command.js';
+import type { IExplainedMemory } from './application/ports/explained-memory.js';
 import { SENTENCE_CHECK_SURFACE, SentenceCheckHandler } from './application/sentence-check/sentence-check.handler.js';
 import { SoundExplainer } from '../pronunciation-explain/application/sound-explainer.js';
 import type { ISoundSessionLimiter } from '../sound-session/application/ports/sound-session.limiter.js';
@@ -37,6 +38,7 @@ const request = (over: Partial<SentenceCheckRequest> = {}): SentenceCheckRequest
   target: null,
   sessionId: null,
   explain: true,
+  explainMemoryId: null,
   ...over,
 });
 
@@ -45,6 +47,19 @@ const heard = (): SpeechResult =>
     words: [{ text: 'Jeg', startMs: 0, endMs: 300, confidence: 0.9 }],
     pronunciation: { accuracy: 80, fluency: 0, completeness: 90, prosody: null, words: [{ text: 'Jeg', accuracy: 80, error: 'none', phonemes: [] }] },
   }) as unknown as SpeechResult;
+
+/** An in-memory stand-in for the store of explained misses. */
+function memory(): IExplainedMemory {
+  const kept = new Map<string, Set<string>>();
+  return {
+    recall: async (id, keys) => new Set(keys.filter((k) => kept.get(id)?.has(k))),
+    remember: async (id, keys) => {
+      const set = kept.get(id) ?? new Set<string>();
+      keys.forEach((k) => set.add(k));
+      kept.set(id, set);
+    },
+  };
+}
 
 function setup(
   over: {
@@ -88,7 +103,7 @@ function setup(
     },
   };
   const sounds = over.sounds ?? ({ of: async () => null } as unknown as PassageSounds);
-  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }));
+  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }), memory());
   return { run: (req = request()) => handler.execute(new SentenceCheckCommand(req)), speech, taken, sessionTakes };
 }
 
@@ -375,5 +390,20 @@ describe('SentenceCheckHandler — a session take with a target sound (plan 86, 
     const outcome = await run(request({ sentence: CARRIER }));
     if (outcome.status !== 'ok') throw new Error(outcome.status);
     expect(outcome.target).toBeUndefined();
+  });
+
+  it('a drill take: the same miss on the same attempt is explained once, the repeat gets the base line (plan 91, W9)', async () => {
+    const { explainer, asked } = explaining();
+    const { run } = setup({ routed: Result.ok({ result: heardCarrier() }), sounds: carrierSounds(12, true), explainer });
+    const ATTEMPT = 'b0000000-0000-4000-8000-000000000009';
+    const first = await run(request({ sentence: CARRIER, explainMemoryId: ATTEMPT }));
+    const second = await run(request({ sentence: CARRIER, explainMemoryId: ATTEMPT }));
+    const other = await run(request({ sentence: CARRIER, explainMemoryId: 'b0000000-0000-4000-8000-000000000010' }));
+    if (first.status !== 'ok' || second.status !== 'ok' || other.status !== 'ok') throw new Error('not ok');
+    expect(asked).toHaveLength(2);
+    expect(first.feedback.items.find((i) => i.original === 'igjen')?.explanation).toBe('model on igjen');
+    expect(second.feedback.items.find((i) => i.original === 'igjen')?.explanation).toBe('base on igjen');
+    expect(second.aiCallIds).toEqual(['speech-1']);
+    expect(other.feedback.items.find((i) => i.original === 'igjen')?.explanation).toBe('model on igjen');
   });
 });

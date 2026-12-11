@@ -829,6 +829,13 @@ Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains 
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
 `ExplanationLanguage` (`capabilities/application/explanation-language.ts`), also used by the assistant and the direct review.
+Rule — a new model with thinking (plan 91, W9): before it is bound to an agent that explains (`pronunciation_explain`, `voice_review_explain`,
+`review_draft`, `student_assist`), set its `features.thinkingReserve` on purpose — unset means 2048 thinking tokens on every call, paid as output
+(on `gemini-3.5-flash` ≈ 12.8 credits per explanation, against 0.6 on Lite). Run `infrastructure/scripts/plan-91-explain-budget.mts` (`MODEL=<id>
+BUDGETS=2048,512,0`, from `services/ai-service`, `GEMINI_API_KEY` in env; Google models only, `MAX_CALLS` per run, resumable) on ~10 weak sounds, read the
+texts beside the cost (`totalTokenCount`, not `thoughtsTokenCount`) and keep the smaller budget only where the explanations do not lose quality. Record the
+figures in the plan's cost notes (Q2 / OQ-117). A free-tier key allows 20 requests a day per model — use a paid key for a full run. Other providers: the
+admin eval (`admin/ai/evals`) instead.
 Follows Clean Architecture.
 Port: `3010`. Database: `ai_db`. Exchange: `ai.events` (`ai.call.completed`, folded by
 analytics-service into `ai_usage_daily`). Redis DB `6`, key prefix `ai:`.

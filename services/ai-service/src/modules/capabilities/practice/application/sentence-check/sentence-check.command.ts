@@ -37,6 +37,11 @@ export interface SentenceCheckRequest {
    * explains the same sound on its first miss — two explanations of one sound, paid twice.
    */
   explain: boolean;
+  /**
+   * A drill take's attempt (plan 91, W9): the misses the model explained on it are remembered, and the same
+   * miss on a later take gets the base's line instead of a second paid explanation. Null — nothing remembered.
+   */
+  explainMemoryId: string | null;
 }
 
 export class SentenceCheckCommand {

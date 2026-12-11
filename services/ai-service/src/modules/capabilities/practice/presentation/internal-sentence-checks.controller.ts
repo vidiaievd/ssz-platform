@@ -48,6 +48,7 @@ export class InternalSentenceChecksController {
           : null,
         sessionId: body.sessionId ?? null,
         explain: body.explain ?? true,
+        explainMemoryId: body.explainMemoryId ?? null,
       }),
     ) as Promise<SentenceCheckResponseDto>;
   }
