@@ -830,8 +830,10 @@ the learner's `explanationLanguage`, else their `uiLocale` (both from one read o
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
 `ExplanationLanguage` (`capabilities/application/explanation-language.ts`), also used by the assistant and the direct review.
 Rule — a new model with thinking (plan 91, W9): before it is bound to an agent that explains (`pronunciation_explain`, `voice_review_explain`,
-`review_draft`, `student_assist`), set its `features.thinkingReserve` on purpose — unset means 2048 thinking tokens on every call, paid as output
-(on `gemini-3.5-flash` ≈ 12.8 credits per explanation, against 0.6 on Lite). Run `infrastructure/scripts/plan-91-explain-budget.mts` (`MODEL=<id>
+`review_draft`, `student_assist`), set its `features.thinkingReserve` on purpose — unset means a 2048-token ceiling on thinking, paid as output. Measured
+on `gemini-3.5-flash` (10 sounds × 2048 / 1024 / 512 / 0): 2048, 1024 and 512 all spend 0 thinking tokens, ≈ 685 tokens per call
+(≈ 2.5–4 credits in the ledger); `0` does **not** switch thinking off — the mapper then sends no `thinkingConfig` and the model thinks by itself
+(≈ 940 tokens, total ≈ 1600, the 12–13 credits seen before 1.8-48 capped it), so never use `0` on a thinking model to save money. Run `infrastructure/scripts/plan-91-explain-budget.mts` (`MODEL=<id>
 BUDGETS=2048,512,0`, from `services/ai-service`, `GEMINI_API_KEY` in env; Google models only, `MAX_CALLS` per run, resumable) on ~10 weak sounds, read the
 texts beside the cost (`totalTokenCount`, not `thoughtsTokenCount`) and keep the smaller budget only where the explanations do not lose quality. Record the
 figures in the plan's cost notes (Q2 / OQ-117). A free-tier key allows 20 requests a day per model — use a paid key for a full run. Other providers: the
