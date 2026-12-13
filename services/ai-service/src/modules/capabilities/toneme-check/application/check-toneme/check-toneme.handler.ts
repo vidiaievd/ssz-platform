@@ -51,6 +51,8 @@ import { SOUND_SESSION_LIMITER, type ISoundSessionLimiter } from '../../../sound
 import { SOUND_SESSION_SURFACE } from '../../../sound-session/domain/sound-session.js';
 import { CheckTonemeCommand, type TonemeCheckRequest } from './check-toneme.command.js';
 import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
+import { WORD_HEARING, type IWordHearing } from '../../../../pronunciation/application/ports/word-hearing.js';
+import { heardWord, TRUSTED_TAKE_WORD_ACCURACY } from '../../../../pronunciation/domain/word-hearing.js';
 
 /** Where a toneme check is paid from: a pronunciation drill (plan 88, step 8.3, Q15). */
 export const PRONUNCIATION_DRILL_SURFACE = 'pronunciation_drill';
@@ -60,7 +62,9 @@ export const PRONUNCIATION_DRILL_SURFACE = 'pronunciation_drill';
  * With the carrier as its reference text Azure always lays the word's sounds over the take, so
  * a take of «lampe» came back as «bønner» at accuracy 0 and got a toneme verdict. The owner's
  * own takes of the right word scored 46–100 (25.11); a wrong word of his scored 38 and is still
- * judged — a tighter floor waits for several speakers (OQ-109).
+ * judged — a tighter floor waits for several speakers (OQ-109). Since OQ-151 the floor holds only
+ * when the second hearing could not answer; otherwise a take below `TRUSTED_TAKE_WORD_ACCURACY` is
+ * judged only if NB-Whisper heard the word.
  */
 export const MIN_TAKE_WORD_ACCURACY = 20;
 
@@ -80,6 +84,11 @@ type Failed = Extract<TonemeCheckOutcome, { status: 'failed' }>;
  * the drill marks `nb:tone` after several `other_tone` takes (Q4). A pronunciation session's take
  * (`sessionId`, plan 86 step 14.1) is paid from `pronunciation_session` and counted against the
  * session's takes, just before the call.
+ *
+ * Another word of as many sounds is heard «as» the word under the carrier (1.8-151): beside the paid
+ * call the take goes to a second, unprimed hearing (NB-Whisper, free), and a take Azure is not sure of
+ * (below `TRUSTED_TAKE_WORD_ACCURACY`) is judged only when that hearing wrote the word down (OQ-151 (в)).
+ * A hearing that fails leaves Azure's floor alone, as before.
  */
 @CommandHandler(CheckTonemeCommand)
 export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, TonemeCheckOutcome> {
@@ -93,6 +102,7 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
     @Inject(REFERENCE_CLIP_SOURCE) private readonly references: IReferenceClipSource,
     @Inject(SOUND_SESSION_LIMITER) private readonly sessions: ISoundSessionLimiter,
     @Inject(TONEME_MEASUREMENT_RECORDER) private readonly measurements: ITonemeMeasurementRecorder,
+    @Inject(WORD_HEARING) private readonly hearing: IWordHearing,
   ) {}
 
   async execute({ request }: CheckTonemeCommand): Promise<TonemeCheckOutcome> {
@@ -127,6 +137,8 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
       surface: request.sessionId !== null ? SOUND_SESSION_SURFACE : PRONUNCIATION_DRILL_SURFACE,
       subject: request.exerciseId ? { exerciseId: request.exerciseId, checkId: randomUUID() } : null,
     };
+    // Started beside the paid call, so the answer is hardly later; read only when Azure is unsure.
+    const hearing = this.hear(take, request.language, word);
     const heard = await this.gateway.callSpeech(TONEME_CHECK.code, context, {
       audio: { format: 'wav', data: take },
       referenceText: carrier.sentence,
@@ -143,8 +155,11 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
       accuracy: scored?.accuracy ?? null,
       aiCallIds,
     });
-    if (!scored || scored.phonemes.length === 0 || scored.accuracy < MIN_TAKE_WORD_ACCURACY) {
-      return unheard('word_not_heard');
+    if (!scored || scored.phonemes.length === 0) return unheard('word_not_heard');
+    if (scored.accuracy < TRUSTED_TAKE_WORD_ACCURACY) {
+      const heardByWhisper = await hearing;
+      if (heardByWhisper === false) return unheard('word_not_heard');
+      if (heardByWhisper === null && scored.accuracy < MIN_TAKE_WORD_ACCURACY) return unheard('word_not_heard');
     }
     const alignment = alignWord({ text: scored.text, error: scored.error, phonemes: scored.phonemes }, variants);
     // The toneme's variant must be what was said: a homograph of another toneme is another word.
@@ -229,6 +244,20 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
           : null,
       aiCallIds,
     };
+  }
+
+  /**
+   * Whether the second hearing wrote the word down; null when it could not answer (down, slow, no
+   * recogniser for the language) — the take is then left to Azure's floor. Never rejects.
+   */
+  private async hear(take: Uint8Array, language: string, word: string): Promise<boolean | null> {
+    try {
+      const words = await this.hearing.hear(Buffer.from(take), language);
+      return heardWord(words, word, language);
+    } catch (err) {
+      this.logger.warn(`Second hearing of a take of «${word}» unavailable: ${messageOf(err)}`);
+      return null;
+    }
   }
 
   /** A measurement that cannot be kept costs the sample one row, never the learner the answer. */

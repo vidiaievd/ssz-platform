@@ -62,6 +62,10 @@ export const envSchema = z.object({
   POS_TAGGER_URL: z.string().url().default('http://whisper:8000'),
   // Pitch tracker for toneme references and comparison (plan 88, step 6a): Praat in the same sidecar.
   PITCH_TRACKER_URL: z.string().url().default('http://whisper:8000'),
+  // Second hearing of a toneme take (plan 91, OQ-151): NB-Whisper in the same sidecar, unprimed —
+  // a take is judged when it heard the word (or Azure is sure of it). Unreachable = Azure alone.
+  WORD_HEARING_URL: z.string().url().default('http://whisper:8000'),
+  WORD_HEARING_MODEL: z.string().min(1).default('nb-whisper-small-verbatim'),
   // A learner's messages to the assistant per window (plan 83, step 5); 429 beyond.
   AI_ASSIST_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   AI_ASSIST_RATE_WINDOW_MS: z.coerce.number().int().positive().default(600_000),
@@ -113,6 +117,7 @@ export interface AppConfig {
   learningServiceUrl: string;
   posTaggerUrl: string;
   pitchTrackerUrl: string;
+  wordHearing: { url: string; model: string };
   quotaReconcileMs: number;
   assistRateLimit: { messages: number; windowMs: number };
   sentenceCheckDailyLimit: number;
@@ -155,6 +160,7 @@ export default (): AppConfig => {
     learningServiceUrl: env.LEARNING_SERVICE_URL,
     posTaggerUrl: env.POS_TAGGER_URL,
     pitchTrackerUrl: env.PITCH_TRACKER_URL,
+    wordHearing: { url: env.WORD_HEARING_URL, model: env.WORD_HEARING_MODEL },
     quotaReconcileMs: env.AI_QUOTA_RECONCILE_MS,
     assistRateLimit: { messages: env.AI_ASSIST_RATE_LIMIT, windowMs: env.AI_ASSIST_RATE_WINDOW_MS },
     sentenceCheckDailyLimit: env.AI_SENTENCE_CHECK_DAILY_LIMIT,

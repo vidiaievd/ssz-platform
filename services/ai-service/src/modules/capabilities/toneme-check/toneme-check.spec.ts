@@ -20,6 +20,8 @@ import type {
 import { BENCH_93_FRAMES } from '../../pronunciation/domain/frame-range.fixture.js';
 import { FRAME_END_MARGIN_MS } from '../../pronunciation/domain/frame-range.js';
 import type { ISoundSessionLimiter } from '../sound-session/application/ports/sound-session.limiter.js';
+import type { IWordHearing } from '../../pronunciation/application/ports/word-hearing.js';
+import { TRUSTED_TAKE_WORD_ACCURACY } from '../../pronunciation/domain/word-hearing.js';
 import { SOUND_SESSION_SURFACE } from '../sound-session/domain/sound-session.js';
 
 const LEXICON: Record<string, LexiconVariant[]> = {
@@ -104,6 +106,8 @@ interface Setup {
   /** F0 of each carrier word asked for after the melody, per take (1 the learner's, 2 the reference). */
   frame?: Record<number, Array<Array<number | null>>>;
   recordFails?: boolean;
+  /** What NB-Whisper wrote down (OQ-151); `'down'` = the sidecar does not answer. Default: the carrier with the word. */
+  hearing?: string[] | 'down';
 }
 
 function setup(options: Setup = {}) {
@@ -165,6 +169,12 @@ function setup(options: Setup = {}) {
       kept.push(m);
     },
   };
+  const hearing = {
+    hear: jest.fn(async (_wav: Buffer, _language: string) => {
+      if (options.hearing === 'down') throw new Error('Word hearing answered 503');
+      return options.hearing ?? ['nå', 'sier', 'jeg', 'bønner', 'igjen'];
+    }),
+  } satisfies IWordHearing;
   const handler = new CheckTonemeHandler(
     gateway as unknown as AiGateway,
     lexicon,
@@ -173,6 +183,7 @@ function setup(options: Setup = {}) {
     references,
     sessions,
     measurements,
+    hearing,
   );
   const check = (request: Partial<TonemeCheckRequest> = {}) =>
     handler.execute(
@@ -188,7 +199,7 @@ function setup(options: Setup = {}) {
         ...request,
       }),
     );
-  return { check, gateway, pitch, contexts, spans, sessionTakes, kept };
+  return { check, gateway, pitch, hearing, contexts, spans, sessionTakes, kept };
 }
 
 describe('toneme check (plan 88, step 8.3)', () => {
@@ -326,7 +337,8 @@ describe('toneme check (plan 88, step 8.3)', () => {
     const words = heard('bønner').map((w) =>
       w.text === 'bønner' ? { ...w, accuracy: MIN_TAKE_WORD_ACCURACY - 1, error: 'mispronunciation' as const } : w,
     );
-    const { check, kept } = setup({ words });
+    // NB-Whisper heard what was said: «lampe».
+    const { check, kept } = setup({ words, hearing: ['nå', 'sier', 'jeg', 'lampe', 'igjen'] });
     expect(await check()).toEqual({
       status: 'unheard',
       reason: 'word_not_heard',
@@ -334,6 +346,40 @@ describe('toneme check (plan 88, step 8.3)', () => {
       aiCallIds: ['heard-1'],
     });
     expect(kept).toEqual([]);
+  });
+
+  describe('second hearing (plan 91, OQ-151)', () => {
+    const at = (accuracy: number) =>
+      heard('bønner').map((w) => (w.text === 'bønner' ? { ...w, accuracy } : w));
+
+    it('judges a take Azure is unsure of when NB-Whisper heard the word, from the same take', async () => {
+      const { check, hearing } = setup({ words: at(60) });
+      expect(await check()).toMatchObject({ status: 'ok', accuracy: 60, comparison: { verdict: { kind: 'like_reference' } } });
+      expect(hearing.hear).toHaveBeenCalledWith(Buffer.from(TAKE), 'nb');
+    });
+
+    it('takes another word Azure laid the sounds over for a word not heard (1.8-151: fisken said for fiske)', async () => {
+      const { check, kept } = setup({ words: at(70), hearing: ['nå', 'sier', 'jeg', 'bønder', 'igjen'] });
+      expect(await check()).toEqual({ status: 'unheard', reason: 'word_not_heard', accuracy: 70, aiCallIds: ['heard-1'] });
+      expect(kept).toEqual([]);
+    });
+
+    it('does not wait for the second hearing when Azure is sure of the word', async () => {
+      const { check } = setup({ words: at(TRUSTED_TAKE_WORD_ACCURACY), hearing: ['noe', 'annet'] });
+      expect(await check()).toMatchObject({ status: 'ok', accuracy: TRUSTED_TAKE_WORD_ACCURACY });
+    });
+
+    it('judges a take below Azure’s floor that NB-Whisper heard as the word', async () => {
+      expect(await setup({ words: at(MIN_TAKE_WORD_ACCURACY - 5) }).check()).toMatchObject({ status: 'ok' });
+    });
+
+    it('falls back to Azure’s floor alone when NB-Whisper does not answer', async () => {
+      expect(await setup({ words: at(60), hearing: 'down' }).check()).toMatchObject({ status: 'ok', accuracy: 60 });
+      expect(await setup({ words: at(MIN_TAKE_WORD_ACCURACY - 1), hearing: 'down' }).check()).toMatchObject({
+        status: 'unheard',
+        reason: 'word_not_heard',
+      });
+    });
   });
 
   it('maps a gateway that does not answer as a rehearsal does', async () => {
