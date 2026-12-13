@@ -19,7 +19,7 @@
 //
 // Usage (from infrastructure/, Node 22.6+, ffmpeg on PATH):
 //   node --experimental-strip-types scripts/plan-91-accent-sounds.mts
-// Env: SOUNDS (keys, comma list), OUT_DIR, STUDENT_EMAIL, DEV_PASSWORD, GATEWAY, AI, MEDIA, REPORT_ONLY=1.
+// Env: SOUNDS (keys, comma list), WORDS (only these words, comma list), OUT_DIR, STUDENT_EMAIL, DEV_PASSWORD, GATEWAY, AI, MEDIA, REPORT_ONLY=1.
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -32,6 +32,8 @@ const MEDIA = process.env.MEDIA ?? 'http://localhost:3004';
 const STUDENT_EMAIL = process.env.STUDENT_EMAIL ?? 'live-91-r1@example.test';
 const PASSWORD = process.env.DEV_PASSWORD ?? '!Password1234';
 const OUT_DIR = path.resolve(process.env.OUT_DIR ?? 'plan-91-accent-sounds');
+/** Only these words of the sounds asked for (a rerun of candidates); all when unset. */
+const onlyWords = process.env.WORDS ? new Set(process.env.WORDS.split(',').map((w) => w.trim()).filter((w) => w !== '')) : null;
 const TTS_INTERVAL_MS = 3_100;
 const NB_VOICES = ['nb-NO-FinnNeural', 'nb-NO-PernilleNeural', 'nb-NO-IselinNeural'];
 const SUB_VOICES = ['nb-NO-FinnNeural', 'nb-NO-IselinNeural'];
@@ -91,6 +93,20 @@ const SOUNDS: SoundPlan[] = [
       { word: 'har', ipa: 'ˈhɑːr', target: 'h', sub: 'ˈxɑːr', accent: [[RU, 'хар'], [UK, 'гар']] },
       { word: 'ha', ipa: 'ˈhɑː', target: 'h', sub: 'ˈxɑː', accent: [[RU, 'ха'], [UK, 'га']] },
       { word: 'hun', ipa: 'ˈhʉn', target: 'h', sub: 'ˈxʉn', accent: [[RU, 'хун'], [UK, 'гун']] },
+      // Phase 5, session 2: candidates for the drill's words (rung 1 and 2).
+      { word: 'hus', ipa: 'ˈhʉːs', target: 'h', sub: 'ˈxʉːs', accent: [[RU, 'хус'], [UK, 'гус']] },
+      { word: 'hat', ipa: 'ˈhɑːt', target: 'h', sub: 'ˈxɑːt', accent: [[RU, 'хат'], [UK, 'гат']] },
+      { word: 'hav', ipa: 'ˈhɑːv', target: 'h', sub: 'ˈxɑːv', accent: [[RU, 'хав'], [UK, 'гав']] },
+      { word: 'hel', ipa: 'ˈheːl', target: 'h', sub: 'ˈxeːl', accent: [[RU, 'хел'], [UK, 'гел']] },
+      { word: 'hals', ipa: 'ˈhɑls', target: 'h', sub: 'ˈxɑls', accent: [[RU, 'халс'], [UK, 'галс']] },
+      { word: 'hage', ipa: 'ˈhɑː.gə', target: 'h', sub: 'ˈxɑː.gə', accent: [[RU, `ха${A}ге`], [UK, `га${A}ге`]] },
+      { word: 'huske', ipa: 'ˈhʉ.skə', target: 'h', sub: 'ˈxʉ.skə', accent: [[RU, `ху${A}ске`], [UK, `гу${A}ске`]] },
+      { word: 'heter', ipa: 'ˈheː.tər', target: 'h', sub: 'ˈxeː.tər', accent: [[RU, `хе${A}тер`], [UK, `ге${A}тер`]] },
+      { word: 'hente', ipa: 'ˈhɛn.tə', target: 'h', sub: 'ˈxɛn.tə', accent: [[RU, `хе${A}нте`], [UK, `ге${A}нте`]] },
+      { word: 'henne', ipa: 'ˈhɛ.nə', target: 'h', sub: 'ˈxɛ.nə', accent: [[RU, `хе${A}нне`], [UK, `ге${A}нне`]] },
+      { word: 'hotell', ipa: 'hʊ.ˈtɛl', target: 'h', sub: 'xʊ.ˈtɛl', accent: [[RU, `хоте${A}лл`], [UK, `готе${A}лл`]] },
+      { word: 'hilse', ipa: 'ˈhɪl.sə', target: 'h', sub: 'ˈxɪl.sə', accent: [[RU, `хи${A}лсе`], [UK, `гі${A}лсе`]] },
+      { word: 'hytte', ipa: 'ˈhʏ.tə', target: 'h', sub: 'ˈxʏ.tə', accent: [[RU, `хю${A}тте`], [UK, `гю${A}тте`]] },
     ],
   },
   {
@@ -127,6 +143,20 @@ const SOUNDS: SoundPlan[] = [
       { word: 'til', ipa: 'ˈtɪl', target: 'l', sub: 'ˈtɪɫ', accent: [[RU, 'тил']] },
       { word: 'alle', ipa: 'ˈɑ.lə', target: 'l', sub: 'ˈɑ.ɫə', accent: [[RU, `а${A}лле`]] },
       { word: 'lang', ipa: 'ˈlɑŋ', target: 'l', sub: 'ˈɫɑŋ', accent: [[RU, 'ланг']] },
+      // Phase 5, session 2: candidates for the drill's words (rung 1 and 2).
+      { word: 'ball', ipa: 'ˈbɑl', target: 'l', sub: 'ˈbɑɫ', accent: [[RU, 'бал']] },
+      { word: 'salt', ipa: 'ˈsɑlt', target: 'l', sub: 'ˈsɑɫt', accent: [[RU, 'салт']] },
+      { word: 'smal', ipa: 'ˈsmɑːl', target: 'l', sub: 'ˈsmɑːɫ', accent: [[RU, 'смал']] },
+      { word: 'lam', ipa: 'ˈlɑm', target: 'l', sub: 'ˈɫɑm', accent: [[RU, 'лам']] },
+      { word: 'kald', ipa: 'ˈkɑl', target: 'l', sub: 'ˈkɑɫ', accent: [[RU, 'калд']] },
+      { word: 'lov', ipa: 'ˈloːv', target: 'l', sub: 'ˈɫoːv', accent: [[RU, 'лов']] },
+      { word: 'lage', ipa: 'ˈlɑː.gə', target: 'l', sub: 'ˈɫɑː.gə', accent: [[RU, `ла${A}ге`]] },
+      { word: 'lampe', ipa: 'ˈlɑm.pə', target: 'l', sub: 'ˈɫɑm.pə', accent: [[RU, `ла${A}мпе`]] },
+      { word: 'lomme', ipa: 'ˈlʊ.mə', target: 'l', sub: 'ˈɫʊ.mə', accent: [[RU, `ло${A}мме`]] },
+      { word: 'kalle', ipa: 'ˈkɑ.lə', target: 'l', sub: 'ˈkɑ.ɫə', accent: [[RU, `ка${A}лле`]] },
+      { word: 'alder', ipa: 'ˈɑl.dər', target: 'l', sub: 'ˈɑɫ.dər', accent: [[RU, `а${A}лдер`]] },
+      { word: 'lukke', ipa: 'ˈlʊ.kə', target: 'l', sub: 'ˈɫʊ.kə', accent: [[RU, `лу${A}кке`]] },
+      { word: 'male', ipa: 'ˈmɑː.lə', target: 'l', sub: 'ˈmɑː.ɫə', accent: [[RU, `ма${A}ле`]] },
     ],
   },
   {
@@ -270,6 +300,7 @@ function takesOf(only: Set<string> | null): Take[] {
   for (const s of SOUNDS) {
     if (only && !only.has(s.key)) continue;
     for (const w of s.words) {
+      if (onlyWords && !onlyWords.has(w.word)) continue;
       const id = (kind: string, voice: string) => `${s.key}_${w.word}_${kind}_${short(voice)}`;
       // The right takes of a word are one set, whichever sound it serves (pen, lese, til serve two).
       if (!said.has(w.word)) {

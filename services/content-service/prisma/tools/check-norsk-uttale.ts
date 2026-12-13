@@ -42,7 +42,7 @@ interface Exercise {
 }
 
 const FILE = join(process.cwd(), 'prisma', 'data', 'norsk-uttale', 'exercises.json');
-const SOUND_ATOM = /^nb:(vowel_length|schwa|y|uu|oe|ae|kj|sj|r|retroflex|tone)$/;
+const SOUND_ATOM = /^nb:(vowel_length|schwa|y|uu|oe|ae|kj|sj|l|h|r|retroflex|tone)$/;
 // The data carries no clips (they live in the seeded rows, step 12.3): these are the only issues a pair set may raise.
 const MP_CLIP_CODES = new Set(['MP_NO_CLIP', 'MP_WORD_NO_CLIP', 'MP_CLIP_MISSING']);
 

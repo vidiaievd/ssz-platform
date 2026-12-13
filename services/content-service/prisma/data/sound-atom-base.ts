@@ -438,6 +438,110 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
     },
   },
 
+  'nb:l': {
+    carrierWords: ['vil', 'til', 'lang', 'alle'],
+    texts: {
+      en: {
+        description:
+          'Norwegian l is clear: the tip of the tongue is on the ridge behind the upper teeth and the rest of the tongue lies flat. It is neither the hard Russian «л» nor the soft «ль» — it lies between them, close to the l of English «let»: «vil», «til», «lang», «alle».',
+        howTo:
+          'Put the tip of the tongue on the ridge behind the upper teeth and keep the back of the tongue low and flat — do not lift it towards the soft palate. Keep the same tongue at the end of a word and before a, o, u, where a dark l creeps in most easily.',
+        commonError:
+          'Speakers of Russian and Ukrainian say their hard, dark «л», with the back of the tongue raised («skal» as «скал», «ball» as «бал»). It is heard most at the end of a word and before a, o, u. Softening it to «ль» is not the answer either.',
+        ukNote: null,
+        drill:
+          'Say «ли» and keep the tongue exactly where it is, then say «la» with that same tongue: the l stays clear. Then «til — vil — lang — alle», with the l as clear at the end of the word as at the start.',
+      },
+      nb: {
+        description:
+          'Norsk l er lys: tungespissen ligger mot tannkjøttet bak overtennene, og resten av tunga ligger flatt. Den er verken den harde russiske «л» eller den myke «ль» — den ligger midt imellom, nær l i engelsk «let»: «vil», «til», «lang», «alle».',
+        howTo:
+          'Sett tungespissen mot tannkjøttet bak overtennene og hold bakre del av tunga lav og flat — ikke løft den mot den bløte ganen. Hold den samme tunga på slutten av ordet og foran a, o, u, der en mørk l lettest sniker seg inn.',
+        commonError:
+          'De som snakker russisk og ukrainsk, sier sin harde, mørke «л» med bakre del av tunga løftet («skal» som «скал», «ball» som «бал»). Det høres mest på slutten av ordet og foran a, o, u. Å gjøre den myk («ль») er heller ikke løsningen.',
+        ukNote: null,
+        drill:
+          'Si «li» og hold tunga akkurat der den er, si så «la» med den samme tunga: l-en blir lys. Så «til — vil — lang — alle», med like lys l på slutten av ordet som i starten.',
+      },
+      ru: {
+        description:
+          'Норвежское l светлое: кончик языка у бугорков за верхними зубами, а спинка языка лежит плоско. Это не твёрдое русское «л» и не мягкое «ль» — оно посередине, ближе к l в английском «let»: «vil», «til», «lang», «alle».',
+        howTo:
+          'Поставьте кончик языка на бугорки за верхними зубами, а спинку держите низко и плоско — не поднимайте её назад, к мягкому нёбу. Особенно следите за этим в конце слова и перед a, o, u: там русское «л» самое тёмное.',
+        commonError:
+          'Говорящие по-русски и по-украински произносят своё твёрдое тёмное «л» — со спинкой языка, поднятой назад: «skal» как «скал», «ball» как «бал». Сильнее всего это слышно в конце слова и перед a, o, u. Смягчать до «ль» тоже не нужно.',
+        ukNote: null,
+        drill:
+          'Скажите «ли» и не двигайте язык, а потом с тем же языком скажите «la»: l останется светлым. Затем «til — vil — lang — alle» — l в конце слова такое же светлое, как в начале.',
+      },
+      uk: {
+        description:
+          'Норвезьке l світле: кінчик язика біля горбків за верхніми зубами, а спинка язика лежить пласко. Це не тверде «л» і не м’яке «ль» — воно посередині, ближче до l в англійському «let»: «vil», «til», «lang», «alle».',
+        howTo:
+          'Поставте кінчик язика на горбки за верхніми зубами, а спинку тримайте низько й пласко — не піднімайте її назад, до м’якого піднебіння. Особливо стежте за цим у кінці слова й перед a, o, u: там «л» найтемніше.',
+        commonError:
+          'Ті, хто говорить українською чи російською, вимовляють своє тверде темне «л» — зі спинкою язика, піднятою назад: «skal» як «скал», «ball» як «бал». Найсильніше це чути в кінці слова й перед a, o, u. Пом’якшувати до «ль» теж не треба.',
+        ukNote: null,
+        drill:
+          'Скажіть «лі» і не рухайте язиком, а потім із тим самим язиком скажіть «la»: l залишиться світлим. Далі «til — vil — lang — alle» — l у кінці слова таке ж світле, як на початку.',
+      },
+    },
+  },
+
+  'nb:h': {
+    carrierWords: ['han', 'hun', 'ha', 'hus'],
+    texts: {
+      en: {
+        description:
+          'Norwegian h is a light breath, as when you breathe on a window to fog it. The tongue does nothing and there is no noise in the throat: «han», «hun», «ha». Before v and j the letter h is silent: «hva», «hjem».',
+        howTo:
+          'Open your mouth for the vowel that follows and simply breathe out through it, then add the voice. The tongue lies loose and touches nothing.',
+        commonError:
+          'Speakers of Russian say their «х» — a rasp between the back of the tongue and the soft palate: «han» as «хан». Speakers of Ukrainian more often say their «г» [ɦ]: that is closer to the Norwegian h — it is made in the throat too — only the voice in it is extra.',
+        ukNote:
+          'Your «г» [ɦ] is nearly the Norwegian h: take the voice out of it and keep only the breath. If after a «г» the check says it did not hear the word, that is not a mistake in the sound — say the word again on a light breath.',
+        drill:
+          'Breathe warm air onto your palm — a «hhh» with no rasp in it. Say the vowel on that breath: «h-a — ha», «h-u — hun», «h-a-n — han».',
+      },
+      nb: {
+        description:
+          'Norsk h er et lett pust, som når du puster på et vindu så det dugger. Tunga gjør ingenting, og det er ingen lyd i halsen: «han», «hun», «ha». Foran v og j er h stum: «hva», «hjem».',
+        howTo:
+          'Åpne munnen for vokalen som kommer etter, og pust bare ut gjennom den, så kommer stemmen. Tunga ligger løst og berører ingenting.',
+        commonError:
+          'De som snakker russisk, sier sin «х» — en skraping mellom bakre del av tunga og den bløte ganen: «han» som «хан». De som snakker ukrainsk, sier oftere sin «г» [ɦ]: den er nærmere norsk h — den lages også i halsen — bare stemmen i den er for mye.',
+        ukNote:
+          'Den ukrainske «г» [ɦ] er nesten norsk h: ta bort stemmen og behold bare pustet. Sier sjekken etter en «г» at den ikke hørte ordet, er det ingen feil i lyden — si ordet en gang til med et lett pust.',
+        drill:
+          'Pust varm luft på håndflaten — en «hhh» uten skraping. Si vokalen på det pustet: «h-a — ha», «h-u — hun», «h-a-n — han».',
+      },
+      ru: {
+        description:
+          'Норвежское h — лёгкий выдох, как когда дышат на стекло, чтобы оно запотело. Язык ничего не делает, шума в горле нет: «han», «hun», «ha». Перед v и j буква h не звучит: «hva», «hjem».',
+        howTo:
+          'Откройте рот для следующего гласного и просто выдохните через него, а потом включите голос. Язык лежит свободно и ни к чему не прижимается.',
+        commonError:
+          'Русскоязычные говорят своё «х» — шорох между спинкой языка и мягким нёбом: «han» как «хан». Украиноязычные чаще говорят своё «г» [ɦ]: оно ближе к норвежскому h — тоже из горла, — только голос в нём лишний.',
+        ukNote:
+          'Украинское «г» [ɦ] — почти норвежское h: уберите из него голос и оставьте один выдох. Если после «г» проверка пишет, что не расслышала слово, — это не ошибка звука: скажите слово ещё раз, лёгким выдохом.',
+        drill:
+          'Подышите на ладонь тёплым воздухом — «ххх» без шороха. На этом выдохе скажите гласный: «h-a — ha», «h-u — hun», «h-a-n — han».',
+      },
+      uk: {
+        description:
+          'Норвезьке h — легкий видих, як коли дихають на скло, щоб воно запітніло. Язик нічого не робить, шуму в горлі немає: «han», «hun», «ha». Перед v і j буква h не звучить: «hva», «hjem».',
+        howTo:
+          'Відкрийте рот для наступного голосного й просто видихніть крізь нього, а потім додайте голос. Язик лежить вільно й ні до чого не притискається.',
+        commonError:
+          'Російськомовні кажуть своє «х» — шурхіт між спинкою язика й м’яким піднебінням: «han» як «хан». Україномовні частіше кажуть своє «г» [ɦ]: воно ближче до норвезького h — теж із горла, — тільки голос у ньому зайвий.',
+        ukNote:
+          'Ваше «г» [ɦ] — майже норвезьке h: приберіть із нього голос і залиште сам видих. Якщо після «г» перевірка пише, що не розчула слово, — це не помилка звуку: скажіть слово ще раз, легким видихом.',
+        drill:
+          'Подихайте на долоню теплим повітрям — «ххх» без шурхоту. На цьому видиху скажіть голосний: «h-a — ha», «h-u — hun», «h-a-n — han».',
+      },
+    },
+  },
+
   'nb:retroflex': {
     carrierWords: ['norsk', 'kart', 'barn', 'fordi', 'dårlig', 'først'],
     texts: {
@@ -489,11 +593,11 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
   },
 
   'nb:schwa': {
-    carrierWords: ['jente', 'gate', 'hesten', 'bare', 'komme', 'gutten'],
+    carrierWords: ['jente', 'gate', 'skole', 'bare', 'komme', 'fisken'],
     texts: {
       en: {
         description:
-          'An unstressed e — at the end of a word and in endings — is a weak, short, neutral vowel, like the «a» in English «sofa»: «jente», «gate», «hesten», «bare».',
+          'An unstressed e — at the end of a word and in endings — is a weak, short, neutral vowel, like the «a» in English «sofa»: «jente», «gate», «skole», «bare». In the ending -en after t, d, s, n, l the e often drops out and the n alone carries the syllable — a long n through the nose, a syllabic [n̩]: «hesten» [ˈhɛstn̩], «nesten». After k, g, p a weak e is usually heard: «fisken», «dagen»; both are right. After r the n is curled back ([ɳ̩], «verden»), and before -else the l carries the syllable the same way («følelse»).',
         howTo:
           'Relax the tongue and lips completely, open the mouth only a little and let out a short, quiet sound. Do not shape a clear «e».',
         commonError:
@@ -501,11 +605,11 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
         ukNote:
           'Ukrainian does not weaken unstressed vowels, so Ukrainian speakers are the most likely to keep a full «е» in every ending.',
         drill:
-          'Say the word with the stressed syllable loud and the ending almost swallowed: «JEN-te», «GA-te», «HES-ten». Compare with the full e of «se» — the ending must sound clearly weaker.',
+          'Say the word with the stressed syllable loud and the ending almost swallowed: «JEN-te», «GA-te», «SKO-le». Compare with the full e of «se» — the ending must sound clearly weaker.',
       },
       nb: {
         description:
-          'Trykklett e — på slutten av ord og i endelser — er en svak, kort, nøytral vokal, som «a» i engelsk «sofa»: «jente», «gate», «hesten», «bare».',
+          'Trykklett e — på slutten av ord og i endelser — er en svak, kort, nøytral vokal, som «a» i engelsk «sofa»: «jente», «gate», «skole», «bare». I endelsen -en etter t, d, s, n, l faller e ofte bort, og n alene bærer stavelsen — en lang n gjennom nesen, en stavelsesbærende [n̩]: «hesten» [ˈhɛstn̩], «nesten». Etter k, g, p høres oftest en svak e: «fisken», «dagen»; begge deler er riktig. Etter r er n-en retrofleks ([ɳ̩], «verden»), og foran -else bærer l stavelsen på samme måte («følelse»).',
         howTo:
           'Slapp helt av i tunga og leppene, åpne munnen bare litt og slipp ut en kort, stille lyd. Ikke form en tydelig «e».',
         commonError:
@@ -513,11 +617,11 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
         ukNote:
           'Ukrainsk svekker ikke trykklette vokaler, så ukrainsktalende beholder oftest en full «е» i hver endelse.',
         drill:
-          'Si ordet med sterk trykkstavelse og endelsen nesten svelget: «JEN-te», «GA-te», «HES-ten». Sammenlign med den fulle e-en i «se» — endelsen skal høres tydelig svakere ut.',
+          'Si ordet med sterk trykkstavelse og endelsen nesten svelget: «JEN-te», «GA-te», «SKO-le». Sammenlign med den fulle e-en i «se» — endelsen skal høres tydelig svakere ut.',
       },
       ru: {
         description:
-          'Безударное e — в конце слова и в окончаниях — это слабый, короткий, нейтральный гласный, как «a» в английском «sofa»: «jente», «gate», «hesten», «bare».',
+          'Безударное e — в конце слова и в окончаниях — это слабый, короткий, нейтральный гласный, как «a» в английском «sofa»: «jente», «gate», «skole», «bare». В окончании -en после t, d, s, n, l гласный часто пропадает совсем, и слог держит одно n — долгое, звучное, через нос; его называют слоговым, знак [n̩]: «hesten» [ˈhɛstn̩], «nesten». После k, g, p обычно звучит слабое e: «fisken», «dagen»; правильно и так, и так. После r такой n загнут назад ([ɳ̩], «verden»), а перед -else так же слог держит l («følelse»).',
         howTo:
           'Полностью расслабьте язык и губы, приоткройте рот совсем немного и выпустите короткий тихий звук. Чёткое «э» не выговаривайте.',
         commonError:
@@ -525,11 +629,11 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
         ukNote:
           'В украинском безударные гласные не ослабляются, поэтому говорящие по-украински чаще всех сохраняют полное «е» в каждом окончании.',
         drill:
-          'Произносите слово с громким ударным слогом и почти проглоченным окончанием: «JEN-te», «GA-te», «HES-ten». Сравните с полным e в «se» — окончание должно звучать заметно слабее.',
+          'Произносите слово с громким ударным слогом и почти проглоченным окончанием: «JEN-te», «GA-te», «SKO-le». Сравните с полным e в «se» — окончание должно звучать заметно слабее.',
       },
       uk: {
         description:
-          'Ненаголошене e — у кінці слова й у закінченнях — це слабкий, короткий, нейтральний голосний, як «a» в англійському «sofa»: «jente», «gate», «hesten», «bare».',
+          'Ненаголошене e — у кінці слова й у закінченнях — це слабкий, короткий, нейтральний голосний, як «a» в англійському «sofa»: «jente», «gate», «skole», «bare». У закінченні -en після t, d, s, n, l голосний часто зникає зовсім, і склад тримає саме n — довге, дзвінке, через ніс; його називають складотворчим, знак [n̩]: «hesten» [ˈhɛstn̩], «nesten». Після k, g, p зазвичай звучить слабке e: «fisken», «dagen»; правильно і так, і так. Після r такий n загнутий назад ([ɳ̩], «verden»), а перед -else так само склад тримає l («følelse»).',
         howTo:
           'Повністю розслабте язик і губи, лише трохи відкрийте рот і випустіть короткий тихий звук. Чіткого «е» не вимовляйте.',
         commonError:
@@ -537,7 +641,7 @@ export const SOUND_ATOM_BASE: Readonly<Record<string, SoundAtomBase>> = {
         ukNote:
           'Українська не послаблює ненаголошених голосних, тому україномовні найчастіше зберігають повне «е» в кожному закінченні.',
         drill:
-          'Вимовляйте слово з гучним наголошеним складом і майже проковтнутим закінченням: «JEN-te», «GA-te», «HES-ten». Порівняйте з повним e в «se» — закінчення має звучати помітно слабше.',
+          'Вимовляйте слово з гучним наголошеним складом і майже проковтнутим закінченням: «JEN-te», «GA-te», «SKO-le». Порівняйте з повним e в «se» — закінчення має звучати помітно слабше.',
       },
     },
   },

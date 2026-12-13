@@ -53,7 +53,10 @@ export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
   'nb:kj': {
     symbols: { word: ['KJ'], fluent: ['KJ'] },
     // R1 (phase 3): only kyss and kinn tell kj from «sj» / «k» alone. kjekk («k» passes 68–99) and
-    // kjæreste («sj» 55 at threshold 53) are out. Longer words: picked in phase 5, session 2.
+    // kjæreste («sj» 55 at threshold 53) are out. Phase 5, session 2 (17 candidates, research/f5):
+    // only kjede tells both, and it gets no word reference (two tonemes, `tone_ambiguous`); on the
+    // rest a ç-like «sj» passes the low threshold (53) — kjeks, kjøp, kjent, kjempe, kjole, kjøkken,
+    // kilo, kirke — or «k» does too (kyst, kiste, kylling). No second rung: two short words (1.8-153).
     words: ['kyss', 'kinn'],
     longer: [],
     pairs: [],
@@ -118,6 +121,31 @@ export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
       ['stil', 'still'],
     ],
     diagnostic: 'tak',
+  },
+  'nb:l': {
+    symbols: { word: ['L'], fluent: [] },
+    // Plan 91, pronunciation phase 3, R2 and phase 5, session 2 (F5; research/f5/accent): the dark
+    // Russian «л» said alone — IPA [ɫ] and a Russian voice reading Cyrillic — stays below the word
+    // threshold (80) on these, the right l scores 100 by all three voices. Out: skal, ball, salt,
+    // alder (the dark l passes at 94–100), smal, male (the Russian reading passes at 86–90).
+    // Running speech is not scored, so the ladder has no line.
+    words: ['vil', 'til', 'lang', 'lam', 'kald', 'lov'],
+    longer: ['alle', 'lage', 'lampe', 'lomme', 'kalle', 'lukke'],
+    pairs: [],
+    diagnostic: 'til',
+  },
+  'nb:h': {
+    symbols: { word: ['H'], fluent: [] },
+    // R2 and F5: the Russian «х» said alone (IPA [x], a Russian voice) stays below 80 on these, the
+    // right h scores 99–100. hel and heter by the Russian reading only (40, 0): their IPA control is
+    // not heard as the word (42, 74), so the IPA «х» does not count. Out: har (the right word misses
+    // by two voices), hilse (IPA «х» 86), hals (two readings, the tool cannot align it). The
+    // Ukrainian «г» [ɦ] is near enough and not an error here (the card says so); Azure often does not
+    // hear it as the word at all.
+    words: ['han', 'ha', 'hun', 'hus', 'hat', 'hav', 'hel'],
+    longer: ['hage', 'huske', 'heter', 'hente', 'henne', 'hotell', 'hytte'],
+    pairs: [],
+    diagnostic: 'han',
   },
   'nb:tone': {
     symbols: { word: [], fluent: [] },

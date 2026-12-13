@@ -80,6 +80,20 @@ export const SOUND_ATOMS: readonly SoundAtomSeed[] = [
   },
   {
     language: 'nb',
+    family: 'l',
+    ipa: 'l',
+    scored: true,
+    titles: { en: 'Clear l', nb: 'Lys l', ru: 'Светлое l', uk: 'Світле l' },
+  },
+  {
+    language: 'nb',
+    family: 'h',
+    ipa: 'h',
+    scored: true,
+    titles: { en: 'Norwegian h', nb: 'h-lyden', ru: 'Норвежский h', uk: 'Норвезький h' },
+  },
+  {
+    language: 'nb',
     family: 'retroflex',
     ipa: 'ʈ ɖ ɳ ʂ ɭ',
     scored: false,

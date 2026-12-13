@@ -1,41 +1,5 @@
 {
-  "nb:kj": [
-    {
-      "text": "Kjæresten min jobber på kjøkkenet.",
-      "carriers": [
-        "Kjæresten"
-      ],
-      "source": "uttale-23-4:p2"
-    },
-    {
-      "text": "Kjæresten min kjører en ny bil.",
-      "carriers": [
-        "Kjæresten"
-      ],
-      "source": "uttale-27-5:p1"
-    },
-    {
-      "text": "Kjæresten min synes at vinteren er lang.",
-      "carriers": [
-        "Kjæresten"
-      ],
-      "source": "uttale-30-4:p1"
-    },
-    {
-      "text": "Du spiser jo mest hos kjæresten din!",
-      "carriers": [
-        "kjæresten"
-      ],
-      "source": "uttale-31-3:p2"
-    },
-    {
-      "text": "Kjæresten min kjøper kjøtt og kylling på kjøpesenteret.",
-      "carriers": [
-        "Kjæresten"
-      ],
-      "source": "uttale-24-2:p2"
-    }
-  ],
+  "nb:kj": [],
   "nb:sj": [
     {
       "text": "Sjefen vil ha mer informasjon om prosjektet.",
@@ -190,39 +154,11 @@
   ],
   "nb:y": [
     {
-      "text": "Syv fly over byen.",
-      "carriers": [
-        "fly"
-      ],
-      "source": "uttale-03-3:p2"
-    },
-    {
-      "text": "Tjue fly lander hver time.",
-      "carriers": [
-        "fly"
-      ],
-      "source": "uttale-16-5:p4"
-    },
-    {
-      "text": "Alle skal fly til Syden i morgen.",
-      "carriers": [
-        "fly"
-      ],
-      "source": "uttale-12-4:p2"
-    },
-    {
       "text": "Vi skal flytte til en ny by.",
       "carriers": [
         "by"
       ],
       "source": "uttale-13-3:p2"
-    },
-    {
-      "text": "Vi tar et fly til byen i morgen.",
-      "carriers": [
-        "fly"
-      ],
-      "source": "uttale-01-5:p4"
     }
   ],
   "nb:uu": [
@@ -681,5 +617,7 @@
     }
   ],
   "nb:vowel_length": [],
+  "nb:l": [],
+  "nb:h": [],
   "nb:tone": []
 }
