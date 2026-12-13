@@ -75,6 +75,14 @@ export const envSchema = z.object({
   SOUND_SESSION_SWEEP_INTERVAL_MS: z.coerce.number().int().positive().default(600_000),
   SOUND_SESSION_SWEEP_AHEAD_MS: z.coerce.number().int().positive().default(900_000),
   SOUND_SESSION_SWEEP_BATCH: z.coerce.number().int().positive().default(100),
+
+  // Plan 91, 1.8-122 — keep a pronunciation session's takes in media instead of deleting them
+  // once measured, so a toneme that would not measure can be heard and tracked again. Dev only:
+  // a kept take is the learner's voice, left to the orphan sweep.
+  SOUND_SESSION_KEEP_TAKES: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -161,6 +169,8 @@ export interface AppConfig {
     intervalMs: number;
     aheadMs: number;
     batch: number;
+    /** Plan 91, 1.8-122: takes stay in media after their measure (dev analysis only). */
+    keepTakes: boolean;
   };
   internalServiceToken: string;
 }
@@ -237,6 +247,7 @@ export default (): AppConfig => {
       intervalMs: env.SOUND_SESSION_SWEEP_INTERVAL_MS,
       aheadMs: env.SOUND_SESSION_SWEEP_AHEAD_MS,
       batch: env.SOUND_SESSION_SWEEP_BATCH,
+      keepTakes: env.SOUND_SESSION_KEEP_TAKES,
     },
     internalServiceToken: env.INTERNAL_SERVICE_TOKEN,
   };

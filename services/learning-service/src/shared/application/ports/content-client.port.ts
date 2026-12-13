@@ -78,7 +78,10 @@ export interface ContentRelationRef {
 export interface ModuleReaderStructureItemRef {
   id: string;
   ref: ContentRef;
+  /** The author's title; `null` for an untitled exercise (plan 91, 1.8-72). */
   title: string | null;
+  /** The exercise's template, for clients to name an untitled one; `null` for other items. */
+  templateCode: string | null;
   position: number;
   lessonKind: string | null;
   durationMinutes: number | null;

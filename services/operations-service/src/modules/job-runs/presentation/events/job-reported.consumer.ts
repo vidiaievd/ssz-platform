@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { OPS_EVENT_TYPES, OPS_JOBS, OPS_REPORT_EXCHANGES, type OpsJobService } from '@ssz/contracts';
+import { OPS_EVENT_TYPES, OPS_JOBS, OPS_REPORT_EXCHANGES, type OpsJobService, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { RecordJobRunCommand, type RecordJobRunResult } from '../../application/commands/record-job-run.command.js';
 
@@ -75,12 +75,12 @@ export class JobReportedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error(`Malformed ops.job.reported from "${msg.fields.exchange}" — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     if (!service) {
       this.logger.error(`ops.job.reported from unknown exchange "${msg.fields.exchange}" — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -90,15 +90,15 @@ export class JobReportedConsumer implements OnModuleInit, OnModuleDestroy {
       );
       if (result === 'malformed') {
         this.logger.error(`ops.job.reported [${envelope.eventId ?? '?'}] is not a known job report of ${service} — dropped`);
-        channel.nack(msg, false, false);
+        settleMessage(channel, msg, 'drop', this.logger);
         return;
       }
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Failed to record a job report [${envelope.eventId ?? '?'}] of ${service}: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

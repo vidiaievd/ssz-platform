@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AUTH_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { UserDeletedPayload } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -74,14 +74,14 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const eventId = envelope.eventId;
     const userId = envelope.payload?.userId;
     if (!eventId || !userId) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -90,7 +90,7 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -100,14 +100,14 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       await this.prisma.processedEvent.create({
         data: { eventId, processorId: PROCESSOR_ID, eventType: ROUTING_KEY },
       });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       // One retry; the erase is idempotent.
       this.logger.error(
         `UserDeletedConsumer: failed to erase ${userId} [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

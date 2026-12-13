@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -117,14 +117,14 @@ export class ContainerDirectoryConsumer implements OnModuleInit, OnModuleDestroy
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
       this.logger.error('ContainerDirectoryConsumer: non-JSON message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType } = envelope;
     if (!eventId || !eventType) {
       this.logger.warn('ContainerDirectoryConsumer: missing eventId/eventType — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -133,7 +133,7 @@ export class ContainerDirectoryConsumer implements OnModuleInit, OnModuleDestroy
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -142,7 +142,7 @@ export class ContainerDirectoryConsumer implements OnModuleInit, OnModuleDestroy
         // Prisma drops an undefined filter: `updateMany({ where: { containerId: undefined } })` is every
         // row. Until plan 90, phase 5, step 4b one deleted container marked the whole directory deleted.
         this.logger.error(`ContainerDirectoryConsumer: "${eventType}" [${eventId}] carries no containerId — discarding`);
-        channel.nack(msg, false, false);
+        settleMessage(channel, msg, 'drop', this.logger);
         return;
       }
       await this.applyEvent(eventType, payload);
@@ -151,14 +151,14 @@ export class ContainerDirectoryConsumer implements OnModuleInit, OnModuleDestroy
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`ContainerDirectoryConsumer: processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `ContainerDirectoryConsumer: failed "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

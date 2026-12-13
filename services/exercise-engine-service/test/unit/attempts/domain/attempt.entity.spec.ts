@@ -2,6 +2,7 @@ import { Attempt } from '../../../../src/modules/attempts/domain/entities/attemp
 import { AttemptStartedEvent } from '../../../../src/modules/attempts/domain/events/attempt-started.event.js';
 import { AttemptScoredEvent } from '../../../../src/modules/attempts/domain/events/attempt-scored.event.js';
 import { AttemptCompletedUnscoredEvent } from '../../../../src/modules/attempts/domain/events/attempt-completed-unscored.event.js';
+import { AttemptPassedOnRecheckEvent } from '../../../../src/modules/attempts/domain/events/attempt-passed-on-recheck.event.js';
 import { AttemptRoutedForReviewEvent } from '../../../../src/modules/attempts/domain/events/attempt-routed-for-review.event.js';
 import {
   AttemptAlreadySubmittedError,
@@ -257,6 +258,57 @@ describe('Attempt entity', () => {
       expect(attempt.scoreValue).toBe(100);
       // Progress and the SRS heard about the first check. A correction is the
       // learner reading the feedback, not fresh evidence that they knew the word.
+      expect(attempt.getDomainEvents().some((e) => e instanceof AttemptScoredEvent)).toBe(false);
+    });
+
+    // Plan 91, 1.8-70 (OQ-135 (а)): the work is done, and the course has to hear it.
+    it('announces a re-check that passed as done, with no score and nothing for memory', () => {
+      const attempt = scored();
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(100, true, null, null, undefined, [{ gapKey: 'g1', correct: true }]);
+
+      const events = attempt.getDomainEvents();
+      expect(events).toHaveLength(1);
+      const ev = events[0] as AttemptPassedOnRecheckEvent;
+      expect(ev).toBeInstanceOf(AttemptPassedOnRecheckEvent);
+      expect(ev.eventType).toBe('exercise.attempt.completed');
+      expect(ev.payload).toMatchObject({
+        userId: 'user-1',
+        exerciseId: 'ex-1',
+        score: null,
+        completed: true,
+        passed: true,
+        passedOnRecheck: true,
+        templateCode: 'multiple_choice',
+        ephemeral: false,
+      });
+      expect(ev.payload).not.toHaveProperty('gapResults');
+      expect(ev.payload).not.toHaveProperty('practicedAtoms');
+      expect(ev.payload).not.toHaveProperty('targets');
+    });
+
+    it('says nothing on a re-check after a check that already passed', () => {
+      const attempt = makeAttempt();
+      attempt.submit({}, 'h');
+      attempt.score(80, true, null, null);
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(100, true, null, null);
+      expect(attempt.getDomainEvents()).toHaveLength(0);
+    });
+
+    it('says nothing about a re-check that still did not pass', () => {
+      const attempt = scored();
+      attempt.reopenForRecheck();
+      attempt.submit({}, 'h2');
+      attempt.clearDomainEvents();
+
+      attempt.score(60, false, null, null);
       expect(attempt.getDomainEvents()).toHaveLength(0);
     });
 
@@ -374,6 +426,7 @@ describe('Attempt entity', () => {
       expect(ev.payload.score).toBeNull();
       expect(ev.payload.completed).toBe(false);
       expect(ev.payload.timeSpentSeconds).toBe(15);
+      expect(ev.payload.noReviewer).toBe(false);
     });
 
     it('announces the submission separately, with the context review needs', () => {
@@ -512,7 +565,19 @@ describe('Attempt entity', () => {
       expect((events[0] as AttemptCompletedUnscoredEvent).payload).toMatchObject({
         completed: false,
         score: null,
+        noReviewer: true,
       });
+    });
+
+    it('names the template, so learning knows how the work is graded (1.8-68)', () => {
+      const attempt = makeAttempt();
+      attempt.submit({}, 'h');
+      attempt.clearDomainEvents();
+      attempt.closeWithoutReviewer();
+
+      const payload = (attempt.getDomainEvents()[0] as AttemptCompletedUnscoredEvent).payload;
+      expect(typeof payload.templateCode).toBe('string');
+      expect(payload.templateCode.length).toBeGreaterThan(0);
     });
 
     it('fails when not SUBMITTED', () => {
@@ -1207,6 +1272,76 @@ describe('Attempt entity', () => {
       expect(attempt.getDomainEvents()).toHaveLength(0);
     });
   });
+  describe('a hand-in after a rehearsal that helped (plan 91, 1.8-95)', () => {
+    const open = (assistedChecks: number, templateCode = 'writing_task') =>
+      Attempt.reconstitute({
+        id: 'att-a',
+        userId: 'user-1',
+        exerciseId: 'ex-1',
+        assignmentId: null,
+        enrollmentId: null,
+        templateCode,
+        targetLanguage: 'nb',
+        difficultyLevel: 'B1',
+        checkMode: 'PRACTICE',
+        practicedAtoms: [],
+        status: 'IN_PROGRESS',
+        score: null,
+        passed: null,
+        timeSpentSeconds: 0,
+        submittedAnswer: null,
+        validationDetails: null,
+        feedback: null,
+        answerHash: null,
+        revisionCount: 0,
+        recheckCount: 0,
+        answersRevealed: false,
+        selfChecksUsed: 0,
+        startedAt: new Date(),
+        submittedAt: null,
+        scoredAt: null,
+        assistedChecks,
+      } as never);
+    const scored = (attempt: Attempt) =>
+      attempt.getDomainEvents().find((e) => e instanceof AttemptScoredEvent) as AttemptScoredEvent | undefined;
+
+    it('tells memory on a machine score', () => {
+      const attempt = open(1);
+      attempt.submit({}, 'h');
+      attempt.score(100, true, null, null);
+      expect(scored(attempt)!.payload.assisted).toBe(true);
+    });
+
+    it('tells memory on a teacher’s approval', () => {
+      const attempt = open(2);
+      attempt.submit({}, 'h');
+      attempt.routeForReview();
+      attempt.review({ outcome: 'approved', decisions: [], comment: 'Bra.', score: 95, passed: true, reviewerId: 't-1' });
+      expect(scored(attempt)!.payload).toMatchObject({ score: 95, assisted: true });
+    });
+
+    it('tells memory on the learner’s own rating', () => {
+      const attempt = open(1);
+      attempt.submit({}, 'h');
+      attempt.closeWithoutReviewer();
+      attempt.rateSelf('GOOD');
+      expect(scored(attempt)!.payload).toMatchObject({ selfRated: true, assisted: true });
+    });
+
+    it('says nothing when no rehearsal helped', () => {
+      const attempt = open(0);
+      attempt.submit({}, 'h');
+      attempt.score(100, true, null, null);
+      expect(scored(attempt)!.payload).not.toHaveProperty('assisted');
+    });
+
+    it('is read from the row and never written back by a whole-row save', () => {
+      const attempt = open(3);
+      expect(attempt.assistedChecks).toBe(3);
+      expect(AttemptMapper.toPersistence(attempt)).not.toHaveProperty('assistedChecks');
+    });
+  });
+
   describe('useSelfCheck()', () => {
     it('spends checks up to the exercise\'s budget and then refuses', () => {
       const attempt = makeAttempt();
@@ -1569,5 +1704,36 @@ describe('Attempt addresses', () => {
     expect(scoredEventOf(attempt).payload.targets).toEqual([
       { atomType: 'grammar_rule_atom', atomId: 'atom-7', role: 'focus' },
     ]);
+  });
+});
+
+// Plan 91, 1.8-142: an attempt opened before the return it answers is linked to it later.
+describe('Attempt.followReturned', () => {
+  it('links an open attempt to the returned work as the next try', () => {
+    const attempt = makeAttempt();
+
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 1 })).toBe(true);
+    expect(attempt.previousAttemptId).toBe('returned-1');
+    expect(attempt.revisionCount).toBe(2);
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 1 })).toBe(false);
+  });
+
+  it('keeps the link made at start when there is no return to follow', () => {
+    const attempt = makeAttempt();
+    attempt.followReturned({ id: 'returned-1', revisionCount: 0 });
+
+    expect(attempt.followReturned(null)).toBe(false);
+    expect(attempt.previousAttemptId).toBe('returned-1');
+    expect(attempt.revisionCount).toBe(1);
+  });
+
+  it('never links a handed-in attempt, nor an attempt to itself', () => {
+    const attempt = makeAttempt();
+    expect(attempt.followReturned({ id: attempt.id, revisionCount: 0 })).toBe(false);
+
+    attempt.submit({}, 'h');
+    expect(attempt.followReturned({ id: 'returned-1', revisionCount: 0 })).toBe(false);
+    expect(attempt.previousAttemptId).toBeNull();
+    expect(attempt.revisionCount).toBe(0);
   });
 });

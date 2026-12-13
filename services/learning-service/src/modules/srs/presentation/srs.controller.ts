@@ -173,6 +173,24 @@ export class SrsController {
     return this.queryBus.execute(new GetVocabularyReplicaQuery(user.userId));
   }
 
+  // Declared before `cards/:id`, which would otherwise take `replica` for a card id.
+  @Get('cards/replica')
+  @ApiOperation({
+    summary: "All of the current user's visible cards, for counting and reviewing offline",
+    description:
+      'Every VOCABULARY_WORD, EXERCISE and EXERCISE_GAP card with its full FSRS state, ' +
+      'suspended included and ordered by dueAt, plus today\'s review count and cap (all three ' +
+      'types are on the lexical track). Due and not suspended, these are exactly what ' +
+      '`stats.dueNowCount` counts. Shadow cards (grammar and sound atoms) are never in it. ' +
+      'No word content and no predicted intervals.',
+  })
+  @ApiResponse({ status: 200, type: VocabularyReplicaResponse })
+  async getCardReplica(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<VocabularyReplicaEnvelope> {
+    return this.queryBus.execute(new GetVocabularyReplicaQuery(user.userId, 'all'));
+  }
+
   // ─── Card actions ─────────────────────────────────────────────────────────────
 
   @Get('cards/:id')

@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } f
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, ORGANIZATION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, ORGANIZATION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { WORKSPACE_STATUS_STORE, type IWorkspaceStatusStore } from '../../application/ports/workspace-status.js';
 import { statusAfterEvent } from '../../domain/workspace-status.js';
@@ -79,7 +79,7 @@ export class SchoolStatusConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error('Unparseable school event — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     const routingKey = msg.fields.routingKey;
@@ -88,18 +88,18 @@ export class SchoolStatusConsumer implements OnModuleInit, OnModuleDestroy {
     const at = envelope.occurredAt ? new Date(envelope.occurredAt) : null;
     if (!status || typeof schoolId !== 'string' || schoolId.length === 0 || !at || Number.isNaN(at.getTime())) {
       this.logger.error(`Malformed ${routingKey} [${envelope.eventId ?? '?'}] — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const stored = await this.store.save(schoolId, status, at);
       this.logger.log(`${routingKey} school ${schoolId} → ${status}: ${stored ? 'stored' : 'older than held — skipped'}`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry; after that the school stays as the last event left it.
       this.logger.error(`Failed ${routingKey} for school ${schoolId}: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

@@ -6,6 +6,7 @@ import { DisputeAiReviewHandler } from './application/commands/dispute-ai-review
 import { GiveUpAiReviewHandler } from './application/commands/give-up-ai-review/give-up-ai-review.handler.js';
 import { PutAiDraftHandler } from './application/commands/put-ai-draft/put-ai-draft.handler.js';
 import { PutAiReviewHandler } from './application/commands/put-ai-review/put-ai-review.handler.js';
+import { PutAiAdvisoryHandler } from './application/commands/put-ai-advisory/put-ai-advisory.handler.js';
 import { SettleAiDraftHandler } from './application/commands/settle-ai-draft/settle-ai-draft.handler.js';
 import { CheckReadingsHandler } from './application/queries/check-readings/check-readings.handler.js';
 import { GetDraftForReviewHandler } from './application/queries/get-draft-for-review/get-draft-for-review.handler.js';
@@ -18,6 +19,7 @@ import { PrismaAttemptAiDraftRepository } from './infrastructure/persistence/pri
 import { AiReviewController } from './presentation/controllers/ai-review.controller.js';
 import { InternalAiDraftsController } from './presentation/controllers/internal-ai-drafts.controller.js';
 import { InternalAiReviewController } from './presentation/controllers/internal-ai-review.controller.js';
+import { InternalAiAdvisoryController } from './presentation/controllers/internal-ai-advisory.controller.js';
 import { InternalNoReviewerController } from './presentation/controllers/internal-no-reviewer.controller.js';
 import { InternalReadingChecksController } from './presentation/controllers/internal-reading-checks.controller.js';
 import { InternalReviewCasesController } from './presentation/controllers/internal-review-cases.controller.js';
@@ -42,6 +44,7 @@ import { AiVerdictTermJob } from './presentation/jobs/ai-verdict-term.job.js';
     AiReviewController,
     InternalAiDraftsController,
     InternalAiReviewController,
+    InternalAiAdvisoryController,
     InternalNoReviewerController,
     InternalReviewSubjectController,
     InternalReviewCasesController,
@@ -53,6 +56,7 @@ import { AiVerdictTermJob } from './presentation/jobs/ai-verdict-term.job.js';
     { provide: ATTEMPT_AI_DRAFT_REPOSITORY, useExisting: PrismaAttemptAiDraftRepository },
     PutAiDraftHandler,
     PutAiReviewHandler,
+    PutAiAdvisoryHandler,
     GiveUpAiReviewHandler,
     DisputeAiReviewHandler,
     SettleAiDraftHandler,

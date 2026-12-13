@@ -137,37 +137,37 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor mange år har Taras jobbet som backend-utvikler?",
-            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på hjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe lokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig team igjen. En kveld sitter han og scroller gjennom stillingsannonser på Finn.no. Plutselig stopper han opp."
+            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor vil Taras jobbe lokalt i stedet for på hjemmekontor for et utenlandsk firma?",
-            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på hjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe lokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig team igjen. En kveld sitter han og scroller gjennom stillingsannonser på Finn.no. Plutselig stopper han opp."
+            "passage": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva slags firma er Nordly Tech AS?",
-            "passage": "Backend-utvikler søkes til Nordly Tech AS Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter. Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo. Vi ønsker at du: - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java) - kan grunnleggende SQL og har jobbet med relasjonsdatabaser - har brukt Git og forstår vanlig arbeidsflyt med pull requests - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du har vært borti det, men vi lærer deg gjerne opp underveis - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det daglige, men engelsk går også fint i starten - trives med å samarbeide tett med resten av teamet Vi tilbyr: - konkurransedyktig lønn etter erfaring - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka - gode pensjons- og forsikringsordninger - et uformelt arbeidsmiljø med flat struktur Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta\n> kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Nevn to krav i annonsen.",
-            "passage": "Backend-utvikler søkes til Nordly Tech AS Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter. Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo. Vi ønsker at du: - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java) - kan grunnleggende SQL og har jobbet med relasjonsdatabaser - har brukt Git og forstår vanlig arbeidsflyt med pull requests - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du har vært borti det, men vi lærer deg gjerne opp underveis - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det daglige, men engelsk går også fint i starten - trives med å samarbeide tett med resten av teamet Vi tilbyr: - konkurransedyktig lønn etter erfaring - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka - gode pensjons- og forsikringsordninger - et uformelt arbeidsmiljø med flat struktur Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål? Ta\n> kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva er Taras usikker på etter å ha lest annonsen?",
-            "passage": "Taras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og han liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste han er litt usikker på, er kravet om norsk på B1-nivå — er norsken hans god nok til en jobbsøknad?"
+            "passage": "Taras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og\nhan liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste\nhan er litt usikker på, er kravet om norsk på B1-nivå — er norsken hans god\nnok til en jobbsøknad?"
           },
           {
             "id": "sa6",
             "kind": "reading",
             "prompt": "Hva sier Erik om B1-nivået?",
-            "passage": "Erik: Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det gjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår."
+            "passage": "**Erik:** Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det\ngjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår."
           }
         ],
         "settings": {
@@ -1029,31 +1029,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor lang bør en norsk CV vanligvis være, ifølge Erik?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor er det vanlig å ikke ha bilde på CV-en i Norge?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hvilke deler bør en norsk CV inneholde?",
-            "passage": "Erik: Her holder det med én side, maks to. Ingen forventer bilde på CV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer ubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst, arbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva slags tone anbefaler Erik i søknadsbrevet?",
-            "passage": "Deretter skriver han søknadsbrevet. Han forteller kort hvorfor han søker, hvorfor akkurat Nordly Tech AS, og hva han kan bidra med. Han unngår å skrive for mye om seg selv i overdrevne vendinger — Erik forklarer at nordmenn ofte foretrekker en nøktern og direkte tone framfor mye skryt."
+            "passage": "Deretter skriver han søknadsbrevet. Han forteller kort hvorfor han søker,\nhvorfor akkurat Nordly Tech AS, og hva han kan bidra med. Han unngår å skrive\nfor mye om seg selv i overdrevne vendinger — Erik forklarer at nordmenn ofte\nforetrekker en nøktern og direkte tone framfor mye skryt."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva gjør Erik med søknaden før Taras sender den?",
-            "passage": "Erik leser gjennom både CV-en og søknadsbrevet. Han retter noen få skrivefeil og foreslår å korte ned profilteksten litt. «Nå er den god,» sier han. «Send den i kveld, så venter du ikke unødvendig.»"
+            "passage": "Erik leser gjennom både CV-en og søknadsbrevet. Han retter noen få\nskrivefeil og foreslår å korte ned profilteksten litt. «Nå er den god,» sier\nhan. «Send den i kveld, så venter du ikke unødvendig.»"
           }
         ],
         "settings": {
@@ -1992,43 +1992,43 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvordan tar Silje imot Taras?",
-            "passage": "Han kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med et fast håndtrykk og et smil."
+            "passage": "Han kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med\net fast håndtrykk og et smil."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor søkte Taras på stillingen?",
-            "passage": "Taras: Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest med C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et utenlandsk firma, men jeg savner å være en del av et team fysisk. Annonsen deres passet godt med det jeg kan, og jeg liker at dere jobber smidig med Scrum."
+            "passage": "**Taras:** Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest\nmed C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et\nutenlandsk firma, men jeg savner å være en del av et team fysisk. Annonsen\nderes passet godt med det jeg kan, og jeg liker at dere jobber smidig med\nScrum."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva har Taras gjort med databaser tidligere?",
-            "passage": "Taras: Jeg har designet databasestrukturen for netthandelsplattformen vi brukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer som var trege. Jeg liker den typen problemløsning."
+            "passage": "**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbrukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg liker den typen problemløsning."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hvordan forholder Taras seg til tilbakemelding?",
-            "passage": "Taras: Jeg setter pris på tilbakemelding, selv når den er kritisk — det er sånn man blir bedre. Jeg liker code review og synes det er nyttig å diskutere løsninger med kollegaer før man går videre."
+            "passage": "**Taras:** Jeg setter pris på tilbakemelding, selv når den er kritisk — det\ner sånn man blir bedre. Jeg liker code review og synes det er nyttig å\ndiskutere løsninger med kollegaer før man går videre."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva spør Taras Silje om til slutt?",
-            "passage": "Taras: Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt har utviklerne med kundene direkte?"
+            "passage": "**Taras:** Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt\nhar utviklerne med kundene direkte?"
           },
           {
             "id": "sa6",
             "kind": "reading",
             "prompt": "Hva sier Silje om veien videre?",
-            "passage": "Silje forteller om arbeidsrutinene, standup-møtene og hvordan teamet samarbeider med produkteieren. Til slutt sier hun at de skal snakke med to kandidater til, og at de gir beskjed i løpet av uka."
+            "passage": "Silje forteller om arbeidsrutinene, standup-møtene og hvordan teamet\nsamarbeider med produkteieren. Til slutt sier hun at de skal snakke med to\nkandidater til, og at de gir beskjed i løpet av uka."
           },
           {
             "id": "sa7",
             "kind": "reading",
             "prompt": "Hvordan svarer Taras på spørsmålet om sky-erfaring?",
-            "passage": "Taras: Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i stor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så det ser jeg mest som en mulighet."
+            "passage": "**Taras:** Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i\nstor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så\ndet ser jeg mest som en mulighet."
           }
         ],
         "settings": {
@@ -2873,31 +2873,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvilket beløp foreslår Silje først?",
-            "passage": "Hei Taras, Tusen takk for at du kom til intervju hos oss. Vi har bestemt oss, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly Tech AS! Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie, innskuddspensjon og mulighet for hjemmekontor to dager i uka. Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål til tilbudet. Mvh Silje Berg"
+            "passage": "> Hei Taras,\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har bestemt oss, og vi\n> vil gjerne tilby deg stillingen som backend-utvikler hos Nordly Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg"
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva ber Taras om i telefonsamtalen?",
-            "passage": "Taras: Hei Silje, tusen takk for tilbudet! Jeg er veldig interessert i stillingen. Jeg lurte på om det ville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000."
+            "passage": "**Taras:** Hei Silje, tusen takk for tilbudet! Jeg er veldig interessert i\nstillingen. Jeg lurte på om det ville være mulig å se på lønnen en gang til —\nmed min erfaring håpet jeg på noe nærmere 660 000."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva blir de enige om til slutt?",
-            "passage": "Silje: Det forstår jeg godt at du spør om. La meg sjekke med budsjettet vårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter fire måneder i stedet for seks. Er det greit for deg?"
+            "passage": "**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?"
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva annet endres i det nye tilbudet?",
-            "passage": "Silje: Det forstår jeg godt at du spør om. La meg sjekke med budsjettet vårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter fire måneder i stedet for seks. Er det greit for deg?"
+            "passage": "**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?"
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva sier Erik om å forhandle i Norge?",
-            "passage": "Etterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke så skummelt å spørre. I Norge er det helt normalt å forhandle — den som ikke spør, får sjelden mer.»"
+            "passage": "Etterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke\nså skummelt å spørre. I Norge er det helt normalt å forhandle — den som ikke\nspør, får sjelden mer.»"
           }
         ],
         "settings": {
@@ -4943,31 +4943,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hva får Taras den første dagen?",
-            "passage": "Nordly Tech har et fast onboarding-program for nyansatte. Første dag får Taras en bærbar PC, tilgang til Slack og GitHub, og en liste over systemene teamet bruker. Han får også en «buddy» — en kollega som skal svare på spørsmål de første ukene. Denne gangen er det Ingrid."
+            "passage": "Nordly Tech har et fast onboarding-program for nyansatte. Første dag får\nTaras en bærbar PC, tilgang til Slack og GitHub, og en liste over systemene\nteamet bruker. Han får også en «buddy» — en kollega som skal svare på\nspørsmål de første ukene. Denne gangen er det Ingrid."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva er en «buddy» hos Nordly Tech?",
-            "passage": "Nordly Tech har et fast onboarding-program for nyansatte. Første dag får Taras en bærbar PC, tilgang til Slack og GitHub, og en liste over systemene teamet bruker. Han får også en «buddy» — en kollega som skal svare på spørsmål de første ukene. Denne gangen er det Ingrid."
+            "passage": "Nordly Tech har et fast onboarding-program for nyansatte. Første dag får\nTaras en bærbar PC, tilgang til Slack og GitHub, og en liste over systemene\nteamet bruker. Han får også en «buddy» — en kollega som skal svare på\nspørsmål de første ukene. Denne gangen er det Ingrid."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva gjør Taras og Ingrid resten av formiddagen?",
-            "passage": "De bruker resten av formiddagen på å installere programvare og klone prosjektene. Etter lunsj har Taras et møte med Silje, der hun går gjennom forventningene til de første tre månedene: bli kjent med kodebasen, delta i standup-møtene, og gradvis ta på seg egne oppgaver. «Vi lærer deg opp i ditt eget tempo,» sier hun. «Ingen forventer at du kan alt fra første dag.»"
+            "passage": "De bruker resten av formiddagen på å installere programvare og klone\nprosjektene. Etter lunsj har Taras et møte med Silje, der hun går gjennom\nforventningene til de første tre månedene: bli kjent med kodebasen, delta i\nstandup-møtene, og gradvis ta på seg egne oppgaver. «Vi lærer deg opp i ditt\neget tempo,» sier hun. «Ingen forventer at du kan alt fra første dag.»"
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva forventer Silje av Taras de første tre månedene?",
-            "passage": "De bruker resten av formiddagen på å installere programvare og klone prosjektene. Etter lunsj har Taras et møte med Silje, der hun går gjennom forventningene til de første tre månedene: bli kjent med kodebasen, delta i standup-møtene, og gradvis ta på seg egne oppgaver. «Vi lærer deg opp i ditt eget tempo,» sier hun. «Ingen forventer at du kan alt fra første dag.»"
+            "passage": "De bruker resten av formiddagen på å installere programvare og klone\nprosjektene. Etter lunsj har Taras et møte med Silje, der hun går gjennom\nforventningene til de første tre månedene: bli kjent med kodebasen, delta i\nstandup-møtene, og gradvis ta på seg egne oppgaver. «Vi lærer deg opp i ditt\neget tempo,» sier hun. «Ingen forventer at du kan alt fra første dag.»"
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva får Taras en egen gjennomgang av neste uke?",
-            "passage": "Ingrid: Først setter vi opp utviklingsmiljøet ditt. Så viser jeg deg kodebasen og forklarer arbeidsflyten vår med Git og pull requests. Og siden du bare har litt kjennskap til skytjenester, får du en egen gjennomgang av Azure-oppsettet vårt neste uke."
+            "passage": "**Ingrid:** Først setter vi opp utviklingsmiljøet ditt. Så viser jeg deg\nkodebasen og forklarer arbeidsflyten vår med Git og pull requests. Og siden\ndu bare har litt kjennskap til skytjenester, får du en egen gjennomgang av\nAzure-oppsettet vårt neste uke."
           }
         ],
         "settings": {
@@ -5598,31 +5598,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor spiser teamet lunsj?",
-            "passage": "Andre dagen inviterer Mohammed Taras med til lunsj sammen med resten av teamet. I kantina sitter alle rundt samme bord — også Silje."
+            "passage": "Andre dagen inviterer Mohammed Taras med til lunsj sammen med resten av\nteamet. I kantina sitter alle rundt samme bord — også Silje."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvor kommer Mohammed fra, og når flyttet han til Norge?",
-            "passage": "Mohammed: Ja, det stemmer nok! Jeg flyttet hit fra Egypt for fem år siden, og jeg husker at jeg tenkte akkurat det samme i starten."
+            "passage": "**Mohammed:** Ja, det stemmer nok! Jeg flyttet hit fra Egypt for fem år\nsiden, og jeg husker at jeg tenkte akkurat det samme i starten."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva snakker teamet om i lunsjen?",
-            "passage": "Samtalen fortsetter om helt vanlige ting: hva folk gjorde i helgen, om noen har vært på hytta, og om favorittserier på strømmetjenester. Taras merker at ingen snakker om jobb under lunsjen — det virker som en uskreven regel at lunsjen er en pause fra arbeidsoppgavene."
+            "passage": "Samtalen fortsetter om helt vanlige ting: hva folk gjorde i helgen, om noen\nhar vært på hytta, og om favorittserier på strømmetjenester. Taras merker at\ningen snakker om jobb under lunsjen — det virker som en uskreven regel at\nlunsjen er en pause fra arbeidsoppgavene."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hvordan er teamet organisert?",
-            "passage": "Etter lunsj forklarer Ingrid hvordan teamet er organisert: tre utviklere, én QA-ingeniør, og en produkteier som jobber tett med kundene. De har standup hver morgen klokka ni, og et lengre planleggingsmøte hver mandag."
+            "passage": "Etter lunsj forklarer Ingrid hvordan teamet er organisert: tre utviklere,\nén QA-ingeniør, og en produkteier som jobber tett med kundene. De har\nstandup hver morgen klokka ni, og et lengre planleggingsmøte hver mandag."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva gjør man hvis man lurer på noe hos Silje?",
-            "passage": "Ingrid: Vi er ikke så formelle her. Du kan bare banke på hos Silje hvis du lurer på noe — det trenger ikke være noe stort møte om det."
+            "passage": "**Ingrid:** Vi er ikke så formelle her. Du kan bare banke på hos Silje hvis\ndu lurer på noe — det trenger ikke være noe stort møte om det."
           }
         ],
         "settings": {
@@ -6395,31 +6395,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvordan kler folk seg hos Nordly Tech?",
-            "passage": "Etter den første uka har Taras begynt å legge merke til flere ting ved kontorkulturen hos Nordly Tech AS. Klesstilen er uformell — de fleste går i genser og bukser, ingen bruker dress. Arbeidstiden er fleksibel: folk kommer mellom åtte og ti, og går som regel mellom fire og fem."
+            "passage": "Etter den første uka har Taras begynt å legge merke til flere ting ved\nkontorkulturen hos Nordly Tech AS. Klesstilen er uformell — de fleste går i\ngenser og bukser, ingen bruker dress. Arbeidstiden er fleksibel: folk kommer\nmellom åtte og ti, og går som regel mellom fire og fem."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva gjør man hvis man blir forsinket til et møte?",
-            "passage": "Han merker også at møter starter presis på minuttet, selv om stemningen ellers er avslappet. Ingen sier noe hvis noen kommer to minutter for sent, men det forventes at man sier ifra på forhånd hvis man vet at man blir forsinket."
+            "passage": "Han merker også at møter starter presis på minuttet, selv om stemningen\nellers er avslappet. Ingen sier noe hvis noen kommer to minutter for sent,\nmen det forventes at man sier ifra på forhånd hvis man vet at man blir\nforsinket."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hvordan svarer Silje på spørsmålet om budsjettet?",
-            "passage": "En annen ting Taras legger merke til, er hvor lite hierarki det er i praksis. Da han sendte Silje en forespørsel om budsjettet for et prosjekt, svarte hun åpent og forklarte begrunnelsen — hun virket ikke overrasket over at en nyansatt spurte om noe slikt."
+            "passage": "En annen ting Taras legger merke til, er hvor lite hierarki det er i praksis.\nDa han sendte Silje en forespørsel om budsjettet for et prosjekt, svarte hun\nåpent og forklarte begrunnelsen — hun virket ikke overrasket over at en\nnyansatt spurte om noe slikt."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva bør man gjøre hvis man står fast med en oppgave?",
-            "passage": "Samtidig er det noen uskrevne forventninger. Man forventes å si ifra tidlig hvis man står fast med en oppgave, i stedet for å vente til fristen nærmer seg — det er bedre å oppklare en misforståelse tidlig enn å bygge feil ting. Man forventes også å delta aktivt i standup-møtene, selv om man er ny, og uenighet håndterer man helst direkte og saklig, ikke i gangen etterpå."
+            "passage": "Samtidig er det noen uskrevne forventninger. Man forventes å si ifra tidlig\nhvis man står fast med en oppgave, i stedet for å vente til fristen nærmer\nseg — det er bedre å oppklare en misforståelse tidlig enn å bygge feil ting.\nMan forventes også å delta aktivt i standup-møtene, selv om man er ny, og\nuenighet håndterer man helst direkte og saklig, ikke i gangen etterpå."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva handler kontorkulturen mye om?",
-            "passage": "Taras skjønner at kontorkulturen handler mye om tillit: sjefen stoler på at de ansatte gjør jobben sin uten mye kontroll, og til gjengjeld er ansatte åpne og ærlige om fremgang og problemer."
+            "passage": "Taras skjønner at kontorkulturen handler mye om tillit: sjefen stoler på at\nde ansatte gjør jobben sin uten mye kontroll, og til gjengjeld er ansatte\nåpne og ærlige om fremgang og problemer."
           }
         ],
         "settings": {
@@ -7191,31 +7191,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor lang prøvetid er vanlig i Norge?",
-            "passage": "Etter tre uker har Taras et oppfølgingsmøte med Silje. I Norge er det vanlig med seks måneders prøvetid, og Silje forklarer at de har korte tilbakemeldingsmøter underveis — ikke bare én stor evaluering til slutt."
+            "passage": "Etter tre uker har Taras et oppfølgingsmøte med Silje. I Norge er det vanlig\nmed seks måneders prøvetid, og Silje forklarer at de har korte\ntilbakemeldingsmøter underveis — ikke bare én stor evaluering til slutt."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva har Taras gjort de første ukene?",
-            "passage": "Taras: Jeg har lært mye, og jeg har fått god hjelp fra Ingrid og Mohammed. Jeg har jobbet med to mindre oppgaver i kodebasen — blant annet optimaliserte jeg en treg spørring mot ordredatabasen — og jeg har begynt å forstå strukturen bedre."
+            "passage": "**Taras:** Jeg har lært mye, og jeg har fått god hjelp fra Ingrid og\nMohammed. Jeg har jobbet med to mindre oppgaver i kodebasen — blant annet\noptimaliserte jeg en treg spørring mot ordredatabasen — og jeg har begynt å\nforstå strukturen bedre."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva synes Taras er vanskelig?",
-            "passage": "Taras: Jeg har hatt litt problemer med å forstå deler av det gamle systemet — dokumentasjonen er ikke alltid oppdatert."
+            "passage": "**Taras:** Jeg har hatt litt problemer med å forstå deler av det gamle\nsystemet — dokumentasjonen er ikke alltid oppdatert."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva foreslår Silje?",
-            "passage": "Silje: Det er en god observasjon, faktisk — flere har nevnt det samme. Kanskje du kan begynne å notere det du finner ut og strukturere notatene, så forbedrer vi dokumentasjonen underveis?"
+            "passage": "**Silje:** Det er en god observasjon, faktisk — flere har nevnt det samme.\nKanskje du kan begynne å notere det du finner ut og strukturere notatene,\nså forbedrer vi dokumentasjonen underveis?"
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Når er det neste møtet?",
-            "passage": "Silje: Perfekt. Fortsett sånn — jeg er fornøyd med starten din. Vi fortsetter med slike møter regelmessig, neste gang om seks uker."
+            "passage": "**Silje:** Perfekt. Fortsett sånn — jeg er fornøyd med starten din. Vi\nfortsetter med slike møter regelmessig, neste gang om seks uker."
           }
         ],
         "settings": {
@@ -9061,31 +9061,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvilken metodikk bruker Nordly Tech?",
-            "passage": "Silje: Vi jobber smidig, altså agile — mer presist bruker vi Scrum. Har du jobbet med fossefallsmetoden før?"
+            "passage": "**Silje:** Vi jobber smidig, altså agile — mer presist bruker vi Scrum. Har\ndu jobbet med fossefallsmetoden før?"
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva kjennetegner fossefallsmetoden?",
-            "passage": "Taras: Ja, jeg har jobbet med fossefallsmodellen i mitt forrige firma. Da ble alt planlagt i detalj helt fra starten, og vi fulgte planen steg for steg: først kravspesifikasjon, så design, så utvikling, så testing."
+            "passage": "**Taras:** Ja, jeg har jobbet med fossefallsmodellen i mitt forrige firma. Da ble\nalt planlagt i detalj helt fra starten, og vi fulgte planen steg for steg:\nførst kravspesifikasjon, så design, så utvikling, så testing."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hvor lang er en sprint hos Nordly Tech?",
-            "passage": "Silje: Nettopp. Problemet med det er at kundens behov ofte endrer seg underveis, og da blir det dyrt å gjøre store endringer sent i prosessen. Med Scrum deles arbeidet i stedet opp i korte perioder, kalt sprinter — hos oss er en sprint to uker."
+            "passage": "**Silje:** Nettopp. Problemet med det er at kundens behov ofte endrer seg\nunderveis, og da blir det dyrt å gjøre store endringer sent i prosessen.\nMed Scrum deles arbeidet i stedet opp i korte perioder, kalt sprinter — hos\noss er en sprint to uker."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva skjer etter hver sprint?",
-            "passage": "Silje: Vi har en overordnet plan, men detaljene planlegges sprint for sprint. Etter hver sprint blir resultatet vist til kunden, og vi justerer kursen basert på tilbakemeldingene. Dermed oppdages feil og misforståelser tidligere."
+            "passage": "**Silje:** Vi har en overordnet plan, men detaljene planlegges sprint for\nsprint. Etter hver sprint blir resultatet vist til kunden, og vi justerer\nkursen basert på tilbakemeldingene. Dermed oppdages feil og misforståelser\ntidligere."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hvorfor bruker support-teamet Kanban?",
-            "passage": "Silje: Ja, support-teamet bruker Kanban i stedet for Scrum, fordi forespørslene fra brukerne kommer inn uforutsigbart — de kan ikke planlegges i faste sprinter. Der brukes en tavle med kolonner som «Ikke startet», «Pågår» og «Ferdig», og oppgaver flyttes gjennom tavla etter hvert som de blir jobbet med. Det gir en enkel arbeidsflyt for oppgaver som kommer inn hele tiden."
+            "passage": "**Silje:** Ja, support-teamet bruker Kanban i stedet for Scrum, fordi\nforespørslene fra brukerne kommer inn uforutsigbart — de kan ikke planlegges i\nfaste sprinter. Der brukes en tavle med kolonner som «Ikke startet»,\n«Pågår» og «Ferdig», og oppgaver flyttes gjennom tavla etter hvert som de\nblir jobbet med. Det gir en enkel arbeidsflyt for oppgaver som kommer inn\nhele tiden."
           }
         ],
         "settings": {
@@ -9709,31 +9709,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvilke to roller har Silje?",
-            "passage": "Ingrid: Silje er både teamleder og Scrum Master hos oss. Som Scrum Master er hun ansvarlig for at Scrum-prosessen følges, at møtene holdes effektive, og at teamet ikke blir forstyrret unødvendig utenfra."
+            "passage": "**Ingrid:** Silje er både teamleder og Scrum Master hos oss. Som Scrum\nMaster er hun ansvarlig for at Scrum-prosessen følges, at møtene holdes\neffektive, og at teamet ikke blir forstyrret unødvendig utenfra."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva er Scrum Masterens ansvar?",
-            "passage": "Ingrid: Silje er både teamleder og Scrum Master hos oss. Som Scrum Master er hun ansvarlig for at Scrum-prosessen følges, at møtene holdes effektive, og at teamet ikke blir forstyrret unødvendig utenfra."
+            "passage": "**Ingrid:** Silje er både teamleder og Scrum Master hos oss. Som Scrum\nMaster er hun ansvarlig for at Scrum-prosessen følges, at møtene holdes\neffektive, og at teamet ikke blir forstyrret unødvendig utenfra."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva gjør produkteieren?",
-            "passage": "Ingrid: Det er Kristian. Han snakker med kundene, håndterer forespørslene deres, prioriterer hva som skal bygges, og eier «product backlog-en» — listen over alt som skal gjøres. Han bestemmer hva som skal lages og i hvilken rekkefølge, mens teamet bestemmer hvordan det skal lages."
+            "passage": "**Ingrid:** Det er Kristian. Han snakker med kundene, håndterer forespørslene deres,\nprioriterer hva som skal bygges, og eier «product backlog-en» — listen over alt som skal gjøres.\nHan bestemmer *hva* som skal lages og *i hvilken rekkefølge*, mens teamet\nbestemmer *hvordan* det skal lages."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva bestemmer teamet selv?",
-            "passage": "Ingrid: Det er Kristian. Han snakker med kundene, håndterer forespørslene deres, prioriterer hva som skal bygges, og eier «product backlog-en» — listen over alt som skal gjøres. Han bestemmer hva som skal lages og i hvilken rekkefølge, mens teamet bestemmer hvordan det skal lages."
+            "passage": "**Ingrid:** Det er Kristian. Han snakker med kundene, håndterer forespørslene deres,\nprioriterer hva som skal bygges, og eier «product backlog-en» — listen over alt som skal gjøres.\nHan bestemmer *hva* som skal lages og *i hvilken rekkefølge*, mens teamet\nbestemmer *hvordan* det skal lages."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva skal Taras gjøre hvis noe i kravene er uklart?",
-            "passage": "Kristian: Hyggelig å møte deg, Taras! Jeg gleder meg til å se hva du kan bidra med. Bare si ifra hvis noe av det jeg skriver i backloggen er uklart — jeg prøver å skrive tydelige krav med en kort begrunnelse, men det hender jeg glemmer detaljer."
+            "passage": "**Kristian:** Hyggelig å møte deg, Taras! Jeg gleder meg til å se hva du kan\nbidra med. Bare si ifra hvis noe av det jeg skriver i backloggen er uklart —\njeg prøver å skrive tydelige krav med en kort begrunnelse, men det hender\njeg glemmer detaljer."
           }
         ],
         "settings": {
@@ -10495,31 +10495,31 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Når er standupen, og hvor lenge varer den?",
-            "passage": "Klokka ni hver morgen samles teamet til standup — et kort møte der alle står oppreist for å holde det effektivt. Møtet varer maks femten minutter."
+            "passage": "Klokka ni hver morgen samles teamet til standup — et kort møte der alle står\noppreist for å holde det effektivt. Møtet varer maks femten minutter."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva jobber Ingrid med?",
-            "passage": "Ingrid: I går jobbet jeg med å ferdigstille innloggingssiden. I dag fortsetter jeg med testing av den, og jeg har ingen blokkeringer."
+            "passage": "**Ingrid:** I går jobbet jeg med å ferdigstille innloggingssiden. I dag\nfortsetter jeg med testing av den, og jeg har ingen blokkeringer."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva fant Mohammed?",
-            "passage": "Mohammed: I går testet jeg betalingsmodulen og fant to feil, som jeg har logget. I dag tester jeg videre på den nye versjonen. Ingen blokkeringer."
+            "passage": "**Mohammed:** I går testet jeg betalingsmodulen og fant to feil, som jeg\nhar logget. I dag tester jeg videre på den nye versjonen. Ingen\nblokkeringer."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva er Taras usikker på?",
-            "passage": "Taras: I går satte jeg meg inn i databasestrukturen for brukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag begynner jeg på min første oppgave — å legge til et nytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer her — dokumentasjonen sier ikke så mye om det — så jeg vil gjerne ha litt hjelp fra noen av dere senere i dag."
+            "passage": "**Taras:** I går satte jeg meg inn i databasestrukturen for\nbrukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag\nbegynner jeg på min første oppgave — å legge til et\nnytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer\nher — dokumentasjonen sier ikke så mye om det — så jeg vil gjerne ha litt hjelp fra noen av dere senere i dag."
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva brukes standupen til?",
-            "passage": "Standupen er ferdig på tolv minutter. Taras legger merke til at møtet ikke brukes til å løse problemer i detalj — bare til å dele status og oppdage hvem som trenger hjelp fra hvem. Detaljerte diskusjoner tas etterpå, i mindre grupper."
+            "passage": "Standupen er ferdig på tolv minutter. Taras legger merke til at møtet ikke\nbrukes til å løse problemer i detalj — bare til å dele status og oppdage\nhvem som trenger hjelp fra hvem. Detaljerte diskusjoner tas etterpå, i\nmindre grupper."
           }
         ],
         "settings": {
@@ -11299,37 +11299,37 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor ofte har teamet sprint-planlegging?",
-            "passage": "Hver andre mandag har teamet et lengre møte: sprint-planlegging. Der blir oppgavene for de neste to ukene bestemt sammen med Kristian."
+            "passage": "Hver andre mandag har teamet et lengre møte: sprint-planlegging. Der blir\noppgavene for de neste to ukene bestemt sammen med Kristian."
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva viser «story points»?",
-            "passage": "Teamet diskuterer og blir enige om hvilke oppgaver som tas inn i sprinten. Kunden har en frist i slutten av måneden, så betalingsmodulen prioriteres først. Hver oppgave estimeres i «story points» — et tall som viser hvor komplisert oppgaven er, ikke nødvendigvis hvor lang tid den tar i timer."
+            "passage": "Teamet diskuterer og blir enige om hvilke oppgaver som tas inn i sprinten.\nKunden har en frist i slutten av måneden, så betalingsmodulen prioriteres\nførst.\nHver oppgave estimeres i «story points» — et tall som viser hvor komplisert\noppgaven er, ikke nødvendigvis hvor lang tid den tar i timer."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva er et retrospektiv?",
-            "passage": "I slutten av hver sprint holder teamet et retrospektiv-møte, der de ser tilbake på hvordan sprinten gikk."
+            "passage": "I slutten av hver sprint holder teamet et retrospektiv-møte, der de ser\ntilbake på hvordan sprinten gikk."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva kunne vært gjort bedre, ifølge Mohammed?",
-            "passage": "Mohammed: Jeg synes vi oppdaget feilene i betalingsmodulen litt sent. Kanskje testing bør startes tidligere i sprinten neste gang?"
+            "passage": "**Mohammed:** Jeg synes vi oppdaget feilene i betalingsmodulen litt sent.\nKanskje testing bør startes tidligere i sprinten neste gang?"
           },
           {
             "id": "sa5",
             "kind": "reading",
             "prompt": "Når kan Mohammeds anslag på tre dager bli for lite?",
-            "passage": "Mohammed: Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet."
+            "passage": "**Mohammed:** Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet."
           },
           {
             "id": "sa6",
             "kind": "reading",
             "prompt": "Hvor mange endringer blir teamet enige om?",
-            "passage": "Alle nikker enige. Retrospektivet avsluttes med at teamet blir enige om én konkret endring til neste sprint — ikke ti, bare én, for å faktisk klare å følge den opp. Silje setter av tid i neste retrospektiv til å sjekke status på endringen."
+            "passage": "Alle nikker enige. Retrospektivet avsluttes med at teamet blir enige om én\nkonkret endring til neste sprint — ikke ti, bare én, for å faktisk klare å\nfølge den opp. Silje setter av tid i neste retrospektiv til å sjekke status\npå endringen."
           }
         ],
         "settings": {

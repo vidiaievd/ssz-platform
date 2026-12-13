@@ -3,6 +3,8 @@ jest.mock('../../../../infrastructure/database/prisma.service.js', () => ({ Pris
 jest.mock(
   '@ssz/contracts',
   () => ({
+    settleMessage: (ch: { ack(m: unknown): void; nack(m: unknown, a?: boolean, r?: boolean): void }, m: unknown, how: string) =>
+      how === 'ack' ? ch.ack(m) : ch.nack(m, false, how === 'requeue'),
     ...jest.requireActual('../../../../../../../packages/contracts/src/events/operations/index.ts'),
     EXCHANGES: { SCHEDULING: 'scheduling.events' },
     SCHEDULING_EVENT_TYPES: { ALERT_RAISED: 'scheduling.alert.raised' },

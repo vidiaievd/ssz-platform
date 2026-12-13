@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -75,7 +75,7 @@ export class UserDirectoryConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
       this.logger.error('UserDirectoryConsumer: non-JSON message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -85,7 +85,7 @@ export class UserDirectoryConsumer implements OnModuleInit, OnModuleDestroy {
     const eventType = envelope.eventType;
     if (!eventId || !eventType) {
       this.logger.warn('UserDirectoryConsumer: missing eventId/eventType — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -94,7 +94,7 @@ export class UserDirectoryConsumer implements OnModuleInit, OnModuleDestroy {
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -104,14 +104,14 @@ export class UserDirectoryConsumer implements OnModuleInit, OnModuleDestroy {
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`UserDirectoryConsumer: processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `UserDirectoryConsumer: failed "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

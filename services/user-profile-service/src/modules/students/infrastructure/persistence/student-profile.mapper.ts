@@ -1,5 +1,5 @@
 import { StudentProfile } from '../../domain/entities/student-profile.entity.js';
-import type { CefrLevel } from '../../domain/value-objects/target-language.vo.js';
+import type { CefrLevel, LanguageGoal } from '../../domain/value-objects/target-language.vo.js';
 
 // Prisma model shape including the related target languages
 export type PrismaStudentProfile = {
@@ -9,7 +9,9 @@ export type PrismaStudentProfile = {
   dailyGoalMin: number | null;
   translationLanguage: string | null;
   interests?: string[];
+  extraInterests?: string[];
   interestNote?: string | null;
+  interestNoteExtra?: boolean;
   onboardingCompletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -21,6 +23,7 @@ export type PrismaStudentProfile = {
     goal?: string | null;
     goalDetail?: string | null;
     goalNote?: string | null;
+    extraGoals?: unknown;
     deadline?: Date | null;
     createdAt: Date;
   }>;
@@ -35,6 +38,41 @@ export function dateOfCalendarDay(day: string | undefined): Date | null {
   return day ? new Date(`${day}T00:00:00Z`) : null;
 }
 
+/** The main goal from its columns, then the extra ones from `extra_goals` (plan 91, П-22). */
+export function goalsOf(row: {
+  goal?: string | null;
+  goalDetail?: string | null;
+  goalNote?: string | null;
+  extraGoals?: unknown;
+}): LanguageGoal[] {
+  if (!row.goal) return [];
+  const main: LanguageGoal = {
+    goal: row.goal,
+    goalDetail: row.goalDetail ?? undefined,
+    goalNote: row.goalNote ?? undefined,
+  };
+  const extra = Array.isArray(row.extraGoals) ? row.extraGoals : [];
+  return [
+    main,
+    ...extra
+      .filter((g): g is Record<string, unknown> => typeof g === 'object' && g !== null && typeof g.goal === 'string')
+      .map((g) => ({
+        goal: g.goal as string,
+        goalDetail: typeof g.goalDetail === 'string' ? g.goalDetail : undefined,
+        goalNote: typeof g.goalNote === 'string' ? g.goalNote : undefined,
+      })),
+  ];
+}
+
+/** The `extra_goals` value of a language: every goal after the main one, without empty fields. */
+export function extraGoalsOf(goals: readonly LanguageGoal[] | undefined): Array<Record<string, string>> {
+  return (goals ?? []).slice(1).map((g) => ({
+    goal: g.goal,
+    ...(g.goalDetail ? { goalDetail: g.goalDetail } : {}),
+    ...(g.goalNote ? { goalNote: g.goalNote } : {}),
+  }));
+}
+
 export class StudentProfileMapper {
   static toDomain(raw: PrismaStudentProfile): StudentProfile {
     return StudentProfile.rehydrate({
@@ -44,14 +82,14 @@ export class StudentProfileMapper {
       dailyGoalMin: raw.dailyGoalMin ?? undefined,
       translationLanguage: raw.translationLanguage ?? undefined,
       interests: raw.interests ?? [],
+      extraInterests: raw.extraInterests ?? [],
       interestNote: raw.interestNote ?? undefined,
+      interestNoteExtra: raw.interestNoteExtra ?? false,
       onboardingCompletedAt: raw.onboardingCompletedAt ?? undefined,
       targetLanguages: raw.targetLanguages.map((l) => ({
         languageCode: l.languageCode,
         level: (l.level ?? undefined) as CefrLevel | undefined,
-        goal: l.goal ?? undefined,
-        goalDetail: l.goalDetail ?? undefined,
-        goalNote: l.goalNote ?? undefined,
+        goals: goalsOf(l),
         deadline: calendarDayOf(l.deadline),
       })),
       createdAt: raw.createdAt,

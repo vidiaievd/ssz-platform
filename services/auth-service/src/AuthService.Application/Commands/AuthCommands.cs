@@ -497,7 +497,7 @@ public sealed class ForgotPasswordCommandHandler(
 
         var opts = authOptions.Value;
         var token = tokenService.GeneratePasswordResetToken(user.Id);
-        var resetUrl = $"{opts.AppBaseUrl}/reset-password?token={Uri.EscapeDataString(token)}";
+        var resetUrl = $"{opts.AppBaseUrl}{Locales.WebPathPrefix(user.Locale)}/reset-password?token={Uri.EscapeDataString(token)}";
 
         var domainEvent = new PasswordResetRequestedEvent(
             user.Id,
@@ -576,7 +576,7 @@ public sealed class RequestEmailVerificationCommandHandler(
 
         // The link first: if it cannot be made, no pause starts and no code is spent.
         var token = tokenService.GenerateEmailVerificationToken(user.Id, command.Role);
-        var verifyUrl = $"{opts.AppBaseUrl}/verify-email?token={Uri.EscapeDataString(token)}"
+        var verifyUrl = $"{opts.AppBaseUrl}{Locales.WebPathPrefix(user.Locale)}/verify-email?token={Uri.EscapeDataString(token)}"
             + (command.FromApp ? "&client=mobile" : "");
 
         string? code = null;

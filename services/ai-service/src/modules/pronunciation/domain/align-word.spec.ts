@@ -1,6 +1,6 @@
 import { lexicalWord } from '../../providers/domain/lexical.js';
 import { errorOf, phonemesOf, type AzureWord } from '../../providers/infrastructure/azure-speech/azure-result.js';
-import { alignWord, tonemeOfVariants, type AssessedWord, type WordAlignment } from './align-word.js';
+import { alignWord, fitsOneSyllable, tonemeOfVariants, type AssessedWord, type WordAlignment } from './align-word.js';
 import { tonemeWindow } from './toneme-feature.js';
 import { LEXICON, REST_WORDS, SDK_WORDS } from './align-word.fixture.js';
 
@@ -155,6 +155,17 @@ describe('alignWord (plan 88, step 3)', () => {
         }
       });
 
+      it('gives each sound its syllable: the last consonant between vowels begins the next one (plan 91, Ф4 / F3b)', () => {
+        const variants = [{ nofabet: 'H EH1 S T NX0' }];
+        const syllables = (a: WordAlignment) => aligned(a).sounds.map((s) => s.syllable);
+        expect(syllables(alignWord(word('hesten', 1, 2, 3, 4, 5), variants))).toEqual([0, 0, 0, 1, 1]);
+        expect(syllables(alignWord(word('hesten', 1, 2, 3, 4, 5, 6), variants))).toEqual([0, 0, 0, 1, 1, 1]);
+        const one = alignWord(word('kjekk', 1, 2, 3), [{ nofabet: 'KJ EH1 K' }]);
+        expect(syllables(one)).toEqual([0, 0, 0]);
+        const ka = alignWord(word('kaker', 1, 2, 3, 4, 5), [{ nofabet: 'K AA1 K AX0 R' }]);
+        expect(syllables(ka)).toEqual([0, 0, 1, 1, 1]);
+      });
+
       it('splits a retroflex -ern into r ə n («døren»: RNX0)', () => {
         const variants = [{ nofabet: 'D OE1 RNX0' }];
         expect(symbols(alignWord(word('døren', 1, 2, 3), variants))).toEqual(['D', 'OE', 'RNX']);
@@ -239,5 +250,24 @@ describe('tonemeOfVariants (plan 88, step 6b.2)', () => {
     expect(tonemeOfVariants([{ nofabet: 'H UU1 S' }])).toBeNull();
     expect(tonemeOfVariants([{ nofabet: 'H XX1 S' }])).toBeNull();
     expect(tonemeOfVariants([])).toBeNull();
+  });
+});
+
+describe('fitsOneSyllable (plan 91, 1.8-152)', () => {
+  const heard = (count: number, text = 'er'): AssessedWord => ({
+    text,
+    error: 'none',
+    phonemes: Array.from({ length: count }, (_, i) => ({ startMs: i * 50, durationMs: 50, accuracy: 95 })),
+  });
+  const er = [{ nofabet: 'EE1 AX0 R' }, { nofabet: 'AE1 R' }, { nofabet: 'AX0 R' }];
+
+  it('is true when every reading of that length has one syllable (the verb er, full or reduced)', () => {
+    expect(fitsOneSyllable(aligned(alignWord(heard(2), er)))).toBe(true);
+  });
+
+  it('is false on the reading of two syllables (the noun er), and on one stressed last (viser)', () => {
+    expect(fitsOneSyllable(aligned(alignWord(heard(3), er)))).toBe(false);
+    const viser = [{ nofabet: 'V II2 S AX0 R' }, { nofabet: 'V IH0 S EE1 R' }];
+    expect(fitsOneSyllable(aligned(alignWord(heard(5, 'viser'), viser)))).toBe(false);
   });
 });

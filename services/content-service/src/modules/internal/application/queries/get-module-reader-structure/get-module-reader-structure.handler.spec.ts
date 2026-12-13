@@ -95,11 +95,11 @@ function makePrismaStub(overrides: Partial<Record<string, unknown>> = {}) {
         {
           id: EXERCISE_ID,
           estimatedDurationSeconds: 90,
-          template: { name: 'Gap fill' },
+          template: { code: 'word_bank_gap_fill' },
         },
       ]),
     },
-    // `content->>'title'` per exercise; none by default, so the template name stands.
+    // `content->>'title'` per exercise; none by default, so the title is null (plan 91, 1.8-72).
     $queryRaw: jest.fn().mockResolvedValue([{ id: EXERCISE_ID, title: null }]),
     ...overrides,
   };
@@ -128,6 +128,7 @@ describe('GetModuleReaderStructureHandler', () => {
       expect.objectContaining({
         refId: VOCAB_LIST_ID,
         title: 'Bolig-ord',
+        templateCode: null,
         lessonKind: null,
         durationMinutes: null,
         xpReward: null,
@@ -140,7 +141,8 @@ describe('GetModuleReaderStructureHandler', () => {
       }),
       expect.objectContaining({
         refId: EXERCISE_ID,
-        title: 'Gap fill',
+        title: null,
+        templateCode: 'word_bank_gap_fill',
         durationMinutes: 2,
         xpReward: null,
       }),
@@ -188,7 +190,7 @@ describe('GetModuleReaderStructureHandler', () => {
     expect(exercise?.title).toBe('Hvem bor hvor?');
   });
 
-  it('falls back to the template name when the title is empty', async () => {
+  it('leaves an untitled exercise without a title, naming its template instead (1.8-72)', async () => {
     const prisma = makePrismaStub({
       $queryRaw: jest.fn().mockResolvedValue([{ id: EXERCISE_ID, title: '' }]),
     });
@@ -199,6 +201,7 @@ describe('GetModuleReaderStructureHandler', () => {
       (i) => i.refId === EXERCISE_ID,
     );
 
-    expect(exercise?.title).toBe('Gap fill');
+    expect(exercise?.title).toBeNull();
+    expect(exercise?.templateCode).toBe('word_bank_gap_fill');
   });
 });

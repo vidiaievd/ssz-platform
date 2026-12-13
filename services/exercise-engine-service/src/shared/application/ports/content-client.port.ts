@@ -110,6 +110,12 @@ export interface ExercisePlacement {
   moduleId: string | null;
   moduleTitle: string | null;
   exerciseTitle: string | null;
+  /**
+   * The author's own title (`null` = untitled; plan 91, 1.8-76). `exerciseTitle` is a queue
+   * label that falls back to the instruction; this one a learner's list shows as is. Absent
+   * from a content-service older than the field.
+   */
+  ownTitle?: string | null;
   ownerSchoolId: string | null;
   /** Who authored the course — the only thing a personal course says about whose it is. */
   ownerUserId: string | null;

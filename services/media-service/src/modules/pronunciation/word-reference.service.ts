@@ -77,19 +77,25 @@ export type WordReference =
 export type WordReferenceError = 'NOT_AVAILABLE' | 'SYNTHESIS_FAILED' | 'ASSET_REJECTED';
 
 /**
- * The pronunciation trainer's reference of a word, for the whole platform (plan 95, step 2, Q6 = B,
- * Q7 = A): the word alone, said by the language's configured cloud voice (Azure Finn for `nb`) and
- * toneme-checked by ai-service (Q4 = A — a trainer must not teach the wrong toneme). Synthesized
- * once per (language, word, voice); the next learner gets it from `word_reference_clips`. A word
- * that cannot get one is kept as such too and asked anew only with `retry`. The asset is the
- * platform's WAV, not mp3: an encoder's delay would shift the sounds against the waveform the
- * trainer draws them on.
+ * The reference of a word said alone, for the whole platform (plan 95, step 2, Q6 = B, Q7 = A): the
+ * pronunciation trainer's, and since plan 91 (phase 5, F1) the pronunciation session's sounds — the
+ * word said by a cloud voice and toneme-checked by ai-service (Q4 = A — a trainer must not teach the
+ * wrong toneme). Synthesized once per (language, word, voice); the next learner gets it from
+ * `word_reference_clips`. A word that cannot get one is kept as such too and asked anew only with
+ * `retry`. The asset is the platform's WAV, not mp3: an encoder's delay would shift the sounds
+ * against the waveform the trainer draws them on.
+ *
+ * The language's voices are tried in order (plan 91, 1.8-145): a voice whose clip the check rejects
+ * (another toneme, not heard) hands the word to the next one, and a stored clip of any of them is
+ * the answer — the earliest voice's when several are kept. A refusal is about the word, not the
+ * voice (`not_in_lexicon`, `tone_ambiguous`), so it ends the walk; every voice rejected → the first
+ * voice's rejection.
  */
 @Injectable()
 export class WordReferenceService {
   private readonly logger = new Logger(WordReferenceService.name);
   private readonly inFlight = new Map<string, Promise<Result<WordReference, WordReferenceError>>>();
-  private readonly voices: Record<string, string>;
+  private readonly voices: Record<string, string[]>;
 
   constructor(
     @Inject(REFERENCE_SYNTHESIZER) private readonly synthesizer: IReferenceSynthesizer,
@@ -109,12 +115,20 @@ export class WordReferenceService {
   ): Promise<Result<WordReference, WordReferenceError>> {
     const language = rawLanguage.trim().toLowerCase();
     const word = normalizeReferenceWord(rawWord);
-    const voice = this.voices[language] ?? null;
+    const voices = this.voices[language] ?? [];
     // Decided here, never kept: the text and the configuration answer them, not a paid call.
     if (word.length === 0 || word.length > MAX_WORD_LENGTH || /\s/u.test(word)) {
-      return Result.ok({ status: 'refused', language, word, voice, reason: 'not_a_word', tone: null, cached: false });
+      return Result.ok({
+        status: 'refused',
+        language,
+        word,
+        voice: voices[0] ?? null,
+        reason: 'not_a_word',
+        tone: null,
+        cached: false,
+      });
     }
-    if (!voice) {
+    if (voices.length === 0) {
       return Result.ok({
         status: 'refused',
         language,
@@ -126,15 +140,47 @@ export class WordReferenceService {
       });
     }
 
-    const stored = await this.store.find({ language, word, voice });
-    if (stored && (stored.status === 'ok' || !options.retry)) return Result.ok(answerOf(stored, true));
+    const stored = await Promise.all(voices.map((voice) => this.store.find({ language, word, voice })));
+    const kept = stored.find((row) => row?.status === 'ok');
+    if (kept) return Result.ok(answerOf(kept, true));
+    const refusal = stored.find((row) => row?.status === 'refused');
+    if (refusal && !options.retry) return Result.ok(answerOf(refusal, true));
+    if (!options.retry && stored.every((row) => row !== null)) return Result.ok(answerOf(stored[0]!, true));
 
-    const key = wordReferenceKey(language, word, voice);
+    const key = `${language}:${word}`;
     const pending = this.inFlight.get(key);
     if (pending) return pending;
-    const work = this.make(language, word, voice, key).finally(() => this.inFlight.delete(key));
+    const work = this.walk(language, word, voices, stored, options.retry === true).finally(() => this.inFlight.delete(key));
     this.inFlight.set(key, work);
     return work;
+  }
+
+  /**
+   * The voices in order, synthesizing those without a row (or, on `retry`, without a clip), until one
+   * keeps a clip or the word is refused. Every voice rejected → the first voice's rejection.
+   */
+  private async walk(
+    language: string,
+    word: string,
+    voices: readonly string[],
+    stored: ReadonlyArray<WordReferenceRow | null>,
+    retry: boolean,
+  ): Promise<Result<WordReference, WordReferenceError>> {
+    let first: WordReference | null = null;
+    for (const [i, voice] of voices.entries()) {
+      const row = stored[i] ?? null;
+      let answer: WordReference;
+      if (row && !retry) {
+        answer = answerOf(row, true);
+      } else {
+        const made = await this.make(language, word, voice, wordReferenceKey(language, word, voice));
+        if (made.isFail) return made;
+        answer = made.value;
+      }
+      if (answer.status !== 'rejected') return Result.ok(answer);
+      first ??= answer;
+    }
+    return Result.ok({ ...first!, cached: false });
   }
 
   private async make(
@@ -156,7 +202,7 @@ export class WordReferenceService {
       return Result.ok(answerOf(await this.keep({ status: 'refused', language, word, voice, reason: made.reason, accuracy: null, tone: null, measure: null }), false));
     }
     if (made.status === 'rejected') {
-      this.logger.log(`Word reference «${word}» (${language}) rejected: ${made.reason}, toneme ${made.tone ?? '–'}`);
+      this.logger.log(`Word reference «${word}» (${language}, ${voice}) rejected: ${made.reason}, toneme ${made.tone ?? '–'}`);
       const row: WordReferenceRow = {
         status: 'rejected',
         language,
@@ -259,7 +305,7 @@ export function trimmed(clip: Pick<WordAloneAudio, 'wav' | 'sounds'>): TrimmedCl
     clip.sounds?.map((s) => {
       const startMs = Math.min(durationMs, Math.max(0, Math.round(s.startMs - cutMs)));
       const endMs = Math.min(durationMs, Math.max(startMs, Math.round(s.startMs + s.durationMs - cutMs)));
-      return { symbol: s.symbol, startMs, durationMs: endMs - startMs };
+      return { ...s, startMs, durationMs: endMs - startMs };
     }) ?? null;
   // The voices answer 16-bit mono; the waveform is of the first channel otherwise.
   const samples = pcmSamples(pcm.data).filter((_, i) => i % pcm.channels === 0);

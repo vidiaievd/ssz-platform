@@ -49,6 +49,31 @@ describe('ladderOf (§5.2)', () => {
     expect(ladderOf({ ...kj, words: [] }, first)).toBeNull();
   });
 
+  it('the ladder climbs: a short word, then a longer one, then the line (plan 91, F3a)', () => {
+    const rungs = {
+      ...kj,
+      words: [
+        { ...w('kjæreste'), rung: 2 as const },
+        { ...w('kinn'), rung: 1 as const },
+        { ...w('kjøkken'), rung: 2 as const },
+        { ...w('kyss'), rung: 1 as const },
+      ],
+    };
+    for (const rand of [first, () => 0.999, () => 0.5]) {
+      const [a, b, c] = ladderOf(rungs, rand)!.elements;
+      expect(a!.kind === 'word' && a.word.rung).toBe(1);
+      expect(b!.kind === 'word' && b.word.rung).toBe(2);
+      expect(c!.kind).toBe('phrase');
+    }
+  });
+
+  it('a rung without words lets the other stand in for it', () => {
+    const shortOnly = { ...kj, words: [{ ...w('kyss'), rung: 1 as const }, { ...w('kinn'), rung: 1 as const }] };
+    expect(ladderOf(shortOnly, first)!.elements.slice(0, 2).map((e) => e.kind === 'word' && e.word.rung)).toEqual([1, 1]);
+    const longOnly = { ...kj, words: [{ ...w('kjæreste'), rung: 2 as const }] };
+    expect(ladderOf(longOnly, first)!.elements.map((e) => e.kind)).toEqual(['word', 'phrase']);
+  });
+
   it('a toneme without a full pair is not drilled (Q31)', () => {
     expect(ladderOf({ ...tone, pairs: [] }, first)).toBeNull();
   });

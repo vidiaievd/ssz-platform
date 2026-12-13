@@ -4,7 +4,9 @@
  *
  * 1. Every word of prisma/data/sound-atom-drill.ts is asked of ai-service's lexicon
  *    (`POST internal/prosody/word-stresses`) inside the reference frame «Nå sier jeg … igjen.»: it must be there and hold a sound its family is scored
- *    on in a single word — on a stressed vowel, or a consonant anywhere. Pairs: a length pair is a
+ *    on in a single word — on a stressed vowel, or a consonant anywhere — and as many syllables as
+ *    its rung says (plan 91, F3a: `words` one, `longer` two or more; the toneme's words are not
+ *    counted). Pairs: a length pair is a
  *    long scored vowel against a short one; a toneme pair is toneme 1 against toneme 2. The
  *    diagnostic word must pass the same check. Then every word is asked of the checks a reference
  *    clip makes before synthesis (`POST internal/reference-clips/check`, step 13.2c): the frame
@@ -122,13 +124,20 @@ function scoredHere(seg: Seg, symbols: readonly string[]): boolean {
 const holds = (w: LexiconWord, symbols: readonly string[]): boolean =>
   (w.segs ?? []).some((seg) => scoredHere(seg, symbols));
 
+/**
+ * The word's syllables: its stress-marked segments — vowels and syllabic consonants (*nøkkel* may end
+ * in a syllabic l). Null when the lexicon could not lay the word out (already a miss).
+ */
+const syllables = (w: LexiconWord | undefined): number | null =>
+  w?.segs ? w.segs.filter((seg) => seg.kind !== 'silent' && seg.stress !== null).length : null;
+
 /** The stressed vowel is short — the short member of a length pair. */
 const shortStressed = (w: LexiconWord): boolean =>
   (w.segs ?? []).some((seg) => seg.kind === 'vowel' && (seg.stress ?? 0) > 0 && seg.long === false);
 
 async function checkWords(atomId: string, drill: SoundAtomDrill): Promise<string[]> {
   const isTone = atomId.endsWith(':tone');
-  const all = [...new Set([...drill.words, ...drill.pairs.flat(), drill.diagnostic])];
+  const all = [...new Set([...drill.words, ...drill.longer, ...drill.pairs.flat(), drill.diagnostic])];
   // Each word in the frame its reference clip says it in: the lexicon reads homographs by context.
   const read = new Map<string, LexiconWord>();
   for (const word of all) {
@@ -152,6 +161,16 @@ async function checkWords(atomId: string, drill: SoundAtomDrill): Promise<string
         miss(word, 'is the short member of a pair but its stressed vowel is not short');
     } else if (!holds(w, drill.symbols.word)) {
       miss(word, `holds none of ${drill.symbols.word.join(' ')} in a scored place`);
+    }
+  }
+  if (!isTone) {
+    for (const word of drill.words) {
+      const n = syllables(read.get(word));
+      if (n !== null && n !== 1) miss(word, `is on the first rung but has ${n} syllables`);
+    }
+    for (const word of drill.longer) {
+      const n = syllables(read.get(word));
+      if (n !== null && n < 2) miss(word, 'is on the second rung but has one syllable');
     }
   }
   if (isTone) {
@@ -245,7 +264,10 @@ async function pickPhrases(): Promise<Record<string, DrillPhrase[]>> {
           .get(line.text)!
           .filter((w) => holds(w, drill.symbols.fluent))
           .map((w) => w.word)
-          .filter((w) => !drill.carriersFromWords || drill.words.some((d) => isFormOf(w, d)));
+          .filter(
+            (w) =>
+              !drill.carriersFromWords || [...drill.words, ...drill.longer].some((d) => isFormOf(w, d)),
+          );
         return { line, carriers: [...new Set(carriers)] };
       })
       .filter((x) => x.carriers.length > 0)

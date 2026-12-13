@@ -206,7 +206,7 @@ services:
       # Replaced lesson narrations (plan 74): content-service is asked whether a lesson body still names them.
       CONTENT_SERVICE_URL: http://content-service:3003
       AI_SERVICE_URL: http://ai-service:3010  # reference clips (plan 88, step 6b.3)
-      WORD_REFERENCE_VOICES: ${WORD_REFERENCE_VOICES:-nb:nb-NO-FinnNeural}  # trainer word references (plan 95)
+      WORD_REFERENCE_VOICES: ${WORD_REFERENCE_VOICES:-nb:nb-NO-FinnNeural|nb-NO-PernilleNeural|nb-NO-IselinNeural}  # word references, voices in order (plan 95; plan 91, 1.8-145)
       NARRATION_RETENTION_DAYS: ${NARRATION_RETENTION_DAYS:-30}
       NARRATION_LENGTH_SCALE: ${NARRATION_LENGTH_SCALE:-1.7}
       NARRATION_NOISE_W_SCALE: ${NARRATION_NOISE_W_SCALE:-0}
@@ -335,6 +335,8 @@ services:
       SOUND_SESSION_SWEEP_INTERVAL_MS: ${SOUND_SESSION_SWEEP_INTERVAL_MS:-600000}
       SOUND_SESSION_SWEEP_AHEAD_MS: ${SOUND_SESSION_SWEEP_AHEAD_MS:-900000}
       SOUND_SESSION_SWEEP_BATCH: ${SOUND_SESSION_SWEEP_BATCH:-100}
+      # Plan 91, 1.8-122: true keeps a session's takes in media for a toneme analysis (dev only).
+      SOUND_SESSION_KEEP_TAKES: ${SOUND_SESSION_KEEP_TAKES:-false}
     ports:
       - "3006:3006"
     depends_on:

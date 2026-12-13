@@ -35,7 +35,11 @@ export type ReviewSubjectSkip =
    */
   | 'TEMPLATE_NOT_SUPPORTED'
   /** The exercise was deleted: there is no key to review against. */
-  | 'EXERCISE_GONE';
+  | 'EXERCISE_GONE'
+  /** `review_advisory`: the advisory record is settled already — a redelivered event stops here. */
+  | 'ADVISORY_EXISTS'
+  /** `review_advisory`: no advisory review was asked for this attempt at hand-in. */
+  | 'NO_ADVISORY_REQUESTED';
 
 export interface ReviewSubjectResult {
   attemptId: string;
@@ -85,12 +89,23 @@ export class GetReviewSubjectHandler implements IQueryHandler<GetReviewSubjectQu
     };
     const skip = (reason: ReviewSubjectSkip) => Result.ok<ReviewSubjectResult, GetReviewSubjectError>({ ...base, skip: reason, subject: null });
 
-    const refusal = draftRefusal(attempt, query.capability);
-    if (refusal === 'DRAFT_DECIDED') return skip('DRAFT_EXISTS');
-    if (refusal !== null) return skip(refusal);
-    if (await this.drafts.findByAttempt(attempt.id, query.capability)) return skip('DRAFT_EXISTS');
+    if (query.capability === 'review_advisory') {
+      // The work is closed (`NO_REVIEWER`) and stays so; what is asked is only whether the
+      // advisory record still waits for its one write.
+      const advisory = attempt.aiAdvisory;
+      if (advisory === null) return skip('NO_ADVISORY_REQUESTED');
+      if (advisory.status !== 'pending') return skip('ADVISORY_EXISTS');
+      // The text review's prompts: advisory mode reads the text forms only (first round, 05.12).
+      if (!capabilityReads('review_direct', attempt.templateCode)) return skip('TEMPLATE_NOT_SUPPORTED');
+    } else {
+      const capability = query.capability;
+      const refusal = draftRefusal(attempt, capability);
+      if (refusal === 'DRAFT_DECIDED') return skip('DRAFT_EXISTS');
+      if (refusal !== null) return skip(refusal);
+      if (await this.drafts.findByAttempt(attempt.id, capability)) return skip('DRAFT_EXISTS');
 
-    if (!capabilityReads(query.capability, attempt.templateCode)) return skip('TEMPLATE_NOT_SUPPORTED');
+      if (!capabilityReads(capability, attempt.templateCode)) return skip('TEMPLATE_NOT_SUPPORTED');
+    }
 
     const exercise = await this.content.getExerciseForAttempt(
       attempt.exerciseId,

@@ -4,7 +4,7 @@ import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { AppConfig } from '../../config/configuration.js';
 import { ExerciseDefinitionCache } from '../../infrastructure/cache/exercise-definition-cache.js';
-import { CONTENT_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { CONTENT_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { ExerciseReleasedPayload } from '@ssz/contracts';
 
 interface EventEnvelope {
@@ -77,7 +77,7 @@ export class ExerciseReleasedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error(`Malformed ${this.routingKey} message — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -86,21 +86,21 @@ export class ExerciseReleasedConsumer implements OnModuleInit, OnModuleDestroy {
     const exerciseId = envelope.payload?.exerciseId ?? envelope.payload?.payload?.exerciseId;
     if (!exerciseId) {
       this.logger.warn(`${this.routingKey} without exerciseId — discarding (eventId=${envelope.eventId})`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
 
     try {
       await this.cache.invalidate(exerciseId);
       this.logger.log(`Cache invalidated for released exercise ${exerciseId} (eventId=${envelope.eventId})`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       const retry = !msg.fields.redelivered;
       this.logger.error(
         `Failed to invalidate cache for released exercise ${exerciseId} (eventId=${envelope.eventId}, ` +
           `${retry ? 'requeued once' : 'dropped, TTL applies'}): ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, retry);
+      settleMessage(channel, msg, retry ? 'requeue' : 'drop', this.logger);
     }
   }
 }

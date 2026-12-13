@@ -67,6 +67,7 @@ import type { AttemptDomainError } from '../../../domain/exceptions/attempt.erro
 import { SchoolActivityGate } from '../../services/school-activity-gate.js';
 import { ReviewContextResolver } from '../../services/review-context-resolver.js';
 import { ReviewerResolver, type Reviewer } from '../../services/reviewer-resolver.js';
+import { advisoryView, type AdvisoryView } from '../../../domain/ai-advisory.js';
 import { ReviewPolicyResolver } from '../../services/review-policy-resolver.js';
 import { audioTranscriptFor, type AudioTranscript } from '../../services/audio-transcript.js';
 import { firstVerdictsIn, isItemByItem } from '../../services/item-states.js';
@@ -138,6 +139,11 @@ export interface SubmitAnswerResult {
   audioTranscript?: AudioTranscript;
   /** The author's answer, when this hand-in already opens it (plan 91, 1a.3a). */
   key?: LearnerKey;
+  /**
+   * With `reviewer: 'advisory'` (plan 91, 1.8-91): the model's review as it stands — `pending`
+   * at hand-in; the attempt read answers it once ready. The learner may rate the work at once.
+   */
+  advisory?: AdvisoryView | null;
 }
 
 /**
@@ -399,6 +405,11 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
     }
     await this.schoolGate?.assertExerciseOpen(attempt.exerciseId);
 
+    // An attempt opened before the return it answers carries no link to it from its start;
+    // it is linked here, before the recordings are carried and the reviewer is told which try
+    // this is (plan 91, 1.8-142). Saved with the hand-in below.
+    attempt.followReturned(await this.attempts.findLatestReturned(attempt.userId, attempt.exerciseId));
+
     attempt.addTimeSpent(command.timeSpentSeconds);
     const now = stampReplayedCall(attempt, command.clientTime, this.clock.now());
 
@@ -531,7 +542,9 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
       const routeResult =
         reviewer === 'none'
           ? attempt.closeWithoutReviewer(machineTally(outcome.details))
-          : attempt.routeForReview(machineTally(outcome.details), rubric, aiPolicy);
+          : reviewer === 'advisory'
+            ? attempt.closeForAdvisory(machineTally(outcome.details), rubric)
+            : attempt.routeForReview(machineTally(outcome.details), rubric, aiPolicy);
       if (routeResult.isFail) {
         return Result.fail(routeResult.error as AttemptDomainError);
       }
@@ -552,8 +565,11 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
           summary:
             reviewer === 'none'
               ? 'Your answer has been saved. Nobody can check it: there is no teacher to review it and no AI review on your plan.'
-              : 'Your answer has been submitted for review.',
+              : reviewer === 'advisory'
+                ? 'Your answer has been saved. AI is reading it and will suggest a rating; the rating is yours.'
+                : 'Your answer has been submitted for review.',
         },
+        ...(reviewer === 'advisory' ? { advisory: advisoryView(attempt.aiAdvisory) } : {}),
         audioTranscript: audioTranscriptFor(def.exercise.content, true),
         ...keyField(attempt, def.exercise),
         // A routed submission is where `translate_*` spends most of its life, and the
@@ -627,6 +643,7 @@ export class SubmitAnswerHandler implements ICommandHandler<SubmitAnswerCommand>
         attempt.checkMode,
       ),
       now,
+      outcome.correct,
     );
     if (scoreResult.isFail) {
       return Result.fail(scoreResult.error as AttemptDomainError);

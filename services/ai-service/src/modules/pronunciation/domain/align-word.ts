@@ -15,6 +15,11 @@ export interface LexiconVariant {
   pos?: string;
   /** The lexicon's features (`PLU|IND|NOM|MAS`); what part of speech alone cannot tell apart (step 4b). */
   feats?: string;
+  /**
+   * The form as the lexicon writes it — `kinn`, the name `Kinn`, the abbreviation `BI`: what tells
+   * a name or an abbreviation from the word spelt the same (plan 91, 1.8-146 / 1.8-150).
+   */
+  wordform?: string;
 }
 
 /** A word as Azure scored it, sound by sound. */
@@ -44,6 +49,8 @@ export interface AlignedSound {
   startMs: number;
   durationMs: number;
   accuracy: number;
+  /** The syllable the sound belongs to, 0-based in the word (plan 91, Ф4 / F3b). */
+  syllable: number;
 }
 
 export type UnalignedReason =
@@ -133,8 +140,10 @@ export function alignWord(word: AssessedWord, variants: LexiconVariant[]): WordA
       startMs: phoneme.startMs,
       durationMs: phoneme.durationMs,
       accuracy: phoneme.accuracy,
+      syllable: 0,
     };
   });
+  syllablesOf(sounds);
 
   const primaries = sounds.flatMap((s, i) => (s.primary ? [i] : []));
   const primaryIndex = primaries.length === 1 ? primaries[0]! : null;
@@ -164,6 +173,17 @@ export function tonemeOfVariants(variants: readonly LexiconVariant[]): 1 | 2 | n
   return tones.size === 1 ? [...tones][0]! : null;
 }
 
+/**
+ * Whether every reading the sounds were fitted to has a single syllable — a word that, as said,
+ * carries no toneme: the verb *er* `AE1 R` beside the noun's `EE1 AX0 R` (plan 91, 1.8-152).
+ */
+export function fitsOneSyllable(alignment: Extract<WordAlignment, { status: 'aligned' }>): boolean {
+  return alignment.variants.every((nofabet) => {
+    const tokens = parseNofabet(nofabet);
+    return tokens !== null && tokens.filter((t) => t.stress !== null).length === 1;
+  });
+}
+
 /** The toneme of one variant: of its single primary stress, if a syllable follows it. */
 function toneOf(tokens: NofabetToken[]): 1 | 2 | null {
   const primaries = tokens.flatMap((t, i) => (t.stress === 1 || t.stress === 2 ? [i] : []));
@@ -176,4 +196,39 @@ function toneOf(tokens: NofabetToken[]): 1 | 2 | null {
 /** The one value all variants have here, or null when they differ. */
 function agreed<T>(values: T[]): T | null {
   return values.every((v) => v === values[0]) ? values[0]! : null;
+}
+
+/**
+ * Gives each sound its syllable, in place (plan 91, Ф4 / F3b). A vowel or a syllabic consonant — a sound
+ * with a stress mark, or a vowel / diphthong of the inventory where the readings disagree on the mark — is
+ * a syllable's nucleus. Of the consonants between two nuclei the last begins the next syllable and the
+ * rest end the previous one (*hes·ten*, *gu·ten*, *ka·ker*); those before the first nucleus join the
+ * first syllable, those after the last join the last. The same cut `syllableLabels` makes in the spelling.
+ */
+export function syllablesOf(sounds: AlignedSound[]): void {
+  const isNucleus = (s: AlignedSound): boolean => {
+    if (s.stress !== null) return true;
+    const kind = s.symbol === null ? null : soundOf(s.symbol)?.kind;
+    return kind === 'vowel' || kind === 'diphthong';
+  };
+  const nuclei = sounds.flatMap((s, i) => (isNucleus(s) ? [i] : []));
+  if (nuclei.length === 0) return;
+  sounds.forEach((sound, i) => {
+    const before = nuclei.filter((n) => n < i).length; // nuclei already passed
+    if (nuclei.includes(i)) {
+      sound.syllable = before;
+      return;
+    }
+    if (before === 0) {
+      sound.syllable = 0;
+      return;
+    }
+    if (before === nuclei.length) {
+      sound.syllable = nuclei.length - 1;
+      return;
+    }
+    // Between nuclei `before - 1` and `before`: only the last consonant of the run goes forward.
+    const next = nuclei[before]!;
+    sound.syllable = i === next - 1 ? before : before - 1;
+  });
 }

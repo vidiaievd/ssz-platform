@@ -150,7 +150,12 @@ export interface IAttemptRepository {
    * else, closed included.
    */
   findOpenBoard(userId: string, exerciseId: string): Promise<Attempt | null>;
-  /** The most recent RETURNED attempt for this exercise — feeds attemptNo/previousAttemptId on the next try. */
+  /**
+   * The returned attempt a next try redoes — feeds attemptNo/previousAttemptId on it and
+   * `canResubmit` in "Мои работы". It is the learner's newest hand-in of this exercise when
+   * that one is `RETURNED`; a later hand-in of any outcome makes an older return history,
+   * so then `null` (plan 91, 1.8-141).
+   */
   findLatestReturned(userId: string, exerciseId: string): Promise<Attempt | null>;
   findAllInProgressByExercise(exerciseId: string): Promise<Attempt[]>;
   /**
@@ -255,6 +260,12 @@ export interface IAttemptRepository {
     options: { courseId: string | null; limit: number },
   ): Promise<{ attempts: Attempt[]; total: number }>;
   /**
+   * The learner's latest attempt in a course at each of these exercises, any status, probes
+   * left out — where they met the exercise (platform plan 91, 1.8-75). An exercise never
+   * attempted in a course has no row.
+   */
+  findLatestInCourse(userId: string, exerciseIds: readonly string[]): Promise<Attempt[]>;
+  /**
    * Which of these attempts a teacher reviewed from a model's draft they sent or edited
    * (plan 79, `review_draft`) — the "AI drafted, teacher checked" line a learner reads.
    * A discarded draft does not count: the teacher wrote that review themselves.
@@ -296,4 +307,21 @@ export interface IAttemptRepository {
    * between (a teacher's verdict landing beside the term job). Nothing is written then.
    */
   saveIfInReview(attempt: Attempt): Promise<boolean>;
+  /**
+   * Writes the attempt's advisory record (plan 91, 1.8-91) and nothing else, only while the
+   * stored one is still `pending` — false when another write settled it in between.
+   */
+  settleAdvisory(attempt: Attempt): Promise<boolean>;
+  /**
+   * Count one rehearsal whose model remarks reached the learner (plan 91, 1.8-95) — on the row
+   * alone and only while the attempt is open: an increment, so two checks at once both count and
+   * a draft save from an older copy cannot undo it. False when the attempt was no longer open.
+   */
+  noteAssistedCheck(attemptId: string): Promise<boolean>;
+  /**
+   * Write the link to the returned work an open attempt redoes (plan 91, 1.8-142) — on the row
+   * alone and only while the attempt is open, so a resume never overwrites a draft saved in
+   * between. False when the attempt was no longer open.
+   */
+  linkToReturned(attemptId: string, previousAttemptId: string, revisionCount: number): Promise<boolean>;
 }

@@ -5,7 +5,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import type { ContainerDeletedPayload } from '@ssz/contracts';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import {
   ASSIGNMENT_REPOSITORY,
   type IAssignmentRepository,
@@ -111,7 +111,7 @@ export class ContainerDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -121,7 +121,7 @@ export class ContainerDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
         this.logger.debug(`Duplicate event ${eventId} — skipping`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -130,7 +130,7 @@ export class ContainerDeletedConsumer implements OnModuleInit, OnModuleDestroy {
         // Without an id every repository filter below would drop out and the cascade would hit every
         // container on the platform — which is what this consumer did until plan 90, phase 5, step 4b.
         this.logger.error(`${eventType} [${eventId}] carries no containerId — discarding`);
-        channel.nack(msg, false, false);
+        settleMessage(channel, msg, 'drop', this.logger);
         return;
       }
       const purgedSchoolId = readPurgedSchoolId(payload);
@@ -144,12 +144,12 @@ export class ContainerDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       await this.cache.invalidate(containerId);
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

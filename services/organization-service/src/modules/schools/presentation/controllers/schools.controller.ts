@@ -95,6 +95,8 @@ import {
 } from '../dto/ai-precheck-settings.dto.js';
 import { GetReviewAiPolicyQuery } from '../../application/queries/get-review-ai-policy/get-review-ai-policy.query.js';
 import { UpdateReviewAiPolicyCommand } from '../../application/commands/update-review-ai-policy/update-review-ai-policy.command.js';
+import { GetSchoolLifecycleQuery } from '../../application/queries/get-school-lifecycle/get-school-lifecycle.query.js';
+import { SchoolLifecycleResponseDto } from '../dto/school-lifecycle-fields.dto.js';
 import { GetSchoolSeatsQuery } from '../../application/queries/get-school-seats/get-school-seats.query.js';
 import { LookupSchoolUserQuery } from '../../application/queries/lookup-school-user/lookup-school-user.query.js';
 import { SchoolUserLookupRequestDto, SchoolUserLookupResponseDto } from '../dto/school-user-lookup.dto.js';
@@ -200,6 +202,22 @@ export class SchoolsController {
     @Param('slug') slug: string,
   ): Promise<SchoolResponseDto> {
     return this.queryBus.execute(new GetSchoolBySlugQuery(slug, user.sub));
+  }
+
+  /**
+   * Where a school stands — status and its two dates, nothing else — for anyone signed in
+   * (plan 91, OQ-139). A learner without a school studies a publisher's course and is not on its
+   * roster, so `GET schools/:schoolId` answers them 403; the course home reads this instead to say
+   * the school is suspended or closing before the engine refuses a start.
+   */
+  @Get(':schoolId/status')
+  @ApiOperation({ summary: 'Lifecycle status of a school (any signed-in user)' })
+  @ApiResponse({ status: 200, type: SchoolLifecycleResponseDto })
+  @ApiResponse({ status: 404, description: 'School not found' })
+  async getSchoolStatus(
+    @Param('schoolId', ParseUUIDPipe) schoolId: string,
+  ): Promise<SchoolLifecycleResponseDto> {
+    return this.queryBus.execute(new GetSchoolLifecycleQuery(schoolId));
   }
 
   @Get(':schoolId')

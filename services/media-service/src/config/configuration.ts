@@ -78,17 +78,21 @@ export const envSchema = z.object({
   // voice by voice — up to three synthesize-and-hear rounds, so far longer than a Piper call.
   AI_SERVICE_URL: z.string().default('http://ai-service:3010'),
   AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
-  // The voice of the pronunciation trainer's word references, per language (plan 95 Q6 = B: Azure
-  // Finn only). `lang:voice` pairs, comma-separated; a language not listed gets no reference.
+  // The voices of word references, per language, in the order they are tried (plan 95 Q6 = B: Azure
+  // Finn first; plan 91, 1.8-145: a voice whose toneme the check rejects hands the word to the next —
+  // Pernille and Iselin save 12 of 30 words Finn alone loses). `lang:voice|voice|…` pairs,
+  // comma-separated; a language not listed gets no reference.
   WORD_REFERENCE_VOICES: z
     .string()
-    .default('nb:nb-NO-FinnNeural')
+    .default('nb:nb-NO-FinnNeural|nb-NO-PernilleNeural|nb-NO-IselinNeural')
     .transform((value) =>
       Object.fromEntries(
         value
           .split(',')
           .map((pair) => pair.trim().split(':').map((part) => part.trim()))
-          .filter((parts): parts is [string, string] => parts.length === 2 && parts.every(Boolean)),
+          .filter((parts): parts is [string, string] => parts.length === 2 && parts.every(Boolean))
+          .map(([lang, voices]) => [lang, voices.split('|').map((v) => v.trim()).filter(Boolean)] as const)
+          .filter(([, voices]) => voices.length > 0),
       ),
     ),
 
@@ -195,7 +199,8 @@ export interface AppConfig {
     timeoutMs: number;
   };
   /** Language → the voice its word references are spoken by (plan 95). */
-  wordReferenceVoices: Record<string, string>;
+  /** Per language, the voices in the order they are tried. */
+  wordReferenceVoices: Record<string, string[]>;
 }
 
 export default (): AppConfig => {

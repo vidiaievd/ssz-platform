@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel } from 'amqplib';
-import { EXCHANGES, AUTH_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, AUTH_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { UserRegisteredPayload } from '@ssz/contracts';
 import {
   PROCESSED_EVENTS_REPOSITORY,
@@ -72,25 +72,25 @@ export class UserRegisteredConsumer implements OnModuleInit, OnModuleDestroy {
               envelope = JSON.parse(msg.content.toString()) as UserRegisteredEnvelope;
             } catch {
               this.logger.error('Failed to parse auth.user.registered — nacking');
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
               return;
             }
 
             if (await this.processedEvents.isProcessed(envelope.eventId)) {
               this.logger.warn(`Duplicate event ignored: ${envelope.eventId}`);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
               return;
             }
 
             try {
               await this.handleEvent(envelope);
               await this.processedEvents.markProcessed(envelope.eventId, envelope.eventType);
-              channel.ack(msg);
+              settleMessage(channel, msg, 'ack', this.logger);
             } catch (err) {
               this.logger.error(
                 `Failed to process event ${envelope.eventId}: ${err instanceof Error ? err.message : String(err)}`,
               );
-              channel.nack(msg, false, false);
+              settleMessage(channel, msg, 'drop', this.logger);
             }
           })();
         });

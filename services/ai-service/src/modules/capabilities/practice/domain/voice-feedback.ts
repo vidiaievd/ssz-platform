@@ -86,7 +86,7 @@ function read(
       const measured = sounds?.[j];
       if (!measured) return;
       const at = heardIndex?.[j] ?? null;
-      const named = namedSoundsOf(measured.alignment);
+      const named = namedSoundsOf(measured.alignment, language);
       if (at !== null && named) phonemesOf.set(at, named);
       const transcription = transcriptionOf(measured.alignment);
       for (const remark of wordSoundRemarks(measured.weak)) {

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, type ExerciseAttemptRoutedForReviewPayload } from '@ssz/contracts';
+import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, type ExerciseAttemptRoutedForReviewPayload, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../../config/configuration.js';
 import { DraftReviewCommand } from '../../application/draft-review/draft-review.command.js';
 import type { DraftReviewOutcome } from '../../application/draft-review/draft-review.handler.js';
@@ -100,7 +100,7 @@ export class RoutedForReviewConsumer implements OnModuleInit, OnModuleDestroy {
             : new DraftReviewCommand(p.attemptId, p.userId, p.templateCode, p.schoolId);
     } catch (err) {
       this.logger.error(`Malformed ${msg.fields.routingKey} — dropped: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -112,12 +112,12 @@ export class RoutedForReviewConsumer implements OnModuleInit, OnModuleDestroy {
             ? describeVoice(await this.commandBus.execute<VoiceReviewCommand, VoiceReviewOutcome>(command))
             : describeDirect(await this.commandBus.execute<DirectReviewCommand, DirectReviewOutcome>(command));
       this.logger.log(`Attempt ${command.attemptId} [${envelope.eventId ?? '?'}]: ${said}`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // Before any model call (the engine unreachable): one redelivery, then the submission
       // simply waits for its teacher without a draft — or, without a school, stays routed.
       this.logger.error(`Review of ${command.attemptId} failed: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

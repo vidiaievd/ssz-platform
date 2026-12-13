@@ -9,6 +9,7 @@ import { CONTENT_ENTITLEMENT_REPOSITORY } from '../../modules/entitlement/domain
 import type { IContentEntitlementRepository } from '../../modules/entitlement/domain/repositories/content-entitlement.repository.interface.js';
 import { ContentEntitlementEntity } from '../../modules/entitlement/domain/entities/content-entitlement.entity.js';
 import { EntitlementType } from '../../modules/entitlement/domain/value-objects/entitlement-type.vo.js';
+import { settleMessage } from '@ssz/contracts';
 
 const PROCESSOR_ID = 'group-entitlement';
 const QUEUE = 'content-service.group-entitlements';
@@ -115,13 +116,13 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('GroupEntitlementConsumer: non-JSON — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType } = envelope;
     if (!eventId || !eventType) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -130,7 +131,7 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -142,14 +143,14 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`GroupEntitlementConsumer: processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `GroupEntitlementConsumer: failed "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

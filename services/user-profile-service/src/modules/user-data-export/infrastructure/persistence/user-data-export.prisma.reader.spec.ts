@@ -66,7 +66,9 @@ describe('UserDataExportPrismaReader', () => {
           dailyGoalMin: 15,
           translationLanguage: 'uk',
           interests: ['technology'],
+          extraInterests: ['nature'],
           interestNote: 'fjellturer',
+          interestNoteExtra: false,
           onboardingCompletedAt: at,
           targetLanguages: [
             {
@@ -77,6 +79,7 @@ describe('UserDataExportPrismaReader', () => {
               goal: 'exam',
               goalDetail: 'norskproven_b1_b2',
               goalNote: null,
+              extraGoals: [{ goal: 'work', goalDetail: 'it' }],
               deadline: new Date('2027-05-18T00:00:00Z'),
               createdAt: at,
             },
@@ -143,7 +146,9 @@ describe('UserDataExportPrismaReader', () => {
         nativeLanguage: 'uk',
         // The questionnaire (plan 97, step 7) travels with the student part
         interests: ['technology'],
+        extraInterests: ['nature'],
         interestNote: 'fjellturer',
+        interestNoteExtra: false,
         onboardingCompletedAt: at,
         targetLanguages: [
           {
@@ -152,6 +157,8 @@ describe('UserDataExportPrismaReader', () => {
             goal: 'exam',
             goalDetail: 'norskproven_b1_b2',
             goalNote: null,
+            // Extra goals beside the main one (plan 91, П-22)
+            extraGoals: [{ goal: 'work', goalDetail: 'it' }],
             deadline: '2027-05-18',
             createdAt: at,
           },

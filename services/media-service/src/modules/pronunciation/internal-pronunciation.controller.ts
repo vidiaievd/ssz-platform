@@ -110,9 +110,10 @@ export class InternalPronunciationController {
   @Post('word-reference')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: "The pronunciation trainer's reference of a word (exercise-engine)",
+    summary: "The reference of a word said alone — pronunciation trainer and session (exercise-engine, content seed)",
     description:
-      'The word alone, said by the language\'s configured voice (`WORD_REFERENCE_VOICES`, Azure Finn for nb) and ' +
+      'The word alone, said by the language\'s voices in order (`WORD_REFERENCE_VOICES`: Finn, then Pernille, then ' +
+      'Iselin for nb — a voice whose clip the check rejects hands the word to the next, plan 91, 1.8-145) and ' +
       "toneme-checked by ai-service against the lexicon (plan 95, Q4). Made once per (language, word, voice) for " +
       'everyone and kept in `word_reference_clips`; a word that cannot get one is kept as `rejected` / `refused` ' +
       'too and asked anew only with `retry`. The clip is a WAV with the silence trimmed; `durationMs`, `peaks` and ' +

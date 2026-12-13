@@ -11,18 +11,23 @@ export const CefrLevel = {
 
 export type CefrLevel = (typeof CefrLevel)[keyof typeof CefrLevel];
 
-/** Why the learner studies the language (plan 97, step 7); absent until the questionnaire is answered. */
+/** One reason the learner studies the language (plan 97, step 7; plan 91, П-22). */
 export interface LanguageGoal {
   goal: string;
   /** Exam or work field code (`checkLearnerGoal` in @ssz/contracts). */
   goalDetail?: string;
   /** Text of an `other` exam or field. */
   goalNote?: string;
-  /** Calendar day `YYYY-MM-DD`; absent = no deadline or not said. */
-  deadline?: string;
 }
 
-export interface TargetLanguage extends Partial<LanguageGoal> {
+export interface TargetLanguage {
   languageCode: string;
   level?: CefrLevel;
+  /**
+   * The learner's order: the first is the main goal (course choice reads it), the others stand
+   * beside it. Empty until the questionnaire is answered.
+   */
+  goals?: LanguageGoal[];
+  /** Calendar day `YYYY-MM-DD`, one per language; absent = no deadline or not said. */
+  deadline?: string;
 }

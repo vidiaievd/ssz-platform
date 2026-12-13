@@ -35,6 +35,7 @@ function makeStructure(): ModuleReaderStructureRef {
             id: 'item-lesson',
             ref: ContentRef.fromPersistence('LESSON', LESSON_ID),
             title: 'Å bo i Norge',
+            templateCode: null,
             position: 0,
             lessonKind: 'text',
             durationMinutes: 6,
@@ -44,6 +45,7 @@ function makeStructure(): ModuleReaderStructureRef {
             id: 'item-vocab',
             ref: ContentRef.fromPersistence('VOCABULARY_LIST', VOCAB_ID),
             title: 'Bolig-ord',
+            templateCode: null,
             position: 1,
             lessonKind: null,
             durationMinutes: null,
@@ -56,7 +58,8 @@ function makeStructure(): ModuleReaderStructureRef {
       {
         id: 'item-exercise',
         ref: ContentRef.fromPersistence('EXERCISE', EXERCISE_ID),
-        title: 'Quiz',
+        title: null,
+        templateCode: 'multiple_choice',
         position: 2,
         lessonKind: null,
         durationMinutes: null,
@@ -127,6 +130,15 @@ describe('GetUnitContentsHandler', () => {
     expect(result.ungroupedItems[0].status).toBe('available');
     expect(result.sections[0].items[0].xpReward).toBe(10);
     expect(result.sections[0].items[1].xpReward).toBeNull();
+  });
+
+  it('passes an untitled exercise on without a title, with its template (1.8-72)', async () => {
+    const { handler } = makeHandler();
+
+    const result = await handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID));
+
+    expect(result.ungroupedItems[0]).toMatchObject({ title: null, templateCode: 'multiple_choice' });
+    expect(result.sections[0].items[0]).toMatchObject({ title: 'Å bo i Norge', templateCode: null });
   });
 
   it('marks a completed item as completed while the rest stay available', async () => {

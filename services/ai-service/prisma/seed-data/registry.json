@@ -8,7 +8,7 @@
     "OpenAI carries no price yet: public sources disagreed on 2026-10-20. Add one from the provider's own pricing page before binding it.",
     "Gemini 2.5 Flash: ai.google.dev list price as of 2026-11-01 (text input, standard tier). Gemini 3.5 Flash is no longer on that page; 1.50 / 9.00 come from Google's 3.6 announcement and a Google Cloud table (the Vertex table says 2.50 output — it disagreed). Verify, then add a row with a later effectiveFrom. Gemini has no cache-write fee, so cacheWrite = 0; cacheRead for 3.5 is assumed 10% of input.",
     "status (model, optional): applied only when the row is created; an existing model keeps the admin's status. Absent = active.",
-    "bindings: created only when the capability has no binding yet; an existing binding is the admin's and is never touched. They mirror dev as of 2026-10-30 (plan 84, step 10). Models are named as provider/providerModelId.",
+    "bindings: created only when the capability has no binding yet; an existing binding is the admin's and is never touched. They mirror dev as of 2026-10-30 (plan 84, step 10). Models are named as provider/providerModelId. review_advisory (plan 91, 1.8-91, step 3) is added ahead of dev: it reuses review_direct's prompts (review_direct@2).",
     "modality: absent = llm. A speech model's features are SpeechFeatures (languages, wordTimings, pronunciation, maxAudioSeconds) and it is priced by audioPerHour (USD per hour of audio); absent audioPerHour = 0 (plan 82, step 3).",
     "whisper-local: the NB-Whisper sidecar (infrastructure/whisper, plan 82, step 4). providerModelId must be the model the image was built with (Dockerfile ARG MODEL) — another one is answered 404. Self-hosted, so audioPerHour = 0."
   ],
@@ -184,9 +184,10 @@
     }
   ],
   "bindings": [
+    { "capability": "review_advisory", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 3000, "timeoutMs": 60000, "promptVersion": "review_direct@2" },
     { "capability": "student_assist", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 2000, "timeoutMs": 60000, "promptVersion": "student_assist@1" },
     { "capability": "voice_review_pronunciation", "primary": "azure-speech/pronunciation-assessment", "fallback": "whisper-local/nb-whisper-small-verbatim", "maxOutputTokens": 1, "timeoutMs": 60000, "promptVersion": "voice_review@1" },
-    { "capability": "voice_review", "primary": "whisper-local/nb-whisper-small-verbatim", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 60000, "promptVersion": "voice_review@1" },
+    { "capability": "voice_review", "primary": "whisper-local/nb-whisper-small-verbatim", "fallback": "azure-speech/pronunciation-assessment", "maxOutputTokens": 1, "timeoutMs": 60000, "promptVersion": "voice_review@1" },
     { "capability": "reference_synthesis", "primary": "azure-tts/neural", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 15000, "promptVersion": "reference_synthesis@1" },
     { "capability": "reference_check", "primary": "azure-speech/pronunciation-assessment", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 15000, "promptVersion": "reference_check@1" },
     { "capability": "toneme_check", "primary": "azure-speech/pronunciation-assessment", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 15000, "promptVersion": "toneme_check@1" },

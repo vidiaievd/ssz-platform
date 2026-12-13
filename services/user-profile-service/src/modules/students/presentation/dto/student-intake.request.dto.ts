@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -19,6 +20,30 @@ import {
 
 // Shape only — the questionnaire's rules (goal ↔ exam / field, levels, limits) are checked by
 // `checkStudentIntake` in the domain and answered 422 with their own codes.
+
+export class StudentIntakeGoalRequestDto {
+  @ApiProperty({ enum: LEARNER_GOALS, example: 'exam' })
+  @IsString()
+  goal!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Exam of the language (`exam`, see `examsFor` in @ssz/contracts) or work field (`work`); none for other goals',
+    nullable: true,
+    example: 'norskproven_b1_b2',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  goalDetail?: string | null;
+
+  @ApiPropertyOptional({ description: 'Text of an `other` exam or field (≤ 60)', nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  goalNote?: string | null;
+}
 
 export class StudentIntakeLanguageRequestDto {
   @ApiProperty({ description: 'Studied language, ISO 639-1', example: 'nb' })
@@ -37,27 +62,33 @@ export class StudentIntakeLanguageRequestDto {
   @IsString()
   level!: string | null;
 
-  @ApiProperty({ enum: LEARNER_GOALS, example: 'exam' })
-  @IsString()
-  goal!: string;
+  @ApiPropertyOptional({
+    description: 'Goals in the learner\'s order — the first is the main one, none twice (plan 91, П-22)',
+    type: [StudentIntakeGoalRequestDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LEARNER_GOALS.length)
+  @ValidateNested({ each: true })
+  @Type(() => StudentIntakeGoalRequestDto)
+  goals?: StudentIntakeGoalRequestDto[];
 
   @ApiPropertyOptional({
-    description:
-      'Exam of the language (`exam`, see `examsFor` in @ssz/contracts) or work field (`work`); none for other goals',
-    nullable: true,
-    example: 'norskproven_b1_b2',
-    type: String,
+    enum: LEARNER_GOALS,
+    deprecated: true,
+    description: 'One goal — the form of clients before `goals`; read only when `goals` is absent',
   })
+  @IsOptional()
+  @IsString()
+  goal?: string;
+
+  @ApiPropertyOptional({ deprecated: true, nullable: true, type: String, description: 'With `goal` only' })
   @IsOptional()
   @IsString()
   @MaxLength(40)
   goalDetail?: string | null;
 
-  @ApiPropertyOptional({
-    description: 'Text of an `other` exam or field (≤ 60)',
-    nullable: true,
-    type: String,
-  })
+  @ApiPropertyOptional({ deprecated: true, nullable: true, type: String, description: 'With `goal` only' })
   @IsOptional()
   @IsString()
   @MaxLength(200)
@@ -118,7 +149,9 @@ export class StudentIntakeRequestDto {
   languagesOfInterest?: string[];
 
   @ApiPropertyOptional({
-    description: 'Up to 5 topics together with `interestNote`',
+    description:
+      'Main topics — up to 3 together with a main `interestNote` (plan 91, П-22б). Without `extraInterests` ' +
+      '(clients before П-22б) the list is read in the order chosen: the first three are main, the rest extra',
     enum: LEARNER_INTERESTS,
     isArray: true,
   })
@@ -128,11 +161,23 @@ export class StudentIntakeRequestDto {
   @IsString({ each: true })
   interests?: string[];
 
+  @ApiPropertyOptional({ description: 'Extra topics, no limit of their own', enum: LEARNER_INTERESTS, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LEARNER_INTERESTS.length)
+  @IsString({ each: true })
+  extraInterests?: string[];
+
   @ApiPropertyOptional({ description: 'The learner\'s own topic (≤ 40)', nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   interestNote?: string | null;
+
+  @ApiPropertyOptional({ description: 'The own topic is an extra one (default false — a main one)', example: false })
+  @IsOptional()
+  @IsBoolean()
+  interestNoteExtra?: boolean;
 
   @ApiProperty({
     description: `Minutes a day; the clients offer ${DAILY_GOAL_OPTIONS.join(' / ')}, any 1–240 is kept`,

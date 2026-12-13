@@ -25,6 +25,7 @@ import {
   type SoundTakeOutcome,
   type SoundTakeRequest,
   type TonemeTakeOutcome,
+  type TakeEnvelope,
   type TonemeTakeRequest,
 } from '../../application/ports/sound-session.ports.js';
 
@@ -164,7 +165,8 @@ export class HttpSoundDrillReader implements ISoundDrillReader {
 
 /**
  * media-service `POST /api/v1/internal/media/assets/:assetId/discard` — the owner's take deleted
- * as the owner would delete it. Already gone counts as done.
+ * as the owner would delete it. Already gone counts as done. With `SOUND_SESSION_KEEP_TAKES`
+ * (dev, plan 91, 1.8-122) nothing is deleted: the take is kept to be heard and tracked again.
  */
 @Injectable()
 export class HttpRecordingDiscarder implements IRecordingDiscarder {
@@ -172,6 +174,7 @@ export class HttpRecordingDiscarder implements IRecordingDiscarder {
   private readonly baseUrl: string;
   private readonly token: string;
   private readonly timeout: number;
+  private readonly keepTakes: boolean;
 
   constructor(
     private readonly http: HttpService,
@@ -181,9 +184,14 @@ export class HttpRecordingDiscarder implements IRecordingDiscarder {
     this.baseUrl = cfg.baseUrl;
     this.timeout = cfg.timeoutMs;
     this.token = config.get<string>('internalServiceToken' as any)!;
+    this.keepTakes = config.get<AppConfig['soundSessionSweep']>('soundSessionSweep')?.keepTakes ?? false;
   }
 
   async discard(assetId: string, ownerId: string): Promise<boolean> {
+    if (this.keepTakes) {
+      this.logger.log(`Take ${assetId} kept (SOUND_SESSION_KEEP_TAKES)`);
+      return true;
+    }
     try {
       await firstValueFrom(
         this.http.post(
@@ -249,12 +257,21 @@ function arrayOf(v: unknown): unknown[] {
   return Array.isArray(v) ? v : [];
 }
 
-/** `{ word, reference: { assetId, tone } }` → `{ word, assetId, tone }`; null without a clip. */
+/**
+ * `{ word, rung, reference: { assetId, tone, framed } }` → `{ word, assetId, tone, framed, rung }`;
+ * null without a clip. A content-service before plan 91's F1 sends no `framed`: its clips are framed.
+ */
 function wordOf(v: unknown): MaterialWord | null {
   if (!isObject(v) || typeof v.word !== 'string' || !isObject(v.reference)) return null;
-  const { assetId, tone } = v.reference;
+  const { assetId, tone, framed } = v.reference;
   if (typeof assetId !== 'string' || assetId === '') return null;
-  return { word: v.word, assetId, tone: tone === 1 || tone === 2 ? tone : null };
+  return {
+    word: v.word,
+    assetId,
+    tone: tone === 1 || tone === 2 ? tone : null,
+    framed: framed !== false,
+    ...(v.rung === 1 || v.rung === 2 ? { rung: v.rung } : {}),
+  };
 }
 
 const TAKE_OUTCOMES: ReadonlySet<string> = new Set(['ok', 'refused', 'failed']);
@@ -288,7 +305,7 @@ export class HttpSoundTakeJudge implements ISoundTakeJudge, ISoundSessionAdmissi
     const result = await this.post<SoundTakeOutcome>('sentence-checks', request, TAKE_OUTCOMES, request.exerciseId);
     // An `ok` without a target is read as «not measured» by the session; normalised here so the
     // reader never meets `undefined`.
-    return result.map((o) => (o.status === 'ok' ? { ...o, target: o.target ?? null } : o));
+    return result.map((o) => (o.status === 'ok' ? { ...o, target: o.target ?? null, envelope: envelopeOf(o.envelope) } : o));
   }
 
   async toneme(request: TonemeTakeRequest): Promise<Result<TonemeTakeOutcome, SoundSessionSourceError>> {
@@ -322,4 +339,13 @@ export class HttpSoundTakeJudge implements ISoundTakeJudge, ISoundSessionAdmissi
       return Result.fail(error);
     }
   }
+}
+
+/** The take's envelope as ai-service answered it, or null when it is missing or not of that shape. */
+function envelopeOf(value: unknown): TakeEnvelope | null {
+  if (!isObject(value)) return null;
+  const { stepMs, levels } = value as { stepMs?: unknown; levels?: unknown };
+  if (typeof stepMs !== 'number' || stepMs <= 0 || !Array.isArray(levels)) return null;
+  if (!levels.every((l) => typeof l === 'number' && Number.isFinite(l))) return null;
+  return { stepMs, levels: levels as number[] };
 }

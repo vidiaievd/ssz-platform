@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, LEARNING_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent, SrsLimitRefusedPayload } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -69,13 +69,13 @@ export class SrsLimitRefusedConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType } = envelope;
     if (!eventId || !eventType) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -84,7 +84,7 @@ export class SrsLimitRefusedConsumer implements OnModuleInit, OnModuleDestroy {
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
       if (alreadyProcessed) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -93,14 +93,14 @@ export class SrsLimitRefusedConsumer implements OnModuleInit, OnModuleDestroy {
       await this.prisma.processedEvent.create({
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`SrsLimitRefusedConsumer: processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `SrsLimitRefusedConsumer: failed "${eventType}" [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

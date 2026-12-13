@@ -12,7 +12,14 @@ export interface ReaderStructureItemNode {
   id: string;
   itemType: ContainerItemType;
   refId: string;
+  /**
+   * The title the author gave the item. For an exercise without one it is `null` (plan 91,
+   * 1.8-72): the template's row name is English and would read as the author's title, so
+   * clients name the exercise by `templateCode` in the reader's language instead.
+   */
   title: string | null;
+  /** The exercise's template; `null` for every other item type. */
+  templateCode: string | null;
   position: number;
   lessonKind: LessonKind | null;
   // Best-effort from any PUBLISHED variant/explanation (LESSON/GRAMMAR_RULE) or
@@ -34,6 +41,13 @@ export interface ModuleReaderStructureResult {
   moduleTitle: string | null;
   sections: ReaderStructureSectionNode[];
   ungroupedItems: ReaderStructureItemNode[];
+}
+
+interface ItemMeta {
+  title: string | null;
+  lessonKind: LessonKind | null;
+  durationMinutes: number | null;
+  templateCode?: string;
 }
 
 @QueryHandler(GetModuleReaderStructureQuery)
@@ -82,6 +96,7 @@ export class GetModuleReaderStructureHandler implements IQueryHandler<
         itemType: prismaItemTypeToDomain(item.itemType),
         refId: item.itemId,
         title: meta?.title ?? null,
+        templateCode: meta?.templateCode ?? null,
         position: item.position,
         lessonKind: meta?.lessonKind ?? null,
         durationMinutes: meta?.durationMinutes ?? null,
@@ -119,13 +134,10 @@ export class GetModuleReaderStructureHandler implements IQueryHandler<
   ): Promise<
     Map<
       string,
-      { title: string | null; lessonKind: LessonKind | null; durationMinutes: number | null }
+      ItemMeta
     >
   > {
-    const meta = new Map<
-      string,
-      { title: string | null; lessonKind: LessonKind | null; durationMinutes: number | null }
-    >();
+    const meta = new Map<string, ItemMeta>();
 
     const idsByType = new Map<ContainerItemType, string[]>();
     for (const item of items) {
@@ -212,14 +224,15 @@ export class GetModuleReaderStructureHandler implements IQueryHandler<
           select: {
             id: true,
             estimatedDurationSeconds: true,
-            template: { select: { name: true } },
+            template: { select: { code: true } },
           },
         }),
         this.exerciseTitles(exerciseIds),
       ]);
       rows.forEach((r) =>
         meta.set(r.id, {
-          title: ownTitles.get(r.id) ?? r.template.name ?? null,
+          title: ownTitles.get(r.id) ?? null,
+          templateCode: r.template.code,
           lessonKind: null,
           durationMinutes:
             r.estimatedDurationSeconds != null ? Math.ceil(r.estimatedDurationSeconds / 60) : null,

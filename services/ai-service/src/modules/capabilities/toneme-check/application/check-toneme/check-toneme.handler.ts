@@ -23,6 +23,13 @@ import {
 } from '../../../../pronunciation/domain/toneme-comparison.js';
 import { frameRange, frameSpans } from '../../../../pronunciation/domain/frame-range.js';
 import { measureToneme, POST_TAIL_MS, tonemeWindow } from '../../../../pronunciation/domain/toneme-feature.js';
+import {
+  stressedChange,
+  syllableArrows,
+  syllableLabels,
+  type TonemeSyllables,
+} from '../../../../pronunciation/domain/toneme-syllables.js';
+import type { AlignedSound } from '../../../../pronunciation/domain/align-word.js';
 import { lexicalWords } from '../../../../providers/domain/lexical.js';
 import { audible, recordingLevel } from '../../../../providers/domain/recording-level.js';
 import { wavDurationMs } from '../../../../providers/domain/wav.js';
@@ -43,6 +50,9 @@ import {
 import { SOUND_SESSION_LIMITER, type ISoundSessionLimiter } from '../../../sound-session/application/ports/sound-session.limiter.js';
 import { SOUND_SESSION_SURFACE } from '../../../sound-session/domain/sound-session.js';
 import { CheckTonemeCommand, type TonemeCheckRequest } from './check-toneme.command.js';
+import { dictionaryVariants } from '../../../../pronunciation/domain/dictionary-variants.js';
+import { WORD_HEARING, type IWordHearing } from '../../../../pronunciation/application/ports/word-hearing.js';
+import { heardWord, TRUSTED_TAKE_WORD_ACCURACY } from '../../../../pronunciation/domain/word-hearing.js';
 
 /** Where a toneme check is paid from: a pronunciation drill (plan 88, step 8.3, Q15). */
 export const PRONUNCIATION_DRILL_SURFACE = 'pronunciation_drill';
@@ -52,7 +62,9 @@ export const PRONUNCIATION_DRILL_SURFACE = 'pronunciation_drill';
  * With the carrier as its reference text Azure always lays the word's sounds over the take, so
  * a take of «lampe» came back as «bønner» at accuracy 0 and got a toneme verdict. The owner's
  * own takes of the right word scored 46–100 (25.11); a wrong word of his scored 38 and is still
- * judged — a tighter floor waits for several speakers (OQ-109).
+ * judged — a tighter floor waits for several speakers (OQ-109). Since OQ-151 the floor holds only
+ * when the second hearing could not answer; otherwise a take below `TRUSTED_TAKE_WORD_ACCURACY` is
+ * judged only if NB-Whisper heard the word.
  */
 export const MIN_TAKE_WORD_ACCURACY = 20;
 
@@ -72,6 +84,11 @@ type Failed = Extract<TonemeCheckOutcome, { status: 'failed' }>;
  * the drill marks `nb:tone` after several `other_tone` takes (Q4). A pronunciation session's take
  * (`sessionId`, plan 86 step 14.1) is paid from `pronunciation_session` and counted against the
  * session's takes, just before the call.
+ *
+ * Another word of as many sounds is heard «as» the word under the carrier (1.8-151): beside the paid
+ * call the take goes to a second, unprimed hearing (NB-Whisper, free), and a take Azure is not sure of
+ * (below `TRUSTED_TAKE_WORD_ACCURACY`) is judged only when that hearing wrote the word down (OQ-151 (в)).
+ * A hearing that fails leaves Azure's floor alone, as before.
  */
 @CommandHandler(CheckTonemeCommand)
 export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, TonemeCheckOutcome> {
@@ -85,6 +102,7 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
     @Inject(REFERENCE_CLIP_SOURCE) private readonly references: IReferenceClipSource,
     @Inject(SOUND_SESSION_LIMITER) private readonly sessions: ISoundSessionLimiter,
     @Inject(TONEME_MEASUREMENT_RECORDER) private readonly measurements: ITonemeMeasurementRecorder,
+    @Inject(WORD_HEARING) private readonly hearing: IWordHearing,
   ) {}
 
   async execute({ request }: CheckTonemeCommand): Promise<TonemeCheckOutcome> {
@@ -96,7 +114,7 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
 
     let variants: LexiconVariant[];
     try {
-      variants = (await this.lexicon.variantsOf(request.language, [word])).get(word) ?? [];
+      variants = dictionaryVariants((await this.lexicon.variantsOf(request.language, [word])).get(word) ?? []);
     } catch (err) {
       this.logger.warn(`Lexicon unreadable for a toneme of «${word}»: ${messageOf(err)}`);
       return failed('lexicon_unavailable');
@@ -119,6 +137,8 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
       surface: request.sessionId !== null ? SOUND_SESSION_SURFACE : PRONUNCIATION_DRILL_SURFACE,
       subject: request.exerciseId ? { exerciseId: request.exerciseId, checkId: randomUUID() } : null,
     };
+    // Started beside the paid call, so the answer is hardly later; read only when Azure is unsure.
+    const hearing = this.hear(take, request.language, word);
     const heard = await this.gateway.callSpeech(TONEME_CHECK.code, context, {
       audio: { format: 'wav', data: take },
       referenceText: carrier.sentence,
@@ -135,8 +155,11 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
       accuracy: scored?.accuracy ?? null,
       aiCallIds,
     });
-    if (!scored || scored.phonemes.length === 0 || scored.accuracy < MIN_TAKE_WORD_ACCURACY) {
-      return unheard('word_not_heard');
+    if (!scored || scored.phonemes.length === 0) return unheard('word_not_heard');
+    if (scored.accuracy < TRUSTED_TAKE_WORD_ACCURACY) {
+      const heardByWhisper = await hearing;
+      if (heardByWhisper === false) return unheard('word_not_heard');
+      if (heardByWhisper === null && scored.accuracy < MIN_TAKE_WORD_ACCURACY) return unheard('word_not_heard');
     }
     const alignment = alignWord({ text: scored.text, error: scored.error, phonemes: scored.phonemes }, variants);
     // The toneme's variant must be what was said: a homograph of another toneme is another word.
@@ -204,12 +227,37 @@ export class CheckTonemeHandler implements ICommandHandler<CheckTonemeCommand, T
         learner: learnerCurve.points,
         reference: referenceCurves.curves[0]!.points,
       },
+      syllables: syllablesOf({
+        word,
+        sounds: alignment.sounds,
+        primaryIndex: alignment.primaryIndex!,
+        stepMs: learnerCurves.stepMs,
+        learner: learnerCurve.points,
+        reference: referenceCurves.curves[0]!.points,
+        referenceStressedMs: reference.stored.stressedVowel.endMs - reference.stored.stressedVowel.startMs,
+        learnerScore: learner?.score ?? null,
+        referenceScore: reference.stored.score,
+      }),
       atomRef:
         comparison.verdict.kind === 'other_tone'
           ? { atomType: 'sound', atomId: soundAtomId(request.language, 'tone') }
           : null,
       aiCallIds,
     };
+  }
+
+  /**
+   * Whether the second hearing wrote the word down; null when it could not answer (down, slow, no
+   * recogniser for the language) — the take is then left to Azure's floor. Never rejects.
+   */
+  private async hear(take: Uint8Array, language: string, word: string): Promise<boolean | null> {
+    try {
+      const words = await this.hearing.hear(Buffer.from(take), language);
+      return heardWord(words, word, language);
+    } catch (err) {
+      this.logger.warn(`Second hearing of a take of «${word}» unavailable: ${messageOf(err)}`);
+      return null;
+    }
   }
 
   /** A measurement that cannot be kept costs the sample one row, never the learner the answer. */
@@ -288,6 +336,40 @@ function referenceFrameOf(reference: { wav: Uint8Array; stored: StoredReference 
     wordSpan,
     durationMs,
   );
+}
+
+/**
+ * The two syllables of the toneme (П-25, 1.8-120): the change inside the stressed vowel — the
+ * learner's by Azure's timing of it, the reference's by its stored one — and the step to the next
+ * syllable from each take's toneme score, the one the verdict was given by. Null when the learner's
+ * toneme was not measured or the reference's stressed vowel has too little voice.
+ * 1.8-127: a learner's stressed vowel with too little voice (a short *o* in *onkel*, a take through
+ * a speaker) takes the reference's first arrow — that arrow falls for either toneme and tells them
+ * nothing apart — so a measured toneme is never shown without its scheme; the step is still the take's.
+ */
+function syllablesOf(input: {
+  word: string;
+  sounds: readonly AlignedSound[];
+  primaryIndex: number;
+  stepMs: number;
+  learner: ReadonlyArray<number | null>;
+  reference: ReadonlyArray<number | null>;
+  referenceStressedMs: number;
+  learnerScore: number | null;
+  referenceScore: number;
+}): TonemeSyllables | null {
+  const vowel = input.sounds[input.primaryIndex]!;
+  const learnerChange = stressedChange(input.learner, input.stepMs, vowel.durationMs);
+  const referenceChange = stressedChange(input.reference, input.stepMs, input.referenceStressedMs);
+  if (referenceChange === null || input.learnerScore === null) return null;
+  const arrows = syllableArrows(
+    { stressedChange: referenceChange, score: input.referenceScore },
+    { stressedChange: learnerChange ?? referenceChange, score: input.learnerScore },
+  );
+  const syllabic = (s: AlignedSound): boolean => s.stress !== null;
+  const stressedIndex = input.sounds.slice(0, input.primaryIndex).filter(syllabic).length;
+  const labels = syllableLabels(input.word, stressedIndex, input.sounds.filter(syllabic).length);
+  return { labels, ...arrows };
 }
 
 /** The school when there is one (Q15), else the learner under their own plan. */

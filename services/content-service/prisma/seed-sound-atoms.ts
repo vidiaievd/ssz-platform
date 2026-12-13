@@ -98,6 +98,7 @@ async function main() {
     if (drill) {
       const fields = {
         words: drill.words,
+        longer: drill.longer,
         pairs: drill.pairs,
         diagnostic: drill.diagnostic,
         phrases: phrases[id] as unknown as object[],

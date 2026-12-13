@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { AudioTranscriptDto } from './audio-transcript.dto.js';
+import { AdvisoryDto } from './advisory.dto.js';
 import { Allow, IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class SubmitAnswerRequestDto {
@@ -54,14 +55,16 @@ export class SubmitAnswerResponseDto {
   requiresReview!: boolean;
 
   @ApiPropertyOptional({
-    enum: ['teacher', 'ai', 'none'],
+    enum: ['teacher', 'ai', 'advisory', 'none'],
     example: 'none',
     description:
       'Who will read an answer that requires review: the school\'s teacher, a model (self-study ' +
-      'with ai.review_direct), or nobody — then the attempt is closed as no_reviewer and nothing ' +
+      'with ai.review_direct), a model in advisory mode (self-study with ai.review_advisory, plan 91 ' +
+      '1.8-91: the attempt is closed as no_reviewer, the learner rates it, the model suggests the ' +
+      'rating — see `advisory`), or nobody — then the attempt is closed as no_reviewer and nothing ' +
       'more will come. Absent when nothing went to review.',
   })
-  reviewer?: 'teacher' | 'ai' | 'none';
+  reviewer?: 'teacher' | 'ai' | 'advisory' | 'none';
 
   @ApiPropertyOptional({
     example: false,
@@ -98,4 +101,10 @@ export class SubmitAnswerResponseDto {
       '`key` on `GET …/attempts/:id`; absent otherwise.',
   })
   key?: object;
+
+  @ApiPropertyOptional({
+    type: AdvisoryDto,
+    description: 'With reviewer `advisory`: the model\'s review as it stands — `pending` at hand-in.',
+  })
+  advisory?: AdvisoryDto | null;
 }

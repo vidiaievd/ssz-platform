@@ -59,7 +59,9 @@ export class SubmitStudentIntakeHandler implements ICommandHandler<SubmitStudent
       nativeLanguage: intake.nativeLanguage,
       targetLanguages: intake.targetLanguages,
       interests: intake.interests,
+      extraInterests: intake.extraInterests,
       interestNote: intake.interestNote,
+      interestNoteExtra: intake.interestNoteExtra,
       dailyGoalMin: intake.dailyGoalMin,
     });
 

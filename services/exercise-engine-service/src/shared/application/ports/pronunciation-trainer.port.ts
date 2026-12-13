@@ -20,6 +20,10 @@ export interface ReferenceSound {
   symbol: string;
   startMs: number;
   durationMs: number;
+  /** The syllable of the word the sound is in, 0-based; absent from a clip kept before plan 91, Ф4. */
+  syllable?: number;
+  /** The sound's card (`nb:kj`) when the sound is of a family. */
+  atomRef?: string;
 }
 
 /**

@@ -72,6 +72,7 @@ export function capabilitiesOfPool(pool: string): string[] {
 export const AI_FEATURE_KEYS = [
   'ai.review_draft',
   'ai.review_direct',
+  'ai.review_advisory',
   'ai.student_assist',
   'ai.practice',
   'ai.authoring',

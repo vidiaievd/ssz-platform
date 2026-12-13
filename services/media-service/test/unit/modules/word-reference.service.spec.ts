@@ -20,6 +20,8 @@ const SOUNDS = [
   { symbol: 'k', startMs: 380, durationMs: 120 },
 ];
 const FINN = 'nb-NO-FinnNeural';
+const PERNILLE = 'nb-NO-PernilleNeural';
+const ISELIN = 'nb-NO-IselinNeural';
 
 const okWord = (): WordAloneSynthesis => ({
   status: 'ok',
@@ -42,7 +44,10 @@ function fakeStore() {
   };
 }
 
-function setup(word: (...args: unknown[]) => Promise<WordAloneSynthesis> = async () => okWord()) {
+function setup(
+  word: (...args: unknown[]) => Promise<WordAloneSynthesis> = async () => okWord(),
+  voices: string[] = [FINN],
+) {
   const store = fakeStore();
   const synthesizer = { provider: 'ai-service', reference: jest.fn(), wordAlone: jest.fn(word) };
   let n = 0;
@@ -57,7 +62,7 @@ function setup(word: (...args: unknown[]) => Promise<WordAloneSynthesis> = async
   };
   const assets = { findById: jest.fn(async (id: string) => ({ id })) };
   const purger = { purge: jest.fn(async () => Result.ok()) };
-  const config = { get: jest.fn(() => ({ nb: FINN })) };
+  const config = { get: jest.fn(() => ({ nb: voices })) };
   const service = new WordReferenceService(
     synthesizer as never,
     assets as never,
@@ -220,6 +225,76 @@ describe('WordReferenceService (plan 95, step 2)', () => {
     const result = await service.getOrCreate('takk', 'nb');
     expect(result.value).toMatchObject({ status: 'ok', assetId: 'winner', cached: true });
     expect(purger.purge).toHaveBeenCalledWith({ id: 'asset-1' });
+  });
+});
+
+describe('WordReferenceService voices in order (plan 91, 1.8-145)', () => {
+  const rejected = (voice: string): WordAloneSynthesis => ({
+    status: 'rejected',
+    reason: 'tone_mismatch',
+    voice,
+    accuracy: 90,
+    tone: 2,
+    measure: null,
+  });
+  const keptBy = (voice: string): WordAloneSynthesis => {
+    const word = okWord();
+    if (word.status !== 'ok') throw new Error('not ok');
+    return { status: 'ok', clip: { ...word.clip, voice } };
+  };
+  const CHAIN = [FINN, PERNILLE, ISELIN];
+
+  it('hands a word whose toneme Finn got wrong to Pernille, and keeps both rows', async () => {
+    const { service, synthesizer, store } = setup(
+      async (_w, _l, voice) => (voice === FINN ? rejected(FINN) : keptBy(voice as string)),
+      CHAIN,
+    );
+    expect((await service.getOrCreate('bønner', 'nb')).value).toMatchObject({ status: 'ok', voice: PERNILLE, cached: false });
+    expect(synthesizer.wordAlone.mock.calls.map((c) => c[2])).toEqual([FINN, PERNILLE]);
+    expect([...store.rows.keys()]).toEqual([`nb:bønner:${FINN}`, `nb:bønner:${PERNILLE}`]);
+    // The next learner: Pernille's clip, nothing synthesized.
+    expect((await service.getOrCreate('bønner', 'nb')).value).toMatchObject({ status: 'ok', voice: PERNILLE, cached: true });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(2);
+  });
+
+  it('answers with a clip any voice keeps without trying the ones before it again', async () => {
+    const { service, synthesizer, store } = setup(async () => okWord(), CHAIN);
+    store.rows.set(`nb:lese:${FINN}`, { status: 'rejected', language: 'nb', word: 'lese', voice: FINN, reason: 'tone_unsure', accuracy: 90, tone: 2, measure: null });
+    store.rows.set(`nb:lese:${ISELIN}`, { status: 'ok', language: 'nb', word: 'lese', voice: ISELIN, assetId: 'iselin', accuracy: 95, tone: 2, measure: null, sounds: null, durationMs: 400, peaks: [] });
+    expect((await service.getOrCreate('lese', 'nb')).value).toMatchObject({ status: 'ok', assetId: 'iselin', cached: true });
+    expect(synthesizer.wordAlone).not.toHaveBeenCalled();
+  });
+
+  it('gives Finn’s rejection when every voice is rejected, and asks none again without retry', async () => {
+    const { service, synthesizer } = setup(async (_w, _l, voice) => rejected(voice as string), CHAIN);
+    expect((await service.getOrCreate('vinne', 'nb')).value).toMatchObject({ status: 'rejected', voice: FINN, cached: false });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(3);
+    expect((await service.getOrCreate('vinne', 'nb')).value).toMatchObject({ status: 'rejected', voice: FINN, cached: true });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(3);
+    await service.getOrCreate('vinne', 'nb', { retry: true });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(6);
+  });
+
+  it('stops at a refusal of the word: no other voice could say it either', async () => {
+    const { service, synthesizer } = setup(async () => ({ status: 'refused', reason: 'tone_ambiguous' }), CHAIN);
+    expect((await service.getOrCreate('kommer', 'nb')).value).toMatchObject({ status: 'refused', reason: 'tone_ambiguous' });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(1);
+    expect((await service.getOrCreate('kommer', 'nb')).value).toMatchObject({ status: 'refused', cached: true });
+    expect(synthesizer.wordAlone).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries the voice left untried after a failure on the next ask', async () => {
+    let down = true;
+    const { service, synthesizer } = setup(async (_w, _l, voice) => {
+      if (voice === FINN) return rejected(FINN);
+      if (down) throw new Error('ai-service responded 502');
+      return keptBy(voice as string);
+    }, CHAIN);
+    expect((await service.getOrCreate('bønner', 'nb')).error).toBe('SYNTHESIS_FAILED');
+    down = false;
+    expect((await service.getOrCreate('bønner', 'nb')).value).toMatchObject({ status: 'ok', voice: PERNILLE });
+    // Finn's kept rejection is not asked again.
+    expect(synthesizer.wordAlone.mock.calls.map((c) => c[2])).toEqual([FINN, PERNILLE, PERNILLE]);
   });
 });
 

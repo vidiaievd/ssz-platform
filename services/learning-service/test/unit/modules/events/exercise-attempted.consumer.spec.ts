@@ -116,6 +116,42 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(channel.ack).toHaveBeenCalledTimes(1);
     });
 
+    it('introduces no exercise card on an unjudged hand-in of a piece-graded template (1.8-68)', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(envelope({
+          userId: USER_ID, exerciseId: EXERCISE_ID, score: null, timeSpentSeconds: 30,
+          completed: false, templateCode: 'read_aloud', noReviewer: true,
+        })),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls.some((c) => c instanceof IntroduceCardCommand)).toBe(false);
+      expect(calls.some((c) => c instanceof ReviewCardCommand)).toBe(false);
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
+    it('still introduces the exercise card on a hand-in of a template graded as a whole', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(envelope({
+          userId: USER_ID, exerciseId: EXERCISE_ID, score: null, timeSpentSeconds: 30,
+          completed: false, templateCode: 'writing_task', noReviewer: true,
+        })),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      const introduced = calls.find((c) => c instanceof IntroduceCardCommand) as IntroduceCardCommand | undefined;
+      expect(introduced).toBeDefined();
+      expect(introduced!.contentType).toBe('EXERCISE');
+    });
+
     it('introduces card but does NOT review when score is null', async () => {
       const { consumer, commandBus } = makeConsumer();
       const channel = makeChannel();
@@ -315,6 +351,56 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(progress.outcome).toBe('submitted');
     });
 
+    it('counts a hand-in nobody will review as done, without a mark (1.8-71)', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 120,
+            completed: false,
+            templateCode: 'short_answer',
+            noReviewer: true,
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls.some((c) => c instanceof ReviewCardCommand)).toBe(false);
+      const progress = calls.find((c) => c instanceof UpsertProgressCommand) as UpsertProgressCommand;
+      expect(progress.outcome).toBe('passed');
+      expect(progress.score).toBeNull();
+    });
+
+    it('keeps a hand-in routed to a reviewer waiting', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 120,
+            completed: false,
+            templateCode: 'short_answer',
+            noReviewer: false,
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      const progress = calls.find((c) => c instanceof UpsertProgressCommand) as UpsertProgressCommand;
+      expect(progress.outcome).toBe('submitted');
+    });
+
     /** Plan 76, Q2-A: the engine scores every closed-form attempt; `passed` says how it went. */
     it.each([
       [{ passed: true }, 'passed'],
@@ -382,6 +468,70 @@ describe('ExerciseAttemptedConsumer', () => {
       expect(progress.timeSpentSeconds).toBe(0);
       expect(ratedPayload(publisher)).toBeUndefined();
       expect(prisma.processedEvent.create).toHaveBeenCalled();
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
+    // Plan 91, 1.8-70 (OQ-135 (а)): «Check again» brought the work to a pass. The item
+    // closes; the first check's score stays and memory hears nothing.
+    it('closes the item on a re-check that passed, and moves nothing else', async () => {
+      const { consumer, commandBus, publisher, prisma } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 240,
+            completed: true,
+            passed: true,
+            passedOnRecheck: true,
+            templateCode: 'word_bank_gap_fill',
+            containerId: null,
+            ephemeral: false,
+            attemptedAt: '2026-12-04T17:56:00.000Z',
+          }),
+        ),
+      );
+
+      const calls = commandBus.execute.mock.calls.map((c: unknown[]) => c[0]);
+      expect(calls).toHaveLength(1);
+      const progress = calls[0] as UpsertProgressCommand;
+      expect(progress).toBeInstanceOf(UpsertProgressCommand);
+      expect(progress.outcome).toBe('passed');
+      expect(progress.score).toBeNull();
+      expect(progress.timeSpentSeconds).toBe(0);
+      expect(progress.revisesVerdict).toBe(true);
+      expect(progress.reviewedBy).toBeUndefined();
+      expect(ratedPayload(publisher)).toBeUndefined();
+      expect(prisma.processedEvent.create).toHaveBeenCalled();
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes nothing for a probe brought to a pass by a re-check', async () => {
+      const { consumer, commandBus } = makeConsumer();
+      const channel = makeChannel();
+
+      await (consumer as any).handleMessage(
+        channel,
+        makeMsg(
+          envelope({
+            userId: USER_ID,
+            exerciseId: EXERCISE_ID,
+            score: null,
+            timeSpentSeconds: 30,
+            completed: true,
+            passed: true,
+            passedOnRecheck: true,
+            templateCode: 'word_bank_gap_fill',
+            ephemeral: true,
+          }),
+        ),
+      );
+
+      expect(commandBus.execute).not.toHaveBeenCalled();
       expect(channel.ack).toHaveBeenCalledTimes(1);
     });
 
@@ -1923,5 +2073,90 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
     );
     // A teacher's 90 on a rule card stays GOOD.
     expect(ratingsOf(commandBus)['GRAMMAR_ATOM:atom-1']).toBe('GOOD');
+  });
+
+  describe('confirmed after a model suggested a rating (plan 91, 1.8-91)', () => {
+    const advised = (score: number, suggested: 'GOOD' | 'HARD' | 'AGAIN', agreed: boolean) =>
+      selfRated(score, { aiSuggestion: { rating: suggested, agreed } });
+
+    it('moves the cards exactly as a plain self-rating does — the essay row is not applied', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(90, 'GOOD', true)));
+
+      // writing_task: a model alone would be held at HARD; a confirmed GOOD stays GOOD (decision 6).
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'GOOD',
+        'VOCABULARY_WORD:word-1': 'GOOD',
+        'GRAMMAR_ATOM:atom-1': 'HARD',
+      });
+    });
+
+    it('lets the learner\'s own AGAIN through as a lapse, whatever the model suggested', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(0, 'HARD', false)));
+
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'AGAIN',
+        'VOCABULARY_WORD:word-1': 'AGAIN',
+        'GRAMMAR_ATOM:atom-1': 'AGAIN',
+      });
+    });
+
+    it('caps a success at GOOD — the weaker of the two claims', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      // No button gives EASY today; a score of 100 stands for one that might.
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(advised(100, 'GOOD', true)));
+      expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('GOOD');
+    });
+
+    it('leaves a plain self-rating of 100 uncapped, as before', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(100)));
+      expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('EASY');
+    });
+  });
+
+  describe('work corrected by a rehearsal\'s remarks (plan 91, 1.8-95)', () => {
+    it('holds a teacher\'s success at HARD on every card', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(selfRated(95, { selfRated: undefined, reviewOutcome: 'approved', assisted: true })),
+      );
+      expect(new Set(Object.values(ratingsOf(commandBus)))).toEqual(new Set(['HARD']));
+    });
+
+    it('holds the learner\'s own GOOD at HARD', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, { assisted: true })));
+      expect(ratingsOf(commandBus)).toEqual({
+        [`EXERCISE:${EXERCISE_ID}`]: 'HARD',
+        'VOCABULARY_WORD:word-1': 'HARD',
+        'GRAMMAR_ATOM:atom-1': 'HARD',
+      });
+    });
+
+    it('never turns help into a lapse, and keeps an admitted lapse', async () => {
+      const hard = tracedConsumer();
+      await (hard.consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(70, { assisted: true })));
+      expect(new Set(Object.values(ratingsOf(hard.commandBus)))).toEqual(new Set(['HARD']));
+
+      const again = tracedConsumer();
+      await (again.consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(0, { assisted: true })));
+      expect(new Set(Object.values(ratingsOf(again.commandBus)))).toEqual(new Set(['AGAIN']));
+    });
+
+    it('leaves progress to the verdict', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(selfRated(95, { selfRated: undefined, reviewOutcome: 'approved', assisted: true })),
+      );
+      const progress = commandBus.execute.mock.calls
+        .map((c: unknown[]) => c[0])
+        .find((c: unknown) => c instanceof UpsertProgressCommand) as UpsertProgressCommand | undefined;
+      expect(progress).toBeDefined();
+      expect(progress).toMatchObject({ score: 95 });
+    });
   });
 });

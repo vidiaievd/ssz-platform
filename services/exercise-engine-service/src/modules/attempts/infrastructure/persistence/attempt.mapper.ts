@@ -1,5 +1,6 @@
 import type { AttemptModel } from '../../../../../generated/prisma/models/Attempt.js';
 import { Attempt, SELF_RATINGS, type SelfRating } from '../../domain/entities/attempt.entity.js';
+import { readAiAdvisory, type AiAdvisory } from '../../domain/ai-advisory.js';
 import type {
   AttemptItemTarget,
   AttemptReviewAiPolicy,
@@ -197,11 +198,27 @@ export class AttemptMapper {
       sessionState: row.sessionState,
       selfRating: readSelfRating(row.selfRating),
       selfRatedAt: row.selfRatedAt,
+      aiAdvisory: readAiAdvisory(row.aiAdvisory),
+      assistedChecks: row.assistedChecks,
     });
   }
 
-  static toPersistence(attempt: Attempt): AttemptModel {
+  /**
+   * The row to write. `aiAdvisory` is left out unless the record moved in this unit of work
+   * (`Attempt.aiAdvisoryChanged`): a whole-row save of the learner's rating must not put back
+   * a stale copy over the review ai-service has just written.
+   *
+   * `assistedChecks` is never written here (plan 91, 1.8-95): a rehearsal counts it straight on
+   * the row while the learner may be saving a draft from a copy read before, and that save must
+   * not put the old count back. A new row takes the column's default.
+   */
+  static toPersistence(
+    attempt: Attempt,
+  ): Omit<AttemptModel, 'aiAdvisory' | 'assistedChecks'> & { aiAdvisory?: AttemptModel['aiAdvisory'] } {
     return {
+      ...(attempt.aiAdvisoryChanged && attempt.aiAdvisory !== null
+        ? { aiAdvisory: advisoryJson(attempt.aiAdvisory) }
+        : {}),
       id: attempt.id,
       userId: attempt.userId,
       exerciseId: attempt.exerciseId,
@@ -269,6 +286,20 @@ export class AttemptMapper {
       selfRatedAt: attempt.selfRatedAt,
     };
   }
+
+  /** The advisory column alone, for the settling write. */
+  static advisoryToPersistence(advisory: AiAdvisory): AttemptModel['aiAdvisory'] {
+    return advisoryJson(advisory);
+  }
+}
+
+/** Dates as ISO strings — the column is JSON; `readAiAdvisory` turns them back. */
+function advisoryJson(advisory: AiAdvisory): AttemptModel['aiAdvisory'] {
+  return {
+    ...advisory,
+    requestedAt: advisory.requestedAt.toISOString(),
+    settledAt: advisory.settledAt?.toISOString() ?? null,
+  } as unknown as AttemptModel['aiAdvisory'];
 }
 
 /** A mode the engine does not know reads as none: the work is a teacher's, as before plan 80. */

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AUTH_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { UserRoleChangedPayload } from '@ssz/contracts';
 import type { IProcessedEventsRepository } from '../../../../shared/application/ports/processed-events.repository.interface.js';
 import { PROCESSED_EVENTS_REPOSITORY } from '../../../../shared/application/ports/processed-events.repository.interface.js';
@@ -88,7 +88,7 @@ export class UserRolesConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error('Failed to parse a role event — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -103,13 +103,13 @@ export class UserRolesConsumer implements OnModuleInit, OnModuleDestroy {
       !(ROUTING_KEYS as readonly string[]).includes(key)
     ) {
       this.logger.error(`Malformed ${key} [${String(envelope.eventId)}] — dropped`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.processedEvents.isProcessed(envelope.eventId)) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -125,7 +125,7 @@ export class UserRolesConsumer implements OnModuleInit, OnModuleDestroy {
                WHERE user_id = ${userId} AND ${role} = ANY(roles)`;
 
       await this.processedEvents.markProcessed(envelope.eventId, key);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.log(
         `${key}: ${role} for ${userId} — ${changed > 0 ? 'lookup roles updated' : 'nothing to change'}`,
       );
@@ -134,7 +134,7 @@ export class UserRolesConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `Failed to apply ${key} for ${userId} [${envelope.eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

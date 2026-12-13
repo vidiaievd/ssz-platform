@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AUTH_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -72,7 +72,7 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Partial<BaseEvent>;
     } catch {
       this.logger.error(`Non-JSON message on ${exchange} — dead-lettering`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -80,34 +80,37 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
 
     if (!eventId || !eventType) {
       this.logger.warn(`Message on ${exchange} missing eventId/eventType — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
-      // Idempotent upsert: duplicate eventId is silently ignored via unique constraint.
-      await this.prisma.eventArchive.upsert({
-        where: { eventId },
-        create: {
-          eventId,
-          eventType,
-          exchange,
-          routingKey: msg.fields.routingKey,
-          source: source ?? 'unknown',
-          payload: archivedPayload(msg.fields.routingKey, payload),
-          occurredAt: occurredAt ? new Date(occurredAt) : new Date(),
-        },
-        update: {},
+      // INSERT … ON CONFLICT DO NOTHING: a repeat of the eventId — even two copies handled at once
+      // (no prefetch here) — is skipped in one statement. `upsert` reads, then inserts, and the
+      // second copy failed the unique key and went round the queue (plan 91, 1.8-118).
+      await this.prisma.eventArchive.createMany({
+        data: [
+          {
+            eventId,
+            eventType,
+            exchange,
+            routingKey: msg.fields.routingKey,
+            source: source ?? 'unknown',
+            payload: archivedPayload(msg.fields.routingKey, payload),
+            occurredAt: occurredAt ? new Date(occurredAt) : new Date(),
+          },
+        ],
+        skipDuplicates: true,
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`Archived "${eventType}" [${eventId}] from ${exchange}`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(
         `Failed to archive "${eventType}" [${eventId}]: ${err instanceof Error ? err.message : String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

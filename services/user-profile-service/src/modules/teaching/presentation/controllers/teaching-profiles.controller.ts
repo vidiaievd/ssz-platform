@@ -22,7 +22,7 @@ import { CreateTeachingProfileCommand } from '../../application/commands/create-
 import { AddTeachingLanguageCommand } from '../../application/commands/add-teaching-language/add-teaching-language.command.js';
 import { RemoveTeachingLanguageCommand } from '../../application/commands/remove-teaching-language/remove-teaching-language.command.js';
 import { GetTeachingProfileQuery } from '../../application/queries/get-teaching-profile/get-teaching-profile.query.js';
-import { AddTeachingLanguageRequestDto } from '../dto/add-teaching-language.request.dto.js';
+import { AddTeachingProfileLanguageRequestDto } from '../dto/add-teaching-language.request.dto.js';
 import { TeachingProfileResponseDto } from '../dto/teaching-profile.response.dto.js';
 
 @ApiTags('teaching-profiles')
@@ -59,7 +59,7 @@ export class TeachingProfilesController {
   @ApiResponse({ status: 409, description: 'Language already added' })
   async addLanguage(
     @CurrentUser() user: JwtPayload,
-    @Body() dto: AddTeachingLanguageRequestDto,
+    @Body() dto: AddTeachingProfileLanguageRequestDto,
   ): Promise<void> {
     await this.commandBus.execute(new AddTeachingLanguageCommand(user.sub, dto.code, dto.level));
   }

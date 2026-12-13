@@ -20,6 +20,7 @@ import { Attempt } from '../../domain/entities/attempt.entity.js';
 import type { HandlingTimeStat } from '../../domain/value-objects/review-effort-norm.js';
 import { AttemptMapper } from './attempt.mapper.js';
 import { mySubmissionsPageWhere } from './my-submissions.where.js';
+import { latestHandInQuery, returnedOrNull } from './latest-returned.query.js';
 import { OpenAttemptExistsError } from '../../domain/exceptions/attempt.errors.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 
@@ -92,10 +93,7 @@ export class PrismaAttemptRepository implements IAttemptRepository {
   }
 
   async findLatestReturned(userId: string, exerciseId: string): Promise<Attempt | null> {
-    const row = await this.prisma.attempt.findFirst({
-      where: { userId, exerciseId, status: 'RETURNED' },
-      orderBy: { startedAt: 'desc' },
-    });
+    const row = returnedOrNull(await this.prisma.attempt.findFirst(latestHandInQuery(userId, exerciseId)));
     return row ? AttemptMapper.toDomain(row) : null;
   }
 
@@ -427,6 +425,21 @@ export class PrismaAttemptRepository implements IAttemptRepository {
     };
   }
 
+  async findLatestInCourse(userId: string, exerciseIds: readonly string[]): Promise<Attempt[]> {
+    if (exerciseIds.length === 0) return [];
+    const rows = await this.prisma.attempt.findMany({
+      where: {
+        userId,
+        exerciseId: { in: [...exerciseIds] },
+        ephemeral: false,
+        containerId: { not: null },
+      },
+      orderBy: [{ exerciseId: 'asc' }, { startedAt: 'desc' }, { id: 'desc' }],
+      distinct: ['exerciseId'],
+    });
+    return rows.map(AttemptMapper.toDomain);
+  }
+
   /**
    * The scope's work closed at the term (`Attempt.acceptedAtTerm`, plan 80, step 7f), paged
    * like the queue: delivered without a signature, the provisional verdict kept on it.
@@ -628,6 +641,35 @@ export class PrismaAttemptRepository implements IAttemptRepository {
       if (isUniqueViolation(err)) throw new OpenAttemptExistsError();
       throw err;
     }
+  }
+
+  async settleAdvisory(attempt: Attempt): Promise<boolean> {
+    const advisory = attempt.aiAdvisory;
+    if (advisory === null) return false;
+    // The column alone, and only while the stored record still waits: the learner's rating may
+    // have landed on the row since it was read, and a second settling write must lose.
+    const { count } = await this.prisma.attempt.updateMany({
+      where: { id: attempt.id, aiAdvisory: { path: ['status'], equals: 'pending' } },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: { aiAdvisory: AttemptMapper.advisoryToPersistence(advisory) as any },
+    });
+    return count === 1;
+  }
+
+  async noteAssistedCheck(attemptId: string): Promise<boolean> {
+    const { count } = await this.prisma.attempt.updateMany({
+      where: { id: attemptId, status: 'IN_PROGRESS' },
+      data: { assistedChecks: { increment: 1 } },
+    });
+    return count === 1;
+  }
+
+  async linkToReturned(attemptId: string, previousAttemptId: string, revisionCount: number): Promise<boolean> {
+    const { count } = await this.prisma.attempt.updateMany({
+      where: { id: attemptId, status: 'IN_PROGRESS' },
+      data: { previousAttemptId, revisionCount },
+    });
+    return count === 1;
   }
 
   async saveIfInReview(attempt: Attempt): Promise<boolean> {

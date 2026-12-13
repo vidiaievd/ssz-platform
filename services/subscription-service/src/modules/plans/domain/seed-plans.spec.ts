@@ -61,6 +61,45 @@ describe('seed plan catalogue', () => {
     expect(feature('free_individual', 'ai.voice_review_pronunciation').enabled).toBe(false);
   });
 
+  // Plan 91, 1.8-91 (OQ-141 (в), decision 7): advisory review of free-form work is a Student+
+  // key with its own pool. The new version differs from the one before it (step 1a.1) by this
+  // key alone, so a subscriber moved to it gains the review and nothing else.
+  it('gives Student+ advisory review and changes nothing else', () => {
+    const previous: PlanFeature[] = [
+      { featureKey: 'ai.student_assist', enabled: true, monthlyCredits: '1500', limits: {} },
+      { featureKey: 'ai.practice', enabled: true, monthlyCredits: '6000', limits: {} },
+      { featureKey: 'ai.review_direct', enabled: false, monthlyCredits: null, limits: {} },
+      { featureKey: 'ai.voice_review', enabled: true, monthlyCredits: '200', limits: {} },
+      { featureKey: 'ai.voice_review_pronunciation', enabled: true, monthlyCredits: '5000', limits: {} },
+    ];
+    expect(diffPlanFeatures(previous, plan('student_plus').features)).toEqual([
+      {
+        featureKey: 'ai.review_advisory',
+        change: 'added',
+        before: null,
+        after: { enabled: true, monthlyCredits: '1500', limits: {} },
+      },
+    ]);
+  });
+
+  it('keeps advisory review off the free learner, who rates their work themselves', () => {
+    expect(feature('free_individual', 'ai.review_advisory').enabled).toBe(false);
+  });
+
+  it('refuses advisory review on a workspace plan: school learners have teachers', () => {
+    const created = Plan.create({
+      id: '00000000-0000-4000-8000-000000000001',
+      code: 'workspace_with_advisory',
+      name: 'Workspace with advisory',
+      audience: 'workspace',
+      features: [{ featureKey: 'ai.review_advisory', enabled: true, monthlyCredits: '100', limits: {} }],
+      createdBy: 'seed',
+      now: new Date('2026-12-05T00:00:00Z'),
+    });
+    expect(created.isOk).toBe(false);
+    expect(created.isOk ? null : created.error).toMatchObject({ code: 'feature_not_for_audience', featureKey: 'ai.review_advisory' });
+  });
+
   // Plan 96, step 1 (OQ-122 → B): a tutor on Tutor Pro may route work to the model first. The
   // new version differs from the one before it (v2, plan 90 phase 4) by this key alone, so a
   // subscriber moved to it from the panel gains the switch and nothing else.

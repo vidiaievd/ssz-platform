@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { advisoryView, type AdvisoryViewStatus } from '../../../domain/ai-advisory.js';
 import { Inject } from '@nestjs/common';
 import { ListMySubmissionsQuery } from './list-my-submissions.query.js';
 import { encodeMySubmissionsCursor } from './my-submissions-cursor.js';
@@ -95,6 +96,8 @@ export interface MySubmissionEntry {
    * on every other status. The rating itself, not a score: nobody marked the work.
    */
   selfRating: SelfRating | null;
+  /** A `self` row a model read in advisory mode (plan 91, 1.8-91): its suggestion; null otherwise. */
+  advisory: { status: AdvisoryViewStatus; suggestedRating: SelfRating | null } | null;
 }
 
 export interface ListMySubmissionsResult {
@@ -164,6 +167,7 @@ export class ListMySubmissionsHandler implements IQueryHandler<ListMySubmissions
         aiFirst: attempt.aiFirst,
         canResubmit: status === 'returned' && latestReturnedByExercise.get(attempt.exerciseId) === attempt.id,
         selfRating: status === 'self' ? attempt.selfRating : null,
+        advisory: status === 'self' ? advisorySummary(attempt.aiAdvisory) : null,
       };
     });
 
@@ -244,4 +248,12 @@ function decisionOf(attempt: Attempt, aiDrafted: boolean): MySubmissionDecision 
     aiDrafted: false,
     acceptedAtTerm: attempt.acceptedAtTerm,
   };
+}
+
+/** The row's compact form of the advisory review: the suggestion, never the remarks. */
+function advisorySummary(
+  advisory: Attempt['aiAdvisory'],
+): { status: AdvisoryViewStatus; suggestedRating: SelfRating | null } | null {
+  const view = advisoryView(advisory);
+  return view === null ? null : { status: view.status, suggestedRating: view.suggestedRating };
 }

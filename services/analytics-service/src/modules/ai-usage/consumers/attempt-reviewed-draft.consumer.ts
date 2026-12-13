@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent, ExerciseAttemptReviewedPayload } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
@@ -73,7 +73,7 @@ export class AttemptReviewedDraftConsumer implements OnModuleInit, OnModuleDestr
     try {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -82,19 +82,19 @@ export class AttemptReviewedDraftConsumer implements OnModuleInit, OnModuleDestr
     const increments = reviewedIncrements(payload);
     // No model in it — the common case, and nothing to count.
     if (increments !== null && increments.length === 0) {
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
     const occurredAt = payload?.occurredAt;
     if (!eventId || !eventType || increments === null || !isDay(occurredAt)) {
       this.logger.warn(`AttemptReviewedDraftConsumer: discarding malformed "${eventType}" [${eventId}]`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       const folded = await this.fold(eventId, eventType, occurredAt, increments);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(
         `AttemptReviewedDraftConsumer: ${folded ? 'folded' : 'already folded'} [${eventId}]`,
       );
@@ -103,7 +103,7 @@ export class AttemptReviewedDraftConsumer implements OnModuleInit, OnModuleDestr
       this.logger.error(
         `AttemptReviewedDraftConsumer: failed [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`,
       );
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

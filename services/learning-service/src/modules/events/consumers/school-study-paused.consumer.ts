@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { CONTENT_EVENT_TYPES, EXCHANGES } from '@ssz/contracts';
+import { CONTENT_EVENT_TYPES, EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 
@@ -94,7 +94,7 @@ export class SchoolStudyPausedConsumer implements OnModuleInit, OnModuleDestroy 
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -109,13 +109,13 @@ export class SchoolStudyPausedConsumer implements OnModuleInit, OnModuleDestroy 
       !exerciseIds
     ) {
       this.logger.error(`${String(eventType)} [${String(eventId)}] is malformed — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.prisma.processedEvent.findUnique({ where: { eventId } })) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -156,12 +156,12 @@ export class SchoolStudyPausedConsumer implements OnModuleInit, OnModuleDestroy 
               `(${exerciseIds.length} exercise(s) asked)`
           : `School ${schoolId} restored: ${rows.length} card(s) of ${userIds.length} learner(s) resumed`,
       );
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields?.redelivered);
+      settleMessage(channel, msg, msg.fields?.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

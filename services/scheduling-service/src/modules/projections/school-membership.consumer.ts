@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, ORGANIZATION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, ORGANIZATION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../config/configuration.js';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 
@@ -56,19 +56,19 @@ export class SchoolMembershipConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as typeof envelope;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType, payload } = envelope;
-    if (!eventId || !eventType) { channel.nack(msg, false, false); return; }
+    if (!eventId || !eventType) { settleMessage(channel, msg, 'drop', this.logger); return; }
 
     try {
       const alreadyProcessed = await this.prisma.processedEvent
         .findUnique({ where: { eventId } })
         .then((r) => !!r)
         .catch(() => false);
-      if (alreadyProcessed) { channel.ack(msg); return; }
+      if (alreadyProcessed) { settleMessage(channel, msg, 'ack', this.logger); return; }
 
       const p = payload as Record<string, unknown>;
 
@@ -85,10 +85,10 @@ export class SchoolMembershipConsumer implements OnModuleInit, OnModuleDestroy {
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(`Failed "${eventType}" [${eventId}]: ${String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

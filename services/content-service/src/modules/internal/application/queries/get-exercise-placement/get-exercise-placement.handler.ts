@@ -35,6 +35,13 @@ export interface ExercisePlacementResult {
   moduleId: string | null;
   moduleTitle: string | null;
   exerciseTitle: string | null;
+  /**
+   * The title the author gave the exercise — its own `title` column, else `content.title` of
+   * the released document; `null` when it has none (plan 91, 1.8-76). Unlike `exerciseTitle`
+   * (a queue label that falls back to the instruction), this is a name a learner's list can
+   * show as is; an untitled exercise is named by its template in the reader's language.
+   */
+  ownTitle: string | null;
   ownerSchoolId: string | null;
   /**
    * Who authored the course. A personal course belongs to no school, so this is the
@@ -127,6 +134,7 @@ export class GetExercisePlacementHandler implements IQueryHandler<
       moduleId: chain.moduleId,
       moduleTitle: chain.moduleTitle,
       exerciseTitle: this.titleOf(exercise),
+      ownTitle: await this.ownTitleOf(query.exerciseId),
       ownerSchoolId: chain.root.ownerSchoolId,
       ownerUserId: chain.root.ownerUserId,
       // An unknown member reads as the narrowest, so it never opens the fallback wider.
@@ -182,6 +190,18 @@ export class GetExercisePlacementHandler implements IQueryHandler<
         visibility: true,
       },
     });
+  }
+
+  /**
+   * The author's own title, read the way the unit structure reads it (1.8-72): the column,
+   * else the released document's `content.title`. Only the one field, not the document.
+   */
+  private async ownTitleOf(exerciseId: string): Promise<string | null> {
+    const rows = await this.prisma.$queryRaw<{ title: string | null }[]>`
+      SELECT COALESCE(NULLIF(btrim(title), ''), NULLIF(btrim(content->>'title'), '')) AS title
+        FROM exercises
+       WHERE id = ${exerciseId}::uuid`;
+    return rows[0]?.title ?? null;
   }
 
   /**

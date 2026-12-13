@@ -1,3 +1,4 @@
+import { advisoryView } from '../../domain/ai-advisory.js';
 import {
   Body,
   Controller,
@@ -250,6 +251,9 @@ export function toAttemptDto(attempt: Attempt, key: LearnerKey | null = null): A
     key,
     selfRating: attempt.selfRating,
     selfRatedAt: attempt.selfRatedAt?.toISOString() ?? null,
+    // The model's review is the learner's own reading, like the key: it holds the remarks
+    // and a suggested rating, never the author's answer (plan 91, 1.8-91).
+    advisory: advisoryView(attempt.aiAdvisory),
   };
 }
 

@@ -89,6 +89,18 @@ export class PronouncedPhonemeDto {
   @IsNumber()
   @Min(0)
   durationMs?: number;
+
+  /** The syllable of the word the sound is in, 0-based (plan 91, Ф4); absent from an older ai-service. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  syllable?: number;
+
+  /** The sound's card, `nb:kj`, when the sound is of a family. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  atomRef?: string;
 }
 
 export class PronouncedWordDto {
@@ -218,6 +230,8 @@ export function toHearings(dto: ReadingHearingDto): PromptHearing[] {
                     accuracy: ph.accuracy,
                     ...(ph.startMs !== undefined ? { startMs: ph.startMs } : {}),
                     ...(ph.durationMs !== undefined ? { durationMs: ph.durationMs } : {}),
+                    ...(ph.syllable !== undefined ? { syllable: ph.syllable } : {}),
+                    ...(ph.atomRef !== undefined ? { atomRef: ph.atomRef } : {}),
                   })),
                 }
               : {}),

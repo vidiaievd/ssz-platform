@@ -48,6 +48,10 @@ export interface WordAloneSound {
   /** ms from the start of the WAV as synthesized — before any trim. */
   startMs: number;
   durationMs: number;
+  /** The syllable of the word the sound is in, 0-based; absent from a clip made before plan 91, Ф4. */
+  syllable?: number;
+  /** The sound's card (`nb:kj`) when the sound is of a family. */
+  atomRef?: string;
 }
 
 /** The F0 measure a toneme was checked by. */

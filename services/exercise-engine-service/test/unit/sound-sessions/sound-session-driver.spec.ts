@@ -91,6 +91,8 @@ const recording = (over: Partial<MediaAssetDescription> = {}): MediaAssetDescrip
   ...over,
 });
 
+const ENVELOPE = { stepMs: 20, levels: [0, 0.4, 1, 0.3] };
+
 const passedTarget = (atomId: string): SoundTakeOutcome => ({
   status: 'ok',
   feedback: { passages: [] } as any,
@@ -101,6 +103,7 @@ const passedTarget = (atomId: string): SoundTakeOutcome => ({
     weakest: { word: 'kjenne', symbols: ['KJ'], ipa: 'ç', accuracy: 80, threshold: 53, severity: null, key: null },
     explained: false,
   },
+  envelope: ENVELOPE,
   aiCallIds: ['c1'],
 });
 
@@ -188,6 +191,24 @@ const baseOf = (atomId: string): SoundBaseText => ({
 const takeOf = (index = 0, lang: string | null = 'ru') => new RecordSoundTakeCommand(ATTEMPT, USER, TAKE, index, lang);
 
 describe('RecordSoundTakeHandler — a take judged by its sound', () => {
+  it('a word said alone (plan 91, phase 5, F1): the take is the word, judged on it, and the step says so', async () => {
+    const alone = (m: ReturnType<typeof material>) => ({
+      ...m,
+      atoms: m.atoms.map((a) => (a.family === 'tone' ? a : { ...a, words: a.words.map((x) => ({ ...x, framed: false })) })),
+    });
+    const plan = planSession({ material: alone(material()), learner: noRecord, chosen: 'nb:kj', rand: first }) as SessionPlan;
+    const s = setup({ plan });
+    const items = await s.items.execute(new GetSoundSessionItemsQuery(ATTEMPT, USER, 'ru'));
+    expect(items.value?.session.step).toMatchObject({ element: { kind: 'word', word: 'kino' }, sentence: 'kino', framed: false });
+
+    const result = await s.take.execute(takeOf());
+    expect(s.judge.sounds).toHaveBeenCalledWith(
+      expect.objectContaining({ sentence: 'kino', target: { atomId: 'nb:kj', words: ['kino'], context: 'word', explained: [] } }),
+    );
+    expect(result.value?.session.step).toMatchObject({ sentence: 'kjøpe', framed: false });
+  });
+
+  // A plan stored before F1 (no `framed`): its words keep the frame their clips were made in.
   it('a word of the drill: its carrier frame, the target, the session moves and the take is deleted', async () => {
     const s = setup({ plan: plans.kj() });
     const result = await s.take.execute(takeOf());
@@ -210,6 +231,8 @@ describe('RecordSoundTakeHandler — a take judged by its sound', () => {
       outcome: 'judged',
       reason: null,
       verdict: { measured: true, passed: true, key: null },
+      // The take's envelope comes back to draw the word (1.8-107).
+      envelope: ENVELOPE,
       events: [{ kind: 'element_passed', atomId: 'nb:kj' }],
       session: { takes: 1, takeIndex: 1, step: { phase: 'drill', element: { kind: 'word', word: 'kjøpe' }, sentence: 'Nå sier jeg kjøpe igjen.' } },
     });
@@ -267,7 +290,7 @@ describe('RecordSoundTakeHandler — a take judged by its sound', () => {
     const result = await s.take.execute(takeOf());
     expect(result.value).toMatchObject({
       outcome: 'judged',
-      verdict: { measured: false, passed: null, key: null },
+      verdict: { measured: false, passed: null, key: null, unmeasured: 'quiet' },
       session: { takes: 1, step: { element: { kind: 'word', word: 'kino' }, fails: 0 } },
     });
     expect(s.discarder.discard).toHaveBeenCalled();
@@ -369,6 +392,7 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       accuracy: 90,
       comparison: { tone: 2, gap: 0.1, verdict: { kind: 'like_reference' } },
       melody: { stepMs: 10, learner: [100, 110], reference: [100, 112] },
+      syllables: { labels: ['jen', 'te'], reference: ['down', 'down'], learner: ['down', 'up'] },
       aiCallIds: [],
     };
     const s = setup({ plan, toneme });
@@ -388,12 +412,43 @@ describe('RecordSoundTakeHandler — a toneme take', () => {
       outcome: 'judged',
       verdict: { measured: true, passed: true },
       feedback: null,
-      toneme: { tone: 2, verdict: { kind: 'like_reference' }, melody: { stepMs: 10 } },
+      envelope: null,
+      toneme: {
+        tone: 2,
+        verdict: 'like_reference',
+        melody: { stepMs: 10 },
+        syllables: { labels: ['jen', 'te'], reference: ['down', 'down'], learner: ['down', 'up'] },
+      },
       session: { step: { element: { kind: 'pair', words: ['fisken', 'fiske'] }, say: 'fisken', sentence: 'Nå sier jeg fisken igjen.' } },
     });
 
     await s.take.execute(takeOf(1));
     expect(s.judge.toneme).toHaveBeenLastCalledWith(expect.objectContaining({ word: 'fisken', referenceAssetId: 'asset-fisken' }));
+  });
+});
+
+describe('RecordSoundTakeHandler — a word that cannot be checked (plan 91, 1.8-125)', () => {
+  it('a reference deleted since the plan was made: the word is left, the session moves, the take is deleted', async () => {
+    const plan = plans.tone();
+    const s = setup({ plan, toneme: { status: 'failed', errorCode: 'reference_missing', aiCallIds: [] } });
+    const result = await s.take.execute(takeOf());
+    expect(result.value).toMatchObject({
+      outcome: 'judged',
+      reason: 'no_reference',
+      verdict: { measured: false, passed: null, key: null, unmeasured: null },
+      toneme: null,
+      events: [{ kind: 'element_skipped', atomId: 'nb:tone', reason: 'no_reference' }],
+      session: { takeIndex: 1 },
+    });
+    expect(s.attempt.recordSessionState).toHaveBeenCalled();
+    expect(s.discarder.discard).toHaveBeenCalled();
+  });
+
+  it('a reference media could not give is still a retry: the same word, nothing written', async () => {
+    const s = setup({ plan: plans.tone(), toneme: { status: 'failed', errorCode: 'reference_unreadable', aiCallIds: [] } });
+    const result = await s.take.execute(takeOf());
+    expect(result.value).toMatchObject({ outcome: 'retry', reason: 'reference_unreadable', events: [] });
+    expect(s.attempt.recordSessionState).not.toHaveBeenCalled();
   });
 });
 

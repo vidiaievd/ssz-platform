@@ -173,6 +173,7 @@ function setup(opts: {
       .fn<IAttemptRepository['findById']>()
       .mockImplementation(async (id) => (id === opts.previous?.id ? opts.previous : attempt)),
     findInProgress: jest.fn<IAttemptRepository['findInProgress']>(),
+    findLatestReturned: jest.fn<IAttemptRepository['findLatestReturned']>().mockResolvedValue(null),
     findAllByUser: jest.fn<IAttemptRepository['findAllByUser']>(),
     save: jest.fn<IAttemptRepository['save']>().mockResolvedValue(undefined),
   };

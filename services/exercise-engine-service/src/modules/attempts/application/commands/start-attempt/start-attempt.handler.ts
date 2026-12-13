@@ -875,6 +875,7 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
         existing.checkMode,
       );
       const schoolStatus = (await this.schoolGate?.inactiveStatusOf(command.exerciseId)) ?? null;
+      await this.followReturned(existing);
 
       return Result.ok<StartAttemptResult, StartAttemptError>({
         ...(schoolStatus === null ? {} : { schoolStatus }),
@@ -1261,6 +1262,17 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
     const carried = raCarriedPrompts(carriedInto(previous, projected.exerciseContent));
     if (carried.length === 0) return projected;
     return { ...projected, exerciseContent: { ...projected.exerciseContent, carried } };
+  }
+
+  /**
+   * A resumed attempt that was opened before the return it now answers is linked to it here
+   * (plan 91, 1.8-142), so a `read_aloud` runner is handed the carried prompts and a check
+   * rehearses the redo. Written on the row alone; the submit relinks once more in any case.
+   */
+  private async followReturned(attempt: Attempt): Promise<void> {
+    const returned = await this.attempts.findLatestReturned(attempt.userId, attempt.exerciseId);
+    if (!attempt.followReturned(returned)) return;
+    await this.attempts.linkToReturned(attempt.id, attempt.previousAttemptId as string, attempt.revisionCount);
   }
 
   /**

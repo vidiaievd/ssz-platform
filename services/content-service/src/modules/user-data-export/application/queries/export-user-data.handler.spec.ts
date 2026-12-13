@@ -2,6 +2,8 @@
 jest.mock(
   '@ssz/contracts',
   () => ({
+    settleMessage: (ch: { ack(m: unknown): void; nack(m: unknown, a?: boolean, r?: boolean): void }, m: unknown, how: string) =>
+      how === 'ack' ? ch.ack(m) : ch.nack(m, false, how === 'requeue'),
     userDataExportSection: (service: string, userId: string, content: object) => ({
       service,
       formatVersion: 1,

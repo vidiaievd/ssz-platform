@@ -37,6 +37,10 @@ import type {
 import { GetSoundSessionItemsQuery } from '../../application/queries/get-sound-session-items/get-sound-session-items.query.js';
 import type { SoundSessionItems } from '../../application/queries/get-sound-session-items/get-sound-session-items.handler.js';
 import type { LoadSessionError } from '../../application/session-loader.js';
+import { GetSessionWordReferenceQuery } from '../../application/queries/get-session-word-reference/get-session-word-reference.query.js';
+import type { GetSessionWordReferenceError } from '../../application/queries/get-session-word-reference/get-session-word-reference.handler.js';
+import type { LinkedWordReference } from '../../../../shared/application/word-reference-link.js';
+import { TrainerReferenceResponseDto } from '../../../pronunciation-trainer/presentation/dto/trainer.dto.js';
 import {
   SoundSessionItemsResponseDto,
   SoundSessionLocaleQueryDto,
@@ -134,6 +138,41 @@ export class SoundSessionsController {
     );
     if (result.isOk) return result.value;
     throw loadError(result.error);
+  }
+
+  @Get(':attemptId/words/:word/reference')
+  @ApiOperation({
+    summary: 'A word of the session alone — the «Слово» button beside the carrier frame (plan 91, П-23)',
+    description:
+      "The reading trainer's reference (plan 95): the language's voice, the toneme checked, made once for everyone " +
+      'and paid by the platform. Only a word the session says (diagnostic, ladder words, both words of a pair, carrier ' +
+      'words of a line). `ok` — a signed link to the WAV with its length, waveform and sounds on its time axis; ' +
+      '`none` — no reference, and why: the screen shows no button. Any state of the session.',
+  })
+  @ApiResponse({ status: 200, type: TrainerReferenceResponseDto })
+  @ApiResponse({ status: 404, description: '`SESSION_NOT_FOUND`' })
+  @ApiResponse({ status: 422, description: '`WORD_NOT_IN_SESSION`' })
+  @ApiResponse({ status: 503, description: '`REFERENCE_UNAVAILABLE` — synthesis or media did not answer; ask again' })
+  async wordReference(
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Param('word') word: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<LinkedWordReference> {
+    const result = await this.queryBus.execute<
+      GetSessionWordReferenceQuery,
+      Result<LinkedWordReference, GetSessionWordReferenceError>
+    >(new GetSessionWordReferenceQuery(attemptId, user.userId, word));
+    if (result.isOk) return result.value;
+
+    const error = result.error;
+    switch (error.code) {
+      case 'WORD_NOT_IN_SESSION':
+        throw new UnprocessableEntityException({ code: error.code, message: 'The word is not one of this session' });
+      case 'REFERENCE_UNAVAILABLE':
+        throw new ServiceUnavailableException({ code: error.code, message: 'The reference could not be made now' });
+      default:
+        throw loadError(error);
+    }
   }
 
   @Post(':attemptId/takes')

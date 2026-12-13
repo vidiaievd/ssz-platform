@@ -160,6 +160,10 @@ export class WordClipSoundDto {
   @ApiProperty({ example: 120, description: 'ms from the start of the WAV as synthesized (before any trim)' })
   startMs!: number;
   @ApiProperty({ example: 90 }) durationMs!: number;
+  @ApiPropertyOptional({ example: 0, description: 'The syllable of the word the sound is in, 0-based (plan 91, Ф4)' })
+  syllable?: number;
+  @ApiPropertyOptional({ example: 'nb:kj', description: "The sound's card, when the sound is of a family" })
+  atomRef?: string;
 }
 
 export class WordClipDto {

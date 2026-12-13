@@ -232,9 +232,48 @@ describe('ReviewPolicyResolver', () => {
     });
 
     it('does not ask for the voice check on text', async () => {
-      const { resolver, isEnabled } = withKeys({ [SCHOOL_REVIEW_AI_POLICY_FEATURE]: Result.ok(true) });
+      const { resolver, isEnabled } = withKeys({
+        [SCHOOL_REVIEW_AI_POLICY_FEATURE]: Result.ok(true),
+        'ai.review_direct': Result.ok(true),
+      });
       expect(await resolver.resolve(question())).not.toBeNull();
-      expect(isEnabled.mock.calls.map(([, key]) => key)).toEqual([SCHOOL_REVIEW_AI_POLICY_FEATURE]);
+      expect(isEnabled.mock.calls.map(([, key]) => key)).toEqual([
+        SCHOOL_REVIEW_AI_POLICY_FEATURE,
+        'ai.review_direct',
+      ]);
+    });
+  });
+
+  // Plan 91, 1.8-140: the mode on a plan without the model's key (every plan until the review
+  // gate passes, plan 90 Q6) left the teacher without a draft and the learner waiting for a
+  // provisional verdict that never came.
+  describe('text without the direct review on the school’s plan', () => {
+    const withKeys = (keys: Record<string, Result<boolean, EntitlementsClientError>>) => {
+      const { resolver, isEnabled } = setup();
+      isEnabled.mockImplementation(async (_payer, key) => keys[key] ?? Result.ok(false));
+      return { resolver, isEnabled };
+    };
+
+    it('goes to a teacher only, so the teacher still gets a draft', async () => {
+      const { resolver, isEnabled } = withKeys({ [SCHOOL_REVIEW_AI_POLICY_FEATURE]: Result.ok(true) });
+      expect(await resolver.resolve(question())).toBeNull();
+      expect(isEnabled).toHaveBeenCalledWith({ type: 'workspace', id: SCHOOL }, 'ai.review_direct');
+    });
+
+    it('goes to a teacher only when the key cannot be read', async () => {
+      const { resolver } = withKeys({
+        [SCHOOL_REVIEW_AI_POLICY_FEATURE]: Result.ok(true),
+        'ai.review_direct': Result.fail(new EntitlementsClientError(503, 'down')),
+      });
+      expect(await resolver.resolve(question())).toBeNull();
+    });
+
+    it('follows the school’s mode once the plan carries the key', async () => {
+      const { resolver } = withKeys({
+        [SCHOOL_REVIEW_AI_POLICY_FEATURE]: Result.ok(true),
+        'ai.review_direct': Result.ok(true),
+      });
+      expect(await resolver.resolve(question())).toMatchObject({ mode: 'ai_then_teacher' });
     });
   });
 });

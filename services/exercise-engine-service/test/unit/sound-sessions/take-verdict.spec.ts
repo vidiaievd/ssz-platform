@@ -22,6 +22,7 @@ const ok = (target: Extract<SoundTakeOutcome, { status: 'ok' }>['target']): Soun
   status: 'ok',
   feedback,
   target,
+  envelope: null,
   aiCallIds: ['c1'],
 });
 
@@ -39,13 +40,13 @@ describe('readSoundTake', () => {
   });
 
   it.each([
-    ['not measured', ok({ atomId: 'nb:kj', measured: false, reason: 'word_not_heard', passed: false, weakest: null, explained: false })],
-    ['no target in the answer', ok(null)],
-    ['a silent take', { status: 'failed', errorCode: 'recording_inaudible', aiCallIds: [] } as SoundTakeOutcome],
-    ['no voice once trimmed (plan 95, step 13a)', { status: 'refused', reason: 'no_speech', retryAfterMs: null } as SoundTakeOutcome],
-    ['an unreadable take', { status: 'failed', errorCode: 'recording_unreadable', aiCallIds: [] } as SoundTakeOutcome],
-  ])('%s → measures nothing', (_name, outcome) => {
-    expect(readSoundTake(outcome)).toEqual({ kind: 'verdict', verdict: { measured: false } });
+    ['not measured', ok({ atomId: 'nb:kj', measured: false, reason: 'word_not_heard', passed: false, weakest: null, explained: false }), 'not_heard'],
+    ['no target in the answer', ok(null), 'not_heard'],
+    ['a silent take', { status: 'failed', errorCode: 'recording_inaudible', aiCallIds: [] } as SoundTakeOutcome, 'quiet'],
+    ['no voice once trimmed (plan 95, step 13a)', { status: 'refused', reason: 'no_speech', retryAfterMs: null } as SoundTakeOutcome, 'quiet'],
+    ['an unreadable take', { status: 'failed', errorCode: 'recording_unreadable', aiCallIds: [] } as SoundTakeOutcome, 'unreadable'],
+  ])('%s → measures nothing, and says why (1.8-123)', (_name, outcome, reason) => {
+    expect(readSoundTake(outcome)).toEqual({ kind: 'verdict', verdict: { measured: false, reason } });
   });
 
   it.each(['pool_empty', 'not_available'] as const)('%s stops the session', (reason) => {
@@ -92,11 +93,12 @@ describe('readTonemeTake (plan 88 Q4)', () => {
   });
 
   it.each([
-    ['unsure — not far enough to say «wrong»', tonemeOk({ kind: 'unsure' })],
-    ['no voiced vowel', tonemeOk({ kind: 'not_measured' })],
-    ['the word not heard', { status: 'unheard', reason: 'word_not_heard', accuracy: null, aiCallIds: [] } as TonemeTakeOutcome],
-  ])('%s → measures nothing', (_name, outcome) => {
-    expect(readTonemeTake(outcome)).toEqual({ kind: 'verdict', verdict: { measured: false } });
+    ['unsure — not far enough to say «wrong»', tonemeOk({ kind: 'unsure' }), 'between_tones'],
+    ['no voiced vowel', tonemeOk({ kind: 'not_measured' }), 'melody_unclear'],
+    ['the word not heard', { status: 'unheard', reason: 'word_not_heard', accuracy: null, aiCallIds: [] } as TonemeTakeOutcome, 'not_heard'],
+    ['too quiet', { status: 'failed', errorCode: 'recording_inaudible', aiCallIds: [] } as TonemeTakeOutcome, 'quiet'],
+  ])('%s → measures nothing, and says why', (_name, outcome, reason) => {
+    expect(readTonemeTake(outcome)).toEqual({ kind: 'verdict', verdict: { measured: false, reason } });
   });
 
   it('pool_empty stops the session', () => {
@@ -107,7 +109,20 @@ describe('readTonemeTake (plan 88 Q4)', () => {
     expect(readTonemeTake({ status: 'refused', reason: 'session_limit' })).toEqual({ kind: 'stop', reason: 'take_limit' });
   });
 
-  it('a reference that is not one — the same step, no take', () => {
-    expect(readTonemeTake({ status: 'refused', reason: 'not_a_reference' })).toMatchObject({ kind: 'retry' });
+  it.each([
+    ['a reference that is not one of this word', { status: 'refused', reason: 'not_a_reference' }],
+    ['a reference with no toneme', { status: 'refused', reason: 'no_toneme' }],
+    ['a word outside the lexicon', { status: 'refused', reason: 'not_in_lexicon' }],
+    ['a word of either toneme', { status: 'refused', reason: 'tone_ambiguous' }],
+    ['a reference deleted since the plan was made', { status: 'failed', errorCode: 'reference_missing', aiCallIds: [] }],
+  ] as Array<[string, TonemeTakeOutcome]>)('%s → the word is left at once (1.8-125)', (_name, outcome) => {
+    expect(readTonemeTake(outcome)).toEqual({ kind: 'skip', reason: 'no_reference' });
+  });
+
+  it.each([
+    ['a reference media could not give', { status: 'failed', errorCode: 'reference_unreadable', aiCallIds: [] }],
+    ['a reference still being made', { status: 'failed', errorCode: 'reference_not_ready', aiCallIds: [] }],
+  ] as Array<[string, TonemeTakeOutcome]>)('%s → the same step, no take', (_name, outcome) => {
+    expect(readTonemeTake(outcome)).toMatchObject({ kind: 'retry' });
   });
 });

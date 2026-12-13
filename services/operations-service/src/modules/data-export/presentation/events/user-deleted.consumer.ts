@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { AUTH_EVENT_TYPES, EXCHANGES, type UserDeletedPayload } from '@ssz/contracts';
+import { AUTH_EVENT_TYPES, EXCHANGES, type UserDeletedPayload, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { EraseUserDataExportsCommand } from '../../application/commands/erase-user-data-exports.command.js';
 
@@ -68,24 +68,24 @@ export class UserDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error('Malformed message — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     const userId = envelope.payload?.userId;
     if (typeof userId !== 'string' || !userId) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       await this.commandBus.execute(new EraseUserDataExportsCommand(userId));
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Failed to erase exports of ${userId} [${envelope.eventId ?? '?'}]: ${err instanceof Error ? err.message : String(err)}`,
       );
       // One retry; deleting twice is harmless.
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

@@ -81,6 +81,23 @@ export interface AttemptScoredPayload extends AttemptTiming {
    * progress does not, and rule cards take a softer rating. See `@ssz/contracts`.
    */
   selfRated?: true;
+  /**
+   * With `selfRated`: a model reviewed the work in advisory mode (plan 91, 1.8-91) and
+   * suggested this rating before the learner chose theirs. See `@ssz/contracts`.
+   */
+  aiSuggestion?: {
+    rating: 'GOOD' | 'HARD' | 'AGAIN';
+    agreed: boolean;
+    modelId: string | null;
+    promptVersion: string | null;
+  };
+  /** With `selfRated`: an advisory review was asked for at hand-in, whatever came of it (step 5). */
+  advisoryRequested?: true;
+  /**
+   * The learner saw a model's remarks («Проверить») before handing in (plan 91, 1.8-95): memory
+   * holds a success at HARD whoever judged it. See `@ssz/contracts`.
+   */
+  assisted?: true;
 }
 
 export class AttemptScoredEvent implements IDomainEvent {

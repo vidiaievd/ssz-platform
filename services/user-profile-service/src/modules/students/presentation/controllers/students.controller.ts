@@ -36,6 +36,7 @@ import { StudentPreferencesResponseDto } from '../dto/student-preferences.respon
 import { UpdateStudentPreferencesRequestDto } from '../dto/update-student-preferences.request.dto.js';
 import { UpdateStudentProfileRequestDto } from '../dto/update-student-profile.request.dto.js';
 import { StudentProfileResponseDto } from '../dto/student-profile.response.dto.js';
+import { answersFromRequest } from '../dto/student-intake.answers.js';
 import { StudentIntakeRequestDto } from '../dto/student-intake.request.dto.js';
 import { StudentIntakeResponseDto } from '../dto/student-intake.response.dto.js';
 
@@ -172,7 +173,8 @@ export class StudentsController {
       'The whole questionnaire in one request — the studied languages replace the saved set. Idempotent. ' +
       'The first save marks onboarding done (`onboardingCompletedAt`); later saves keep that date. ' +
       'Name, interface / explanation / native languages, at least one studied language with a level ' +
-      '(null = «I don\'t know»), a goal and minutes a day are required; deadline and interests are optional.',
+      '(null = «I don\'t know»), at least one goal (`goals`, the first is the main one) and minutes a day ' +
+      'are required; deadline and interests (≤ 3 main + extra ones) are optional.',
   })
   @ApiResponse({ status: 200, type: StudentIntakeResponseDto })
   @ApiResponse({ status: 400, description: 'Malformed body' })
@@ -182,31 +184,14 @@ export class StudentsController {
   @ApiResponse({
     status: 422,
     description:
-      'A rule broken — `error.code` (e.g. GOAL_DETAIL_REQUIRED, LEVEL_UNKNOWN, INTERESTS_TOO_MANY) and `error.field`',
+      'A rule broken — `error.code` (e.g. GOAL_DETAIL_REQUIRED, GOAL_REPEATED, LEVEL_UNKNOWN, INTERESTS_TOO_MANY) and `error.field`',
   })
   async submitMyIntake(
     @CurrentUser() user: JwtPayload,
     @Body() dto: StudentIntakeRequestDto,
   ): Promise<StudentIntakeResponseDto> {
     await this.commandBus.execute(
-      new SubmitStudentIntakeCommand(user.sub, {
-        displayName: dto.displayName,
-        uiLocale: dto.uiLocale,
-        explanationLanguage: dto.explanationLanguage,
-        nativeLanguage: dto.nativeLanguage,
-        languages: dto.languages.map((l) => ({
-          code: l.code,
-          level: l.level ?? null,
-          goal: l.goal,
-          goalDetail: l.goalDetail ?? null,
-          goalNote: l.goalNote ?? null,
-          deadline: l.deadline ?? null,
-        })),
-        languagesOfInterest: dto.languagesOfInterest,
-        interests: dto.interests,
-        interestNote: dto.interestNote ?? null,
-        dailyGoalMin: dto.dailyGoalMin,
-      }),
+      new SubmitStudentIntakeCommand(user.sub, answersFromRequest(dto)),
     );
     return this.queryBus.execute(new GetStudentIntakeQuery(user.sub));
   }

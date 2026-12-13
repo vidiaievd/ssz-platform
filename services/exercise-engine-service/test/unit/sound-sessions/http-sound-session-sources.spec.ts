@@ -133,8 +133,14 @@ describe('HttpSoundDrillReader', () => {
         {
           atomId: 'nb:tone',
           family: 'tone',
-          words: [{ word: 'jente', assetId: 'a1', tone: 2 }],
-          pairs: [[{ word: 'fisken', assetId: 'a2', tone: 1 }, { word: 'fiske', assetId: 'a3', tone: 2 }]],
+          // A content-service before plan 91's F1 sends no `framed`: its clips are framed.
+          words: [{ word: 'jente', assetId: 'a1', tone: 2, framed: true }],
+          pairs: [
+            [
+              { word: 'fisken', assetId: 'a2', tone: 1, framed: true },
+              { word: 'fiske', assetId: 'a3', tone: 2, framed: true },
+            ],
+          ],
           phrases: [
             {
               text: 'Jenta fisker.',
@@ -144,8 +150,38 @@ describe('HttpSoundDrillReader', () => {
           ],
         },
       ],
-      diagnostic: [{ atomId: 'nb:tone', word: { word: 'jente', assetId: 'a1', tone: 2 } }],
+      diagnostic: [{ atomId: 'nb:tone', word: { word: 'jente', assetId: 'a1', tone: 2, framed: true } }],
     });
+  });
+
+  it('keeps a word said alone and its rung (plan 91, phase 5, F1, F3a)', async () => {
+    http.get.mockReturnValue(
+      of({
+        data: {
+          language: 'nb',
+          atoms: [
+            {
+              atomId: 'nb:oe',
+              family: 'oe',
+              words: [
+                { word: 'brød', rung: 1, reference: { assetId: 'b1', tone: null, framed: false } },
+                { word: 'søster', rung: 2, reference: { assetId: 'b2', tone: 2, framed: false } },
+                { word: 'odd', rung: 7, reference: { assetId: 'b3', tone: null, framed: false } },
+              ],
+              pairs: [],
+              phrases: [],
+            },
+          ],
+          diagnostic: [],
+        },
+      }),
+    );
+    const result = await reader().read('nb', ['nb:oe']);
+    expect(result.value?.atoms[0]?.words).toEqual([
+      { word: 'brød', assetId: 'b1', tone: null, framed: false, rung: 1 },
+      { word: 'søster', assetId: 'b2', tone: 2, framed: false, rung: 2 },
+      { word: 'odd', assetId: 'b3', tone: null, framed: false },
+    ]);
   });
 
   it('content-service away → 503', async () => {
@@ -177,8 +213,16 @@ describe('HttpSoundTakeJudge', () => {
       take,
       expect.objectContaining({ headers: { 'x-internal-token': 'test-token' }, timeout: 110000 }),
     );
-    // An ok without a target is normalised to `target: null`.
-    expect(result.value).toEqual({ status: 'ok', feedback: {}, aiCallIds: ['c1'], target: null });
+    // An ok without a target or an envelope is normalised to null for both.
+    expect(result.value).toEqual({ status: 'ok', feedback: {}, aiCallIds: ['c1'], target: null, envelope: null });
+  });
+
+  it('passes the take envelope on and drops one of another shape (plan 91, 1.8-107)', async () => {
+    const envelope = { stepMs: 20, levels: [0, 0.5, 1] };
+    http.post.mockReturnValueOnce(of({ data: { status: 'ok', feedback: {}, envelope, aiCallIds: ['c1'] } }));
+    expect((await judge().sounds(take)).value).toMatchObject({ envelope });
+    http.post.mockReturnValueOnce(of({ data: { status: 'ok', feedback: {}, envelope: { stepMs: 20, levels: ['x'] }, aiCallIds: ['c1'] } }));
+    expect((await judge().sounds(take)).value).toMatchObject({ envelope: null });
   });
 
   it('a toneme take goes to toneme-checks; unheard is an outcome', async () => {

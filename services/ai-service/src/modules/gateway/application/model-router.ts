@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { regionAllowed } from '../../access/domain/payer-policy.js';
 import { SchemaGuard } from '../../providers/application/schema-guard.js';
+import { heardNothingInVoice } from '../../providers/domain/heard-nothing.js';
 import { LlmError } from '../../providers/domain/llm-error.js';
 import { LLM_PROVIDERS, type LlmProvider } from '../../providers/domain/llm-provider.port.js';
 import type { LlmRequest } from '../../providers/domain/llm-request.js';
@@ -164,7 +165,7 @@ type Invoke<R> = (model: ModelForCall) => (() => Promise<Result<R, { error: LlmE
 /**
  * Binding → primary model; on a retryable error, a switched-off provider or an open
  * breaker → the fallback. An answer that arrived but was refused as retryable — cut at the
- * output limit (plan 91, 1.8-48) — goes to the fallback too, without counting against the
+ * output limit (plan 91, 1.8-48), or a plain recognizer's empty hearing of a voice (1.8-79) — goes to the fallback too, without counting against the
  * breaker; the ledger then prices the call by the model that answered. A non-retryable error (`auth`, `invalid_request`, a refused
  * answer) is returned as it is: the fallback would only fail the same way or hide a
  * problem an admin must see.
@@ -243,7 +244,15 @@ export class ModelRouter {
       const adapter = this.assessors.find((a) => a.kind === model.provider.kind);
       const ref = speechModelRef(model);
       if (!adapter || !ref) return null;
-      return async () => Result.ok(await adapter.assess(request, ref));
+      return async () => {
+        const heard = await adapter.assess(request, ref);
+        // Answered, so billed, but no hearing (1.8-79): the fallback is asked, as for a cut answer.
+        if (heardNothingInVoice(heard, request, ref.features)) {
+          const error = new LlmError('invalid_response', 'Heard no word in a recording with a voice in it', { retryable: true });
+          return Result.fail({ error, raw: heard });
+        }
+        return Result.ok(heard);
+      };
     };
     // Null = not a readable WAV: the adapter refuses it.
     const audioMs = wavDurationMs(request.audio.data);
@@ -354,7 +363,7 @@ export class ModelRouter {
           errorMessage: shortMessage(answer.error.error),
           ...priced(meter(answer.error.raw), model),
         });
-        // An answer cut at the output limit (1.8-48): the model is healthy, the fallback is asked.
+        // A cut answer (1.8-48) or an empty hearing of a voice (1.8-79): the model is healthy, the fallback is asked.
         if (answer.error.error.retryable) {
           lastRetryable = { ...answer.error, model, role };
           continue;

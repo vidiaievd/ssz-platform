@@ -636,6 +636,36 @@ model AiAssistQualityDaily {
   @@map("ai_assist_quality_daily")
 }
 
+// ─── Rollup: AiAdvisoryAgreementDaily ─────────────────────────────────────────
+// Advisory review of self-study work (plan 91, 1.8-91, step 5): a model suggests GOOD / HARD /
+// AGAIN, the learner's own rating is what counts. Per hand-in day × template × model × prompt ×
+// suggested × chosen. Fed by `exercise.attempt.advisory_requested` (`requested`, on the row with
+// no model and no ratings) and by self-rated `exercise.attempt.completed` with
+// `advisoryRequested` (`rated`; a rating given before a review was ready has no model and no
+// suggestion). Requested − rated = work left unconfirmed, on which memory stays silent.
+// Never fed into the gate (`ai_draft_quality_daily`, decision 3). No user id is kept.
+// The unique index is NULLS NOT DISTINCT in the migration.
+
+model AiAdvisoryAgreementDaily {
+  id              String   @id @default(uuid())
+  /// The day the work was handed in, for both counters, so the two stay a rate.
+  day             DateTime @db.Date
+  templateCode    String?  @map("template_code")
+  modelId         String?  @map("model_id")
+  promptVersion   String?  @map("prompt_version")
+  /// GOOD / HARD / AGAIN the model suggested; null on the request row and on a rating given before a review.
+  suggestedRating String?  @map("suggested_rating")
+  /// GOOD / HARD / AGAIN the learner chose; null on the request row.
+  chosenRating    String?  @map("chosen_rating")
+  requested       Int
+  rated           Int
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([day, templateCode, modelId, promptVersion, suggestedRating, chosenRating], map: "ai_advisory_agreement_daily_dims_key")
+  @@index([day])
+  @@map("ai_advisory_agreement_daily")
+}
+
 // ─── Rollup: WeakRuleDaily ────────────────────────────────────────────────────
 // Grammar rules a check of a learner's work named as the ground of a mistake, one row per
 // (day, learner, exercise, atom, source) — plan 85, step 10. Fed by

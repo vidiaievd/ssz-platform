@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import type { ISchoolRepository, PublicSchoolDetail, PublicSchoolFilter, PublicSchoolPage } from '../../domain/repositories/school.repository.interface.js';
-import type { School } from '../../domain/entities/school.entity.js';
+import type { School, SchoolLifecycleView } from '../../domain/entities/school.entity.js';
 import type { ReviewSettings } from '../../domain/value-objects/review-settings.vo.js';
 import type { ReviewAiPolicy } from '../../domain/value-objects/review-ai-policy.vo.js';
 import { ReviewEffortMinutes } from '../../domain/value-objects/review-effort-minutes.vo.js';
@@ -67,6 +67,15 @@ export class SchoolPrismaRepository implements ISchoolRepository {
   async findStatus(schoolId: string): Promise<SchoolStatus | null> {
     const row = await (this.prisma as any).school.findUnique({ where: { id: schoolId }, select: { status: true } });
     return (row?.status as SchoolStatus | undefined) ?? null;
+  }
+
+  async findLifecycle(schoolId: string): Promise<SchoolLifecycleView | null> {
+    const row = await (this.prisma as any).school.findUnique({
+      where: { id: schoolId },
+      select: { status: true, closesAt: true, purgeAt: true },
+    });
+    if (!row) return null;
+    return { status: row.status as SchoolStatus, closesAt: row.closesAt ?? null, purgeAt: row.purgeAt ?? null };
   }
 
   async findAllActive(): Promise<School[]> {

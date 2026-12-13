@@ -13,6 +13,21 @@ import {
 /** The feature key a self-study learner needs for a model to review their work (plan 78). */
 export const REVIEW_DIRECT_FEATURE = 'ai.review_direct';
 
+/**
+ * The key that lets a model read a self-study learner's text work in advisory mode (plan 91,
+ * 1.8-91): it suggests a rating, the learner confirms or changes it.
+ */
+export const REVIEW_ADVISORY_FEATURE = 'ai.review_advisory';
+
+/**
+ * Whether advisory mode reads the template: the text forms only in its first round (decided
+ * 05.12) — a `read_aloud` reading is checked by ear on plans that carry the voice check, and
+ * its monologue / dialogue by voice is a later step.
+ */
+export function advisoryReads(templateCode: string): boolean {
+  return !hasVoiceCheck(templateCode);
+}
+
 /** The voice check of a `read_aloud` reading — speech recognition against the passage (plan 82). */
 export const VOICE_REVIEW_FEATURE = 'ai.voice_review';
 
@@ -38,9 +53,11 @@ export function reviewFeatures(templateCode: string): readonly string[] {
  *
  * - `teacher` — it has a school, and the school's queue shows it.
  * - `ai` — no school, but a model may review it for the learner (part 2).
+ * - `advisory` — no school; the attempt closes as `NO_REVIEWER` for the learner to rate, and a
+ *   model reads it afterwards and suggests the rating (plan 91, 1.8-91).
  * - `none` — neither. The attempt closes as `NO_REVIEWER`.
  */
-export type Reviewer = 'teacher' | 'ai' | 'none';
+export type Reviewer = 'teacher' | 'ai' | 'advisory' | 'none';
 
 export interface ReviewerQuestion {
   userId: string;
@@ -63,9 +80,14 @@ export interface ReviewerQuestion {
  * checked by ear instead: `read` mode with the transcript check on, and `ai.voice_review` or
  * `ai.voice_review_pronunciation` on the plan.
  *
- * subscription-service not answering is read as `ai`, not as `none`: `NO_REVIEWER` is final,
- * and an outage must not cost a learner who pays the review they are owed. The attempt routes
- * as it did before this step, and ai-service's gate asks again before any model is called.
+ * Without `ai.review_direct`, a text template goes to advisory mode when the plan has
+ * `ai.review_advisory` (plan 91, 1.8-91).
+ *
+ * subscription-service not answering is never read as `none`: an outage must not cost a learner
+ * who pays the review they are owed, and ai-service's gate asks again before any model is
+ * called. For a text template it is read as `advisory` — the attempt closes for the learner to
+ * rate either way, so a wrong guess costs nothing but a refused call. A reading routes as `ai`,
+ * as it did before advisory mode.
  */
 @Injectable()
 export class ReviewerResolver {
@@ -77,18 +99,29 @@ export class ReviewerResolver {
     if (question.schoolId !== null) return 'teacher';
     if (!modelCanReview(question, this.logger)) return 'none';
 
-    const enabled = await anyEnabled(
-      this.entitlements,
-      { type: 'user', id: question.userId },
-      reviewFeatures(question.templateCode),
-    );
-    if (enabled === null) {
-      this.logger.warn(
-        `Entitlements unknown for user ${question.userId}; routing for review as if a model may read it`,
-      );
-      return 'ai';
+    const payer: Payer = { type: 'user', id: question.userId };
+    const enabled = await anyEnabled(this.entitlements, payer, reviewFeatures(question.templateCode));
+    if (enabled === true) return 'ai';
+
+    if (!advisoryReads(question.templateCode)) {
+      if (enabled === null) {
+        this.logger.warn(
+          `Entitlements unknown for user ${question.userId}; routing for review as if a model may read it`,
+        );
+        return 'ai';
+      }
+      return 'none';
     }
-    return enabled ? 'ai' : 'none';
+
+    const advisory = await anyEnabled(this.entitlements, payer, [REVIEW_ADVISORY_FEATURE]);
+    if (advisory === true) return 'advisory';
+    if (enabled === null || advisory === null) {
+      this.logger.warn(
+        `Entitlements unknown for user ${question.userId}; asking for an advisory review as if a model may read it`,
+      );
+      return 'advisory';
+    }
+    return 'none';
   }
 }
 

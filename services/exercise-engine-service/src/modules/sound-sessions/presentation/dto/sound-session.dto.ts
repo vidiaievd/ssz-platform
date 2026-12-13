@@ -19,7 +19,11 @@ export class StartSoundSessionRequestDto {
 class SessionSoundDto {
   @ApiProperty({ example: 'nb:kj' }) atomId!: string;
   @ApiProperty({ example: 'kj' }) family!: string;
-  @ApiProperty({ enum: ['pending', 'open', 'passed', 'failed'] }) status!: string;
+  @ApiProperty({
+    enum: ['pending', 'open', 'passed', 'failed', 'skipped'],
+    description: '`skipped` — its ladder ended on words that could not be measured, nothing passed (plan 91, 1.8-123)',
+  })
+  status!: string;
 }
 
 class SessionDiagnosticDto {
@@ -44,8 +48,10 @@ export class SoundSessionResponseDto {
   @ApiProperty({
     nullable: true,
     description:
-      'What to say now: `{ phase: "diagnostic", atomId, family, index, total, word }` or ' +
-      '`{ phase: "drill", atomId, family, elementIndex, element: word | pair | phrase, say, fails }`; null once done',
+      'What to say now: `{ phase: "diagnostic", atomId, family, index, total, word, sentence, framed }` or ' +
+      '`{ phase: "drill", atomId, family, elementIndex, element: word | pair | phrase, say, sentence, framed, fails }`; ' +
+      'null once done. `sentence` is what the take says; `framed` — the word in the carrier frame (the toneme), ' +
+      'false — the word alone (every other sound, plan 91 phase 5) or a course line',
   })
   step!: unknown;
 }
@@ -118,14 +124,28 @@ export class SoundTakeResponseDto {
     description: '`judged` — the take counted; `stopped` — the payer may not go on, hand the session in; `retry` — nothing judged, record the same step again',
   })
   outcome!: string;
-  @ApiProperty({ nullable: true, example: 'recording_not_ready', description: 'stopped: `pool_empty` / `not_available`; retry: why' })
+  @ApiProperty({ nullable: true, example: 'recording_not_ready', description: 'stopped: `pool_empty` / `not_available`; retry: why; judged: `no_reference` when the word was left unchecked (plan 91, 1.8-125), else null' })
   reason!: string | null;
-  @ApiProperty({ nullable: true, description: '`{ measured, passed, key }`; null unless judged' }) verdict!: unknown;
+  @ApiProperty({
+    nullable: true,
+    description:
+      '`{ measured, passed, key, unmeasured }`; null unless judged. `unmeasured` (when not measured): `quiet` (too little ' +
+      'voice — ask to speak louder or nearer), `unreadable`, `not_heard`, `between_tones` (a toneme between the two), `melody_unclear`',
+  })
+  verdict!: unknown;
   @ApiProperty({ nullable: true, description: 'Remarks of a sounds take (`AiFeedback`)' }) feedback!: unknown;
-  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody }`' }) toneme!: unknown;
+  @ApiProperty({
+    nullable: true,
+    description:
+      'A sounds take: `{ stepMs, levels }` — loudness (RMS) 0..1 per `stepMs` (10) of the whole recording, the axis of the ' +
+      "feedback's times; draw the step's word from it. Null for a toneme take or when not measured (use media's peaks)",
+  })
+  envelope!: unknown;
+  @ApiProperty({ nullable: true, description: 'A toneme take: `{ tone, verdict, melody, syllables }`; `verdict` — `like_reference` | `other_tone` | `unsure` | `not_measured`; `syllables` — `{ labels: [string, string] | null, reference, learner }`, two arrows `up` | `down` | `level` each (stressed syllable, then the next; plan 91, П-25), null without voice in a syllable' }) toneme!: unknown;
   @ApiProperty({
     description:
-      'What happened: `retry`, `side_passed`, `element_passed`, `sound_passed`, `sound_failed` (show the drill of the base), ' +
+      'What happened: `retry`, `side_passed`, `element_passed`, `element_skipped` (the session left the word and goes on; `reason` — ' +
+      'why the last of two takes in a row measured nothing, or `no_reference`: the word cannot be checked at all, plan 91, 1.8-125), `sound_passed`, `sound_failed` (show the drill of the base), ' +
       '`diagnostic_measured`, `diagnostic_done`, `session_done`',
   })
   events!: unknown[];

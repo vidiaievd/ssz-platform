@@ -1,4 +1,4 @@
-import { narrationTranscript } from '../../prisma/lesson-audio';
+import { narrationTranscript } from '../../prisma/lesson-audio.js';
 
 describe('narrationTranscript', () => {
   // Plan 91, 1.8-63: the job ad's requirements reached the learner as one run-on line.

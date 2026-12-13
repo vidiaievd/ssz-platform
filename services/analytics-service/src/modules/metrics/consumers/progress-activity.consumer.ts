@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import type { BaseEvent } from '@ssz/contracts';
 import { randomUUID } from 'crypto';
 import type { AppConfig } from '../../../config/configuration.js';
@@ -86,30 +86,30 @@ export class ProgressActivityConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as BaseEvent<unknown>;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     const { eventId, eventType } = envelope;
-    if (!eventId || !eventType) { channel.nack(msg, false, false); return; }
+    if (!eventId || !eventType) { settleMessage(channel, msg, 'drop', this.logger); return; }
 
     try {
       const alreadyProcessed = await this.prisma.processedEvent.findUnique({
         where: { eventId_processorId: { eventId, processorId: PROCESSOR_ID } },
       });
-      if (alreadyProcessed) { channel.ack(msg); return; }
+      if (alreadyProcessed) { settleMessage(channel, msg, 'ack', this.logger); return; }
 
       await this.applyEvent(eventType, envelope.payload as Record<string, unknown>, envelope.occurredAt);
 
       await this.prisma.processedEvent.create({
         data: { eventId, processorId: PROCESSOR_ID, eventType },
       });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`ProgressActivityConsumer: processed "${eventType}" [${eventId}]`);
     } catch (err) {
       const redelivered = msg.fields.redelivered;
       this.logger.error(`ProgressActivityConsumer: failed "${eventType}" [${eventId}]: ${String(err)} — ${redelivered ? 'discarding' : 'requeueing'}`);
-      channel.nack(msg, false, !redelivered);
+      settleMessage(channel, msg, redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

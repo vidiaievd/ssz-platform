@@ -136,6 +136,7 @@ const makeWritingTaskDef = (): ExerciseDefinition => {
 const makeRepo = (attempt: Attempt | null = makeInProgressAttempt()): jest.Mocked<IAttemptRepository> => ({
   findById: jest.fn<IAttemptRepository['findById']>().mockResolvedValue(attempt),
   findInProgress: jest.fn<IAttemptRepository['findInProgress']>(),
+  findLatestReturned: jest.fn<IAttemptRepository['findLatestReturned']>().mockResolvedValue(null),
   findAllByUser: jest.fn<IAttemptRepository['findAllByUser']>(),
   save: jest.fn<IAttemptRepository['save']>().mockResolvedValue(undefined),
 });
@@ -729,6 +730,40 @@ describe('SubmitAnswerHandler', () => {
           groupId: 'group-1',
         }),
       );
+    });
+
+    // Plan 91, 1.8-142: an attempt opened before the teacher returned the hand-in carried no
+    // link from its start, and the redo reached the teacher as a first try.
+    it('links an attempt opened before the return to the returned work, as the next try', async () => {
+      const repo = makeRepo();
+      repo.findLatestReturned.mockResolvedValue({ id: 'attempt-returned', revisionCount: 1 } as never);
+      const handler = makeHandler(
+        repo, makeContentClient(),
+        makeValidator({ correct: false, score: 0, details: null, requiresReview: true }),
+        makeFeedback(), makePublisher(),
+      );
+
+      await handler.execute(cmd);
+
+      expect(repo.findLatestReturned).toHaveBeenCalledWith('user-1', 'ex-1');
+      const saved = repo.save.mock.calls[0]![0];
+      expect(saved.previousAttemptId).toBe('attempt-returned');
+      expect(saved.revisionCount).toBe(2);
+    });
+
+    it('leaves a first try a first try when nothing was returned', async () => {
+      const repo = makeRepo();
+      const handler = makeHandler(
+        repo, makeContentClient(),
+        makeValidator({ correct: false, score: 0, details: null, requiresReview: true }),
+        makeFeedback(), makePublisher(),
+      );
+
+      await handler.execute(cmd);
+
+      const saved = repo.save.mock.calls[0]![0];
+      expect(saved.previousAttemptId).toBeNull();
+      expect(saved.revisionCount).toBe(0);
     });
   });
 
@@ -2393,6 +2428,20 @@ describe('SubmitAnswerHandler — inflection_table', () => {
 
     expect(s.completed()).toHaveLength(1);
     expect(s.completed()[0]).toMatchObject({ score: 83, passed: true });
+  });
+
+  // Plan 91, 1.8-70 (OQ-135 (а)): a re-check that turned a fail into a pass closes the item.
+  it('announces a re-check that passed after a failed first check as done, without a score', async () => {
+    const s = itSession();
+    const empty = Object.fromEntries(Object.keys(IT_ALL_RIGHT).map((k) => [k, '']));
+    await s.submit(empty);
+    expect(s.attempt.passed).toBe(false);
+    await s.submit(IT_ALL_RIGHT);
+
+    expect(s.completed()).toHaveLength(2);
+    expect(s.completed()[0]).toMatchObject({ score: 0, passed: false });
+    expect(s.completed()[1]).toMatchObject({ score: null, completed: true, passed: true, passedOnRecheck: true });
+    expect(s.completed()[1]).not.toHaveProperty('gapResults');
   });
 
   it('shows the correct form once the budget is spent under afterLast (IT-R6)', async () => {

@@ -10,6 +10,7 @@ import {
   type SchoolCreatedPayload,
   type UserDeletedPayload,
   type UserRegisteredPayload,
+  settleMessage,
 } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { PROCESSED_EVENTS, type IProcessedEvents } from '../../../../shared/application/ports/processed-events.js';
@@ -93,7 +94,7 @@ export class PayerCreatedConsumer implements OnModuleInit, OnModuleDestroy {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
       this.logger.error('Unparseable message — dropped');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     // Dispatch on the routing key, not the envelope: auth-service writes its C# type name
@@ -101,13 +102,13 @@ export class PayerCreatedConsumer implements OnModuleInit, OnModuleDestroy {
     const eventType = msg.fields.routingKey;
     const { eventId } = envelope;
     if (!eventId) {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.processed.isProcessed(eventId)) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
       const command = this.toCommand(eventType, envelope.payload);
@@ -117,13 +118,13 @@ export class PayerCreatedConsumer implements OnModuleInit, OnModuleDestroy {
         this.logger.log(`${eventType} [${eventId}] → ${command.type} ${command.externalId}: ${told}`);
       }
       await this.processed.markProcessed(eventId, eventType);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry; after that the payer simply has no account row yet, which resolves to
       // the free plan anyway — nothing is lost but the pinned plan version. A deletion that
       // fails twice leaves a deleted learner's subscription open: logged, nobody can use it.
       this.logger.error(`Failed ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

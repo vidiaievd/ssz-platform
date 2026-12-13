@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, ORGANIZATION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, ORGANIZATION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../config/configuration.js';
 import { PrismaService } from '../database/prisma.service.js';
 
@@ -91,12 +91,12 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
     try {
       envelope = JSON.parse(msg.content.toString()) as Envelope;
     } catch {
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     if (NO_LONGER_HANDLED.includes(msg.fields.routingKey)) {
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
     const eventType = msg.fields.routingKey as Handled;
@@ -105,22 +105,22 @@ export class SchoolLifecycleConsumer implements OnModuleInit, OnModuleDestroy {
     if (!HANDLED.includes(eventType) || !eventId || typeof schoolId !== 'string' || schoolId.length === 0) {
       // Without a school id every filter below would drop out and hit every school.
       this.logger.error(`Malformed ${eventType} [${String(eventId)}] — discarding`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     try {
       if (await this.prisma.processedEvent.findUnique({ where: { eventId } })) {
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
       if (eventType === ORGANIZATION_EVENT_TYPES.SCHOOL_PURGED) await this.purge(schoolId);
       else await this.cancelFuture(schoolId, now);
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(`Failed ${eventType} for school ${schoolId} [${eventId}]: ${String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

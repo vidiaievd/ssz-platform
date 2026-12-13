@@ -69,6 +69,9 @@ export function explainedRemarks(
 }
 
 /** Beside each scored word, its sounds named against the lexicon — or null where they could not be; null when unmeasured. */
-export function namedSoundsOfPrompt(sounds: readonly WordSounds[] | null): Array<NamedSound[] | null> | null {
-  return sounds === null ? null : sounds.map((s) => namedSoundsOf(s.alignment));
+export function namedSoundsOfPrompt(
+  sounds: readonly WordSounds[] | null,
+  language?: string,
+): Array<NamedSound[] | null> | null {
+  return sounds === null ? null : sounds.map((s) => namedSoundsOf(s.alignment, language));
 }

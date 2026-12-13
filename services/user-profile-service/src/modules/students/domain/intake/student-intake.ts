@@ -1,9 +1,10 @@
 import {
-  checkLearnerGoal,
+  checkLearnerGoals,
+  checkLearnerInterests,
   INTAKE_LEVELS,
-  INTAKE_LIMITS,
-  LEARNER_INTERESTS,
-  type LearnerGoalProblem,
+  type LearnerGoalAnswer,
+  type LearnerGoalsProblem,
+  type LearnerInterestsProblem,
 } from '@ssz/contracts';
 import { Result } from '../../../../shared/kernel/result.js';
 import type { CefrLevel, TargetLanguage } from '../value-objects/target-language.vo.js';
@@ -19,9 +20,8 @@ export interface IntakeLanguageAnswer {
   code: string;
   /** `null` = «I don't know» (a placement test later). */
   level: string | null;
-  goal: string;
-  goalDetail?: string | null;
-  goalNote?: string | null;
+  /** The learner's order — the first is the main goal (plan 91, П-22). */
+  goals: LearnerGoalAnswer[];
   deadline?: string | null;
 }
 
@@ -33,8 +33,12 @@ export interface StudentIntakeAnswers {
   nativeLanguage: string;
   languages: IntakeLanguageAnswer[];
   languagesOfInterest?: string[];
+  /** Main interests (plan 91, П-22б). */
   interests?: string[];
+  extraInterests?: string[];
   interestNote?: string | null;
+  /** The own interest is an extra one. */
+  interestNoteExtra?: boolean;
   dailyGoalMin: number;
 }
 
@@ -47,7 +51,9 @@ export interface StudentIntake {
   targetLanguages: TargetLanguage[];
   languagesOfInterest: string[];
   interests: string[];
+  extraInterests: string[];
   interestNote: string | undefined;
+  interestNoteExtra: boolean;
   dailyGoalMin: number;
 }
 
@@ -59,15 +65,13 @@ export type IntakeProblemCode =
   | 'LANGUAGE_REPEATED'
   | 'LEVEL_UNKNOWN'
   | 'DEADLINE_INVALID'
-  | 'INTERESTS_UNKNOWN'
-  | 'INTERESTS_TOO_MANY'
-  | 'INTEREST_NOTE_TOO_LONG'
   | 'DAILY_GOAL_INVALID'
-  | LearnerGoalProblem;
+  | LearnerGoalsProblem
+  | LearnerInterestsProblem;
 
 export interface IntakeProblem {
   code: IntakeProblemCode;
-  /** Which answer, e.g. `languages[1].goalDetail`. */
+  /** Which answer, e.g. `languages[1].goals[0].goalDetail`. */
   field: string;
 }
 
@@ -75,7 +79,8 @@ const DISPLAY_NAME_MAX = 100;
 
 /**
  * Checks the questionnaire against Р12–Р13: name, both languages of the learner, at least one
- * studied language with a level (or «I don't know»), a goal and minutes a day are required; the
+ * studied language with a level (or «I don't know»), at least one goal (the first is the main one,
+ * plan 91, П-22) and minutes a day are required; the
  * deadline and interests may be left for later. Normalises what it keeps: trimmed texts, empty
  * notes dropped, wished-for languages that are also studied dropped.
  */
@@ -97,23 +102,21 @@ export function checkStudentIntake(answers: StudentIntakeAnswers): Result<Studen
     if (lang.level !== null && !(INTAKE_LEVELS as readonly string[]).includes(lang.level)) {
       return fail('LEVEL_UNKNOWN', `${at}.level`);
     }
-    const goalProblem = checkLearnerGoal({
-      language: lang.code,
-      goal: lang.goal,
-      goalDetail: lang.goalDetail,
-      goalNote: lang.goalNote,
-    });
-    if (goalProblem !== null) return fail(goalProblem, `${at}.${goalField(goalProblem)}`);
+    const goals = checkLearnerGoals(lang.code, lang.goals);
+    if (goals !== null) {
+      const where = goals.index === null ? `${at}.goals` : `${at}.goals[${goals.index}].${goalField(goals.problem)}`;
+      return fail(goals.problem, where);
+    }
     const deadline = lang.deadline ?? null;
     if (deadline !== null && !isCalendarDay(deadline)) return fail('DEADLINE_INVALID', `${at}.deadline`);
 
-    const note = lang.goalNote?.trim();
     targetLanguages.push({
       languageCode: lang.code,
       level: (lang.level ?? undefined) as CefrLevel | undefined,
-      goal: lang.goal,
-      goalDetail: lang.goalDetail ?? undefined,
-      goalNote: note ? note : undefined,
+      goals: lang.goals.map((g) => {
+        const note = g.goalNote?.trim();
+        return { goal: g.goal, goalDetail: g.goalDetail ?? undefined, goalNote: note ? note : undefined };
+      }),
       deadline: deadline ?? undefined,
     });
   }
@@ -126,12 +129,11 @@ export function checkStudentIntake(answers: StudentIntakeAnswers): Result<Studen
   }
 
   const interests = [...new Set(answers.interests ?? [])];
-  if (interests.some((tag) => !(LEARNER_INTERESTS as readonly string[]).includes(tag))) {
-    return fail('INTERESTS_UNKNOWN', 'interests');
-  }
+  const extraInterests = [...new Set(answers.extraInterests ?? [])];
   const interestNote = answers.interestNote?.trim() || undefined;
-  if (interests.length + (interestNote ? 1 : 0) > INTAKE_LIMITS.interests) return fail('INTERESTS_TOO_MANY', 'interests');
-  if (interestNote && interestNote.length > INTAKE_LIMITS.interestNote) return fail('INTEREST_NOTE_TOO_LONG', 'interestNote');
+  const interestNoteExtra = !!interestNote && (answers.interestNoteExtra ?? false);
+  const interestsProblem = checkLearnerInterests({ interests, extraInterests, interestNote, interestNoteExtra });
+  if (interestsProblem !== null) return fail(interestsProblem.problem, interestsProblem.field);
 
   // The clients offer 5 / 10 / 20 / 30+; the range is the preference's (1–240), so a goal the
   // phone saved earlier survives a re-answered questionnaire.
@@ -147,13 +149,15 @@ export function checkStudentIntake(answers: StudentIntakeAnswers): Result<Studen
     targetLanguages,
     languagesOfInterest,
     interests,
+    extraInterests,
     interestNote,
+    interestNoteExtra,
     dailyGoalMin: answers.dailyGoalMin,
   });
 }
 
-function goalField(problem: LearnerGoalProblem): string {
-  if (problem === 'GOAL_UNKNOWN') return 'goal';
+function goalField(problem: LearnerGoalsProblem): string {
+  if (problem === 'GOAL_UNKNOWN' || problem === 'GOAL_REPEATED') return 'goal';
   return problem.startsWith('GOAL_NOTE') ? 'goalNote' : 'goalDetail';
 }
 

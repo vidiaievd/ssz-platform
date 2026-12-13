@@ -10,6 +10,10 @@ export interface WordClipSound {
   symbol: string;
   startMs: number;
   durationMs: number;
+  /** The syllable of the word the sound is in, 0-based (plan 91, Ф4 / F3b). */
+  syllable?: number;
+  /** The sound's card, `nb:kj`, when the sound is of a family. */
+  atomRef?: string;
 }
 
 /**

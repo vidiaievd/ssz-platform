@@ -194,10 +194,15 @@ phase 5, step 9).
 A profile born from `auth.user.registered` takes `uiLocale` = the event's `locale` (`uk` / `ru` / `nb` / `en`, else `en`; plan 97, step 6).
 Learner questionnaire (plan 97, step 7; Р11–Р13): `profiles.explanation_language` (`null` = as the interface; also in `GET/PATCH
 profiles/me` and `internal/profiles/:userId`), `student_target_languages.goal` / `goal_detail` (exam or work-field code) / `goal_note`
-(text of `other`, ≤ 60) / `deadline`, `student_profiles.interests text[]` + `interest_note` (≤ 40, counts in the five) +
-`onboarding_completed_at`. `PUT profiles/me/student/intake` (role `student`) — the whole questionnaire in one transaction
+(text of `other`, ≤ 60) / `deadline`, `student_profiles.interests text[]` + `interest_note` (≤ 40) + `onboarding_completed_at`.
+Main + extra (plan 91, П-22 / П-22б): a language has `goals[]` in the learner's order — the first is the main one and stays in `goal` /
+`goal_detail` / `goal_note` (course choice reads it), the rest in `extra_goals jsonb` `[{ goal, goalDetail?, goalNote? }]`; each goal its
+own detail, none twice, one `deadline` per language (`checkLearnerGoals`). Interests: `interests` = up to 3 main, `extra_interests text[]`
+without a limit, `interest_note_extra` — the own one is main (counts in the three) or extra (`checkLearnerInterests`; clients keep one
+order of choices, `splitInterests` / `orderOfInterests`, `OWN_INTEREST`). The answer repeats the main goal as `goal…` and the request
+still takes one `goal` and an unsplit `interests` list (first three main) from older clients. `PUT profiles/me/student/intake` (role `student`) — the whole questionnaire in one transaction
 (`StudentIntakePrismaWriter`), languages replace the stored set, the first completion mark is never overwritten, `profile.updated`
-after commit; rules `checkStudentIntake` → 422 `{ error: { code, field } }` (`field` like `languages[1].goalDetail`; minutes 1–240).
+after commit; rules `checkStudentIntake` → 422 `{ error: { code, field } }` (`field` like `languages[1].goals[0].goalDetail`; minutes 1–240).
 `GET …/intake` → the same with `onboardingCompletedAt` (no student part → empty fields, `null`). Clients send a learner to onboarding
 on `onboardingCompletedAt: null` — not on a missing `student_profiles` row (VoxOrd's settings PATCH makes an empty one). Codes of goals,
 work fields, exams per language (`examsFor`), levels `A0`…`C1` (`null` = "don't know"), interests, minutes and `checkLearnerGoal`
@@ -280,7 +285,9 @@ Not `active` → read only: `ActiveSchoolGuard` + `school-access.policy` answer 
 non-GET under a school id (except the owner's `DELETE`); paths without a school id use `School.assertWritable()`; seat
 `claim` reads the status `FOR SHARE`. Public lists and applications are `active` only. `closed`: no staff or student
 role is answered (`members/:userId/role`, `members-batch` → 404); `GET schools/:id` is visible to the owner only.
-`GET internal/schools/:id/status` → `{ schoolId, status }` (any status; unknown → 404). Admin reads answer on the stored
+`GET internal/schools/:id/status` → `{ schoolId, status }` (any status; unknown → 404). Public slice (plan 91, OQ-139):
+`GET schools/:schoolId/status` (any signed-in user, no membership) → `{ schoolId, status, closesAt, purgeAt }` — the course home
+of the web and VoxOrd reads it (a learner without a school got 403 from `GET schools/:id`). Admin reads answer on the stored
 status (`admin/schools`, card with `closesAt` / `purgeAt`).
 A tutor's SOLO workspace (live check, block 9): `tutoring/workspace` and provisioning return it in any status but `purged`
 (read only, nothing written into a non-active one); after a purge a new one opens as `solo-<tutorId>-<n>` (the tombstone keeps
@@ -303,6 +310,14 @@ Step 14.3: `nb:kj` and `nb:y` keep only words on which Azure tells the sound fro
 (`infrastructure/scripts/plan-86-sound-blindspots.mts`); `carriersFromWords` judges their phrases on those words only.
 Reference clips (step 13.2c): `prisma/tools/reference-sound-atoms.ts` asks media-service for every drill word and writes
 `sound_reference_clips` (clip or refusal; 503 left for the next run; one word at a time — Azure F0 answers bursts with 429).
+Word alone and the ladder (plan 91, pronunciation phase 5, F1 / F3a / F5): `sound_reference_clips.context` `frame` / `word` (key
+language + word + context) — every sound's word is said alone (the script asks media's word reference, the same clip as the
+trainer's), only the toneme's pair stays in the frame «Nå sier jeg … igjen.». The drill answers `reference.framed` and `rung` (1 =
+`words`, one syllable; 2 = `longer`, checked by syllables in `sound-drill.ts`). Words follow the R1 rule: kept only if all three voices
+pass alone and every substitute misses (`infrastructure/scripts/plan-91-accent-sounds.mts`, `WORDS=` filter). A toneme-2 word said
+alone gets no reference (the voices say it with toneme 1, 1.8-145) — a second rung takes toneme-1 words. Atoms `nb:l` («clear l») and
+`nb:h` (cards in four locales; `nb:h` names Ukrainian [ɦ] in `commonError` / `ukNote`). After cutting a word, rebuild the phrases file
+(`sound-drill.ts`; `--check` says «stale»).
 
 School lifecycle (plan 90, phase 5, steps 4a–4c): `containers.maintenance_status` `maintained` / `unmaintained` / `obsolete`,
 `maintenance_source` `author` / `school`, snapshot `owner_school_name` (written on `closed`). `PUT containers/:id/maintenance
@@ -368,10 +383,17 @@ Consumes `exercise.feedback.atoms_flagged` (plan 85; queue `learning-service.ato
 applies it to `GRAMMAR_ATOM` cards: `ai_precheck` / `ai_review` pull `dueAt` to at most +1 day, no FSRS rating;
 `teacher` outside the exercise targets → one `AGAIN` (lapse); table `atom_flags` dedups by (learner, exercise, atom,
 source, UTC day). Internal: `GET internal/learners/:userId/grammar-atoms?courseId=` (`x-service-token`).
+Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRated` + `aiSuggestion` is rated by `clampByEvidence(rating,
+ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
+and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
+only for a verdict without a human). `advisoryRequested` is not read here.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
 HARD; `context` atoms keep their ceiling. `learning.attempt.rated` forwards `selfRated`.
+Help before hand-in (plan 91, 1.8-95): an `attempt.completed` with `assisted: true` — the learner corrected the work by a
+rehearsal's remarks — is held at HARD for a success on every card (`heldForAssistance`, after every other rule: teacher, model,
+self-rating, confirmed advice); AGAIN stays AGAIN, HARD is never lowered; progress and score untouched.
 Started exercises (plan 90, Q18): `ExerciseStartedConsumer` (queue `learning-service.exercise-started`, prefetch 1, `processed_events`)
 takes `exercise.attempt.started` → progress `NOT_STARTED` → `IN_PROGRESS` only (no attempt counted, nothing further along moved);
 `ephemeral: true` (probe) or no `ephemeral` field (older engine) → nothing written.
@@ -418,9 +440,23 @@ Q32): the learner's roster school when its `ai-precheck` is on, else the learner
 take; takes carry `sessionId` = the attempt id.
 Step 14.2: diagnostic takes go with `explain: false` (no model call); toneme takes carry the probe as `exerciseId`. Live
 end-to-end run on Azure dev: `infrastructure/scripts/plan-86-session-live.mts`.
+The word alone (plan 91, П-23): `GET sound-sessions/:attemptId/words/:word/reference` — the reading trainer's word reference (plan 95;
+`linkWordReference` shared with `trainer/words/:word/reference`, same `ok` / `none` answer), only for a word the session says
+(`sessionWords`: diagnostic, ladders, both words of a pair, line carriers; else 422 `WORD_NOT_IN_SESSION`), any session state; the
+clients' «Слово» button beside each frame clip, no button on `none`.
 Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
+Word alone (plan 91, pronunciation phase 5, F1): a drill take's sentence is the word alone unless its reference is `framed` (the
+toneme's); the step view carries `framed` (a plan stored before F1 has no field and keeps its frame clips — clients then frame the
+diagnostic and every non-phrase drill step). The ladder puts a `rung` 1 word first, then a `rung` 2 one, then a line.
+A word of the drill that measures nothing twice in a row (plan 91, 1.8-123) is left (`element_skipped { reason }`): the next rung, else
+the next sound; a ladder with nothing passed closes as `skipped`. A word that cannot be checked at all (1.8-125: the plan's reference
+`reference_missing`, `not_a_reference`, `no_toneme`, `not_in_lexicon`, `tone_ambiguous`) is left at once — `judged` with `reason:
+'no_reference'` and `element_skipped { reason: 'no_reference' }` (the diagnostic leaves its family `unknown`); `reference_unreadable` /
+`reference_not_ready` stay a retry. A not-measured verdict carries `unmeasured` (`quiet` / `unreadable` /
+`not_heard` / `between_tones` / `melody_unclear`) — the clients say why.
+`SOUND_SESSION_KEEP_TAKES=true` (dev only, plan 91, 1.8-122): a measured take is not discarded — kept in media for a toneme analysis.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner
@@ -428,12 +464,18 @@ of the exercise's course (`placement.ownerSchoolId`), not the learner's school: 
 practising public courses; for staff and for a hand-in "to review" it is `attempt.schoolId`. Probes (no course) untouched.
 Other attempt mutations (`save-draft`, `check-row`, sound sessions …) have no gate; reads stay open.
 Pronunciation trainer (plan 95, step 4; module `pronunciation-trainer`, read_aloud only, the learner's own attempt):
-`GET exercises/:exerciseId/attempts/:attemptId/trainer` → the passage's words; function words are left out unless weak; weak
+`GET exercises/:exerciseId/attempts/:attemptId/trainer` → the passage's words; function words are left out unless weak, numbers
+(tokens without a letter: `10`, `000`) always (plan 91, 1.8-105); weak
 first, taken only from the last machine review of this exercise (`mispronunciation` or < 60, plus words remarked on a sound).
 «Сказать» tries are not stored by the server — the screen adds its own. `GET …/trainer/words/:word/reference?itemId=` → only a
 word of that passage (else 422 `WORD_NOT_IN_PASSAGE`); `ok` = signed link to the WAV with its length, peaks and sounds on its
 time axis, `none` = why (the screen keeps the learner's own wave). Synthesis is paid by the platform. A try is `sentence-checks`
 with the word as the sentence. 503 `REFERENCE_UNAVAILABLE` / `PASSAGE_WORDS_UNAVAILABLE` — ask again. Gateway: `location ~ ^/api/v1/exercises/[^/]+/attempts`.
+Rehearsal that helped (plan 91, 1.8-95): a `check` whose model remarks reach the learner (any `items`; never `read_aloud` — a
+hint cannot be copied into a reading) adds one to `attempts.assisted_checks` straight on the row (`noteAssistedCheck`, increment
+while `IN_PROGRESS`; whole-row `save` never writes the column; a failed write is only logged). Above zero, every
+`attempt.completed` with a score (machine, teacher / model approval, self-rating) carries `assisted: true`. The deterministic
+self-check of `error_correction` / `translate` does not count (the author's own budgeted hint).
 Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is dropped on `content.exercise.deleted` and on
 `content.exercise.released` (`ExerciseReleasedConsumer`, queue `exercise-engine.content-exercise-released`, prefetch 1, no
 `processed_events` — a repeat drop is harmless; one retry, then the TTL). Without it a publish left grading on the old key.
@@ -462,6 +504,18 @@ Learner without a school (plan 91, phase 1a):
 - «Мои работы» (plan 96, П-15): `attempts/mine` and `internal/attempts/review/mine` take `status=self` — `NO_REVIEWER`
   work (free-form only, no probes), also inside `all`; every row carries `selfRating` (`null` = not rated, and on other
   statuses). Selection in `infrastructure/persistence/my-submissions.where.ts`.
+- Advisory review (plan 91, 1.8-91, step 4; OQ-141 (в)): a learner without a school on `ai.review_advisory` (Student+ v4) — `ReviewerResolver`
+  → `advisory` for the text forms (`read_aloud` keeps its routing); no school and `ai.review_direct` on → `ai` as before; else `none`
+  (tariff unreadable → `advisory`, ai-service asks the gate). `Attempt.closeForAdvisory` closes `NO_REVIEWER` (progress at hand-in as
+  before), freezes the rubric, writes `attempts.ai_advisory` (jsonb, one record per work: status `pending` / `ready` / `unavailable`,
+  outcome, score, comment, remarks, model) and raises `exercise.attempt.advisory_requested`. The suggestion is a domain rule: `approved`
+  and score ≥ `ADVISORY_GOOD_SCORE` (**80**, above the usual pass mark 70; owner-approved 06.12) → GOOD, `approved` below → HARD,
+  `returned` → AGAIN. `PUT internal/attempts/:id/ai-advisory` (`updateMany` while `pending`; a repeat → 422 `ADVISORY_EXISTS`; ai-service
+  overwrites an unaccepted answer as `failed`); `GET internal/attempts/:id/ai-review-subject?capability=review_advisory`. `pending` older
+  than `ADVISORY_WAIT_MS` (10 min) reads as `unavailable`, a late record is still taken. `rateSelf` adds `aiSuggestion { rating, agreed,
+  modelId, promptVersion }` only when the review was `ready` before the rating, and `advisoryRequested: true`. Reads (submit answer,
+  `GET …/attempts/:id`) carry `advisory { status, suggestedRating, comment, remarks, marks }`, «Мои работы» rows `{ status,
+  suggestedRating }`; submit answers `reviewer: 'advisory'`. The author's key (1а.3a) opens as before. No appeal.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -479,8 +533,9 @@ Word clips by a cloud voice (plan 86, step 4z.3): `POST internal/media/pronuncia
 `REFERENCE_REJECTED` → 422, `NOT_AVAILABLE` → 503. Which contrast may use
 which voice is the kernel pack's `ContrastFamily.checkedVoices` (nb `kjsj`: Finn; `tone`: none).
 Word references of the pronunciation trainer (plan 95, step 2): `POST internal/media/pronunciation/word-reference { language, word, retry? }`
-(`x-internal-token`) — the word alone, said by the language's voice (env `WORD_REFERENCE_VOICES`; nb → `nb-NO-FinnNeural`) and
-toneme-checked by ai-service (`checkTone`). Made once per (language, word, voice) for everyone and kept in `word_reference_clips`
+(`x-internal-token`) — the word alone, said by the language's voices in order (env `WORD_REFERENCE_VOICES`, `nb:Finn|Pernille|Iselin`;
+plan 91, 1.8-145: a voice whose clip the toneme check rejects hands the word to the next, a refusal of the word ends the walk, the
+earliest voice's kept clip answers) and toneme-checked by ai-service (`checkTone`). The pronunciation session's sounds use the same clips. Made once per (language, word, voice) for everyone and kept in `word_reference_clips`
 (`media_db`); asset kind `word_reference_clip` is platform-owned (any signed-in user reads it, nobody uploads it, sweeps do not list it).
 Stored as WAV, not mp3 (an encoder delay would shift the sound times); silence trimmed by `trimSilenceAt`; `peaks` (100) and
 `durationMs` come from the trimmed PCM, sound times are shifted by the cut front. Refusals and rejections are kept;
@@ -577,6 +632,12 @@ AI spend per payer (step 12): `GET admin/ai/usage?from=&to=&groupBy=capability|p
 = `total`); money is `credits` as a six-decimal string, sorted by exact micro-credits. Names of schools are not here — the
 panel reads them from organization `admin/schools?ids=`. Both routes need an exact nginx `location =` (`/api/v1/admin/ai/
 review-gate`, `/api/v1/admin/ai/usage`): ai-service owns `admin/ai/usage/:payerType/:payerId` and everything under the gate.
+Advisory agreement (plan 91, 1.8-91, step 5): table `ai_advisory_agreement_daily` (day of hand-in × template × model × prompt; `requested`,
+`rated`, suggested × chosen; no userId), queue `analytics-service.ai-advisory-agreement` (`advisory_requested` + every
+`attempt.completed`; only self-ratings with `advisoryRequested` are written; `processed_events` key `ai-advisory-agreement-daily`).
+`GET admin/ai/advisory-agreement?from=&to=` (level `support`; exact nginx `location =` in all three configs) → `{ from, to, totals,
+templates[] { …counts, models[] { modelId, confirmed, agreed, agreementRate, matrix } } }`; `unconfirmed` = requested − rated. The newest
+days over-state unconfirmed (learners have not rated yet). Nothing goes into `ai_draft_quality_daily` (the gate).
 
 ### 10. API Gateway (nginx — exists)
 Request routing, rate limiting, CORS, SSL termination.
@@ -604,7 +665,11 @@ optional pronunciation scores), priced per hour of audio (`audio_per_hour`, `ai_
 Capabilities `voice_review` and `voice_review_pronunciation` consume `exercise.attempt.routed_for_review` for
 `read_aloud` (mode `read`), read WAV `speech` variants from media-service and PUT `reading.prompts[]` back; the
 verdict is computed by exercise-engine from the transcript, not by ai-service. Keys `ai.voice_review`,
-`ai.voice_review_pronunciation`. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
+`ai.voice_review_pronunciation`.
+Empty hearing (plan 91, 1.8-79): a plain recognition (no pronunciation assessment asked) that hears no word in an audible
+take (`heardNothingInVoice`, `recording-level`) is refused by the router as a billed `invalid_response`, retryable — the
+fallback is asked, else the call fails (the review gives up, never "0 % read"). The whisper sidecar decodes an empty
+window again phrase by phrase (VAD, 250 ms pauses). `voice_review` falls back to Azure. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
 Model comparison (plan 79, step 1.6): `POST /api/v1/admin/ai/evals/review_draft/run { modelId, promptVersion? }`
 reruns teachers' settled drafts (exercise-engine `GET /api/v1/internal/ai-review-cases`) on a candidate
 via `ModelCaller` (named model, no gate/fallback/breaker, surface `admin_eval`) and scores it against
@@ -750,10 +815,51 @@ media's `trimSilence` (a phone take's room noise is near −50 dB): 20 ms frames
 250 ms after. Every time Azure answers is moved back by `leadMs` (`shiftSpeechResult`) so it matches the media peaks of the
 whole recording; `audioMs` stays the full take. Less than 200 ms of voice → `refused` `no_speech`, Azure is not called and
 the limit is still spent. Applies to every `sentence-checks` (trainer and session takes), not to the hand-in review.
+Take envelope (plan 91, 1.8-107, 1.8-121): every `sentence-checks` `ok` carries `envelope { stepMs: 10, levels[] }` — the RMS
+of each 10 ms frame of the whole take (before the trim, the axis of the shifted times), loudest = 1; null when not 16-bit PCM or
+over 1 500 frames (`providers/domain/take-envelope.ts`). The engine passes it on as `envelope` of a session's take answer
+(null for a toneme take); the clients draw the step's word from it instead of media's 100 peaks (those stay the fallback).
+Toneme syllables (plan 91, П-25; OQ-144 (в)): `toneme-checks` `ok` also carries `syllables { labels, reference, learner }` — two arrows
+`up` / `down` / `level` per take (`pronunciation/domain/toneme-syllables.ts`). 1.8-120: the first = the change inside the stressed vowel
+(Azure's timing of the take, the stored `stressedVowel` of the reference; < 1 semitone = level, < 3 voiced frames → `null`); the second = the
+step to the next syllable from each take's toneme score (`onset − post`): down past `LEANING_AT` (2, the verdict's own line), up at ≤ −1, else
+level — the reference's from its stored score. A learner's value within `SYLLABLE_SAME_WITHIN` (1.5 semitones) of the reference's gets the
+reference's arrow; not measured → `null`. Labels split by spelling, `null` when the vowel groups do not match the sounds' syllables. The
+verdict is unchanged. The engine passes `syllables` beside `melody` (kept for older apps); the clients draw the arrows, not the curves.
+Toneme window (plan 91, 1.8-122): a post-tonic vowel with no voiced frame (a reduced *e* said as a syllabic *l*, *onkel*) is read over its
+whole syllable — to the next syllabic sound or the word's end, +30 ms (`TonemeWindow.postFallback`); a score with |score| ≥ `MAX_TONEME_SCORE`
+(10) is the tracker's octave error → not measured (a reference is then not kept). A reference kept before the sidecar's octave fix (plan 88,
+step 9.4) can carry one: `onkel` on dev was remade 07.12.
+Second hearing of a toneme take (plan 91, OQ-151 (в), 1.8-151): under the carrier Azure lays the word's sounds over another word of as
+many sounds, so below `TRUSTED_TAKE_WORD_ACCURACY` (75) a take is judged only when NB-Whisper (port `IWordHearing`, the whisper sidecar,
+env `WORD_HEARING_URL` / `WORD_HEARING_MODEL`, free, no ledger row; asked beside the Azure call) wrote the word down — `heardWord`
+forgives the recogniser's look-alikes (`nb`: y ~ i) and doubled letters; else `unheard { word_not_heard }`. A hearing that fails leaves
+the old floor (`MIN_TAKE_WORD_ACCURACY` 20).
+Sound families `l` and `h` (plan 91, pronunciation phase 5, F5; `nb-sounds.data.ts`, NoFAbet `L` / `H`): judged on a word said alone only
+(`assess.word` 80, `fluent: null` — not judged in a phrase), atoms `nb:l` / `nb:h`. Both thresholds come from synthesised voices; a
+native speaker's recordings are to check them (plan 91-pronunciation, phase 7).
+Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
+`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
+`self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
+prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from the engine, calls the gateway with the learner as payer
+and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
+gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
+plain self-check.
 Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
 `ExplanationLanguage` (`capabilities/application/explanation-language.ts`), also used by the assistant and the direct review.
+Rule — a new model with thinking (plan 91, W9): before it is bound to an agent that explains (`pronunciation_explain`, `voice_review_explain`,
+`review_draft`, `student_assist`), set its `features.thinkingReserve` on purpose — unset means a 2048-token ceiling on thinking, paid as output. Measured
+on `gemini-3.5-flash` (10 sounds × 2048 / 1024 / 512 / 0, one sound per request, no articulation base): 2048, 1024 and 512 all spend 0 thinking tokens,
+≈ 685 tokens per call (≈ 2.5–4 credits in the ledger). Thinking depends on the request, though: with the base and two sounds (prompt 1229) 2048 still spent 0,
+yet a live call (one sound, base in the prompt, 12.12) wrote ≈ 1000 thinking tokens — so a plain run understates it, and the budget for a heavy request is
+not measured yet; `0` does **not** switch thinking off — the mapper then sends no `thinkingConfig` and the model thinks by itself
+(≈ 940 tokens, total ≈ 1600, the 12–13 credits seen before 1.8-48 capped it), so never use `0` on a thinking model to save money. Run `infrastructure/scripts/plan-91-explain-budget.mts` (`MODEL=<id>
+BUDGETS=2048,512,0`, from `services/ai-service`, `GEMINI_API_KEY` in env; Google models only, `MAX_CALLS` per run, resumable) on ~10 weak sounds, read the
+texts beside the cost (`totalTokenCount`, not `thoughtsTokenCount`) and keep the smaller budget only where the explanations do not lose quality. Record the
+figures in the plan's cost notes (Q2 / OQ-117). A free-tier key allows 20 requests a day per model — use a paid key for a full run. Other providers: the
+admin eval (`admin/ai/evals`) instead.
 Follows Clean Architecture.
 Port: `3010`. Database: `ai_db`. Exchange: `ai.events` (`ai.call.completed`, folded by
 analytics-service into `ai_usage_daily`). Redis DB `6`, key prefix `ai:`.
@@ -843,6 +949,9 @@ between (raced) is `skipped` and taken by the next call. Grants stay. Journal: o
 phase 4, nobody is evicted.
 Archiving the free plan of an audience is refused (422 `free_plan_not_archivable`): new accounts would open without a
 subscription (`no_free_plan`).
+Advisory key (plan 91, 1.8-91, step 2): `ai.review_advisory` (kind `ai_credits`, audience `individual` only — a workspace plan → 422
+`feature_not_for_audience`). `student_plus` v4 carries it (1 500 credits), `free_individual` v4 has it off. A subscriber on v3 has no key
+until moved by `plans/student_plus/migrate`.
 
 ### 14. Scheduling Service (NestJS)
 Lessons, slots, review blocks, absences and exam marks for schools and tutors.
@@ -915,6 +1024,8 @@ All services must document:
 
 - **Synchronous**: HTTP/gRPC for immediate responses
 - **Asynchronous**: RabbitMQ events with idempotent consumers (via `processed_events` table)
+- **Settling a delivery**: never call `channel.ack` / `channel.nack` directly — use `settleMessage(channel, msg, 'ack' | 'requeue' | 'drop', this.logger)`
+  from `@ssz/contracts` (plan 91, 1.8-118): on a closed channel it logs instead of throwing out of the consume callback.
 
 ### Event naming convention
 

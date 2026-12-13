@@ -1,4 +1,4 @@
-import type { School } from '../entities/school.entity.js';
+import type { School, SchoolLifecycleView } from '../entities/school.entity.js';
 import type { SchoolStatus } from '../school-access.policy.js';
 import type { ReviewSettings } from '../value-objects/review-settings.vo.js';
 import type { ReviewAiPolicy } from '../value-objects/review-ai-policy.vo.js';
@@ -41,6 +41,11 @@ export interface ISchoolRepository {
   findMemberSchools(userId: string): Promise<School[]>;
   /** The school's lifecycle status alone, or null for no such school (plan 90, phase 5). */
   findStatus(schoolId: string): Promise<SchoolStatus | null>;
+  /**
+   * The school's lifecycle (status and its two dates) alone, or null for no such school — the
+   * public slice any signed-in user may read (plan 91, OQ-139).
+   */
+  findLifecycle(schoolId: string): Promise<SchoolLifecycleView | null>;
   findAllActive(): Promise<School[]>;
   findPublicFiltered(filter: PublicSchoolFilter): Promise<PublicSchoolPage>;
   findPublicSchoolDetail(slug: string): Promise<PublicSchoolDetail | null>;

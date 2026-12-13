@@ -6,6 +6,7 @@ export const EXERCISE_ENGINE_EVENT_TYPES = {
   ATTEMPT_STARTED: 'exercise.attempt.started',
   ATTEMPT_COMPLETED: 'exercise.attempt.completed',
   ATTEMPT_ROUTED_FOR_REVIEW: 'exercise.attempt.routed_for_review',
+  ATTEMPT_ADVISORY_REQUESTED: 'exercise.attempt.advisory_requested',
   ATTEMPT_REVIEWED: 'exercise.attempt.reviewed',
   ATTEMPT_AI_REVIEWED: 'exercise.attempt.ai_reviewed',
   ATTEMPT_AI_REVIEW_DISPUTED: 'exercise.attempt.ai_review_disputed',
@@ -28,6 +29,26 @@ export interface ExerciseAttemptStartedPayload {
    * "unknown" and leaves progress alone.
    */
   ephemeral?: boolean;
+}
+
+/** A rating a learner may give their own work, and a model may suggest (plan 91, 1a.3c / 1.8-91). */
+export type SelfRatingValue = 'GOOD' | 'HARD' | 'AGAIN';
+
+/**
+ * What a model suggested on work it reviewed in advisory mode (plan 91, 1.8-91), carried by
+ * `exercise.attempt.completed` beside the learner's own rating.
+ */
+export interface AttemptAiSuggestion {
+  /** The rating the model suggested — `approved` above the bar GOOD, below it HARD, `returned` AGAIN. */
+  rating: SelfRatingValue;
+  /** The learner chose the same rating. Disagreement is a different button, never a dispute. */
+  agreed: boolean;
+  /**
+   * Additive (1.8-91, step 5) — ai-service registry id of the model that wrote the review, and
+   * its prompt version, for analytics' agreement per template × model. Null / absent when unknown.
+   */
+  modelId?: string | null;
+  promptVersion?: string | null;
 }
 
 /**
@@ -58,6 +79,19 @@ export interface ExerciseAttemptCompletedPayload {
   templateCode?: string;
   /** Cleared the template's passing threshold. `score === 100` is "every gap right". */
   passed?: boolean;
+  /**
+   * Additive (plan 91, 1.8-71) — on an unscored hand-in only: the work closed with nobody to
+   * review it (`NO_REVIEWER`), so no verdict will follow and the hand-in is the end of it.
+   * `false` — routed to a reviewer; absent — an older publisher, read as routed.
+   */
+  noReviewer?: boolean;
+  /**
+   * Additive (plan 91, 1.8-70; OQ-135 (а)) — a practice attempt brought to a pass by «Check
+   * again». The first check went out as evidence with its own score; this one is for progress
+   * only: `score: null`, `completed: true`, `passed: true`, no atoms, gaps or targets. The
+   * course item becomes done and keeps the first check's score; memory hears nothing.
+   */
+  passedOnRecheck?: boolean;
   /**
    * Additive (plan 36 §C.1) — per-gap verdicts, in the order the gaps appear.
    *
@@ -161,6 +195,38 @@ export interface ExerciseAttemptCompletedPayload {
    * and a learner does not mark their own work. Absent on everything else.
    */
   selfRated?: boolean;
+  /**
+   * Additive (plan 91, 1.8-91, OQ-141 (в)) — only beside `selfRated: true`, when a model
+   * reviewed the work in advisory mode (`ai.review_advisory`) before the learner rated it:
+   * the rating the model suggested, and whether the learner's own rating (`score` above)
+   * is the same one.
+   *
+   * The learner's rating stays the one that counts. Memory reads it through the kernel's
+   * `ADVISORY_CONFIRMED` — a success no higher than a model's verdict may carry, a lapse only
+   * when the learner chose AGAIN themselves — instead of unclamped. Analytics counts how
+   * often learners agree. Absent when no advisory review was ready (a plain self-rating,
+   * read exactly as before) and on every other event.
+   */
+  aiSuggestion?: AttemptAiSuggestion;
+  /**
+   * Additive (plan 91, 1.8-91, step 5) — only beside `selfRated: true`: an advisory review was
+   * asked for at hand-in (`exercise.attempt.advisory_requested`), whatever came of it. With
+   * `aiSuggestion` absent the learner rated before a review was ready, or none came. Analytics
+   * only — memory reads such a rating as a plain self-rating. Absent everywhere else.
+   */
+  advisoryRequested?: true;
+  /**
+   * Additive (plan 91, 1.8-95) — the learner saw a model's remarks on this attempt before
+   * handing it in («Проверить», plan 84) and could correct the answer by them. The answer
+   * that counts is no longer one they produced unaided.
+   *
+   * Memory holds a success (GOOD / EASY) at HARD whoever judged the work — a teacher, a model,
+   * or the learner's own rating; a lapse stays a lapse, and HARD is never lowered to AGAIN
+   * (correcting oneself by a hint is learning, not failure). Progress, score and `passed` do
+   * not hear it. Not set for `read_aloud`: a hint cannot be copied into a reading, and a new
+   * take is the learner's own performance. Absent everywhere else, read as «unaided».
+   */
+  assisted?: true;
   /**
    * Additive (plan 66, decision Q2-B) — the exercise was delivered in a way that hands part
    * of the answer over, so a success proves one step less than its form says.
@@ -351,6 +417,22 @@ export interface ExerciseAttemptRoutedForReviewPayload {
    * only a teacher reads it, and no model is asked for the learner's review.
    */
   reviewAiMode?: ReviewAiMode | null;
+}
+
+/**
+ * Published when a learner without a school hands in free-form work that a model reads in
+ * advisory mode (plan 91, 1.8-91): the tariff has `ai.review_advisory`, not `ai.review_direct`.
+ * The attempt is already closed as `NO_REVIEWER` (progress counted at hand-in); the model's
+ * review lands beside it and suggests a rating the learner confirms or changes. Consumed by
+ * ai-service (agent `review_advisory`) and counted by analytics (share left unconfirmed).
+ */
+export interface ExerciseAttemptAdvisoryRequestedPayload {
+  attemptId: string;
+  userId: string;
+  exerciseId: string;
+  templateCode: string;
+  /** ISO 8601 — when the work was handed in. */
+  submittedAt: string;
 }
 
 /** A school's mode that has a model answer first (plan 80, R1); `teacher_only` never travels. */
@@ -604,3 +686,4 @@ export type ExerciseAttemptAiReviewDisputedEvent = BaseEvent<ExerciseAttemptAiRe
 export type ExerciseFeedbackAtomsFlaggedEvent = BaseEvent<ExerciseFeedbackAtomsFlaggedPayload>;
 export type ExerciseAttemptRoutedForReviewEvent =
   BaseEvent<ExerciseAttemptRoutedForReviewPayload>;
+export type ExerciseAttemptAdvisoryRequestedEvent = BaseEvent<ExerciseAttemptAdvisoryRequestedPayload>;

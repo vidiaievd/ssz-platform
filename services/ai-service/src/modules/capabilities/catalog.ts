@@ -4,6 +4,7 @@ import { PRACTICE, PRACTICE_VOICE } from './practice/practice.capability.js';
 import { PROSODY_MARKUP } from './prosody-markup/prosody-markup.capability.js';
 import { PRONUNCIATION_EXPLAIN, VOICE_REVIEW_EXPLAIN } from './pronunciation-explain/pronunciation-explain.capability.js';
 import { REFERENCE_CHECK, REFERENCE_SYNTHESIS } from './reference-synthesis/reference-synthesis.capability.js';
+import { REVIEW_ADVISORY } from './review-advisory/review-advisory.capability.js';
 import { REVIEW_DIRECT } from './review-direct/review-direct.capability.js';
 import { REVIEW_DRAFT } from './review-draft/review-draft.capability.js';
 import { TONEME_CHECK } from './toneme-check/toneme-check.capability.js';
@@ -18,6 +19,7 @@ export const CAPABILITIES: readonly CapabilityDefinition[] = [
   DIAGNOSTIC,
   REVIEW_DRAFT,
   REVIEW_DIRECT,
+  REVIEW_ADVISORY,
   VOICE_REVIEW,
   VOICE_REVIEW_PRONUNCIATION,
   STUDENT_ASSIST,

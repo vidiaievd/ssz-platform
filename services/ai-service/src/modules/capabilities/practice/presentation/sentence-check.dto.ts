@@ -119,6 +119,15 @@ export class SentenceCheckRequestDto {
   @IsOptional()
   @IsBoolean()
   explain?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      "A drill take's attempt id (plan 91, W9): a miss of a word the model already explained on this attempt gets the " +
+      "base's line, not a second paid explanation. Absent — every weak sound is explained",
+  })
+  @IsOptional()
+  @IsUUID()
+  explainMemoryId?: string;
 }
 
 export class TargetSoundDto {

@@ -1,9 +1,18 @@
 // Application-level shape of the questionnaire as read back (plan 97, step 7) — no HTTP decorators.
 
+export interface StudentIntakeGoalDto {
+  goal: string;
+  goalDetail: string | null;
+  goalNote: string | null;
+}
+
 export interface StudentIntakeLanguageDto {
   code: string;
   /** `null` = «I don't know». */
   level: string | null;
+  /** The learner's order, the first is the main goal (plan 91, П-22); empty — added before the questionnaire. */
+  goals: StudentIntakeGoalDto[];
+  /** The main goal again, for clients that know one goal only. */
   goal: string | null;
   goalDetail: string | null;
   goalNote: string | null;
@@ -21,7 +30,11 @@ export interface StudentIntakeDto {
   nativeLanguage: string | null;
   languages: StudentIntakeLanguageDto[];
   languagesOfInterest: string[];
+  /** Main interests (plan 91, П-22б). */
   interests: string[];
+  extraInterests: string[];
   interestNote: string | null;
+  /** The own interest is an extra one; `false` when there is none. */
+  interestNoteExtra: boolean;
   dailyGoalMin: number | null;
 }

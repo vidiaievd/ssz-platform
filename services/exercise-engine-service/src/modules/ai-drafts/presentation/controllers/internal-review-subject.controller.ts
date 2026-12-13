@@ -19,7 +19,10 @@ import type {
   GetReviewSubjectError,
   ReviewSubjectResult,
 } from '../../application/queries/get-review-subject/get-review-subject.handler.js';
-import { AI_DRAFT_CAPABILITIES, type AiDraftCapability } from '../../domain/entities/attempt-ai-draft.entity.js';
+import {
+  SUBJECT_CAPABILITIES,
+  type SubjectCapability,
+} from '../../application/queries/get-review-subject/get-review-subject.query.js';
 
 /**
  * What ai-service drafts a review from (plan 79, step 1.3). Carries the answer key, so it is
@@ -42,12 +45,12 @@ export class InternalReviewSubjectController {
     @Param('attemptId', ParseUUIDPipe) attemptId: string,
     @Query('capability') capability?: string,
   ): Promise<ReviewSubjectResult> {
-    if (!capability || !(AI_DRAFT_CAPABILITIES as readonly string[]).includes(capability)) {
-      throw new UnprocessableEntityException(`capability must be one of: ${AI_DRAFT_CAPABILITIES.join(', ')}`);
+    if (!capability || !(SUBJECT_CAPABILITIES as readonly string[]).includes(capability)) {
+      throw new UnprocessableEntityException(`capability must be one of: ${SUBJECT_CAPABILITIES.join(', ')}`);
     }
 
     const result: Result<ReviewSubjectResult, GetReviewSubjectError> = await this.queryBus.execute(
-      new GetReviewSubjectQuery(attemptId, capability as AiDraftCapability),
+      new GetReviewSubjectQuery(attemptId, capability as SubjectCapability),
     );
     if (result.isFail) {
       if (result.error.code === 'ATTEMPT_NOT_FOUND') throw new NotFoundException(`Attempt ${attemptId} not found`);

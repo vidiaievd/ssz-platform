@@ -18,6 +18,8 @@ import {
   SOUND_TAKE_JUDGE,
   type IRecordingDiscarder,
   type ISoundTakeJudge,
+  type TakeEnvelope,
+  type TonemeSyllables,
   type TonemeVerdictKind,
 } from '../../ports/sound-session.ports.js';
 import { readSoundTake, readTonemeTake, type TakeReading } from '../../take-verdict.js';
@@ -25,11 +27,13 @@ import {
   currentStep,
   nextState,
   noteIncidental,
+  skipStep,
   stopSession,
   takeIndex,
   type CurrentStep,
   type SessionState,
   type StepEvent,
+  type UnmeasuredReason,
 } from '../../../domain/session-step.js';
 import { sentenceOf, sessionView, type SoundSessionView } from '../../session-view.js';
 import { SoundSessionPayer } from '../../session-payer.js';
@@ -53,6 +57,8 @@ export interface TakeVerdictView {
   passed: boolean | null;
   /** The kind of miss (`KJ:major`, `TONE:1`); null when passed or not measured. */
   key: string | null;
+  /** Why nothing was measured (plan 91, 1.8-123); null when measured. */
+  unmeasured: UnmeasuredReason | null;
 }
 
 export interface RecordSoundTakeResult {
@@ -62,17 +68,32 @@ export interface RecordSoundTakeResult {
    *   it hears for one session (`take_limit`): the session is done
    *   with what it measured, and is to be handed in;
    * - `retry` — nothing judged, nothing spent: the same step again (`reason` says why).
+   *
+   * A word that cannot be checked at all (1.8-125) is `judged` with `reason` `no_reference`, a
+   * verdict that measured nothing and an `element_skipped` event: the session moved past it.
    */
   outcome: 'judged' | 'stopped' | 'retry';
   reason: string | null;
   verdict: TakeVerdictView | null;
   /** The remarks of a sounds take (`AiFeedback`, passage 0 is the sentence); null for a toneme take. */
   feedback: AiFeedback | null;
-  /** A toneme take: the reference's toneme, the verdict, and both melodies to draw. */
+  /**
+   * A sounds take's loudness in 20 ms frames on the axis of the whole recording (plan 91, 1.8-107):
+   * the clients draw the step's word from it instead of media's 100 peaks. Null for a toneme take
+   * and when ai-service gave none (the clients fall back to the peaks).
+   */
+  envelope: TakeEnvelope | null;
+  /**
+   * A toneme take: the reference's toneme, the verdict, and both melodies to draw. The verdict is
+   * its kind as a plain string — what the web and VoxOrd read (plan 91, 1.8-113: an object here
+   * made both clients drop the melodies). `syllables` is what the clients draw since plan 91, П-25
+   * (two arrows per take); `melody` stays for older apps.
+   */
   toneme: {
     tone: 1 | 2;
-    verdict: TonemeVerdictKind;
+    verdict: TonemeVerdictKind['kind'];
     melody: { stepMs: number; learner: Array<number | null>; reference: Array<number | null> };
+    syllables: TonemeSyllables | null;
   } | null;
   events: StepEvent[];
   session: SoundSessionView;
@@ -81,6 +102,7 @@ export interface RecordSoundTakeResult {
 interface Judged {
   reading: TakeReading;
   feedback: AiFeedback | null;
+  envelope?: TakeEnvelope | null;
   toneme: RecordSoundTakeResult['toneme'];
 }
 
@@ -146,6 +168,10 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
       moved = { ...moved, state: noteIncidental(moved.state, step.atomId, soundsNamed(judged.feedback)) };
     }
     if (judged.reading.kind === 'stop') moved = stopSession(state, judged.reading.reason);
+    if (judged.reading.kind === 'skip') {
+      this.logger.warn(`Session ${attempt.id} left a word of ${step.atomId}: ${judged.reading.reason}`);
+      moved = skipStep(plan, state, judged.reading.reason);
+    }
 
     if (moved) {
       const recorded = attempt.recordSessionState(moved.state);
@@ -185,7 +211,12 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
         feedback: null,
         toneme:
           outcome.status === 'ok'
-            ? { tone: outcome.comparison.tone, verdict: outcome.comparison.verdict, melody: outcome.melody }
+            ? {
+                tone: outcome.comparison.tone,
+                verdict: outcome.comparison.verdict.kind,
+                melody: outcome.melody,
+                syllables: outcome.syllables ?? null,
+              }
             : null,
       };
     }
@@ -209,6 +240,7 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
     return {
       reading: readSoundTake(outcome),
       feedback: outcome.status === 'ok' ? outcome.feedback : null,
+      envelope: outcome.status === 'ok' ? outcome.envelope : null,
       toneme: null,
     };
   }
@@ -216,16 +248,19 @@ export class RecordSoundTakeHandler implements ICommandHandler<RecordSoundTakeCo
   private answer(session: LoadedSession, state: SessionState, judged: Judged, events: StepEvent[]): RecordSoundTakeResult {
     const { reading } = judged;
     const verdict: TakeVerdictView | null =
-      reading.kind !== 'verdict'
+      reading.kind === 'skip'
+        ? { measured: false, passed: null, key: null, unmeasured: null }
+        : reading.kind !== 'verdict'
         ? null
         : reading.verdict.measured
-          ? { measured: true, passed: reading.verdict.passed, key: reading.verdict.key }
-          : { measured: false, passed: null, key: null };
+          ? { measured: true, passed: reading.verdict.passed, key: reading.verdict.key, unmeasured: null }
+          : { measured: false, passed: null, key: null, unmeasured: reading.verdict.reason ?? null };
     return {
-      outcome: reading.kind === 'verdict' ? 'judged' : reading.kind === 'stop' ? 'stopped' : 'retry',
+      outcome: reading.kind === 'verdict' || reading.kind === 'skip' ? 'judged' : reading.kind === 'stop' ? 'stopped' : 'retry',
       reason: reading.kind === 'verdict' ? null : reading.reason,
       verdict,
       feedback: judged.feedback,
+      envelope: judged.envelope ?? null,
       toneme: judged.toneme,
       events,
       session: sessionView({ ...session, state }, false),

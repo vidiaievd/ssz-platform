@@ -11,7 +11,7 @@ import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
 import type { IProcessedEventsRepository } from '../../../../shared/application/ports/processed-events.repository.interface.js';
 import { PROCESSED_EVENTS_REPOSITORY } from '../../../../shared/application/ports/processed-events.repository.interface.js';
 import { CreateProfileCommand } from '../../application/commands/create-profile/create-profile.command.js';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 
 // Envelope shape published by Auth Service (camelCase JSON via JsonNamingPolicy.CamelCase)
@@ -115,13 +115,13 @@ export class UserRegisteredConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         'Failed to parse message — nacking without requeue',
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
     if (await this.processedEvents.isProcessed(data.eventId)) {
       this.logger.warn(`Duplicate event ignored: ${data.eventId}`);
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
 
@@ -153,7 +153,7 @@ export class UserRegisteredConsumer implements OnModuleInit, OnModuleDestroy {
         data.eventId,
         data.eventType,
       );
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
 
       this.logger.log(
         `Base profile created for userId: ${data.payload.userId}`,
@@ -162,7 +162,7 @@ export class UserRegisteredConsumer implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `Failed to process event ${data.eventId}: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

@@ -1,5 +1,20 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { StudentIntakeDto, StudentIntakeLanguageDto } from '../../application/dto/student-intake.dto.js';
+import type {
+  StudentIntakeDto,
+  StudentIntakeGoalDto,
+  StudentIntakeLanguageDto,
+} from '../../application/dto/student-intake.dto.js';
+
+export class StudentIntakeGoalResponseDto implements StudentIntakeGoalDto {
+  @ApiProperty({ example: 'exam' })
+  goal!: string;
+
+  @ApiProperty({ nullable: true, example: 'norskproven_b1_b2', type: String })
+  goalDetail!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  goalNote!: string | null;
+}
 
 export class StudentIntakeLanguageResponseDto implements StudentIntakeLanguageDto {
   @ApiProperty({ example: 'nb' })
@@ -8,7 +23,18 @@ export class StudentIntakeLanguageResponseDto implements StudentIntakeLanguageDt
   @ApiProperty({ nullable: true, example: 'A2', type: String })
   level!: string | null;
 
-  @ApiProperty({ nullable: true, example: 'exam', type: String, description: 'null — language added before the questionnaire' })
+  @ApiProperty({
+    type: [StudentIntakeGoalResponseDto],
+    description: 'In the learner\'s order — the first is the main goal; empty — language added before the questionnaire',
+  })
+  goals!: StudentIntakeGoalResponseDto[];
+
+  @ApiProperty({
+    nullable: true,
+    example: 'exam',
+    type: String,
+    description: 'The main goal (= goals[0]) for clients that know one goal only',
+  })
   goal!: string | null;
 
   @ApiProperty({ nullable: true, example: 'norskproven_b1_b2', type: String })
@@ -48,11 +74,17 @@ export class StudentIntakeResponseDto implements StudentIntakeDto {
   @ApiProperty({ type: [String], example: ['de'] })
   languagesOfInterest!: string[];
 
-  @ApiProperty({ type: [String], example: ['technology', 'travel'] })
+  @ApiProperty({ type: [String], example: ['technology', 'travel'], description: 'Main interests (≤ 3 with a main own one)' })
   interests!: string[];
+
+  @ApiProperty({ type: [String], example: ['news', 'nature'], description: 'Extra interests' })
+  extraInterests!: string[];
 
   @ApiProperty({ nullable: true, type: String })
   interestNote!: string | null;
+
+  @ApiProperty({ example: false, description: 'The own interest is an extra one; false when there is none' })
+  interestNoteExtra!: boolean;
 
   @ApiProperty({ nullable: true, type: Number, example: 10 })
   dailyGoalMin!: number | null;

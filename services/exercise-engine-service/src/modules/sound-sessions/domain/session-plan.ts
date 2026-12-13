@@ -22,6 +22,19 @@ export interface MaterialWord {
   assetId: string;
   /** The lexicon's toneme the clip was checked against; null on a word without one. */
   tone: 1 | 2 | null;
+  /**
+   * The clip says the word in its carrier frame «Nå sier jeg … igjen.», and so does the take; false —
+   * the word alone (plan 91, phase 5, F1: every sound but the toneme). Absent in a plan stored before
+   * F1: framed, as its clips are.
+   */
+  framed?: boolean;
+  /** The ladder's rung (plan 91, F3a): 1 — one syllable, 2 — longer. Absent before F3a: no rung known. */
+  rung?: 1 | 2;
+}
+
+/** Whether the word is said in its carrier frame (a word of a plan stored before F1 is). */
+export function isFramed(word: MaterialWord): boolean {
+  return word.framed !== false;
 }
 
 /** A course line holding the sound: judged on its carrier words, in running speech. */
@@ -60,8 +73,9 @@ export interface LearnerSounds {
 
 /**
  * One thing to say in a take, or two in turn:
- * - `word` — the word in its carrier frame («Nå sier jeg … igjen.»), against its reference;
- * - `pair` — two words in turn, each in its frame; only the `judged` members decide (a short vowel
+ * - `word` — the word alone, or in its carrier frame («Nå sier jeg … igjen.») for the toneme
+ *   (`MaterialWord.framed`), against its reference;
+ * - `pair` — two words in turn, each as its clip says it; only the `judged` members decide (a short vowel
  *   of a length pair carries no scored sound, plan 88 §0.5b — it is said for the contrast);
  * - `phrase` — a course line, judged on its carrier words in running speech; no clip of its own (Q26).
  */
@@ -70,7 +84,10 @@ export type SessionElement =
   | { kind: 'pair'; words: [MaterialWord, MaterialWord]; judged: number[] }
   | { kind: 'phrase'; text: string; carriers: string[]; source: string };
 
-/** A sound of the session and its ladder: word → second word or pair → phrase (§5.2). */
+/**
+ * A sound of the session and its ladder (§5.2; plan 91, F3a): a word of one syllable → a longer word
+ * → a phrase; for the paired families a word → a pair.
+ */
 export interface PlannedSound {
   atomId: string;
   family: string;
@@ -189,13 +206,18 @@ function recordOrder(learner: LearnerSounds): string[] {
  * A sound's ladder (§5.2), drawn now: a word, then a second word — a pair for the paired
  * families — then a course line. Null when the sound has nothing to start from: no word with a
  * clip, or a toneme without a full pair. A rung without material is skipped, not invented.
+ *
+ * Plan 91, F3a: the first word is a short one (rung 1) and the second a longer one (rung 2), as a
+ * child learns to read — short word, longer word, sentence. Without a word of a rung the other
+ * stands in for it (two short words, or a longer one first); words of no known rung are shuffled
+ * as before.
  */
 export function ladderOf(atom: SoundMaterial, rand: Rand): PlannedSound | null {
   if (atom.words.length === 0) return null;
   const paired = PAIRED_FAMILIES.has(atom.family);
   if (atom.family === TONE_FAMILY && atom.pairs.length === 0) return null;
 
-  const words = shuffled(atom.words, rand);
+  const words = laddered(atom.words, rand);
   const elements: SessionElement[] = [{ kind: 'word', word: words[0]! }];
 
   if (paired) {
@@ -224,6 +246,18 @@ export function ladderOf(atom: SoundMaterial, rand: Rand): PlannedSound | null {
   return { atomId: atom.atomId, family: atom.family, elements };
 }
 
+/**
+ * The words in ladder order: shuffled within each rung, the short ones first, then the longer — but
+ * with one longer word right after the first short one, so the second take climbs a rung.
+ */
+function laddered(words: readonly MaterialWord[], rand: Rand): MaterialWord[] {
+  const short = shuffled(words.filter((w) => w.rung !== 2), rand);
+  const longer = shuffled(words.filter((w) => w.rung === 2), rand);
+  if (short.length === 0) return longer;
+  if (longer.length === 0) return short;
+  return [short[0]!, longer[0]!, ...short.slice(1), ...longer.slice(1)];
+}
+
 function pick<T>(items: readonly T[], rand: Rand): T {
   return items[Math.min(items.length - 1, Math.floor(rand() * items.length))]!;
 }
@@ -236,4 +270,26 @@ function shuffled<T>(items: readonly T[], rand: Rand): T[] {
     [out[i], out[j]] = [out[j]!, out[i]!];
   }
   return out;
+}
+
+/**
+ * Every word the session may say, lower case (plan 91, П-23): the diagnostic's, each ladder's —
+ * words, both words of a pair, the carrier words of a line — the candidates' included, so that a
+ * step after the diagnostic is covered too. Only these have a word reference asked for: the
+ * platform pays its synthesis.
+ */
+export function sessionWords(plan: SessionPlan): Set<string> {
+  const words = new Set<string>();
+  const add = (word: string): void => {
+    words.add(word.trim().toLowerCase());
+  };
+  for (const d of plan.diagnostic) add(d.word.word);
+  for (const sound of [...plan.sounds, ...plan.candidates]) {
+    for (const e of sound.elements) {
+      if (e.kind === 'word') add(e.word.word);
+      else if (e.kind === 'pair') e.words.forEach((w) => add(w.word));
+      else e.carriers.forEach(add);
+    }
+  }
+  return words;
 }

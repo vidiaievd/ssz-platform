@@ -99,6 +99,7 @@ describe('ListMySubmissionsHandler', () => {
         aiFirst: false,
         canResubmit: false,
         selfRating: null,
+        advisory: null,
       },
     ]);
   });
@@ -401,6 +402,38 @@ describe('the "mine" cursor', () => {
       expect(result.items[0]?.selfRating).toBe('HARD');
       // The answer still never rides along.
       expect(JSON.stringify(result)).not.toContain('the actual answer');
+    });
+
+    // Plan 91, 1.8-91, step 4.
+    it('carries the model’s suggestion beside the learner’s rating, never the remarks', async () => {
+      const { handler } = makeHandler([
+        attempt({
+          status: 'NO_REVIEWER',
+          schoolId: null,
+          selfRating: 'GOOD',
+          aiAdvisory: {
+            status: 'ready',
+            requestedAt: new Date(),
+            settledAt: new Date(),
+            outcome: 'approved',
+            score: 75,
+            suggestedRating: 'HARD',
+            summary: 'secret summary',
+            items: [],
+            marks: null,
+            errorCode: null,
+            aiCallId: null,
+            providerId: null,
+            modelId: null,
+            promptVersion: null,
+          },
+        }),
+      ]);
+
+      const result = await handler.execute(query());
+
+      expect(result.items[0]).toMatchObject({ selfRating: 'GOOD', advisory: { status: 'ready', suggestedRating: 'HARD' } });
+      expect(JSON.stringify(result)).not.toContain('secret summary');
     });
   });
 });

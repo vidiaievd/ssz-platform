@@ -109,9 +109,26 @@ export type SoundTargetVerdict =
     }
   | { atomId: string; measured: false; reason: TargetUnmeasured; passed: false; weakest: null; explained: boolean };
 
+/**
+ * The take's loudness in `stepMs` frames, 0..1, on the axis of the whole recording — the one of the
+ * feedback's times (plan 91, 1.8-107). The clients draw the step's word from it, finer than media's
+ * 100 peaks of the whole take.
+ */
+export interface TakeEnvelope {
+  stepMs: number;
+  levels: number[];
+}
+
 /** `POST /api/v1/internal/sentence-checks` — every outcome is its 200. */
 export type SoundTakeOutcome =
-  | { status: 'ok'; feedback: AiFeedback; target: SoundTargetVerdict | null; aiCallIds: string[] }
+  | {
+      status: 'ok';
+      feedback: AiFeedback;
+      target: SoundTargetVerdict | null;
+      /** Null from an ai-service before 1.8-107, or when the take was not PCM. */
+      envelope: TakeEnvelope | null;
+      aiCallIds: string[];
+    }
   | {
       status: 'refused';
       reason:
@@ -143,6 +160,15 @@ export type TonemeVerdictKind =
   | { kind: 'unsure' }
   | { kind: 'not_measured' };
 
+export type SyllableArrow = 'up' | 'down' | 'level';
+
+/** ai-service's two syllables of a toneme: the stressed one and the next, as written, and their arrows. */
+export interface TonemeSyllables {
+  labels: [string, string] | null;
+  reference: [SyllableArrow, SyllableArrow];
+  learner: [SyllableArrow, SyllableArrow];
+}
+
 /** `POST /api/v1/internal/toneme-checks` — every outcome is its 200. */
 export type TonemeTakeOutcome =
   | {
@@ -152,6 +178,8 @@ export type TonemeTakeOutcome =
       accuracy: number;
       comparison: { tone: 1 | 2; gap: number | null; verdict: TonemeVerdictKind };
       melody: { stepMs: number; learner: Array<number | null>; reference: Array<number | null> };
+      /** The toneme as two syllables with arrows (plan 91, П-25); null without voice in a syllable. Absent from an older ai-service. */
+      syllables?: TonemeSyllables | null;
       aiCallIds: string[];
     }
   | {

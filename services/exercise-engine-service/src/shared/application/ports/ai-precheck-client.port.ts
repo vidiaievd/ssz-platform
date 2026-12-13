@@ -70,6 +70,8 @@ export interface AiSentenceCheckRequest {
   explanationLanguage: string | null;
   sentence: string;
   recordingAssetId: string;
+  /** The attempt: ai-service remembers there which misses it has already explained, so a repeat is not paid for twice (plan 91, W9). */
+  explainMemoryId?: string;
 }
 
 /** ai-service `POST /api/v1/internal/sentence-checks` — every outcome is its 200. */

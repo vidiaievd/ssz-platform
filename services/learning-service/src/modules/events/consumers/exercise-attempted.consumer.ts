@@ -16,11 +16,13 @@ import type { ReviewRatingValue } from '../../srs/domain/value-objects/review-ra
 // The table lives in the kernel (plan 55 §3.9): analytics weighs the same attempt into
 // the mastery profile, and a second copy of that judgement would drift from this one.
 import {
+  ADVISORY_CONFIRMED,
   atomEvidenceStrength,
   clampByEvidence,
   evidenceStrength,
   strongerClaim,
 } from '@ssz/shared-kernel/evidence';
+import { isAddressableTemplate } from '@ssz/shared-kernel/exercise-items';
 import { gapCardContentId } from '../../srs/domain/gap-card-id.js';
 import { CanDoEvaluatorService } from '../../can-do/application/services/can-do-evaluator.service.js';
 import type { ReviewCardDto } from '../../srs/application/dto/srs.dto.js';
@@ -29,7 +31,7 @@ import {
   type IEventPublisher,
 } from '../../../shared/application/ports/event-publisher.port.js';
 import type { AttemptRatedPayload, ExerciseAttemptCompletedPayload } from '@ssz/contracts';
-import { EXCHANGES, LEARNING_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 
 interface EventEnvelope {
   eventId: string;
@@ -76,6 +78,18 @@ function ratingForAttempt(
   /** Where in its block the gap sat, so a spent bank can decay across it (§B.3). */
   gapPosition: number | null = null,
 ): ReviewRatingValue {
+  return heldForAssistance(p, judgedRatingForAttempt(p, score, gapPosition));
+}
+
+/**
+ * The rating as the judge of the work gave it — before `heldForAssistance` asks whether the
+ * learner was helped to the answer.
+ */
+function judgedRatingForAttempt(
+  p: ExerciseAttemptCompletedPayload,
+  score: number,
+  gapPosition: number | null,
+): ReviewRatingValue {
   const rating = scoreToRating(score);
 
   // A person read this one. The floor under a free-form failure is there because a
@@ -90,7 +104,7 @@ function ratingForAttempt(
   // The learner's own word on work nobody reviews (plan 91, step 1a.3c), read as a teacher's
   // is: they compared their answer with the author's, and AGAIN from them is a lapse they
   // admit. The one softening is on rule cards (`softenedForSelfRating`, W2).
-  if (p.selfRated === true) return rating;
+  if (p.selfRated === true) return selfRatedWithAdvice(p, rating);
 
   return clampByEvidence(
     rating,
@@ -104,6 +118,24 @@ function ratingForAttempt(
       reviewedBy: p.reviewedBy,
     }),
   );
+}
+
+/**
+ * The learner's own rating, given after a model suggested one (plan 91, 1.8-91, OQ-141 (в),
+ * decisions 2 and 6): the weaker of the two claims — a success no higher than a model's
+ * verdict may carry (`ADVISORY_CONFIRMED`, the essay row not applied), a lapse only when the
+ * learner chose AGAIN themselves, which reaches FSRS as their own admission. A self-rating
+ * with no advisory review behind it (`aiSuggestion` absent) is left as it is.
+ *
+ * Today a self-rating takes no EASY and the ceiling is GOOD, so nothing moves; the clamp is
+ * here so that an EASY button or a tighter row cannot slip through unseen.
+ */
+export function selfRatedWithAdvice(
+  p: Pick<ExerciseAttemptCompletedPayload, 'selfRated' | 'aiSuggestion'>,
+  rating: ReviewRatingValue,
+): ReviewRatingValue {
+  if (p.selfRated !== true || !p.aiSuggestion) return rating;
+  return clampByEvidence(rating, ADVISORY_CONFIRMED);
 }
 
 /**
@@ -124,6 +156,15 @@ function ratingForAtom(
   role: 'focus' | 'context',
   gapPosition: number | null,
 ): ReviewRatingValue {
+  return heldForAssistance(p, judgedRatingForAtom(p, score, role, gapPosition));
+}
+
+function judgedRatingForAtom(
+  p: ExerciseAttemptCompletedPayload,
+  score: number,
+  role: 'focus' | 'context',
+  gapPosition: number | null,
+): ReviewRatingValue {
   const rating = scoreToRating(score);
 
   // A person read this one, so the doubt the form-based ceilings exist for is gone —
@@ -132,7 +173,7 @@ function ratingForAtom(
   if (p.reviewOutcome !== undefined && p.reviewedBy !== 'ai' && role === 'focus') return rating;
   // The same for the learner's own rating (plan 91, step 1a.3c): about what the item asked,
   // and no more — a background atom is still worth what background is worth.
-  if (p.selfRated === true && role === 'focus') return rating;
+  if (p.selfRated === true && role === 'focus') return selfRatedWithAdvice(p, rating);
 
   return clampByEvidence(
     rating,
@@ -146,6 +187,21 @@ function ratingForAtom(
       reviewedBy: p.reviewedBy,
     }),
   );
+}
+
+/**
+ * Work the learner corrected by a model's remarks before handing it in (plan 91, 1.8-95;
+ * `assisted` in `@ssz/contracts`): the answer that counts is not one they produced unaided, so a
+ * success is written as HARD whoever judged it — a teacher, a model or the learner themselves.
+ * A lapse stays a lapse and HARD is never lowered: correcting oneself by a hint is learning, and
+ * punishing it would teach the learner not to ask. Progress does not read this; memory only.
+ */
+export function heldForAssistance(
+  p: Pick<ExerciseAttemptCompletedPayload, 'assisted'>,
+  rating: ReviewRatingValue,
+): ReviewRatingValue {
+  if (p.assisted !== true) return rating;
+  return rating === 'GOOD' || rating === 'EASY' ? 'HARD' : rating;
 }
 
 /**
@@ -274,6 +330,9 @@ function stabilityOf(card: unknown): number | null {
  */
 function outcomeOf(p: ExerciseAttemptCompletedPayload): ExerciseOutcome {
   if (p.reviewOutcome === 'returned') return 'returned';
+  // Closed with nobody to review it (plan 91, 1.8-71): no verdict will ever follow, so the
+  // hand-in is the end of the work — done, without a mark — rather than waiting for one.
+  if (p.completed !== true && p.noReviewer === true) return 'passed';
   if (p.completed !== true) return 'submitted';
   return p.passed === false ? 'failed' : 'passed';
 }
@@ -356,7 +415,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -366,7 +425,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
         this.logger.debug(`Duplicate event ${eventId} — skipping`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -427,7 +486,36 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
           }
         }
         await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
+        return;
+      }
+
+      // A practice attempt brought to a pass by «Check again» (plan 91, 1.8-70; OQ-135 (а)).
+      // The first check was the evidence and was heard as such — its score stays, memory and
+      // atoms heard it. This says only that the work is done: the item closes, nothing else
+      // moves. Same path as a revised verdict: not a new attempt, no score of its own.
+      if (p.passedOnRecheck === true) {
+        if (!ephemeral) {
+          const done = await this.commandBus.execute(
+            new UpsertProgressCommand(
+              p.userId,
+              'EXERCISE',
+              p.exerciseId,
+              0,
+              null,
+              true,
+              attemptedAtOf(p),
+              'passed',
+              undefined,
+              true,
+            ),
+          );
+          if (done.isFail) {
+            this.logger.warn(`Recheck progress failed for event ${eventId}: ${done.error?.message}`);
+          }
+        }
+        await this.prisma.processedEvent.create({ data: { eventId, eventType } });
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -477,6 +565,11 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         // which is where a probe's evidence belongs.
       } else if (gapResults.length > 0) {
         if (rated) await this.reviewGapCards(p, gapResults);
+      } else if (!rated && p.templateCode !== undefined && isAddressableTemplate(p.templateCode)) {
+        // A hand-in nobody has judged yet, of a template graded piece by piece (plan 91,
+        // 1.8-68). Its memory lives on the gap cards that the verdict — a teacher's, the
+        // model's or the learner's own — introduces and rates; an exercise card made now
+        // would never be rated and would bring the whole task back beside its pieces.
       } else {
         const introduceResult = await this.commandBus.execute(
           new IntroduceCardCommand(p.userId, 'EXERCISE', p.exerciseId),
@@ -591,12 +684,12 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       }
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

@@ -8,7 +8,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service.j
 import { CONTENT_CLIENT, type IContentClient } from '../../../shared/application/ports/content-client.port.js';
 import { BulkIntroduceFromVocabularyListCommand } from '../../srs/application/commands/bulk-introduce-from-vocabulary-list.command.js';
 import type { EnrollmentCreatedPayload } from '@ssz/contracts';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 
 interface EventEnvelope {
   eventId: string;
@@ -72,7 +72,7 @@ export class VocabularyEnrollmentConsumer implements OnModuleInit, OnModuleDestr
       envelope = JSON.parse(msg.content.toString()) as EventEnvelope;
     } catch {
       this.logger.error('Malformed message — discarding');
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -82,7 +82,7 @@ export class VocabularyEnrollmentConsumer implements OnModuleInit, OnModuleDestr
       const existing = await this.prisma.processedEvent.findUnique({ where: { eventId } });
       if (existing) {
         this.logger.debug(`Duplicate event ${eventId} — skipping`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -116,12 +116,12 @@ export class VocabularyEnrollmentConsumer implements OnModuleInit, OnModuleDestr
       // is unavailable. Either way, no SRS cards are introduced. No nack — enrollment proceeds.
 
       await this.prisma.processedEvent.create({ data: { eventId, eventType } });
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Error handling ${eventType} [${eventId}]: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
     }
   }
 

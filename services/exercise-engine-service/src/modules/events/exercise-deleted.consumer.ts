@@ -7,7 +7,7 @@ import { ExerciseDefinitionCache } from '../../infrastructure/cache/exercise-def
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { ATTEMPT_REPOSITORY, type IAttemptRepository } from '../attempts/domain/repositories/attempt.repository.js';
 import type { ExerciseDeletedPayload } from '@ssz/contracts';
-import { EXCHANGES } from '@ssz/contracts';
+import { EXCHANGES, settleMessage } from '@ssz/contracts';
 
 interface EventEnvelope<T> {
   eventId: string;
@@ -80,7 +80,7 @@ export class ExerciseDeletedConsumer implements OnModuleInit, OnModuleDestroy {
 
       if (!exerciseId) {
         this.logger.warn(`content.exercise.deleted event missing exerciseId — discarding (eventId=${eventId})`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -90,7 +90,7 @@ export class ExerciseDeletedConsumer implements OnModuleInit, OnModuleDestroy {
       });
       if (alreadyProcessed) {
         this.logger.debug(`content.exercise.deleted already processed: eventId=${eventId}`);
-        channel.ack(msg);
+        settleMessage(channel, msg, 'ack', this.logger);
         return;
       }
 
@@ -118,12 +118,12 @@ export class ExerciseDeletedConsumer implements OnModuleInit, OnModuleDestroy {
         },
       });
 
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Failed to process content.exercise.deleted (eventId=${eventId}, exerciseId=${exerciseId}): ${String(err)}`,
       );
-      channel.nack(msg, false, false); // dead-letter, no requeue
+      settleMessage(channel, msg, 'drop', this.logger); // dead-letter, no requeue
     }
   }
 }

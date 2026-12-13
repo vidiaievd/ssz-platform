@@ -22,9 +22,12 @@ import type { RubricMarks, RubricSnapshot } from '@ssz/shared-kernel/writing-tas
 import type { AttemptTiming } from '../events/attempt-timing.js';
 import { AttemptScoredEvent } from '../events/attempt-scored.event.js';
 import { AttemptCompletedUnscoredEvent } from '../events/attempt-completed-unscored.event.js';
+import { AttemptPassedOnRecheckEvent } from '../events/attempt-passed-on-recheck.event.js';
 import { AttemptRoutedForReviewEvent } from '../events/attempt-routed-for-review.event.js';
 import { AttemptReviewedEvent } from '../events/attempt-reviewed.event.js';
 import { AttemptReturnedEvent } from '../events/attempt-returned.event.js';
+import { AttemptAdvisoryRequestedEvent } from '../events/attempt-advisory-requested.event.js';
+import type { AiAdvisory, AiAdvisorySettlement } from '../ai-advisory.js';
 import { TEMPLATE_CODE as SOUND_SESSION_TEMPLATE } from '../../../sound-sessions/domain/sound-session-template.js';
 
 export type AttemptStatus =
@@ -252,6 +255,10 @@ export interface AttemptPersistenceProps {
   /** The learner's own rating of work nobody reviews (plan 91, step 1a.3c). */
   selfRating?: SelfRating | null;
   selfRatedAt?: Date | null;
+  /** A model's advisory review of that work (plan 91, 1.8-91). */
+  aiAdvisory?: AiAdvisory | null;
+  /** Rehearsals («Проверить») whose model remarks the learner saw (plan 91, 1.8-95). */
+  assistedChecks?: number;
 }
 
 /**
@@ -446,6 +453,8 @@ export interface GapVerdict {
 }
 
 export class Attempt extends AggregateRoot {
+  private _aiAdvisoryChanged = false;
+
   private constructor(
     id: string,
     private _userId: string,
@@ -510,6 +519,8 @@ export class Attempt extends AggregateRoot {
     private _sessionState: unknown = null,
     private _selfRating: SelfRating | null = null,
     private _selfRatedAt: Date | null = null,
+    private _aiAdvisory: AiAdvisory | null = null,
+    private _assistedChecks: number = 0,
   ) {
     super(id);
   }
@@ -636,6 +647,8 @@ export class Attempt extends AggregateRoot {
       props.sessionState ?? null,
       props.selfRating ?? null,
       props.selfRatedAt ?? null,
+      props.aiAdvisory ?? null,
+      props.assistedChecks ?? 0,
     );
   }
 
@@ -783,6 +796,12 @@ export class Attempt extends AggregateRoot {
     evidenceLowered?: boolean,
     /** When the verdict was reached — the server's time, or a replayed call's. */
     now: Date = new Date(),
+    /**
+     * Every item is right as it stands now (plan 91, 1.8-70). Only a re-check reads it: the
+     * templates that keep the first check as the score keep its `passed` too, so a re-check
+     * that put everything right says so here, not there.
+     */
+    solvedNow = false,
   ): Result<void, InvalidScoreError | InvalidAttemptTransitionError> {
     if (this._status !== 'SUBMITTED') {
       return Result.fail(
@@ -797,6 +816,8 @@ export class Attempt extends AggregateRoot {
       return Result.fail(scoreResult.error);
     }
 
+    // The check before this one passed — the course heard then that the work is done.
+    const passedBefore = this._passed === true;
     this._score = scoreResult.value.value;
     this._passed = passed;
     this._validationDetails = validationDetails;
@@ -833,9 +854,31 @@ export class Attempt extends AggregateRoot {
           // never has to join a key back to an address the author may have moved since.
           ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
           ...(evidenceLowered === true ? { evidenceLowered: true } : {}),
+          ...this.assistedField(),
           ...(this.wholeExerciseTargets().length === 0
             ? {}
             : { targets: this.wholeExerciseTargets() }),
+        }),
+      );
+    } else if ((passed || solvedNow) && !passedBefore) {
+      // A re-check brought the work to a pass (plan 91, 1.8-70; OQ-135 (а)). Still not
+      // evidence — see above — but the work is done, and without a word about it the course
+      // kept the item «in progress» for good. Progress only: no score, no atoms, no gaps.
+      // Not after a passed check: the course already knows. (A template that keeps the first
+      // `passed` may say it twice; learning reads a second «done» as nothing new.)
+      this.addDomainEvent(
+        new AttemptPassedOnRecheckEvent(this.id, {
+          ...this.timing(this._scoredAt),
+          userId: this._userId,
+          exerciseId: this._exerciseId,
+          score: null,
+          timeSpentSeconds: this._timeSpentSeconds,
+          completed: true,
+          passed: true,
+          passedOnRecheck: true,
+          containerId: this._containerId,
+          ephemeral: this._ephemeral,
+          templateCode: this._templateCode,
         }),
       );
     }
@@ -987,6 +1030,10 @@ export class Attempt extends AggregateRoot {
 
     this._selfRating = rating;
     this._selfRatedAt = now;
+    // The model's suggestion travels only when the learner could have seen it: a review that
+    // arrives after the rating suggested nothing to anyone.
+    const advisory = this._aiAdvisory;
+    const suggested = advisory?.status === 'ready' ? advisory.suggestedRating : null;
 
     const score = SELF_RATING_SCORE[rating];
     const passed = rating !== 'AGAIN';
@@ -1015,6 +1062,19 @@ export class Attempt extends AggregateRoot {
         passed,
         modality: this._modality,
         selfRated: true,
+        ...(suggested === null
+          ? {}
+          : {
+              aiSuggestion: {
+                rating: suggested,
+                agreed: suggested === rating,
+                modelId: advisory?.modelId ?? null,
+                promptVersion: advisory?.promptVersion ?? null,
+              },
+            }),
+        // Analytics tells work left unconfirmed from work rated before the review came (step 5).
+        ...(advisory ? { advisoryRequested: true as const } : {}),
+        ...this.assistedField(),
         ...(gapResults === undefined ? {} : { gapResults: this.addressed(gapResults) }),
         ...(this.wholeExerciseTargets().length === 0
           ? {}
@@ -1023,6 +1083,73 @@ export class Attempt extends AggregateRoot {
     );
 
     return Result.ok();
+  }
+
+  /**
+   * Work nobody reviews, but a model reads in advisory mode (plan 91, 1.8-91): closed exactly as
+   * `closeWithoutReviewer` closes it — handed in, unscored, progress counted, the learner free to
+   * rate it at once — and a review asked for beside it. The model's word reaches nothing by
+   * itself: it becomes a suggested rating the learner confirms or changes (`rateSelf`).
+   */
+  closeForAdvisory(
+    counts?: { autoPassedItems: number | null; totalItems: number | null },
+    /**
+     * An essay's rubric, frozen as `routeForReview` freezes it: the model marks the criteria
+     * the learner wrote against, and its suggestion is scored on them.
+     */
+    rubricSnapshot?: RubricSnapshot | null,
+    now: Date = new Date(),
+  ): Result<void, InvalidAttemptTransitionError> {
+    if (this._schoolId !== null) {
+      return Result.fail(new InvalidAttemptTransitionError('A teacher reviews this submission'));
+    }
+    const closed = this.closeUnscored('NO_REVIEWER', counts);
+    if (closed.isFail) return closed;
+    if (rubricSnapshot) this._rubricSnapshot = rubricSnapshot;
+
+    this._aiAdvisory = {
+      status: 'pending',
+      requestedAt: now,
+      settledAt: null,
+      outcome: null,
+      score: null,
+      suggestedRating: null,
+      summary: null,
+      items: [],
+      marks: null,
+      errorCode: null,
+      aiCallId: null,
+      providerId: null,
+      modelId: null,
+      promptVersion: null,
+    };
+    this._aiAdvisoryChanged = true;
+    this.addDomainEvent(
+      new AttemptAdvisoryRequestedEvent(this.id, {
+        attemptId: this.id,
+        userId: this._userId,
+        exerciseId: this._exerciseId,
+        templateCode: this._templateCode,
+        submittedAt: (this._submittedAt ?? now).toISOString(),
+      }),
+    );
+    return Result.ok();
+  }
+
+  /**
+   * ai-service's one write onto the advisory record: the review with its suggestion, or why
+   * there is none. Once only — a settled record is what the learner read, and a second write
+   * (a redelivery after a lost answer) must not change it under them.
+   */
+  settleAdvisory(
+    settlement: AiAdvisorySettlement,
+    now: Date = new Date(),
+  ): Result<AiAdvisory, 'NO_ADVISORY_REQUESTED' | 'ADVISORY_EXISTS'> {
+    if (this._aiAdvisory === null) return Result.fail('NO_ADVISORY_REQUESTED');
+    if (this._aiAdvisory.status !== 'pending') return Result.fail('ADVISORY_EXISTS');
+    this._aiAdvisory = { ...settlement, requestedAt: this._aiAdvisory.requestedAt, settledAt: now };
+    this._aiAdvisoryChanged = true;
+    return Result.ok(this._aiAdvisory);
   }
 
   /** Both ways free-form work leaves `SUBMITTED` without a score: to a reviewer, or to nobody. */
@@ -1058,6 +1185,8 @@ export class Attempt extends AggregateRoot {
         focus: this._focus,
         containerId: this._containerId,
         ephemeral: this._ephemeral,
+        templateCode: this._templateCode,
+        noReviewer: status === 'NO_REVIEWER',
       }),
     );
 
@@ -1639,6 +1768,7 @@ export class Attempt extends AggregateRoot {
           ? { reviewOutcome: 'approved' as const, reviewedBy: 'ai' as const }
           : {}),
         ...revision,
+        ...this.assistedField(),
         // A free-form template grades as one, so the address it carries is the whole
         // exercise's — and this is the strongest evidence the platform has, because a
         // person read the answer.
@@ -1755,6 +1885,26 @@ export class Attempt extends AggregateRoot {
     this._exercisePath = props.exercisePath;
     this._previousAttemptId = props.previousAttemptId;
     this._revisionCount = props.revisionCount;
+  }
+
+  /**
+   * Links an open attempt to the returned work it now redoes (plan 91, 1.8-142).
+   *
+   * The link is snapshotted at start, but an attempt can be opened before the return it answers:
+   * the learner reopens the exercise after handing it in, the teacher returns the hand-in, and
+   * the resubmission goes through the attempt that was already open. Without relinking it went
+   * to the teacher as a first try, with no previous work beside it.
+   *
+   * `returned` is the learner's newest hand-in of this exercise when it is `RETURNED` (the
+   * repository's `findLatestReturned`). Only an open attempt is relinked, never to itself, and a
+   * missing return never clears a link made at start. True when the link changed.
+   */
+  followReturned(returned: { id: string; revisionCount: number } | null): boolean {
+    if (this._status !== 'IN_PROGRESS' || returned === null || returned.id === this.id) return false;
+    if (returned.id === this._previousAttemptId) return false;
+    this._previousAttemptId = returned.id;
+    this._revisionCount = returned.revisionCount + 1;
+    return true;
   }
 
   /**
@@ -1946,6 +2096,15 @@ export class Attempt extends AggregateRoot {
       .map(({ atomType, atomId, role }) => ({ atomType, atomId, role }));
   }
 
+  /**
+   * `assisted: true` when the learner saw a model's remarks before handing the work in (plan 91,
+   * 1.8-95): the answer that counts was corrected by them, so memory reads its success as no more
+   * than HARD whoever judges it. Progress and the score are not touched.
+   */
+  private assistedField(): { assisted?: true } {
+    return this._assistedChecks > 0 ? { assisted: true } : {};
+  }
+
   /** Each gap verdict with whatever this attempt snapshotted about that gap. */
   private addressed(gapResults: GapVerdict[]): GapVerdict[] {
     return gapResults.map((result) => {
@@ -2099,6 +2258,19 @@ export class Attempt extends AggregateRoot {
   get sessionState(): unknown { return this._sessionState; }
   get selfRating(): SelfRating | null { return this._selfRating; }
   get selfRatedAt(): Date | null { return this._selfRatedAt; }
+  get aiAdvisory(): AiAdvisory | null { return this._aiAdvisory; }
+  /**
+   * How many rehearsals («Проверить», plan 84) gave the learner a model's remarks on this attempt
+   * before hand-in (plan 91, 1.8-95). Counted by the repository straight on the row
+   * (`noteAssistedCheck`), never by a whole-row save — see `assistedField`.
+   */
+  get assistedChecks(): number { return this._assistedChecks; }
+  /**
+   * The advisory record moved in this unit of work. A whole-row save writes the column only
+   * then: the learner's rating and ai-service's write land on the same row at nearly the same
+   * moment, and a save of one must not put back the other's stale copy.
+   */
+  get aiAdvisoryChanged(): boolean { return this._aiAdvisoryChanged; }
 
   /**
    * Where a pronunciation session stands (plan 86, step 13.4): written once when it begins and

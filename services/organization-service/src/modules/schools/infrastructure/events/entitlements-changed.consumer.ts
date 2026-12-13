@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nest
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, SUBSCRIPTION_EVENT_TYPES } from '@ssz/contracts';
+import { EXCHANGES, SUBSCRIPTION_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 import type { EntitlementsChangedPayload } from '@ssz/contracts';
 import {
   SEAT_LIMIT_PROJECTION,
@@ -92,11 +92,11 @@ export class EntitlementsChangedConsumer implements OnModuleInit, OnModuleDestro
       parsed = parseSeatLimitMessage(msg.content.toString());
     } catch (err) {
       this.logger.error(`Malformed ${ROUTING_KEY} — dropped: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
     if (parsed.kind === 'ignored') {
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
       return;
     }
 
@@ -105,12 +105,12 @@ export class EntitlementsChangedConsumer implements OnModuleInit, OnModuleDestro
       if (stored) {
         this.logger.debug(`Seat limit of ${parsed.schoolId}: ${parsed.snapshot.max ?? 'none'} (v${parsed.snapshot.version})`);
       }
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       this.logger.error(
         `Seat limit of ${parsed.schoolId} not stored: ${err instanceof Error ? err.message : String(err)}`,
       );
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

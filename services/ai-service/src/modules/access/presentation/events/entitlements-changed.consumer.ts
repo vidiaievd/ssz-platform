@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } f
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, SUBSCRIPTION_EVENT_TYPES, type EntitlementsChangedPayload } from '@ssz/contracts';
+import { EXCHANGES, SUBSCRIPTION_EVENT_TYPES, type EntitlementsChangedPayload, settleMessage } from '@ssz/contracts';
 import type { AppConfig } from '../../../../config/configuration.js';
 import { ENTITLEMENT_PROJECTION, type IEntitlementProjection } from '../../application/ports/entitlement-projection.js';
 import { BILLED_PAYER_TYPES, type BilledPayerType } from '../../domain/payer.js';
@@ -79,7 +79,7 @@ export class EntitlementsChangedConsumer implements OnModuleInit, OnModuleDestro
       snapshot = fromWire(envelope.payload);
     } catch (err) {
       this.logger.error(`Malformed ${msg.fields.routingKey} — dropped: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, false);
+      settleMessage(channel, msg, 'drop', this.logger);
       return;
     }
 
@@ -88,11 +88,11 @@ export class EntitlementsChangedConsumer implements OnModuleInit, OnModuleDestro
       this.logger.log(
         `${payer.type} ${payer.id} v${snapshot.version} [${envelope.eventId ?? '?'}]: ${stored ? 'stored' : 'older than held — skipped'}`,
       );
-      channel.ack(msg);
+      settleMessage(channel, msg, 'ack', this.logger);
     } catch (err) {
       // One retry; after that the row is missing or stale, and the gate reads through.
       this.logger.error(`Failed to store entitlements of ${payer.type} ${payer.id}: ${err instanceof Error ? err.message : String(err)}`);
-      channel.nack(msg, false, !msg.fields.redelivered);
+      settleMessage(channel, msg, msg.fields.redelivered ? 'drop' : 'requeue', this.logger);
     }
   }
 

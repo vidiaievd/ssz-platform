@@ -38,6 +38,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 from faster_whisper import WhisperModel
+from faster_whisper.vad import VadOptions, get_speech_timestamps
 
 MODEL_NAME = os.environ.get("WHISPER_MODEL", "nb-whisper-small-verbatim")
 MODEL_DIR = os.environ.get("WHISPER_MODEL_DIR", "/model")
@@ -152,8 +153,9 @@ def decode_wav(audio: bytes) -> np.ndarray:
 
 
 def transcribe(audio: bytes, language: str) -> dict:
+    samples = decode_wav(audio)
     segments, info = model.transcribe(
-        decode_wav(audio),
+        samples,
         language=language,
         task="transcribe",
         beam_size=5,
@@ -162,6 +164,51 @@ def transcribe(audio: bytes, language: str) -> dict:
         # Each segment decoded on its own: a misheard line is not carried into the next one.
         condition_on_previous_text=False,
     )
+    words = heard_words(segments, 0)
+    if not words:
+        # Whisper may end a whole 30-second window at once when its start is hard for it (plan 91,
+        # 1.8-79: "Backend-utvikler med fem års erfaring med C#/.NET" read clearly, no word heard,
+        # while each phrase alone is heard well). Asked again phrase by phrase, only a phrase it
+        # cannot hear is lost, not the reading.
+        words = by_phrases(samples, language)
+    return {
+        "text": " ".join(w["text"] for w in words),
+        "words": words,
+        "durationMs": round(info.duration * 1000),
+    }
+
+
+# Phrases for the second pass: a pause of this length ends one, and each keeps this margin of
+# audio around it (faster-whisper's default waits 2 s of silence — a read passage has none).
+PHRASE_MIN_SILENCE_MS = 250
+PHRASE_PAD_MS = 150
+SAMPLE_RATE = 16000
+
+
+def by_phrases(samples: np.ndarray, language: str) -> list[dict]:
+    """The recording decoded a phrase at a time, the words' times on the whole recording."""
+    phrases = get_speech_timestamps(
+        samples, VadOptions(min_silence_duration_ms=PHRASE_MIN_SILENCE_MS, speech_pad_ms=PHRASE_PAD_MS)
+    )
+    words = []
+    for phrase in phrases:
+        segments, _ = model.transcribe(
+            samples[phrase["start"] : phrase["end"]],
+            language=language,
+            task="transcribe",
+            beam_size=5,
+            word_timestamps=True,
+            vad_filter=False,
+            condition_on_previous_text=False,
+        )
+        words.extend(heard_words(segments, round(phrase["start"] * 1000 / SAMPLE_RATE)))
+    if words:
+        log.info("whole recording heard as nothing; %d phrase(s) gave %d word(s)", len(phrases), len(words))
+    return words
+
+
+def heard_words(segments, offset_ms: int) -> list[dict]:
+    """The words of the segments that are speech, their times moved by `offset_ms`."""
     words = []
     for segment in segments:  # a generator: decoding happens here
         if segment.no_speech_prob > NO_SPEECH_PROB and segment.avg_logprob < LOW_LOGPROB:
@@ -173,16 +220,12 @@ def transcribe(audio: bytes, language: str) -> dict:
             words.append(
                 {
                     "text": text,
-                    "startMs": round(w.start * 1000),
-                    "endMs": round(w.end * 1000),
+                    "startMs": offset_ms + round(w.start * 1000),
+                    "endMs": offset_ms + round(w.end * 1000),
                     "probability": round(w.probability, 4),
                 }
             )
-    return {
-        "text": " ".join(w["text"] for w in words),
-        "words": words,
-        "durationMs": round(info.duration * 1000),
-    }
+    return words
 
 
 def tag(text: str, language: str) -> list[dict]:
