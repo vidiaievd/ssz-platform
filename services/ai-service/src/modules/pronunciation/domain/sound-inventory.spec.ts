@@ -37,9 +37,9 @@ describe('NB sound inventory (plan 88, step 2)', () => {
     }
   });
 
-  it('scores only the families of Q3, vowel length on single words only', () => {
+  it('scores only the families of Q3, vowel length, clear l and h on single words only', () => {
     expect(assessedFamilies('fluent').sort()).toEqual(['ae', 'kj', 'oe', 'sj', 'uu', 'y']);
-    expect(assessedFamilies('word').sort()).toEqual(['ae', 'kj', 'oe', 'sj', 'uu', 'vowel_length', 'y']);
+    expect(assessedFamilies('word').sort()).toEqual(['ae', 'h', 'kj', 'l', 'oe', 'sj', 'uu', 'vowel_length', 'y']);
     for (const symbol of ['RS', 'RT', 'RN', 'AX', 'R', 'S', 'T', 'OAH', 'AEH']) {
       expect(assessmentOf(symbol, 'fluent')).toBeNull();
       expect(assessmentOf(symbol, 'word')).toBeNull();

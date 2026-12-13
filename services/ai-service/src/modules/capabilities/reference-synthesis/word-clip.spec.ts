@@ -205,7 +205,7 @@ describe('word clips as trainer references (plan 95, step 1)', () => {
     const outcome = await make('hus');
     if (outcome.status !== 'ok') throw new Error(outcome.status);
     expect(outcome.clip.sounds).toEqual([
-      { symbol: expect.any(String), startMs: 100, durationMs: 40, syllable: 0 },
+      { symbol: expect.any(String), startMs: 100, durationMs: 40, syllable: 0, atomRef: 'nb:h' },
       { symbol: expect.any(String), startMs: 150, durationMs: 70, syllable: 0, atomRef: 'nb:uu' },
       { symbol: expect.any(String), startMs: 230, durationMs: 60, syllable: 0 },
     ]);

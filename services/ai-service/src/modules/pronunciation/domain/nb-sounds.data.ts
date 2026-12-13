@@ -21,6 +21,8 @@ export type SoundFamily =
   | 'ae'
   | 'y'
   | 'vowel_length'
+  | 'l'
+  | 'h'
   | 'retroflex'
   | 'schwa'
   | 'r'
@@ -96,6 +98,14 @@ export const NB_FAMILIES: Record<SoundFamily, FamilyEntry> = {
   vowel_length: {
     title: 'Long and short vowels',
     note: 'Single words only: a short-said long vowel gets ~40.',
+  },
+  l: {
+    title: 'Clear l [l]',
+    note: 'Single words only (plan 91, pronunciation phase 3, R2 and phase 5): the dark Russian «л» [ɫ] said alone gets 0–45, the right l ≥ 94 on the drill words. No native single-word percentile (the Ny i Norge CD2 takes are gone; §0.5a: natives < 60 on 7–10 % of words) — the threshold sits between the two on synthesis; running speech not scored.',
+  },
+  h: {
+    title: 'h [h]',
+    note: 'Single words only (plan 91, pronunciation phase 3, R2 and phase 5): the Russian «х» [x] said alone gets 0–69, the right h ≥ 94 on the drill words; the Ukrainian «г» [ɦ] is near enough and often not heard as the word at all. No native percentile; running speech not scored.',
   },
   retroflex: {
     title: 'Retroflexes (rs, rt, rn, rd, rl)',
@@ -439,9 +449,9 @@ export const NB_SOUNDS: Record<string, SoundEntry> = {
   H: {
     ipa: 'h',
     kind: 'consonant',
-    family: 'consonant',
-    articulation: 'h, a light breath, not a throat sound.',
-    assess: null,
+    family: 'h',
+    articulation: 'h, a light breath, no rasp in the throat — not the Russian «х» [x].',
+    assess: { family: 'h', fluent: null, word: 80 },
   },
   J: {
     ipa: 'j',
@@ -460,9 +470,9 @@ export const NB_SOUNDS: Record<string, SoundEntry> = {
   L: {
     ipa: 'l',
     kind: 'consonant',
-    family: 'consonant',
-    articulation: 'Clear l, tongue tip on the ridge behind the teeth.',
-    assess: null,
+    family: 'l',
+    articulation: 'Clear l: tongue tip on the ridge behind the upper teeth, the back of the tongue flat — not the dark Russian «л» [ɫ].',
+    assess: { family: 'l', fluent: null, word: 80 },
   },
   LX: {
     ipa: 'l̩',
