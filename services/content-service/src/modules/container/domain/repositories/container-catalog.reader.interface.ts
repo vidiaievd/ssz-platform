@@ -7,8 +7,12 @@ import type { SortParam } from '../../../../shared/discovery/domain/types/sort.j
 export const CONTAINER_CATALOG_READER = Symbol('CONTAINER_CATALOG_READER');
 
 export interface ContainerCatalogCriteria {
-  /** The caller; decides which containers are visible and whose own ones are never hidden. */
-  userId: string;
+  /**
+   * The caller; decides which containers are visible and whose own ones are never hidden.
+   * `null` — a visitor who has not signed in: only the public catalogue (public, published,
+   * not obsolete, not archived) is listed, whatever `includeHidden` says (plan 91, 1.8-156).
+   */
+  userId: string | null;
   filters: CatalogFilters;
   containerType?: ContainerType;
   accessTier?: AccessTier;

@@ -33,7 +33,11 @@ export interface CatalogWhereResult {
 
 export interface CatalogQueryContext {
   filters: CatalogFilters;
-  user: Pick<AuthenticatedUser, 'userId'>;
+  /**
+   * The caller, or `null` for a visitor who has not signed in — then only PUBLIC rows are
+   * in scope (no own, shared or school rows to add).
+   */
+  user: Pick<AuthenticatedUser, 'userId'> | null;
   /**
    * List of school IDs the user is a member of (any role).
    * Used to include SCHOOL_PRIVATE content from those schools.
@@ -75,26 +79,26 @@ export class CatalogQueryBuilderService {
     // ── SHARED visibility pre-query ────────────────────────────────────────────
     // Fetch entity IDs that have an active share for this user so they can be
     // included in the visibility OR clause below.
-    const sharedEntityIds = await this.prisma.contentShare.findMany({
-      where: {
-        sharedWithUserId: user.userId,
-        entityType: prismaEntityType as never,
-        revokedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-      select: { entityId: true },
-    });
+    const sharedEntityIds = user
+      ? await this.prisma.contentShare.findMany({
+          where: {
+            sharedWithUserId: user.userId,
+            entityType: prismaEntityType as never,
+            revokedAt: null,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          select: { entityId: true },
+        })
+      : [];
     const sharedIds = sharedEntityIds.map((r) => r.entityId);
 
     // ── Build visibility OR scope ──────────────────────────────────────────────
     // Ensures the catalog only surfaces content the requesting user is allowed
     // to see, without raising 403s (silent filter semantics from Block 5).
-    const visibilityOrClauses: Record<string, unknown>[] = [
-      { visibility: 'PUBLIC' },
-      { ownerUserId: user.userId },
-    ];
+    const visibilityOrClauses: Record<string, unknown>[] = [{ visibility: 'PUBLIC' }];
+    if (user) visibilityOrClauses.push({ ownerUserId: user.userId });
 
-    if (schoolMemberships.length > 0) {
+    if (user && schoolMemberships.length > 0) {
       visibilityOrClauses.push({
         visibility: 'SCHOOL_PRIVATE',
         ownerSchoolId: { in: schoolMemberships },

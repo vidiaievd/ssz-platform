@@ -175,6 +175,20 @@ export class ContainerEntity extends AggregateRoot {
   get isObsolete(): boolean {
     return this.props.maintenanceStatus === MaintenanceStatus.OBSOLETE;
   }
+  /**
+   * Whether a visitor who has not signed in may read this container (plan 91, 1.8-156):
+   * public, published, and neither deleted, archived nor obsolete. The public site's
+   * catalogue and course card answer only what passes this rule.
+   */
+  get isOpenToAnonymous(): boolean {
+    return (
+      this.props.visibility === Visibility.PUBLIC &&
+      this.props.currentPublishedVersionId !== null &&
+      this.props.deletedAt === null &&
+      this.props.archivedAt === null &&
+      !this.isObsolete
+    );
+  }
 
   // ── Factory ───────────────────────────────────────────────────────────────
 

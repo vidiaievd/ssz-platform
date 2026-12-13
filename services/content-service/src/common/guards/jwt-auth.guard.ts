@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import type { AuthenticatedUser } from '../../infrastructure/auth/jwt-verifier.service.js';
 import { JwtVerifierService } from '../../infrastructure/auth/jwt-verifier.service.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { IS_OPTIONAL_AUTH_KEY } from '../decorators/optional-auth.decorator.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -24,6 +25,12 @@ export class JwtAuthGuard implements CanActivate {
     const token = this.extractToken(request);
 
     if (!token) {
+      // @OptionalAuth(): an anonymous visitor goes on with no request.user.
+      const isOptional = this.reflector.getAllAndOverride<boolean>(IS_OPTIONAL_AUTH_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (isOptional) return true;
       throw new UnauthorizedException('Missing authorization token');
     }
 

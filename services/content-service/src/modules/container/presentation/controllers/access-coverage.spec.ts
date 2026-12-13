@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 import { InternalAuthGuard } from '../../../../common/guards/internal-auth.guard.js';
+import { IS_OPTIONAL_AUTH_KEY } from '../../../../common/decorators/optional-auth.decorator.js';
 import {
   ACCESS_REQUIREMENT_KEY,
   type AccessRequirement,
@@ -78,5 +79,34 @@ describe('container write routes', () => {
       action: 'edit',
       options: { entityType: TaggableEntityType.CONTAINER },
     });
+  });
+});
+
+describe('routes open to a visitor who has not signed in (plan 91, 1.8-156)', () => {
+  /** Every handler of the four controllers that carries @OptionalAuth(). */
+  function optionalRoutes(): string[] {
+    return CONTROLLERS.flatMap(([name, controller]) =>
+      Object.getOwnPropertyNames(controller.prototype)
+        .filter((method) => {
+          const handler = Object.getOwnPropertyDescriptor(controller.prototype, method)?.value;
+          return (
+            typeof handler === 'function' && Reflect.getMetadata(IS_OPTIONAL_AUTH_KEY, handler)
+          );
+        })
+        .map((method) => `${name}.${method}`),
+    );
+  }
+
+  /**
+   * Exactly the reads of the public catalogue: the list, the card by slug or id, and the
+   * syllabus. A write marked by mistake would let anyone without a token reach its handler.
+   */
+  it('are the catalogue reads and nothing else', () => {
+    expect(optionalRoutes().sort()).toEqual([
+      'ContainerController.findAll',
+      'ContainerController.findBySlug',
+      'ContainerController.findOne',
+      'ContainerItemController.findAll',
+    ]);
   });
 });

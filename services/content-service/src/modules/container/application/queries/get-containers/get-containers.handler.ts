@@ -32,7 +32,7 @@ export class GetContainersHandler implements IQueryHandler<
     const { skip, take } = this.pagination.toSkipTake(params);
 
     const { items, total } = await this.catalog.findPage({
-      userId: user.userId,
+      userId: user?.userId ?? null,
       filters: {
         targetLanguage: dto.targetLanguage,
         difficultyLevel: dto.difficultyLevel,

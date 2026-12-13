@@ -35,6 +35,14 @@ describe('GetContainersHandler', () => {
     expect(criteria().userId).toBe('user-1');
   });
 
+  it('hands an anonymous visitor to the reader as userId null (plan 91, 1.8-156)', async () => {
+    const { handler, criteria } = makeHandler();
+
+    await handler.execute(new GetContainersQuery({} as ContainerListQueryDto, null));
+
+    expect(criteria().userId).toBeNull();
+  });
+
   it('lists them when asked with includeObsolete', async () => {
     const { handler, criteria } = makeHandler();
 

@@ -5,10 +5,12 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   Patch,
   Post,
   Put,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -30,6 +32,13 @@ import { VisibilityGuard } from '../../../../shared/access-control/presentation/
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
+import { OptionalAuth } from '../../../../common/decorators/optional-auth.decorator.js';
+import { OptionalUser } from '../../../../common/decorators/optional-user.decorator.js';
+import {
+  CONTAINER_REPOSITORY,
+  type IContainerRepository,
+} from '../../domain/repositories/container.repository.interface.js';
+import { assertOpenToAnonymous } from '../utils/anonymous-access.js';
 import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 import { AddContainerItemCommand } from '../../application/commands/add-container-item/add-container-item.command.js';
 import { UpdateContainerItemCommand } from '../../application/commands/update-container-item/update-container-item.command.js';
@@ -43,7 +52,7 @@ import { GetVersionItemsQuery } from '../../application/queries/get-version-item
 import type { VersionItemsResult } from '../../application/queries/get-version-items/get-version-items.handler.js';
 import { ContainerItemType } from '../../domain/value-objects/item-type.vo.js';
 import type { Result } from '../../../../shared/kernel/result.js';
-import type { ContainerDomainError } from '../../domain/exceptions/container-domain.exceptions.js';
+import { ContainerDomainError } from '../../domain/exceptions/container-domain.exceptions.js';
 import {
   ContainerItemResponseDto,
   DuplicatedContainerItemResponseDto,
@@ -64,14 +73,26 @@ export class ContainerItemController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    @Inject(CONTAINER_REPOSITORY) private readonly containers: IContainerRepository,
   ) {}
 
   @Get()
+  @OptionalAuth()
   @UseGuards(VisibilityGuard)
   @RequireAccess('view', { entityType: TaggableEntityType.CONTAINER, idParam: 'containerId' })
-  @ApiOperation({ summary: 'List all items in a container version' })
+  @ApiOperation({
+    summary: 'List all items in a container version',
+    description:
+      'Without a token: only the published version of a container of the public catalogue ' +
+      '(the course card of the public site, plan 91, 1.8-156); else 401.',
+  })
   @ApiOkResponse({ type: ContainerItemResponseDto, isArray: true })
-  async findAll(@Param('versionId') versionId: string): Promise<ContainerItemResponseDto[]> {
+  async findAll(
+    @Param('containerId') containerId: string,
+    @Param('versionId') versionId: string,
+    @OptionalUser() user: AuthenticatedUser | null,
+  ): Promise<ContainerItemResponseDto[]> {
+    if (!user) await this.assertPublishedForAnonymous(containerId, versionId);
     const result = await this.queryBus.execute<
       GetVersionItemsQuery,
       Result<VersionItemsResult, ContainerDomainError>
@@ -276,5 +297,15 @@ export class ContainerItemController {
     >(new ReorderContainerItemsCommand(user.userId, versionId, reorderItems));
 
     if (result.isFail) throwHttpException(result.error);
+  }
+
+  /** An anonymous caller reads the syllabus of the published version of an open course only. */
+  private async assertPublishedForAnonymous(containerId: string, versionId: string): Promise<void> {
+    const container = await this.containers.findById(containerId);
+    if (!container) throwHttpException(ContainerDomainError.CONTAINER_NOT_FOUND);
+    assertOpenToAnonymous(container);
+    if (container.currentPublishedVersionId !== versionId) {
+      throw new UnauthorizedException('Sign in to view this version');
+    }
   }
 }

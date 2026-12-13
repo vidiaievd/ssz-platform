@@ -110,6 +110,21 @@ describe('CatalogQueryBuilderService', () => {
     });
   });
 
+  describe('anonymous visitor (plan 91, 1.8-156)', () => {
+    it('scopes to PUBLIC only and asks for no shares', async () => {
+      const prisma = makePrisma({ sharedRows: [{ entityId: 'leak' }] });
+      const svc = makeSvc(prisma);
+
+      const { where } = await svc.build(makeCtx({ user: null, schoolMemberships: ['school-1'] }));
+
+      const visScope = (where.AND as Record<string, unknown>[])[0] as {
+        OR: Record<string, unknown>[];
+      };
+      expect(visScope.OR).toEqual([{ visibility: 'PUBLIC' }]);
+      expect(prisma.contentShare.findMany).not.toHaveBeenCalled();
+    });
+  });
+
   describe('optional AND filters', () => {
     it('adds visibility equality filter when filters.visibility is set', async () => {
       const prisma = makePrisma();

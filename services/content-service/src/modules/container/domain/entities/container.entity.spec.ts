@@ -341,3 +341,37 @@ function propsOf(c: ContainerEntity): Parameters<typeof ContainerEntity.reconsti
     ownerSchoolName: c.ownerSchoolName,
   };
 }
+
+describe('ContainerEntity — open to an anonymous visitor (plan 91, 1.8-156)', () => {
+  const open = () =>
+    ContainerEntity.reconstitute('c-1', {
+      ...propsOf(createCourse()),
+      visibility: Visibility.PUBLIC,
+      currentPublishedVersionId: 'v-1',
+    });
+
+  it('a public published course is open', () => {
+    expect(open().isOpenToAnonymous).toBe(true);
+  });
+
+  it.each([
+    ['not public', { visibility: Visibility.SHARED }],
+    ['never published', { currentPublishedVersionId: null }],
+    ['deleted', { deletedAt: new Date('2026-12-01T00:00:00Z') }],
+    ['archived', { archivedAt: new Date('2026-12-01T00:00:00Z') }],
+    ['obsolete', { maintenanceStatus: MaintenanceStatus.OBSOLETE }],
+  ])('is closed when %s', (_why, change) => {
+    const container = ContainerEntity.reconstitute('c-1', { ...propsOf(open()), ...change });
+
+    expect(container.isOpenToAnonymous).toBe(false);
+  });
+
+  it('an unmaintained course stays open — learners may still start it', () => {
+    const container = ContainerEntity.reconstitute('c-1', {
+      ...propsOf(open()),
+      maintenanceStatus: MaintenanceStatus.UNMAINTAINED,
+    });
+
+    expect(container.isOpenToAnonymous).toBe(true);
+  });
+});

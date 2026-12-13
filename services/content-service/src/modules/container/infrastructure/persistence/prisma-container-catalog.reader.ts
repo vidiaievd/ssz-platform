@@ -27,7 +27,7 @@ export class PrismaContainerCatalogReader implements IContainerCatalogReader {
 
     const { where: baseWhere } = await this.catalogBuilder.build({
       filters: c.filters,
-      user: { userId: c.userId },
+      user: c.userId === null ? null : { userId: c.userId },
       schoolMemberships,
       tableContext: { entityType: TaggableEntityType.CONTAINER },
     });
@@ -42,7 +42,15 @@ export class PrismaContainerCatalogReader implements IContainerCatalogReader {
     }
     // Obsolete (plan 90, Q5) and archived courses leave the catalogue and search. Their
     // author still lists them — it is the only way back.
-    if (!c.includeHidden) {
+    if (c.userId === null) {
+      // Anonymous visitor — the same rule as ContainerEntity.isOpenToAnonymous.
+      and.push({
+        visibility: 'PUBLIC',
+        currentPublishedVersionId: { not: null },
+        maintenanceStatus: { not: 'OBSOLETE' },
+        archivedAt: null,
+      });
+    } else if (!c.includeHidden) {
       and.push({
         OR: [
           { maintenanceStatus: { not: 'OBSOLETE' }, archivedAt: null },
