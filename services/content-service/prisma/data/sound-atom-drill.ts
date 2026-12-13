@@ -84,8 +84,11 @@ export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
   'nb:uu': {
     symbols: { word: ['UU', 'UH'], fluent: ['UU', 'UH'] },
     // R1: hund, buss tell «u» nowhere; ut, mus, tusen, gutt only in the frame; kul not checked.
+    // Phase 5, session 2: lue and stue (toneme 2) got no word reference — every voice says them
+    // alone with toneme 1 (1.8-145); toneme-1 julen and kultur tell «u» alone instead (brua: its IPA
+    // control is not heard as the word; gutten: «u» passes).
     words: ['hus', 'bru', 'ku', 'tur', 'full', 'jul'],
-    longer: ['lue', 'stue'],
+    longer: ['julen', 'kultur'],
     pairs: [],
     diagnostic: 'hus',
   },
@@ -102,8 +105,10 @@ export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
     symbols: { word: ['AE'], fluent: ['AE'] },
     // R1, checked against a real word with [eː] (nær → ner …): vær tells nothing, trær is on the
     // edge (79 at 80); the rest of the old list has no such word and was not checked. The cold start was her.
+    // Phase 5, session 2: bære (toneme 2) got no word reference (1.8-145); toneme-1 bæret tells
+    // «e» alone (trærne: its IPA control is not heard as the word).
     words: ['nær', 'tær', 'bær', 'lær', 'sær'],
-    longer: ['bære'],
+    longer: ['bæret'],
     pairs: [],
     diagnostic: 'tær',
   },
