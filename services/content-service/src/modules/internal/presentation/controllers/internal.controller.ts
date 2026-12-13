@@ -818,7 +818,9 @@ export class InternalController {
   }
 
   // What the pronunciation session drills scored sounds with (plan 86, step 13.2): carrier words
-  // and pairs that have a reference clip, the course's short lines, the cold-start list.
+  // and pairs that have a reference clip, the course's short lines, the cold-start list. Plan 91,
+  // phase 5: a word's `reference.framed` says whether it is said in the carrier frame (the toneme)
+  // or alone (every other sound), and `rung` its place on the ladder (1 — one syllable, 2 — longer).
   // `atomIds` — comma-separated (`nb:kj,nb:sj`); omitted = every scored atom of the language.
   @Get('sound-atoms/drill')
   async getSoundAtomDrill(

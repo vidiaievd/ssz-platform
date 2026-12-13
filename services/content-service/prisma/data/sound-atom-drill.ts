@@ -4,13 +4,22 @@
 //
 // Only the scored families: a session judges each take by ai-service's measurement, and the
 // unscored ones (retroflex, schwa, r) are never measured. Per family:
-//   - `words` — about fifteen common words holding the sound in a stressed syllable (Q29 C). Every
-//     one is checked against the pronunciation lexicon by prisma/tools/sound-drill.ts: the word
-//     is in it and its sounds include one the family is scored on in a single word (`symbols.word`).
-//     The session says each in the carrier frame «Nå sier jeg … igjen.» of its reference clip.
+//   - `words` and `longer` — the ladder (plan 91, pronunciation phase 5, F3a): `words` hold the sound
+//     in a word of one syllable — the first rung — and `longer` in a word of two or more — the second;
+//     a course line is the third. Every word is checked against the pronunciation lexicon by
+//     prisma/tools/sound-drill.ts: the word is in it, its sounds include one the family is scored on in
+//     a single word (`symbols.word`), and its syllables match its rung.
+//     Since plan 91, phase 5 (F1) the session says every sound's word alone, against a reference of
+//     the word alone (media `word_reference_clips`); only the toneme keeps the carrier frame «Nå sier
+//     jeg … igjen.». A word is in the drill only when Azure tells the sound from the learner's
+//     substitute on the word said alone, by all three voices (phase 3, R1:
+//     ssz-platform-web/docs/plan/91-pronunciation-drafts/research/; `infrastructure/scripts/
+//     plan-91-word-without-frame.mts`, `EXTRA=family:word,…` for a candidate).
 //   - `pairs` — only `vowel_length` (long — short) and `tone` (toneme 1 — toneme 2): the contrast
 //     is the point, so they are heard and said together. The short member of a length pair is not
 //     scored by itself (Azure does not judge short vowels, plan 88 §0.5b); the check exempts it.
+//     The toneme's words all have two syllables (a toneme needs a syllable after the stress): its
+//     ladder is word → pair, `longer` stays empty and the syllable check skips it.
 //   - `diagnostic` — the one word the cold start says for this family (§5.5a): one word per
 //     family, said once, before any card exists. Chosen to hold no other scored family where
 //     possible, so a weak result is not blamed on a neighbour.
@@ -24,14 +33,17 @@
 
 export interface SoundAtomDrill {
   symbols: { word: string[]; fluent: string[] };
+  /** The first rung: words of one syllable (the toneme's: all its words). */
   words: string[];
+  /** The second rung: words of two syllables or more. */
+  longer: string[];
   pairs: Array<[string, string]>;
   diagnostic: string;
   /**
-   * Phrases judged only on `words` and their inflections (*kjæresten*, *byen*), not on every word
-   * holding the sound. For a family where Azure cannot tell the sound from the learner's substitute
-   * on most words (plan 86, step 14.3: `infrastructure/scripts/plan-86-sound-blindspots.mts`), `words`
-   * is cut to those it tells, and a phrase must not be passed on a word it does not.
+   * Phrases judged only on `words` / `longer` and their inflections (*kjæresten*, *byen*), not on
+   * every word holding the sound. For a family where Azure cannot tell the sound from the learner's
+   * substitute on most words (plan 86, step 14.3: `infrastructure/scripts/plan-86-sound-blindspots.mts`),
+   * the words are cut to those it tells, and a phrase must not be passed on a word it does not.
    */
   carriersFromWords?: boolean;
 }
@@ -40,140 +52,69 @@ export interface SoundAtomDrill {
 export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
   'nb:kj': {
     symbols: { word: ['KJ'], fluent: ['KJ'] },
-    // Only the words on which Azure tells kj from sj, said at two speeds (step 14.3, 08.11): «sj»
-    // scores 100 on kino, kirke, kilo, kjøkken, kjole, kjøpe; 80 on kjøtt; passes at one speed of
-    // two on kjøre, kjenne, kylling, kjenning. Back to fifteen when a local check (native
-    // recordings, recordings/step9/sets/sound_check.tsv) covers the rest.
-    words: ['kyss', 'kjæreste', 'kjekk', 'kinn'],
+    // R1 (phase 3): only kyss and kinn tell kj from «sj» / «k» alone. kjekk («k» passes 68–99) and
+    // kjæreste («sj» 55 at threshold 53) are out. Longer words: picked in phase 5, session 2.
+    words: ['kyss', 'kinn'],
+    longer: [],
     pairs: [],
-    diagnostic: 'kjekk',
+    diagnostic: 'kyss',
     carriersFromWords: true,
   },
   'nb:sj': {
     symbols: { word: ['SJ'], fluent: ['SJ'] },
-    words: [
-      'sju',
-      'skjorte',
-      'ski',
-      'stasjon',
-      'skje',
-      'sjø',
-      'sjef',
-      'skjønn',
-      'skjema',
-      'sjokolade',
-      'informasjon',
-      'skjære',
-      'sjelden',
-      'sky',
-      'skinke',
-    ],
+    // R1: ski, skinke (sk passes at 100), sky (the right word misses) and skjære (Iselin 58) are out.
+    words: ['sju', 'skje', 'sjø', 'sjef', 'skjønn'],
+    longer: ['skjorte', 'stasjon', 'skjema', 'sjokolade', 'informasjon', 'sjelden'],
     pairs: [],
     diagnostic: 'skjorte',
   },
   'nb:y': {
     symbols: { word: ['YY', 'YH'], fluent: ['YY', 'YH'] },
-    // Only the words where Azure passes the right y and misses «i» and «u» at both speeds (step
-    // 14.3, 08.11). The reference clip itself misses the word threshold (90) on lys, syv, ny, lyd,
-    // dyr, sykkel, mye; «i» or «u» passes on lykke, syk, hytte, tynn, flytte.
-    words: ['by', 'fly'],
+    // R1: by only; fly is out («fli» passes at 100). The reference clip itself misses the word
+    // threshold (90) on lys, syv, ny, lyd, dyr, sykkel, mye (plan 86, step 14.3). More words: session 2.
+    words: ['by'],
+    longer: [],
     pairs: [],
     diagnostic: 'by',
     carriersFromWords: true,
   },
   'nb:uu': {
     symbols: { word: ['UU', 'UH'], fluent: ['UU', 'UH'] },
-    words: [
-      'hus',
-      'ut',
-      'mus',
-      'bru',
-      'hund',
-      'buss',
-      'lue',
-      'kul',
-      'ku',
-      'tur',
-      'stue',
-      'full',
-      'jul',
-      'tusen',
-      'gutt',
-    ],
+    // R1: hund, buss tell «u» nowhere; ut, mus, tusen, gutt only in the frame; kul not checked.
+    words: ['hus', 'bru', 'ku', 'tur', 'full', 'jul'],
+    longer: ['lue', 'stue'],
     pairs: [],
     diagnostic: 'hus',
   },
   'nb:oe': {
     symbols: { word: ['OE', 'OEH'], fluent: ['OE', 'OEH'] },
-    words: [
-      'søt',
-      'øl',
-      'brød',
-      'høst',
-      'søster',
-      'bønner',
-      'rød',
-      'dør',
-      'grønn',
-      'møte',
-      'snø',
-      'høre',
-      'nøkkel',
-      'kjøre',
-      'først',
-    ],
+    // R1: søt, høst miss alone for one voice (Finn 46 / 0); grønn, først tell only in the frame;
+    // kjøre tells nowhere; møte not checked. The cold start was søt.
+    words: ['øl', 'brød', 'rød', 'dør', 'snø'],
+    longer: ['søster', 'bønner', 'høre', 'nøkkel'],
     pairs: [],
-    diagnostic: 'søt',
+    diagnostic: 'brød',
   },
   'nb:ae': {
     symbols: { word: ['AE'], fluent: ['AE'] },
-    words: [
-      'være',
-      'hær',
-      'her',
-      'nær',
-      'lære',
-      'bære',
-      'pære',
-      'vær',
-      'fjær',
-      'ære',
-      'svær',
-      'tær',
-      'skjære',
-      'kjæreste',
-      'trær',
-    ],
+    // R1, checked against a real word with [eː] (nær → ner …): vær tells nothing, trær is on the
+    // edge (79 at 80); the rest of the old list has no such word and was not checked. The cold start was her.
+    words: ['nær', 'tær', 'bær', 'lær', 'sær'],
+    longer: ['bære'],
     pairs: [],
-    diagnostic: 'her',
+    diagnostic: 'tær',
   },
   'nb:vowel_length': {
     symbols: { word: ['AA', 'EE', 'II', 'OO', 'OA'], fluent: [] },
-    words: [
-      'tak',
-      'fin',
-      'hat',
-      'pen',
-      'mat',
-      'vis',
-      'tal',
-      'stil',
-      'dag',
-      'bil',
-      'is',
-      'sol',
-      'lese',
-      'bok',
-      'hage',
-    ],
+    // R1: vis / viss is not told apart; tal misses as said right; dag, sol, is — the short one is not caught.
+    words: ['tak', 'fin', 'hat', 'pen', 'mat', 'stil'],
+    longer: ['lese'],
     pairs: [
       ['tak', 'takk'],
       ['fin', 'finn'],
       ['hat', 'hatt'],
       ['pen', 'penn'],
       ['mat', 'matt'],
-      ['vis', 'viss'],
-      ['tal', 'tall'],
       ['stil', 'still'],
     ],
     diagnostic: 'tak',
@@ -198,6 +139,7 @@ export const SOUND_ATOM_DRILL: Readonly<Record<string, SoundAtomDrill>> = {
       'dagen',
       'sove',
     ],
+    longer: [],
     // Toneme 1 first, toneme 2 second; the tool checks both against the lexicon.
     pairs: [
       ['bønder', 'bønner'],
