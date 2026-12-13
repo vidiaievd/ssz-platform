@@ -48,8 +48,10 @@ export class SoundSessionResponseDto {
   @ApiProperty({
     nullable: true,
     description:
-      'What to say now: `{ phase: "diagnostic", atomId, family, index, total, word }` or ' +
-      '`{ phase: "drill", atomId, family, elementIndex, element: word | pair | phrase, say, fails }`; null once done',
+      'What to say now: `{ phase: "diagnostic", atomId, family, index, total, word, sentence, framed }` or ' +
+      '`{ phase: "drill", atomId, family, elementIndex, element: word | pair | phrase, say, sentence, framed, fails }`; ' +
+      'null once done. `sentence` is what the take says; `framed` — the word in the carrier frame (the toneme), ' +
+      'false — the word alone (every other sound, plan 91 phase 5) or a course line',
   })
   step!: unknown;
 }

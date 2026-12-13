@@ -257,12 +257,21 @@ function arrayOf(v: unknown): unknown[] {
   return Array.isArray(v) ? v : [];
 }
 
-/** `{ word, reference: { assetId, tone } }` → `{ word, assetId, tone }`; null without a clip. */
+/**
+ * `{ word, rung, reference: { assetId, tone, framed } }` → `{ word, assetId, tone, framed, rung }`;
+ * null without a clip. A content-service before plan 91's F1 sends no `framed`: its clips are framed.
+ */
 function wordOf(v: unknown): MaterialWord | null {
   if (!isObject(v) || typeof v.word !== 'string' || !isObject(v.reference)) return null;
-  const { assetId, tone } = v.reference;
+  const { assetId, tone, framed } = v.reference;
   if (typeof assetId !== 'string' || assetId === '') return null;
-  return { word: v.word, assetId, tone: tone === 1 || tone === 2 ? tone : null };
+  return {
+    word: v.word,
+    assetId,
+    tone: tone === 1 || tone === 2 ? tone : null,
+    framed: framed !== false,
+    ...(v.rung === 1 || v.rung === 2 ? { rung: v.rung } : {}),
+  };
 }
 
 const TAKE_OUTCOMES: ReadonlySet<string> = new Set(['ok', 'refused', 'failed']);

@@ -191,6 +191,24 @@ const baseOf = (atomId: string): SoundBaseText => ({
 const takeOf = (index = 0, lang: string | null = 'ru') => new RecordSoundTakeCommand(ATTEMPT, USER, TAKE, index, lang);
 
 describe('RecordSoundTakeHandler — a take judged by its sound', () => {
+  it('a word said alone (plan 91, phase 5, F1): the take is the word, judged on it, and the step says so', async () => {
+    const alone = (m: ReturnType<typeof material>) => ({
+      ...m,
+      atoms: m.atoms.map((a) => (a.family === 'tone' ? a : { ...a, words: a.words.map((x) => ({ ...x, framed: false })) })),
+    });
+    const plan = planSession({ material: alone(material()), learner: noRecord, chosen: 'nb:kj', rand: first }) as SessionPlan;
+    const s = setup({ plan });
+    const items = await s.items.execute(new GetSoundSessionItemsQuery(ATTEMPT, USER, 'ru'));
+    expect(items.value?.session.step).toMatchObject({ element: { kind: 'word', word: 'kino' }, sentence: 'kino', framed: false });
+
+    const result = await s.take.execute(takeOf());
+    expect(s.judge.sounds).toHaveBeenCalledWith(
+      expect.objectContaining({ sentence: 'kino', target: { atomId: 'nb:kj', words: ['kino'], context: 'word', explained: [] } }),
+    );
+    expect(result.value?.session.step).toMatchObject({ sentence: 'kjøpe', framed: false });
+  });
+
+  // A plan stored before F1 (no `framed`): its words keep the frame their clips were made in.
   it('a word of the drill: its carrier frame, the target, the session moves and the take is deleted', async () => {
     const s = setup({ plan: plans.kj() });
     const result = await s.take.execute(takeOf());
