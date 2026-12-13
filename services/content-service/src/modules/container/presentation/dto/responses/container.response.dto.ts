@@ -110,6 +110,17 @@ export class ContainerResponseDto {
   })
   ownerSchoolName!: string | null;
 
+  @ApiPropertyOptional({
+    example: 3,
+    nullable: true,
+    description:
+      'List only (`GET containers`): lessons of the published course open without payment — modules ' +
+      'of its published version that are `public_free`, published, neither deleted nor archived ' +
+      '(plan 91, OQ-153 (б)). Null on modules, collections and courses never published; absent on ' +
+      'other routes.',
+  })
+  freeLessonCount?: number | null;
+
   @ApiProperty({ type: () => ContainerLocalizationResponseDto, isArray: true })
   localizations!: ContainerLocalizationResponseDto[];
 

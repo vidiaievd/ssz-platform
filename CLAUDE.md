@@ -367,7 +367,9 @@ Rule `ContainerEntity.isOpenToAnonymous`: public, published, not deleted, archiv
 `userId: null` and the catalogue query builder with `user: null` apply it). Open: `GET containers`, `containers/slug/:slug`,
 `containers/:id`, `containers/:id/versions/:versionId/items` (published version only); any other existing container → 401 (the web
 shows «sign in»), unknown → 404. `access-coverage.spec.ts` pins the list. `slug/:slug` runs the same `view` check as `:id` for a
-signed-in caller.
+signed-in caller. The list (`GET containers`, anyone) carries `freeLessonCount` (plan 91, OQ-153 (б)): modules of a course's
+published version that are `public_free`, published, not deleted or archived (`COURSE_FREE_LESSON_READER`, two queries per page);
+`null` on modules, collections and unpublished courses, absent on other routes — the site's course card prints «N lessons free».
 Self-study key preflight (plan 91, step 1a.3d): warning `SELF_STUDY_NO_KEY` (one per exercise, reason in `detail`) on a `public`
 container or a module of a public course (draft or published version; `shared` is not counted) when a learner without a school
 would close the work with nothing to compare (`get-preflight/self-study-key-preflight.ts`, mirrors the engine's `learner-key.ts` —

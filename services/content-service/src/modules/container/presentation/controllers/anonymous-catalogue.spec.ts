@@ -13,7 +13,7 @@ import { ContainerItemController } from './container-item.controller.js';
 import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 
 /** A course as the public catalogue sees it; `published: false` leaves it a draft. */
-function course(visibility: Visibility, published = true): ContainerEntity {
+function course(visibility: Visibility, published = true, id = 'c-1'): ContainerEntity {
   const created = ContainerEntity.create(
     {
       containerType: ContainerType.COURSE,
@@ -24,7 +24,7 @@ function course(visibility: Visibility, published = true): ContainerEntity {
       visibility,
       accessTier: AccessTier.PUBLIC_FREE,
     },
-    'c-1',
+    id,
   );
   if (created.isFail) throw new Error('fixture');
   if (published) created.value.setCurrentPublishedVersionId('v-pub');
@@ -112,5 +112,58 @@ describe('syllabus of a version, nobody signed in (plan 91, 1.8-156)', () => {
     const controller = itemController(course(Visibility.SHARED));
 
     await expect(controller.findAll('c-1', 'v-pub', null)).rejects.toThrow(UnauthorizedException);
+  });
+});
+
+describe('catalogue list: free lessons of a course (plan 91, OQ-153 (б))', () => {
+  function module(): ContainerEntity {
+    const created = ContainerEntity.create(
+      {
+        containerType: ContainerType.MODULE,
+        targetLanguage: 'nb',
+        difficultyLevel: DifficultyLevel.A1,
+        title: 'Kapittel 1',
+        ownerUserId: 'owner-1',
+        visibility: Visibility.PUBLIC,
+        accessTier: AccessTier.PUBLIC_FREE,
+      },
+      'm-1',
+    );
+    if (created.isFail) throw new Error('fixture');
+    created.value.setCurrentPublishedVersionId('v-mod');
+    return created.value;
+  }
+
+  function listController(items: ContainerEntity[], counts: Map<string, number>) {
+    const execute = jest.fn((q: object) => {
+      const name = q.constructor.name;
+      if (name === 'GetContainerTagsQuery') return Promise.resolve(new Map());
+      if (name === 'GetFreeLessonCountsQuery') return Promise.resolve(counts);
+      return Promise.resolve({ items, total: items.length, page: 1, limit: 20, totalPages: 1 });
+    });
+    const controller = new ContainerController(
+      {} as never,
+      { execute } as never,
+      {} as never,
+      {} as never,
+    );
+    return { controller, execute };
+  }
+
+  it('asks once for the published courses of the page and prints the count on each', async () => {
+    const draft = course(Visibility.PUBLIC, false, 'c-2');
+    const { controller, execute } = listController(
+      [course(Visibility.PUBLIC), module(), draft],
+      new Map([['c-1', 3]]),
+    );
+
+    const page = await controller.findAll({} as never, null);
+
+    const asked = execute.mock.calls
+      .map(([q]) => q)
+      .filter((q) => q.constructor.name === 'GetFreeLessonCountsQuery');
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatchObject({ courses: [{ courseId: 'c-1', publishedVersionId: 'v-pub' }] });
+    expect(page.items.map((i) => i.freeLessonCount)).toEqual([3, null, null]);
   });
 });

@@ -71,15 +71,18 @@ import { GetContainerCoverageHandler } from './application/queries/get-container
 import { GetAtomCoverageHandler } from './application/queries/get-atom-coverage/get-atom-coverage.handler.js';
 import { GetPublishStatesHandler } from './application/queries/get-publish-states/get-publish-states.handler.js';
 import { GetContainerTagsHandler } from './application/queries/get-container-tags/get-container-tags.handler.js';
+import { GetFreeLessonCountsHandler } from './application/queries/get-free-lesson-counts/get-free-lesson-counts.handler.js';
 import { PublishStateReader } from './application/services/publish-state.reader.js';
 import { EXERCISE_DRAFT_PROMOTER } from './application/ports/exercise-draft-promoter.port.js';
 import { CONTAINER_ITEM_DUPLICATOR } from './application/ports/container-item-duplicator.port.js';
 import { CONTAINER_ITEM_MOVER } from './application/ports/container-item-mover.port.js';
 import { CONTAINER_TAG_READER } from './application/ports/container-tag-reader.port.js';
+import { COURSE_FREE_LESSON_READER } from './application/ports/course-free-lesson-reader.port.js';
 import { PrismaExerciseDraftPromoter } from './infrastructure/persistence/prisma-exercise-draft-promoter.js';
 import { PrismaContainerItemDuplicator } from './infrastructure/persistence/prisma-container-item-duplicator.js';
 import { PrismaContainerItemMover } from './infrastructure/persistence/prisma-container-item-mover.js';
 import { PrismaContainerTagReader } from './infrastructure/persistence/prisma-container-tag-reader.js';
+import { PrismaCourseFreeLessonReader } from './infrastructure/persistence/prisma-course-free-lesson-reader.js';
 
 // Controllers
 import { ContainerController } from './presentation/controllers/container.controller.js';
@@ -136,6 +139,7 @@ const QueryHandlers = [
   GetContainerCoverageHandler,
   GetAtomCoverageHandler,
   GetContainerTagsHandler,
+  GetFreeLessonCountsHandler,
 ];
 
 @Module({
@@ -158,6 +162,7 @@ const QueryHandlers = [
     { provide: CONTAINER_ITEM_DUPLICATOR, useClass: PrismaContainerItemDuplicator },
     { provide: CONTAINER_ITEM_MOVER, useClass: PrismaContainerItemMover },
     { provide: CONTAINER_TAG_READER, useClass: PrismaContainerTagReader },
+    { provide: COURSE_FREE_LESSON_READER, useClass: PrismaCourseFreeLessonReader },
 
     // Read-model services
     PublishStateReader,

@@ -53,11 +53,13 @@ import type { GetContainerResult } from '../../application/queries/get-container
 import { GetContainersQuery } from '../../application/queries/get-containers/get-containers.query.js';
 import { GetContainerTagsQuery } from '../../application/queries/get-container-tags/get-container-tags.query.js';
 import type { ContainerTag } from '../../application/ports/container-tag-reader.port.js';
+import { GetFreeLessonCountsQuery } from '../../application/queries/get-free-lesson-counts/get-free-lesson-counts.query.js';
 import { GetContainerBySlugQuery } from '../../application/queries/get-container-by-slug/get-container-by-slug.query.js';
 import type { Result } from '../../../../shared/kernel/result.js';
 import type { PaginatedResult } from '../../../../shared/discovery/domain/types/pagination.js';
 import { ContainerDomainError } from '../../domain/exceptions/container-domain.exceptions.js';
 import type { ContainerEntity } from '../../domain/entities/container.entity.js';
+import { ContainerType } from '../../domain/value-objects/container-type.vo.js';
 import { ContainerResponseDto } from '../dto/responses/container.response.dto.js';
 import { ContainerLocalizationResponseDto } from '../dto/responses/container-localization.response.dto.js';
 import { PaginatedResponseDto } from '../dto/responses/paginated.response.dto.js';
@@ -157,10 +159,17 @@ export class ContainerController {
     const paged = await this.queryBus.execute<GetContainersQuery, PaginatedResult<ContainerEntity>>(
       new GetContainersQuery(dto, user),
     );
-    const tags = await this.tagsOf(paged.items.map((c) => c.id));
+    const [tags, freeLessons] = await Promise.all([
+      this.tagsOf(paged.items.map((c) => c.id)),
+      this.freeLessonsOf(paged.items),
+    ]);
 
     return new PaginatedResponseDto({
-      items: paged.items.map((c) => ContainerResponseDto.from(c, [], tags.get(c.id))),
+      items: paged.items.map((c) => {
+        const dto = ContainerResponseDto.from(c, [], tags.get(c.id));
+        dto.freeLessonCount = freeLessons.get(c.id) ?? null;
+        return dto;
+      }),
       total: paged.total,
       page: paged.page,
       limit: paged.limit,
@@ -233,6 +242,21 @@ export class ContainerController {
       }
       throw err;
     }
+  }
+
+  /**
+   * Free lessons of the published courses on a catalogue page (plan 91, OQ-153 (б)); modules,
+   * collections and courses never published get no entry.
+   */
+  private freeLessonsOf(containers: ContainerEntity[]): Promise<Map<string, number>> {
+    const courses = containers.flatMap((c) =>
+      c.containerType === ContainerType.COURSE && c.currentPublishedVersionId
+        ? [{ courseId: c.id, publishedVersionId: c.currentPublishedVersionId }]
+        : [],
+    );
+    return this.queryBus.execute<GetFreeLessonCountsQuery, Map<string, number>>(
+      new GetFreeLessonCountsQuery(courses),
+    );
   }
 
   /** The tags of containers already read for the caller — one query for a whole page. */
