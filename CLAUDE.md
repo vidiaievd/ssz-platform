@@ -310,6 +310,14 @@ Step 14.3: `nb:kj` and `nb:y` keep only words on which Azure tells the sound fro
 (`infrastructure/scripts/plan-86-sound-blindspots.mts`); `carriersFromWords` judges their phrases on those words only.
 Reference clips (step 13.2c): `prisma/tools/reference-sound-atoms.ts` asks media-service for every drill word and writes
 `sound_reference_clips` (clip or refusal; 503 left for the next run; one word at a time — Azure F0 answers bursts with 429).
+Word alone and the ladder (plan 91, pronunciation phase 5, F1 / F3a / F5): `sound_reference_clips.context` `frame` / `word` (key
+language + word + context) — every sound's word is said alone (the script asks media's word reference, the same clip as the
+trainer's), only the toneme's pair stays in the frame «Nå sier jeg … igjen.». The drill answers `reference.framed` and `rung` (1 =
+`words`, one syllable; 2 = `longer`, checked by syllables in `sound-drill.ts`). Words follow the R1 rule: kept only if all three voices
+pass alone and every substitute misses (`infrastructure/scripts/plan-91-accent-sounds.mts`, `WORDS=` filter). A toneme-2 word said
+alone gets no reference (the voices say it with toneme 1, 1.8-145) — a second rung takes toneme-1 words. Atoms `nb:l` («clear l») and
+`nb:h` (cards in four locales; `nb:h` names Ukrainian [ɦ] in `commonError` / `ukNote`). After cutting a word, rebuild the phrases file
+(`sound-drill.ts`; `--check` says «stale»).
 
 School lifecycle (plan 90, phase 5, steps 4a–4c): `containers.maintenance_status` `maintained` / `unmaintained` / `obsolete`,
 `maintenance_source` `author` / `school`, snapshot `owner_school_name` (written on `closed`). `PUT containers/:id/maintenance
@@ -439,6 +447,9 @@ clients' «Слово» button beside each frame clip, no button on `none`.
 Left sessions (plan 96, step 6, П-18): `SoundSessionSweepJob` (`SOUND_SESSION_SWEEP_INTERVAL_MS` 10 min, `pg_try_advisory_xact_lock`)
 hands in, by the same `SubmitSoundSessionCommand`, every open session whose probe expires within `SOUND_SESSION_SWEEP_AHEAD_MS`
 (15 min; ≤ `SOUND_SESSION_SWEEP_BATCH` 100 per pass); one with no rated sound and no flag is abandoned; a refusal is left as is.
+Word alone (plan 91, pronunciation phase 5, F1): a drill take's sentence is the word alone unless its reference is `framed` (the
+toneme's); the step view carries `framed` (a plan stored before F1 has no field and keeps its frame clips — clients then frame the
+diagnostic and every non-phrase drill step). The ladder puts a `rung` 1 word first, then a `rung` 2 one, then a line.
 A word of the drill that measures nothing twice in a row (plan 91, 1.8-123) is left (`element_skipped { reason }`): the next rung, else
 the next sound; a ladder with nothing passed closes as `skipped`. A word that cannot be checked at all (1.8-125: the plan's reference
 `reference_missing`, `not_a_reference`, `no_toneme`, `not_in_lexicon`, `tone_ambiguous`) is left at once — `judged` with `reason:
@@ -522,8 +533,9 @@ Word clips by a cloud voice (plan 86, step 4z.3): `POST internal/media/pronuncia
 `REFERENCE_REJECTED` → 422, `NOT_AVAILABLE` → 503. Which contrast may use
 which voice is the kernel pack's `ContrastFamily.checkedVoices` (nb `kjsj`: Finn; `tone`: none).
 Word references of the pronunciation trainer (plan 95, step 2): `POST internal/media/pronunciation/word-reference { language, word, retry? }`
-(`x-internal-token`) — the word alone, said by the language's voice (env `WORD_REFERENCE_VOICES`; nb → `nb-NO-FinnNeural`) and
-toneme-checked by ai-service (`checkTone`). Made once per (language, word, voice) for everyone and kept in `word_reference_clips`
+(`x-internal-token`) — the word alone, said by the language's voices in order (env `WORD_REFERENCE_VOICES`, `nb:Finn|Pernille|Iselin`;
+plan 91, 1.8-145: a voice whose clip the toneme check rejects hands the word to the next, a refusal of the word ends the walk, the
+earliest voice's kept clip answers) and toneme-checked by ai-service (`checkTone`). The pronunciation session's sounds use the same clips. Made once per (language, word, voice) for everyone and kept in `word_reference_clips`
 (`media_db`); asset kind `word_reference_clip` is platform-owned (any signed-in user reads it, nobody uploads it, sweeps do not list it).
 Stored as WAV, not mp3 (an encoder delay would shift the sound times); silence trimmed by `trimSilenceAt`; `peaks` (100) and
 `durationMs` come from the trimmed PCM, sound times are shifted by the cut front. Refusals and rejections are kept;
@@ -818,6 +830,14 @@ Toneme window (plan 91, 1.8-122): a post-tonic vowel with no voiced frame (a red
 whole syllable — to the next syllabic sound or the word's end, +30 ms (`TonemeWindow.postFallback`); a score with |score| ≥ `MAX_TONEME_SCORE`
 (10) is the tracker's octave error → not measured (a reference is then not kept). A reference kept before the sidecar's octave fix (plan 88,
 step 9.4) can carry one: `onkel` on dev was remade 07.12.
+Second hearing of a toneme take (plan 91, OQ-151 (в), 1.8-151): under the carrier Azure lays the word's sounds over another word of as
+many sounds, so below `TRUSTED_TAKE_WORD_ACCURACY` (75) a take is judged only when NB-Whisper (port `IWordHearing`, the whisper sidecar,
+env `WORD_HEARING_URL` / `WORD_HEARING_MODEL`, free, no ledger row; asked beside the Azure call) wrote the word down — `heardWord`
+forgives the recogniser's look-alikes (`nb`: y ~ i) and doubled letters; else `unheard { word_not_heard }`. A hearing that fails leaves
+the old floor (`MIN_TAKE_WORD_ACCURACY` 20).
+Sound families `l` and `h` (plan 91, pronunciation phase 5, F5; `nb-sounds.data.ts`, NoFAbet `L` / `H`): judged on a word said alone only
+(`assess.word` 80, `fluent: null` — not judged in a phrase), atoms `nb:l` / `nb:h`. Both thresholds come from synthesised voices; a
+native speaker's recordings are to check them (plan 91-pronunciation, phase 7).
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
 `ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
