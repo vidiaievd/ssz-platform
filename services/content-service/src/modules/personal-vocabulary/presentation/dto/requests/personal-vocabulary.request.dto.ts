@@ -33,12 +33,24 @@ export class CaptureWordRequestDto extends TranslationLanguageDto {
 
   @ApiProperty({
     example: 'kommer',
-    description: 'The word as selected. One word; edge punctuation is trimmed.',
+    description:
+      "The word as selected. One word; edge punctuation is trimmed. With vocabularyItemId it may be the item's phrase.",
   })
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
   surfaceForm: string;
+
+  // Any UUID version: seeded catalogue items carry v5 ids.
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'The catalogue item added — a word of a course list or of a text glossary. Taken as it is, ' +
+      'phrases included; 404 CATALOG_ITEM_NOT_FOUND when it is gone, not readable or in another language.',
+  })
+  @IsOptional()
+  @IsUUID('all')
+  vocabularyItemId?: string;
 
   @ApiPropertyOptional({
     example: 'приходит',

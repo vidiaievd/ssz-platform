@@ -22,6 +22,7 @@ type AnyCommand = object;
 function setup(
   opts: {
     match?: CatalogMatch | null;
+    item?: (CatalogMatch & { targetLanguage: string }) | null;
     personalListId?: string | null;
     listItemId?: string | null;
     existingEntry?: PersonalVocabularyEntryEntity | null;
@@ -46,6 +47,7 @@ function setup(
   const listItemIds = [opts.listItemId ?? null];
   const reader = {
     findCatalogMatch: jest.fn(() => Promise.resolve(opts.match ?? null)),
+    findCatalogItem: jest.fn(() => Promise.resolve(opts.item ?? null)),
     findListItemId: jest.fn(() => Promise.resolve(listItemIds.shift() ?? null)),
     listWords: jest.fn((_u: string, f: { entryIds?: string[] }) =>
       Promise.resolve([{ entryId: f.entryIds?.[0] } as PersonalWordView]),
@@ -225,5 +227,62 @@ describe('CaptureWordHandler', () => {
 
     expect(result.error).toBe(PersonalVocabularyDomainError.INVALID_SURFACE_FORM);
     expect(saved).toHaveLength(0);
+  });
+
+  describe('a catalogue item added by its id (1.8-158)', () => {
+    const pullRequest = {
+      itemId: 'course-item',
+      word: 'pull request',
+      partOfSpeech: PartOfSpeech.NOUN,
+      grammaticalProperties: null,
+      translation: 'пул-реквест',
+      targetLanguage: 'nb',
+    };
+    const byId = (form: string, itemId = 'course-item') =>
+      new CaptureWordCommand('u1', 'nb', 'ru', form, null, null, itemId);
+
+    it('takes a course phrase as it is, pointing at the item', async () => {
+      const { handler, saved, reader, of } = setup({ item: pullRequest });
+
+      const result = await handler.execute(byId('pull request'));
+
+      expect(result.isOk).toBe(true);
+      expect(reader.findCatalogItem).toHaveBeenCalledWith('course-item', 'ru', 'u1');
+      expect(reader.findCatalogMatch).not.toHaveBeenCalled();
+      expect(saved[0].vocabularyItemId).toBe('course-item');
+      expect(saved[0].surfaceForm).toBe('pull request');
+      expect(of(CreateVocabularyItemCommand)).toHaveLength(0);
+    });
+
+    it('keeps the form tapped in a text when it is one word', async () => {
+      const { handler, saved } = setup({ item: { ...catalogKomme, targetLanguage: 'nb' } });
+
+      await handler.execute(byId('kommer', 'catalog-item'));
+
+      expect(saved[0].vocabularyItemId).toBe('catalog-item');
+      expect(saved[0].surfaceForm).toBe('kommer');
+    });
+
+    it('copies an item without a translation into the student’s list, as a form match does', async () => {
+      const { handler, saved, of } = setup({ item: { ...pullRequest, translation: null } });
+
+      await handler.execute(byId('pull request'));
+
+      expect(of(CreateVocabularyItemCommand)[0].word).toBe('pull request');
+      expect(saved[0].vocabularyItemId).toBe('own-item');
+    });
+
+    it('refuses an item it cannot read, or of another language', async () => {
+      const missing = setup({ item: null });
+      expect((await missing.handler.execute(byId('pull request'))).error).toBe(
+        PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND,
+      );
+
+      const english = setup({ item: { ...pullRequest, targetLanguage: 'en' } });
+      expect((await english.handler.execute(byId('pull request'))).error).toBe(
+        PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND,
+      );
+      expect(english.saved).toHaveLength(0);
+    });
   });
 });

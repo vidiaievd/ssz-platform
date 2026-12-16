@@ -86,6 +86,38 @@ export class PrismaPersonalVocabularyReader implements IPersonalVocabularyReader
     };
   }
 
+  async findCatalogItem(
+    itemId: string,
+    translationLanguage: string,
+    userId: string,
+  ): Promise<(CatalogMatch & { targetLanguage: string }) | null> {
+    const rows = await this.prisma.$queryRaw<(CatalogRow & { target_language: string })[]>`
+      SELECT i.id, i.word, i.part_of_speech::text AS part_of_speech,
+             i.grammatical_properties, t.primary_translation AS translation,
+             l.target_language
+        FROM vocabulary_items i
+        JOIN vocabulary_lists l ON l.id = i.vocabulary_list_id
+        LEFT JOIN vocabulary_item_translations t
+               ON t.vocabulary_item_id = i.id AND t.translation_language = ${translationLanguage}
+       WHERE i.id = ${itemId}::uuid
+         AND i.deleted_at IS NULL
+         AND l.deleted_at IS NULL
+         AND (l.visibility <> 'private' OR l.owner_user_id = ${userId}::uuid)
+         AND NOT EXISTS (SELECT 1 FROM personal_vocabulary_lists p WHERE p.vocabulary_list_id = l.id)
+       LIMIT 1`;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      itemId: row.id,
+      word: row.word,
+      partOfSpeech: row.part_of_speech as PartOfSpeech | null,
+      grammaticalProperties: row.grammatical_properties,
+      translation: row.translation,
+      targetLanguage: row.target_language,
+    };
+  }
+
   async findListItemId(vocabularyListId: string, word: string): Promise<string | null> {
     const raw = await this.prisma.vocabularyItem.findFirst({
       where: { vocabularyListId, word, deletedAt: null },

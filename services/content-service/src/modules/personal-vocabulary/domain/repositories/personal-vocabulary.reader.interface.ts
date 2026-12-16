@@ -54,6 +54,16 @@ export interface IPersonalVocabularyReader {
     userId: string,
   ): Promise<CatalogMatch | null>;
 
+  /**
+   * A catalogue item by its id, under the same rule as `findCatalogMatch`: live, not in a
+   * personal list, not someone else's private list. With its list's language.
+   */
+  findCatalogItem(
+    itemId: string,
+    translationLanguage: string,
+    userId: string,
+  ): Promise<(CatalogMatch & { targetLanguage: string }) | null>;
+
   /** A live item of a list with exactly this word, or null. */
   findListItemId(vocabularyListId: string, word: string): Promise<string | null>;
 

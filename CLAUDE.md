@@ -383,6 +383,11 @@ narration exists (the player is silent until then). `keepNarration` keeps the `[
 re-seed — used by the `norsk_it`, `norsk_b1` and `ny_i_norge_a2` seeds (without it every seed run cut the narration off). Check:
 `prisma/tools/check-listening.ts`. `norsk_it` (launch course): one such task first in «Øvelser» of each of the 12 texts; dictations
 wait in `exercises.pending.json` for a clip with timecodes.
+Word capture by catalogue item (plan 91, 1.8-158): `POST personal-vocabulary` takes an optional `vocabularyItemId` — the item is read
+by id under the same access rule as the match by form (`findCatalogItem`: not deleted, not another user's private list, not a personal
+list); unknown, unreadable or of another translation language → 404 `CATALOG_ITEM_NOT_FOUND`. The stored form is the tapped word, else
+the item's word (`SurfaceForm.ofCatalogWord`: phrases allowed, ≤ 200). Without the id the old one-word match by form stays (phrases →
+422 `INVALID_SURFACE_FORM`; a form can land on another list's copy of the item). VoxOrd's list and glossary send the id.
 
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.

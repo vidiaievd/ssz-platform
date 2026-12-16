@@ -11,5 +11,10 @@ export class CaptureWordCommand {
     /** The student's own translation; null when they leave the field empty. */
     public readonly translation: string | null,
     public readonly context: EntryContext | null,
+    /**
+     * The catalogue item the student added — a word of a course list or of a text's
+     * glossary. Taken as it is, phrases included; null for a word selected in a text.
+     */
+    public readonly vocabularyItemId: string | null = null,
   ) {}
 }
