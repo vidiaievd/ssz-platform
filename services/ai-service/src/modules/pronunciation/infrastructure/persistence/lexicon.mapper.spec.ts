@@ -30,8 +30,20 @@ describe('lexicon mapper', () => {
     expect(variants.get('bi')!.map((v) => v.wordform)).toEqual(['BI', 'bi']);
   });
 
-  it('reads Bokmål from NB Uttale østnorsk and nothing else yet', () => {
-    expect(LEXICON_OF_LANGUAGE['nb']).toEqual({ dialect: 'e', source: 'nb_uttale' });
+  it('corrects each transcription by the word as written when the lexicon has a correction', () => {
+    const rows = [
+      { wordKey: 'tjue', wordform: 'tjue', nofabet: 'T J UU2 AX0', pos: 'NUM', feats: '' },
+      { wordKey: 'tjern', wordform: 'tjern', nofabet: 'KJ AE1 RN', pos: 'NN', feats: '' },
+    ];
+    const corrected = variantsByWord(rows, LEXICON_OF_LANGUAGE['nb']!.correct);
+    expect(corrected.get('tjue')![0].nofabet).toBe('KJ UU2 AX0');
+    expect(corrected.get('tjern')![0].nofabet).toBe('KJ AE1 RN');
+    expect(variantsByWord(rows).get('tjue')![0].nofabet).toBe('T J UU2 AX0');
+  });
+
+  it('reads Bokmål from NB Uttale østnorsk, tj corrected (plan 99, §7.1), and nothing else yet', () => {
+    expect(LEXICON_OF_LANGUAGE['nb']).toMatchObject({ dialect: 'e', source: 'nb_uttale' });
+    expect(LEXICON_OF_LANGUAGE['nb']!.correct).toBeInstanceOf(Function);
     expect(LEXICON_OF_LANGUAGE['nn']).toBeUndefined();
   });
 });

@@ -729,7 +729,9 @@ answer counts as explained in a session.
 Sound-level pronunciation (plan 88): Azure's Pronunciation Assessment times and scores each sound but leaves `nb-NO`
 symbols empty; the sounds are named by the NB Uttale lexicon (Språkbanken, CC0, østnorsk; table `pronunciation_lexicon`,
 `alignWord` fits Azure's sounds to a variant) — a word outside the lexicon or whose sounds do not count up is judged at word
-level, no sound invented. Reference clips `POST internal/reference-clips { language, word }` (`x-internal-token`; caller
+level, no sound invented. Known lexicon faults are corrected as rows are read (`domain/lexicon-corrections.ts`, through
+`LEXICON_OF_LANGUAGE`; the table keeps the source): the *tj* of *tjene* / *tjue* and their compounds, written `T J` by NB Uttale, is
+read `KJ` (plan 99, §7.1; real t + j — *stafett-jentene*, *gytje-n* — stays). Reference clips `POST internal/reference-clips { language, word }` (`x-internal-token`; caller
 media-service): the word in the carrier *Nå sier jeg … igjen.*, synthesized voice by voice and self-checked (heard back,
 aligned, toneme by F0 against the lexicon, bounds 1.5 / 2.5); toneme-ambiguous homographs refused; platform pays (surface
 `authoring`). Toneme check `POST internal/toneme-checks` (`x-internal-token`, not routed by the gateway; school's
