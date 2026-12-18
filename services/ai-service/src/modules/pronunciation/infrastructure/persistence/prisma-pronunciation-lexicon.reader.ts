@@ -4,7 +4,7 @@ import type { IPronunciationLexiconReader } from '../../application/ports/pronun
 import type { LexiconVariant } from '../../domain/align-word.js';
 import { LEXICON_OF_LANGUAGE, lookupKeys, variantsByWord } from './lexicon.mapper.js';
 
-/** `pronunciation_lexicon` through its (language, dialect, word_key) index. */
+/** `pronunciation_lexicon` through its (language, dialect, word_key) index, the language's corrections applied. */
 @Injectable()
 export class PrismaPronunciationLexiconReader implements IPronunciationLexiconReader {
   constructor(private readonly prisma: PrismaService) {}
@@ -18,6 +18,6 @@ export class PrismaPronunciationLexiconReader implements IPronunciationLexiconRe
       select: { wordKey: true, wordform: true, nofabet: true, pos: true, feats: true },
       orderBy: { id: 'asc' },
     });
-    return variantsByWord(rows);
+    return variantsByWord(rows, lexicon.correct);
   }
 }

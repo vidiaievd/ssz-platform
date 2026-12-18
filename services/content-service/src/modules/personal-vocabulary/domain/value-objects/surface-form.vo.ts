@@ -26,6 +26,20 @@ export class SurfaceForm {
     return Result.ok(new SurfaceForm(value));
   }
 
+  /**
+   * A catalogue item's word taken as it is — the student added the item itself, from a course
+   * list or a text's glossary, not a selection (VoxOrd, platform plan 91, 1.8-158). A course
+   * word may be a phrase («pull request», «fordelt (på)»): Q2 is about what a tap selects, and
+   * an item the course already holds is not refused for its spaces.
+   */
+  static ofCatalogWord(word: string): Result<SurfaceForm, PersonalVocabularyDomainError> {
+    const value = word.normalize('NFC').trim();
+    if (value.length === 0 || value.length > MAX_LENGTH) {
+      return Result.fail(PersonalVocabularyDomainError.INVALID_SURFACE_FORM);
+    }
+    return Result.ok(new SurfaceForm(value));
+  }
+
   /** What the catalogue is searched by: case-insensitive, as the reader's tokenizer matches. */
   get matchKey(): string {
     return this.value.toLocaleLowerCase();

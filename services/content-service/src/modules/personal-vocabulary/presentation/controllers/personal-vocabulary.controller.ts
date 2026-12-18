@@ -147,6 +147,7 @@ export class PersonalVocabularyController {
   @ApiUnprocessableEntityResponse({
     description: 'INVALID_SURFACE_FORM — empty, too long or several words',
   })
+  @ApiNotFoundResponse({ description: 'CATALOG_ITEM_NOT_FOUND — vocabularyItemId not readable' })
   @HttpCode(HttpStatus.OK)
   async capture(
     @Body() dto: CaptureWordRequestDto,
@@ -175,6 +176,7 @@ export class PersonalVocabularyController {
               charStart: dto.sourceCharStart ?? null,
             }
           : null,
+        dto.vocabularyItemId ?? null,
       ),
     );
     if (result.isFail) throwHttpException(result.error);

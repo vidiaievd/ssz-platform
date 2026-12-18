@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -29,6 +30,12 @@ import { VisibilityGuard } from '../../../../shared/access-control/presentation/
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
+import { OptionalAuth } from '../../../../common/decorators/optional-auth.decorator.js';
+import { OptionalUser } from '../../../../common/decorators/optional-user.decorator.js';
+import { VisibilityCheckerService } from '../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import { EntityResolverRegistry } from '../../../../shared/access-control/infrastructure/registry/entity-resolver-registry.js';
+import { OrganizationServiceUnavailableException } from '../../../../shared/access-control/infrastructure/clients/organization-service-unavailable.exception.js';
+import { AccessDeniedException } from '../../../../shared/access-control/presentation/exceptions/access-denied.exception.js';
 import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 import { CreateContainerCommand } from '../../application/commands/create-container/create-container.command.js';
 import type { CreateContainerResult } from '../../application/commands/create-container/create-container.handler.js';
@@ -46,11 +53,13 @@ import type { GetContainerResult } from '../../application/queries/get-container
 import { GetContainersQuery } from '../../application/queries/get-containers/get-containers.query.js';
 import { GetContainerTagsQuery } from '../../application/queries/get-container-tags/get-container-tags.query.js';
 import type { ContainerTag } from '../../application/ports/container-tag-reader.port.js';
+import { GetFreeLessonCountsQuery } from '../../application/queries/get-free-lesson-counts/get-free-lesson-counts.query.js';
 import { GetContainerBySlugQuery } from '../../application/queries/get-container-by-slug/get-container-by-slug.query.js';
 import type { Result } from '../../../../shared/kernel/result.js';
 import type { PaginatedResult } from '../../../../shared/discovery/domain/types/pagination.js';
-import type { ContainerDomainError } from '../../domain/exceptions/container-domain.exceptions.js';
+import { ContainerDomainError } from '../../domain/exceptions/container-domain.exceptions.js';
 import type { ContainerEntity } from '../../domain/entities/container.entity.js';
+import { ContainerType } from '../../domain/value-objects/container-type.vo.js';
 import { ContainerResponseDto } from '../dto/responses/container.response.dto.js';
 import { ContainerLocalizationResponseDto } from '../dto/responses/container-localization.response.dto.js';
 import { PaginatedResponseDto } from '../dto/responses/paginated.response.dto.js';
@@ -72,6 +81,7 @@ import type { AtomCoverageVersionScope } from '../../application/queries/get-ato
 import type { AtomCoverageResult } from '../../application/queries/get-atom-coverage/get-atom-coverage.handler.js';
 import { AtomCoverageResponseDto } from '../dto/responses/atom-coverage.response.dto.js';
 import { throwHttpException } from '../utils/domain-error.mapper.js';
+import { assertOpenToAnonymous } from '../utils/anonymous-access.js';
 import { GetContainerReviewSettingsQuery } from '../../application/queries/get-review-settings/get-container-review-settings.query.js';
 import type { ContainerReviewSettingsResult } from '../../application/queries/get-review-settings/get-container-review-settings.handler.js';
 import { SetContainerReviewSettingsCommand } from '../../application/commands/set-review-settings/set-container-review-settings.command.js';
@@ -98,6 +108,8 @@ export class ContainerController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly visibility: VisibilityCheckerService,
+    private readonly entities: EntityResolverRegistry,
   ) {}
 
   @Post()
@@ -132,19 +144,32 @@ export class ContainerController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List containers with optional filters, sorting, and pagination' })
+  @OptionalAuth()
+  @ApiOperation({
+    summary: 'List containers with optional filters, sorting, and pagination',
+    description:
+      'Without a token: the public catalogue only — public, published, neither obsolete nor ' +
+      'archived (the public site, plan 91, 1.8-156).',
+  })
   @ApiPaginatedResponse(ContainerResponseDto)
   async findAll(
     @Query() dto: ContainerListQueryDto,
-    @CurrentUser() user: AuthenticatedUser,
+    @OptionalUser() user: AuthenticatedUser | null,
   ): Promise<PaginatedResponseDto<ContainerResponseDto>> {
     const paged = await this.queryBus.execute<GetContainersQuery, PaginatedResult<ContainerEntity>>(
       new GetContainersQuery(dto, user),
     );
-    const tags = await this.tagsOf(paged.items.map((c) => c.id));
+    const [tags, freeLessons] = await Promise.all([
+      this.tagsOf(paged.items.map((c) => c.id)),
+      this.freeLessonsOf(paged.items),
+    ]);
 
     return new PaginatedResponseDto({
-      items: paged.items.map((c) => ContainerResponseDto.from(c, [], tags.get(c.id))),
+      items: paged.items.map((c) => {
+        const dto = ContainerResponseDto.from(c, [], tags.get(c.id));
+        dto.freeLessonCount = freeLessons.get(c.id) ?? null;
+        return dto;
+      }),
       total: paged.total,
       page: paged.page,
       limit: paged.limit,
@@ -153,37 +178,85 @@ export class ContainerController {
   }
 
   @Get('slug/:slug')
-  @ApiOperation({ summary: 'Get a published container by its URL slug' })
+  @OptionalAuth()
+  @ApiOperation({
+    summary: 'Get a container by its URL slug',
+    description:
+      'Same access as GET containers/:id. Without a token only a container of the public ' +
+      'catalogue answers; any other existing one is 401.',
+  })
   @ApiOkResponse({ type: ContainerResponseDto })
-  async findBySlug(@Param('slug') slug: string): Promise<ContainerResponseDto> {
+  async findBySlug(
+    @Param('slug') slug: string,
+    @OptionalUser() user: AuthenticatedUser | null,
+  ): Promise<ContainerResponseDto> {
     const result = await this.queryBus.execute<
       GetContainerBySlugQuery,
       Result<ContainerEntity, ContainerDomainError>
     >(new GetContainerBySlugQuery(slug));
 
     if (result.isFail) throwHttpException(result.error);
+    // The route has no id for VisibilityGuard, so the same check runs here. Before 1.8-156 it
+    // ran nowhere: any signed-in user read any container whose slug they knew.
+    if (user) await this.assertMayView(user, result.value.id);
+    else assertOpenToAnonymous(result.value);
     const tags = await this.tagsOf([result.value.id]);
     return ContainerResponseDto.from(result.value, [], tags.get(result.value.id));
   }
 
   @Get(':id')
+  @OptionalAuth()
   @UseGuards(VisibilityGuard)
   @RequireAccess('view', { entityType: TaggableEntityType.CONTAINER })
-  @ApiOperation({ summary: 'Get a container by ID' })
+  @ApiOperation({
+    summary: 'Get a container by ID',
+    description: 'Without a token only a container of the public catalogue answers (else 401).',
+  })
   @ApiOkResponse({ type: ContainerResponseDto })
   async findOne(
     @Param('id') id: string,
-    @CurrentUser() user: AuthenticatedUser,
+    @OptionalUser() user: AuthenticatedUser | null,
   ): Promise<ContainerResponseDto> {
     const result = await this.queryBus.execute<
       GetContainerQuery,
       Result<GetContainerResult, ContainerDomainError>
-    >(new GetContainerQuery(id, user.userId));
+    >(new GetContainerQuery(id, user?.userId ?? null));
 
     if (result.isFail) throwHttpException(result.error);
     const { container, localizations } = result.value;
+    if (!user) assertOpenToAnonymous(container);
     const tags = await this.tagsOf([container.id]);
     return ContainerResponseDto.from(container, localizations, tags.get(container.id));
+  }
+
+  /** VisibilityGuard's `view` decision for a container found by something other than its id. */
+  private async assertMayView(user: AuthenticatedUser, containerId: string): Promise<void> {
+    const entity = await this.entities.resolve(TaggableEntityType.CONTAINER, containerId);
+    if (!entity) throwHttpException(ContainerDomainError.CONTAINER_NOT_FOUND);
+    try {
+      const decision = await this.visibility.canAccess(user, entity, 'view');
+      if (!decision.allowed) throw new AccessDeniedException(decision.reason);
+    } catch (err) {
+      if (err instanceof OrganizationServiceUnavailableException) {
+        throw new ServiceUnavailableException('Organization Service is temporarily unavailable');
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Free lessons of the published courses on a catalogue page (plan 91, OQ-153 (б)); modules,
+   * collections and courses never published get no entry.
+   */
+  private freeLessonsOf(containers: ContainerEntity[]): Promise<Map<string, number>> {
+    const courses = containers.flatMap((c) =>
+      c.containerType === ContainerType.COURSE && c.currentPublishedVersionId
+        ? [{ courseId: c.id, publishedVersionId: c.currentPublishedVersionId }]
+        : [],
+    );
+    return this.queryBus.execute<GetFreeLessonCountsQuery, Map<string, number>>(
+      new GetFreeLessonCountsQuery(courses),
+    );
   }
 
   /** The tags of containers already read for the caller — one query for a whole page. */

@@ -66,16 +66,11 @@ export class CaptureWordHandler implements ICommandHandler<
   ) {}
 
   async execute(command: CaptureWordCommand): Promise<Result<CaptureWordResult, CaptureWordError>> {
-    const formResult = SurfaceForm.from(command.surfaceForm);
-    if (formResult.isFail) return Result.fail(formResult.error);
-    const form = formResult.value;
-
-    const match = await this.reader.findCatalogMatch(
-      form.matchKey,
-      command.targetLanguage,
-      command.translationLanguage,
-      command.userId,
-    );
+    const resolved = command.vocabularyItemId
+      ? await this.catalogItem(command, command.vocabularyItemId)
+      : await this.selectedWord(command);
+    if (resolved.isFail) return Result.fail(resolved.error);
+    const { form, match } = resolved.value;
 
     let itemId: string;
     if (match?.translation) {
@@ -106,6 +101,52 @@ export class CaptureWordHandler implements ICommandHandler<
       entryIds: [entry.id],
     });
     return Result.ok({ word, created });
+  }
+
+  /** A word selected in a text: one word, matched against the catalogue by its form. */
+  private async selectedWord(
+    command: CaptureWordCommand,
+  ): Promise<Result<{ form: SurfaceForm; match: CatalogMatch | null }, CaptureWordError>> {
+    const formResult = SurfaceForm.from(command.surfaceForm);
+    if (formResult.isFail) return Result.fail(formResult.error);
+    const form = formResult.value;
+    const match = await this.reader.findCatalogMatch(
+      form.matchKey,
+      command.targetLanguage,
+      command.translationLanguage,
+      command.userId,
+    );
+    return Result.ok({ form, match });
+  }
+
+  /**
+   * A catalogue item the student added itself — from a course list or a text's glossary
+   * (VoxOrd, platform plan 91, 1.8-158). No guessing by form: this item, phrase or not. The
+   * form kept is the one tapped when it is a word, else the item's own.
+   */
+  private async catalogItem(
+    command: CaptureWordCommand,
+    itemId: string,
+  ): Promise<Result<{ form: SurfaceForm; match: CatalogMatch | null }, CaptureWordError>> {
+    const item = await this.reader.findCatalogItem(
+      itemId,
+      command.translationLanguage,
+      command.userId,
+    );
+    if (!item || item.targetLanguage !== command.targetLanguage) {
+      return Result.fail(PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND);
+    }
+    const tapped = SurfaceForm.from(command.surfaceForm);
+    const formResult = tapped.isOk ? tapped : SurfaceForm.ofCatalogWord(item.word);
+    if (formResult.isFail) return Result.fail(formResult.error);
+    const match: CatalogMatch = {
+      itemId: item.itemId,
+      word: item.word,
+      partOfSpeech: item.partOfSpeech,
+      grammaticalProperties: item.grammaticalProperties,
+      translation: item.translation,
+    };
+    return Result.ok({ form: formResult.value, match });
   }
 
   /** The student's own item for this word, created on first capture. */

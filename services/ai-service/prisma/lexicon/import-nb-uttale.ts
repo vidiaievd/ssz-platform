@@ -9,6 +9,8 @@
 // (`A-B_Klinikken`) are skipped — an Azure word is never one of them.
 // The (language, dialect, source) slice is replaced in one transaction, so a reader sees the
 // old rows or the new ones, never an empty table; a rerun with the same files is a no-op in effect.
+// Rows are stored as the source has them: known faults (the `T J` of *tjene* / *tjue*, plan 99
+// §7.1) are corrected as they are read — `domain/lexicon-corrections.ts`, through `LEXICON_OF_LANGUAGE`.
 //
 // Run (the container has no copy of the files — copy them in first):
 //   docker compose -f docker-compose.dev.yml --env-file .env.dev cp e_written_pronunciation_lexicon.csv ai-service:/tmp/

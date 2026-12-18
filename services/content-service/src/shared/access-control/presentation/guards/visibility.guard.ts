@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
@@ -20,6 +21,7 @@ import {
 } from '../decorators/require-access.decorator.js';
 import { AccessDeniedException } from '../exceptions/access-denied.exception.js';
 import { urlSlugToEntityType } from '../utils/url-slug-to-entity-type.js';
+import { IS_OPTIONAL_AUTH_KEY } from '../../../../common/decorators/optional-auth.decorator.js';
 
 // VisibilityGuard runs AFTER JwtAuthGuard — @UseGuards(JwtAuthGuard, VisibilityGuard).
 // JwtAuthGuard attaches request.user; this guard reads it.
@@ -43,11 +45,22 @@ export class VisibilityGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<
       Request & {
-        user: AuthenticatedUser;
+        user?: AuthenticatedUser;
         accessEntity: AccessibleEntity;
         accessDecision: AccessDecision;
       }
     >();
+
+    // Nobody signed in. Only an @OptionalAuth() route gets here without a user (JwtAuthGuard
+    // refuses everywhere else); its handler decides what an anonymous caller may read.
+    if (!request.user) {
+      const isOptional = this.reflector.getAllAndOverride<boolean>(IS_OPTIONAL_AUTH_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (isOptional && requirement.action === 'view') return true;
+      throw new UnauthorizedException('Missing authorization token');
+    }
 
     const { action, options } = requirement;
 

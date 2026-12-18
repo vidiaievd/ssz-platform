@@ -361,6 +361,15 @@ and defaults as organization) → 429 `LOOKUP_RATE_LIMITED`, then user-profile `
 Learning languages (plan 97, step 7a; Р14): `GET catalog/languages` (JWT) → `[{ code, courses }]` — languages of `public` courses with a
 published version, not deleted, archived or `obsolete`; more courses first. Redis `catalog:languages` 10 min, DB on a cache failure.
 Screen 2 of the learner questionnaire reads it; other languages go to `languagesOfInterest`. Gateway `location /api/v1/catalog`.
+Public catalogue without a token (plan 91, 1.8-156): `@OptionalAuth()` (+ `@OptionalUser()`, never `@CurrentUser()`) — no token →
+the request goes on with no user (a bad token is still 401), `VisibilityGuard` lets only a `view` through and the handler decides.
+Rule `ContainerEntity.isOpenToAnonymous`: public, published, not deleted, archived or `obsolete` (the catalogue reader with
+`userId: null` and the catalogue query builder with `user: null` apply it). Open: `GET containers`, `containers/slug/:slug`,
+`containers/:id`, `containers/:id/versions/:versionId/items` (published version only); any other existing container → 401 (the web
+shows «sign in»), unknown → 404. `access-coverage.spec.ts` pins the list. `slug/:slug` runs the same `view` check as `:id` for a
+signed-in caller. The list (`GET containers`, anyone) carries `freeLessonCount` (plan 91, OQ-153 (б)): modules of a course's
+published version that are `public_free`, published, not deleted or archived (`COURSE_FREE_LESSON_READER`, two queries per page);
+`null` on modules, collections and unpublished courses, absent on other routes — the site's course card prints «N lessons free».
 Self-study key preflight (plan 91, step 1a.3d): warning `SELF_STUDY_NO_KEY` (one per exercise, reason in `detail`) on a `public`
 container or a module of a public course (draft or published version; `shared` is not counted) when a learner without a school
 would close the work with nothing to compare (`get-preflight/self-study-key-preflight.ts`, mirrors the engine's `learner-key.ts` —
@@ -374,6 +383,11 @@ narration exists (the player is silent until then). `keepNarration` keeps the `[
 re-seed — used by the `norsk_it`, `norsk_b1` and `ny_i_norge_a2` seeds (without it every seed run cut the narration off). Check:
 `prisma/tools/check-listening.ts`. `norsk_it` (launch course): one such task first in «Øvelser» of each of the 12 texts; dictations
 wait in `exercises.pending.json` for a clip with timecodes.
+Word capture by catalogue item (plan 91, 1.8-158): `POST personal-vocabulary` takes an optional `vocabularyItemId` — the item is read
+by id under the same access rule as the match by form (`findCatalogItem`: not deleted, not another user's private list, not a personal
+list); unknown, unreadable or of another translation language → 404 `CATALOG_ITEM_NOT_FOUND`. The stored form is the tapped word, else
+the item's word (`SurfaceForm.ofCatalogWord`: phrases allowed, ≤ 200). Without the id the old one-word match by form stays (phrases →
+422 `INVALID_SURFACE_FORM`; a form can land on another list's copy of the item). VoxOrd's list and glossary send the id.
 
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
@@ -715,7 +729,9 @@ answer counts as explained in a session.
 Sound-level pronunciation (plan 88): Azure's Pronunciation Assessment times and scores each sound but leaves `nb-NO`
 symbols empty; the sounds are named by the NB Uttale lexicon (Språkbanken, CC0, østnorsk; table `pronunciation_lexicon`,
 `alignWord` fits Azure's sounds to a variant) — a word outside the lexicon or whose sounds do not count up is judged at word
-level, no sound invented. Reference clips `POST internal/reference-clips { language, word }` (`x-internal-token`; caller
+level, no sound invented. Known lexicon faults are corrected as rows are read (`domain/lexicon-corrections.ts`, through
+`LEXICON_OF_LANGUAGE`; the table keeps the source): the *tj* of *tjene* / *tjue* and their compounds, written `T J` by NB Uttale, is
+read `KJ` (plan 99, §7.1; real t + j — *stafett-jentene*, *gytje-n* — stays). Reference clips `POST internal/reference-clips { language, word }` (`x-internal-token`; caller
 media-service): the word in the carrier *Nå sier jeg … igjen.*, synthesized voice by voice and self-checked (heard back,
 aligned, toneme by F0 against the lexicon, bounds 1.5 / 2.5); toneme-ambiguous homographs refused; platform pays (surface
 `authoring`). Toneme check `POST internal/toneme-checks` (`x-internal-token`, not routed by the gateway; school's

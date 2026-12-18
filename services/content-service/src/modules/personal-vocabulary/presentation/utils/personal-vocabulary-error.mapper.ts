@@ -13,6 +13,7 @@ export function throwHttpException(
 
   switch (error as PersonalVocabularyDomainError) {
     case PersonalVocabularyDomainError.ENTRY_NOT_FOUND:
+    case PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND:
       throw new NotFoundException(error);
     case PersonalVocabularyDomainError.CATALOG_WORD_READ_ONLY:
       throw new ConflictException(error);

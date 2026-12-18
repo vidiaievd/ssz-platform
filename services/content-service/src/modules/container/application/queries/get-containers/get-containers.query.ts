@@ -4,6 +4,7 @@ import type { ContainerListQueryDto } from '../../../presentation/dto/requests/c
 export class GetContainersQuery {
   constructor(
     public readonly dto: ContainerListQueryDto,
-    public readonly user: AuthenticatedUser,
+    /** `null` — a visitor who has not signed in (public catalogue only). */
+    public readonly user: AuthenticatedUser | null,
   ) {}
 }
