@@ -134,8 +134,8 @@ function makeDeps(
   return { handler, lessonRepo, variantRepo, exerciseRepo, vocabularyItemRepo };
 }
 
-function makeQuery(): GetLessonReaderContentQuery {
-  return new GetLessonReaderContentQuery(LESSON_ID, 'en', DifficultyLevel.A1, []);
+function makeQuery(glossaryLanguage?: string): GetLessonReaderContentQuery {
+  return new GetLessonReaderContentQuery(LESSON_ID, 'en', DifficultyLevel.A1, [], glossaryLanguage);
 }
 
 describe('GetLessonReaderContentHandler', () => {
@@ -237,6 +237,56 @@ describe('GetLessonReaderContentHandler', () => {
     // TEXT variants may stage a post-reading check, so the field is an empty
     // list rather than null when none has been authored (spec 17 §3.3).
     expect(result.value.listeningStages).toEqual([]);
+  });
+
+  it('translates the glossary into glossaryLanguage when it differs from the variant language (1.8-165)', async () => {
+    const lesson = makeLesson(LessonKind.TEXT);
+    const vocabItem = VocabularyItemEntity.reconstitute(
+      'vocab-1',
+      {
+        vocabularyListId: 'list-1',
+        word: 'bo',
+        position: 0,
+        partOfSpeech: null,
+        ipaTranscription: null,
+        pronunciationAudioMediaId: null,
+        grammaticalProperties: null,
+        register: null,
+        notes: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+      [
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'en',
+          primaryTranslation: 'to live',
+          createdByUserId: OWNER_ID,
+        }),
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'ru',
+          primaryTranslation: 'жить',
+          createdByUserId: OWNER_ID,
+        }),
+      ],
+      [],
+    );
+    const { handler } = makeDeps({
+      lesson,
+      glossaryMarks: [{ id: 'mark-1', vocabularyItemId: 'vocab-1', occurrenceCount: 1 }],
+      vocabularyItems: [vocabItem],
+    });
+
+    const result = await handler.execute(makeQuery('ru'));
+
+    expect(result.isOk).toBe(true);
+    expect(result.value.glossary[0].translation).toEqual({
+      language: 'ru',
+      text: 'жить',
+      definition: null,
+    });
   });
 
   it('resolves post-reading stage exercises for a TEXT lesson', async () => {

@@ -168,7 +168,7 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
 
     const glossary = await this.resolveGlossary(
       glossaryMarks.map((m) => m.vocabularyItemId),
-      query.studentNativeLanguage,
+      query.glossaryLanguage ?? query.studentNativeLanguage,
     );
 
     return Result.ok({
