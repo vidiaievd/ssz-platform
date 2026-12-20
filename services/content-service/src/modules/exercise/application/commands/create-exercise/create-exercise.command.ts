@@ -13,5 +13,6 @@ export class CreateExerciseCommand {
     public readonly answerCheckSettings?: Record<string, unknown>,
     public readonly ownerSchoolId?: string,
     public readonly estimatedDurationSeconds?: number,
+    public readonly sourceLanguage?: string,
   ) {}
 }

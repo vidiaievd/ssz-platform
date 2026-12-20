@@ -30,6 +30,7 @@ function makeContainer(containerType = ContainerType.MODULE): ContainerEntity {
   const result = ContainerEntity.create({
     containerType,
     targetLanguage: 'nb',
+    baseLanguage: 'ru',
     difficultyLevel: DifficultyLevel.A2,
     title: 'Leksjon 17',
     ownerUserId: 'someone-else',

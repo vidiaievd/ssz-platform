@@ -15,11 +15,14 @@ import { ContainerDeletedEvent } from '../events/container-deleted.event.js';
 import { CourseArchivedEvent } from '../events/course-archived.event.js';
 import { CourseRestoredEvent } from '../events/course-restored.event.js';
 import { readRecipe, type Recipe } from '@ssz/shared-kernel/skills';
+import { DEFAULT_EXPLANATION_LANGUAGE, isExplanationLanguage } from '@ssz/contracts';
 
 interface ContainerProps {
   slug: string | null;
   containerType: ContainerType;
   targetLanguage: string;
+  /** The language the course is explained in (plan 100, Р2) — not the one it teaches. */
+  baseLanguage: string;
   difficultyLevel: DifficultyLevel;
   title: string;
   description: string | null;
@@ -56,6 +59,11 @@ interface ContainerProps {
 export interface CreateContainerProps {
   containerType: ContainerType;
   targetLanguage: string;
+  /**
+   * Required on a course. A module or a collection without one takes the platform's default:
+   * the client that creates a module inside a course passes the course's (plan 100, step 1).
+   */
+  baseLanguage?: string;
   difficultyLevel: DifficultyLevel;
   title: string;
   description?: string;
@@ -69,6 +77,8 @@ export interface CreateContainerProps {
 }
 
 export interface UpdateContainerProps {
+  /** Changes the default for new material only — written exercises keep theirs (Р3). */
+  baseLanguage?: string;
   title?: string;
   description?: string | null;
   difficultyLevel?: DifficultyLevel;
@@ -98,6 +108,9 @@ export class ContainerEntity extends AggregateRoot {
   }
   get targetLanguage(): string {
     return this.props.targetLanguage;
+  }
+  get baseLanguage(): string {
+    return this.props.baseLanguage;
   }
   get difficultyLevel(): DifficultyLevel {
     return this.props.difficultyLevel;
@@ -200,12 +213,19 @@ export class ContainerEntity extends AggregateRoot {
     if (!validVisibilities.includes(p.visibility)) {
       return Result.fail(ContainerDomainError.INVALID_VISIBILITY_FOR_OWNER_TYPE);
     }
+    if (p.baseLanguage === undefined && p.containerType === ContainerType.COURSE) {
+      return Result.fail(ContainerDomainError.BASE_LANGUAGE_REQUIRED);
+    }
+    if (p.baseLanguage !== undefined && !isExplanationLanguage(p.baseLanguage)) {
+      return Result.fail(ContainerDomainError.INVALID_BASE_LANGUAGE);
+    }
 
     const now = new Date();
     const entity = new ContainerEntity(id ?? randomUUID(), {
       slug: null,
       containerType: p.containerType,
       targetLanguage: p.targetLanguage,
+      baseLanguage: p.baseLanguage ?? DEFAULT_EXPLANATION_LANGUAGE,
       difficultyLevel: p.difficultyLevel,
       title: p.title,
       description: p.description ?? null,
@@ -267,8 +287,16 @@ export class ContainerEntity extends AggregateRoot {
       }
     }
 
+    if (changes.baseLanguage !== undefined && !isExplanationLanguage(changes.baseLanguage)) {
+      return Result.fail(ContainerDomainError.INVALID_BASE_LANGUAGE);
+    }
+
     const updatedFields: string[] = [];
 
+    if (changes.baseLanguage !== undefined && changes.baseLanguage !== this.props.baseLanguage) {
+      this.props.baseLanguage = changes.baseLanguage;
+      updatedFields.push('baseLanguage');
+    }
     if (changes.title !== undefined && changes.title !== this.props.title) {
       this.props.title = changes.title;
       updatedFields.push('title');

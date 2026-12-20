@@ -59,6 +59,9 @@ const TARGET_LANG = 'nb';
 const LOCALES = ['ru', 'uk'] as const; // Q23: the lesson body in Russian and Ukrainian
 // The course has its instructions in Norwegian only; the envelope falls back to it.
 const INSTRUCTION_LANG = 'nb';
+// The course is explained in Ukrainian and Russian lesson variants, a tie the platform's default breaks
+// (plan 100, A0-2: `uk`); the exercises' own texts stay Norwegian (`source_language = nb`).
+const COURSE_BASE_LANG = 'uk';
 const VISIBILITY = 'SCHOOL_PRIVATE' as const;
 const ACCESS_TIER = 'FREE_WITHIN_SCHOOL' as const;
 
@@ -186,6 +189,7 @@ async function main(): Promise<void> {
       slug: 'norsk-uttale',
       containerType: 'COURSE',
       targetLanguage: TARGET_LANG,
+      baseLanguage: COURSE_BASE_LANG,
       difficultyLevel: 'A1',
       title: courseTitle,
       description: courseDescription,
@@ -302,6 +306,7 @@ async function seedModule(
       id: moduleId,
       containerType: 'MODULE',
       targetLanguage: TARGET_LANG,
+      baseLanguage: COURSE_BASE_LANG,
       difficultyLevel: lesson.level,
       title,
       description,
@@ -418,6 +423,7 @@ async function seedExercise(ex: ExerciseDef, level: Level, templateId: string): 
       id: exerciseId,
       exerciseTemplateId: templateId,
       targetLanguage: TARGET_LANG,
+      sourceLanguage: INSTRUCTION_LANG,
       difficultyLevel: level,
       content,
       expectedAnswers: ex.expectedAnswers,

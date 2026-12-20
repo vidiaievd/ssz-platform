@@ -45,7 +45,10 @@ export function throwHttpException(error: AnyExerciseError): never {
   if (UNPROCESSABLE.has(error)) throw new UnprocessableEntityException(error);
   if ((error as ExerciseDomainError) === ExerciseDomainError.INSUFFICIENT_PERMISSIONS)
     throw new ForbiddenException(error);
-  if ((error as ExerciseDomainError) === ExerciseDomainError.INVALID_VISIBILITY_FOR_OWNER_TYPE) {
+  if (
+    (error as ExerciseDomainError) === ExerciseDomainError.INVALID_VISIBILITY_FOR_OWNER_TYPE ||
+    (error as ExerciseDomainError) === ExerciseDomainError.INVALID_SOURCE_LANGUAGE
+  ) {
     throw new BadRequestException(error);
   }
   throw new UnprocessableEntityException(error);

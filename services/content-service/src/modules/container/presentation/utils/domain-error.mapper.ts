@@ -61,7 +61,9 @@ export function throwHttpException(error: ContainerDomainError): never {
   if (
     error === ContainerDomainError.INVALID_VISIBILITY_FOR_OWNER_TYPE ||
     error === ContainerDomainError.INVALID_COVERAGE_RECIPE ||
-    error === ContainerDomainError.INVALID_MAINTENANCE_STATUS
+    error === ContainerDomainError.INVALID_MAINTENANCE_STATUS ||
+    error === ContainerDomainError.BASE_LANGUAGE_REQUIRED ||
+    error === ContainerDomainError.INVALID_BASE_LANGUAGE
   ) {
     throw new BadRequestException(error);
   }

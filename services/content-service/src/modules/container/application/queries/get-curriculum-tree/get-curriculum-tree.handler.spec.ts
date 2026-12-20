@@ -46,6 +46,7 @@ function makeCourse(): ContainerEntity {
     {
       containerType: ContainerType.COURSE,
       targetLanguage: 'no',
+      baseLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       title: 'Norwegian for Beginners',
       ownerUserId: 'owner-1',

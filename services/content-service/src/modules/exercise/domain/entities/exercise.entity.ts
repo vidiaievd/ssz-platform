@@ -13,6 +13,7 @@ import { ExerciseCreatedEvent } from '../events/exercise-created.event.js';
 import { ExerciseUpdatedEvent } from '../events/exercise-updated.event.js';
 import { ExerciseDeletedEvent } from '../events/exercise-deleted.event.js';
 import { ExerciseInstructionEntity } from './exercise-instruction.entity.js';
+import { DEFAULT_EXPLANATION_LANGUAGE, isExplanationLanguage } from '@ssz/contracts';
 
 /**
  * What the author says this exercise trains, overruling the derivation of plan 55.
@@ -49,6 +50,11 @@ interface ExerciseProps {
   // The author's name for it; null falls back to content.title, then the template name.
   title: string | null;
   targetLanguage: string;
+  /**
+   * The language the exercise's texts are really written in (plan 100, Р3) — set once, from the
+   * course; a later change of the course's language does not rewrite it.
+   */
+  sourceLanguage: string;
   difficultyLevel: DifficultyLevel;
   content: Record<string, unknown>;
   expectedAnswers: Record<string, unknown>;
@@ -72,6 +78,8 @@ export interface CreateExerciseProps {
   exerciseTemplateId: string;
   templateCode: string;
   targetLanguage: string;
+  /** The course's language; without it the platform's default (plan 100, A0-2). */
+  sourceLanguage?: string;
   difficultyLevel: DifficultyLevel;
   content: Record<string, unknown>;
   expectedAnswers: Record<string, unknown>;
@@ -114,6 +122,9 @@ export class ExerciseEntity extends AggregateRoot {
   }
   get targetLanguage(): string {
     return this.props.targetLanguage;
+  }
+  get sourceLanguage(): string {
+    return this.props.sourceLanguage;
   }
   get difficultyLevel(): DifficultyLevel {
     return this.props.difficultyLevel;
@@ -201,6 +212,9 @@ export class ExerciseEntity extends AggregateRoot {
     if (!validVisibilities.includes(p.visibility)) {
       return Result.fail(ExerciseDomainError.INVALID_VISIBILITY_FOR_OWNER_TYPE);
     }
+    if (p.sourceLanguage !== undefined && !isExplanationLanguage(p.sourceLanguage)) {
+      return Result.fail(ExerciseDomainError.INVALID_SOURCE_LANGUAGE);
+    }
 
     const contentValidation = ExerciseContentValidatorService.validate(
       p.content,
@@ -224,6 +238,7 @@ export class ExerciseEntity extends AggregateRoot {
       templateCode: p.templateCode,
       title: null,
       targetLanguage: p.targetLanguage,
+      sourceLanguage: p.sourceLanguage ?? DEFAULT_EXPLANATION_LANGUAGE,
       difficultyLevel: p.difficultyLevel,
       content: p.content,
       expectedAnswers: p.expectedAnswers,

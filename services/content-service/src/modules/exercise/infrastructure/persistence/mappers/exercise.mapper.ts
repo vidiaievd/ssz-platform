@@ -21,6 +21,7 @@ export interface ExerciseCreateData {
   exerciseTemplateId: string;
   title: string | null;
   targetLanguage: string;
+  sourceLanguage: string;
   difficultyLevel: $Enums.DifficultyLevel;
   content: Prisma.InputJsonValue;
   expectedAnswers: Prisma.InputJsonValue;
@@ -44,7 +45,13 @@ export interface ExerciseCreateData {
 export type ExerciseUpdateData = Partial<
   Omit<
     ExerciseCreateData,
-    'id' | 'exerciseTemplateId' | 'targetLanguage' | 'ownerUserId' | 'ownerSchoolId' | 'createdAt'
+    | 'id'
+    | 'exerciseTemplateId'
+    | 'targetLanguage'
+    | 'sourceLanguage'
+    | 'ownerUserId'
+    | 'ownerSchoolId'
+    | 'createdAt'
   >
 >;
 
@@ -59,6 +66,7 @@ export class ExerciseMapper {
       templateCode: raw.template.code,
       title: raw.title,
       targetLanguage: raw.targetLanguage,
+      sourceLanguage: raw.sourceLanguage,
       difficultyLevel: prismaDifficultyToDomain(raw.difficultyLevel),
       content: raw.content as Record<string, unknown>,
       expectedAnswers: raw.expectedAnswers as Record<string, unknown>,
@@ -102,6 +110,7 @@ export class ExerciseMapper {
       exerciseTemplateId: entity.exerciseTemplateId,
       title: entity.title,
       targetLanguage: entity.targetLanguage,
+      sourceLanguage: entity.sourceLanguage,
       difficultyLevel: domainDifficultyToPrisma(entity.difficultyLevel),
       content: entity.content as Prisma.InputJsonValue,
       expectedAnswers: entity.expectedAnswers as Prisma.InputJsonValue,

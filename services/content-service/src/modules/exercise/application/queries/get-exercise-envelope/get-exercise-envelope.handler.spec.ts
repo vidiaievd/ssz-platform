@@ -44,6 +44,7 @@ function build(
     templateCode: document.templateCode,
     title: null,
     targetLanguage: 'nb',
+    sourceLanguage: 'ru',
     difficultyLevel: DifficultyLevel.B1,
     content: document.content,
     expectedAnswers: document.expectedAnswers,

@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsEnum,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -13,6 +14,7 @@ import { Visibility } from '../../../domain/value-objects/visibility.vo.js';
 import { AccessTier } from '../../../domain/value-objects/access-tier.vo.js';
 import { LevelSystem } from '../../../domain/value-objects/level-system.vo.js';
 import { GatingMode } from '../../../domain/value-objects/gating-mode.vo.js';
+import { EXPLANATION_LANGUAGES } from '@ssz/contracts';
 
 export class UpdateContainerRequestDto {
   @ApiPropertyOptional({ example: 'A1', enum: DifficultyLevel })
@@ -74,4 +76,15 @@ export class UpdateContainerRequestDto {
   @IsString({ each: true })
   @MaxLength(300, { each: true })
   learningGoals?: string[];
+
+  @ApiPropertyOptional({
+    example: 'ru',
+    enum: EXPLANATION_LANGUAGES,
+    description:
+      'The language the course is explained in. Changes the default for new material only: ' +
+      'exercises already written keep the language they are written in.',
+  })
+  @IsOptional()
+  @IsIn(EXPLANATION_LANGUAGES)
+  baseLanguage?: string;
 }

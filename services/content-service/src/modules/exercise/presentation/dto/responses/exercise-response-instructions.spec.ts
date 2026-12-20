@@ -26,6 +26,7 @@ function exercise(languages: string[]): ExerciseEntity {
     templateCode: 'multiple_choice',
     title: null,
     targetLanguage: 'nb',
+    sourceLanguage: 'ru',
     difficultyLevel: DifficultyLevel.B1,
     content: { questions: [] },
     expectedAnswers: {},

@@ -160,6 +160,10 @@ model Container {
   slug                      String?         @db.VarChar(120)
   containerType             ContainerType   @map("container_type")
   targetLanguage            String          @map("target_language") @db.VarChar(10)
+  // The language the course is explained in — instructions, explanations, word translations
+  // (plan 100, Р2); not the language it teaches. Default for new material and the fallback for
+  // the course's texts. Codes: EXPLANATION_LANGUAGES in @ssz/contracts.
+  baseLanguage              String          @map("base_language") @db.VarChar(10)
   difficultyLevel           DifficultyLevel @map("difficulty_level")
   title                     String          @db.VarChar(200)
   description               String?         @db.Text
@@ -871,6 +875,10 @@ model Exercise {
   // the template name" (plan 39, B8).
   title                    String?         @db.VarChar(200)
   targetLanguage           String          @map("target_language") @db.VarChar(10)
+  // The language the exercise's texts are really written in (plan 100, Р3). Set from the course
+  // on creation; changing the course's language never rewrites it — an exercise may sit in two
+  // courses. The learner's fallback after their own language (Р4).
+  sourceLanguage           String          @map("source_language") @db.VarChar(10)
   difficultyLevel          DifficultyLevel @map("difficulty_level")
   content                  Json
   expectedAnswers          Json            @map("expected_answers")

@@ -47,6 +47,7 @@ export class CreateExerciseHandler implements ICommandHandler<
         exerciseTemplateId: command.exerciseTemplateId,
         templateCode: template.code,
         targetLanguage: command.targetLanguage,
+        sourceLanguage: command.sourceLanguage,
         difficultyLevel: command.difficultyLevel,
         content: command.content,
         expectedAnswers: command.expectedAnswers,

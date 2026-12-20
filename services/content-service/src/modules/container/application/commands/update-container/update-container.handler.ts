@@ -36,6 +36,7 @@ export class UpdateContainerHandler implements ICommandHandler<
       levelSystem: command.levelSystem,
       gatingMode: command.gatingMode,
       learningGoals: command.learningGoals,
+      baseLanguage: command.baseLanguage,
     });
 
     if (updateResult.isFail) {
@@ -73,6 +74,7 @@ function changedContainerFields(command: UpdateContainerCommand): string[] {
     'levelSystem',
     'gatingMode',
     'learningGoals',
+    'baseLanguage',
   ];
   return fields.filter((field) => command[field] !== undefined);
 }

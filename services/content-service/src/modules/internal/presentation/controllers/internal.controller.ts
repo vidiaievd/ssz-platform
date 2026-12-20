@@ -304,6 +304,9 @@ export class InternalController {
         dto.expectedAnswers ?? {},
         Visibility.PRIVATE,
         dto.answerCheckSettings,
+        undefined,
+        undefined,
+        dto.sourceLanguage,
       ),
     );
 

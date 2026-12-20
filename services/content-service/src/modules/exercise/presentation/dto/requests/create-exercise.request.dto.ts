@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsObject,
@@ -14,6 +15,7 @@ import {
 } from 'class-validator';
 import { DifficultyLevel } from '../../../../container/domain/value-objects/difficulty-level.vo.js';
 import { Visibility } from '../../../../container/domain/value-objects/visibility.vo.js';
+import { DEFAULT_EXPLANATION_LANGUAGE, EXPLANATION_LANGUAGES } from '@ssz/contracts';
 
 export class CreateExerciseRequestDto {
   @ApiProperty({ example: 'uuid-of-exercise-template' })
@@ -25,6 +27,17 @@ export class CreateExerciseRequestDto {
   @IsNotEmpty()
   @MaxLength(10)
   targetLanguage!: string;
+
+  @ApiPropertyOptional({
+    example: 'ru',
+    enum: EXPLANATION_LANGUAGES,
+    description:
+      'The language the exercise\'s texts (instruction, explanations) are written in — pass the ' +
+      `course's baseLanguage. Without it: '${DEFAULT_EXPLANATION_LANGUAGE}'. Never changed afterwards.`,
+  })
+  @IsOptional()
+  @IsIn(EXPLANATION_LANGUAGES)
+  sourceLanguage?: string;
 
   @ApiProperty({ example: 'A1', enum: DifficultyLevel })
   @IsEnum(DifficultyLevel)

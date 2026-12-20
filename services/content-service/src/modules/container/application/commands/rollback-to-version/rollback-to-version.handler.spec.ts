@@ -22,6 +22,7 @@ function makeContainer(currentPublishedVersionId: string | null = LIVE_VERSION_I
     {
       containerType: ContainerType.COURSE,
       targetLanguage: 'nb',
+      baseLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       title: 'Norwegian for Beginners',
       // Not the caller: the guard, not the handler, decides who may write.

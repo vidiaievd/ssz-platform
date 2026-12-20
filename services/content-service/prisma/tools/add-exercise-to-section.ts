@@ -163,6 +163,7 @@ async function upsertExercise(ex: ExerciseDef, exerciseId: string, templateId: s
       id: exerciseId,
       exerciseTemplateId: templateId,
       targetLanguage: TARGET_LANG,
+      sourceLanguage: EXPLANATION_LANG,
       difficultyLevel: LEVEL,
       content: ex.content as never,
       expectedAnswers: ex.expectedAnswers as never,

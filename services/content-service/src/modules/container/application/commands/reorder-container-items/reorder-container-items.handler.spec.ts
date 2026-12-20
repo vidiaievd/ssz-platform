@@ -24,6 +24,7 @@ function makeContainer(): ContainerEntity {
   const result = ContainerEntity.create({
     containerType: ContainerType.COURSE,
     targetLanguage: 'nb',
+    baseLanguage: 'ru',
     difficultyLevel: DifficultyLevel.A1,
     title: 'Norwegian for Beginners',
     ownerUserId: OWNER_ID,
