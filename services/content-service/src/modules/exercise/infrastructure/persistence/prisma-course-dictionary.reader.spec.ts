@@ -46,6 +46,8 @@ interface World {
   versions: Version[];
   items: Item[];
   words: Word[];
+  /** `exercises.source_language` of the read exercise (plan 100). */
+  exerciseLanguage?: string;
 }
 
 function prismaOver(world: World): PrismaService {
@@ -56,6 +58,9 @@ function prismaOver(world: World): PrismaService {
   const matchesType = (t: string, want: unknown) =>
     typeof want === 'string' ? t === want : (want as { in: string[] }).in.includes(t);
   return {
+    exercise: {
+      findUnique: () => Promise.resolve({ sourceLanguage: world.exerciseLanguage ?? 'ru' }),
+    },
     containerItem: {
       findMany: ({ where }: { where: Record<string, unknown> }) =>
         Promise.resolve(
@@ -253,6 +258,14 @@ describe('PrismaCourseDictionaryReader', () => {
     });
     const hus = (await read(world(), { glossLanguage: 'ru' })).find((e) => e.word === 'hus');
     expect(hus?.gloss).toBe('hus-en');
+  });
+
+  it("falls back to the exercise's language before the translation written first (plan 100)", async () => {
+    const w = world();
+    w.exerciseLanguage = 'uk';
+    // `bok` has en (written first) and uk.
+    const bok = (await read(w, { glossLanguage: 'ru' })).find((e) => e.word === 'bok');
+    expect(bok?.gloss).toBe('книга');
   });
 
   it('leaves out deleted words, words of deleted lists and deleted modules', async () => {

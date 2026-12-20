@@ -23,23 +23,28 @@ export interface FallbackSelectionResult<T extends TranslatableEntry> {
  *
  *   1. the learner's language (exact match)            → fallbackUsed: false
  *   2. any of the learner's known languages, in order  → fallbackUsed: true
- *   3. the material's own language — the translation   → fallbackUsed: true
- *      written first, i.e. the author's original
- *      (a course written in Russian shows Russian)
- *   4. nothing at all                                  → null
+ *   3. the material's language, when the caller knows  → fallbackUsed: true
+ *      it — the course's `base_language`, the
+ *      exercise's `source_language` (plan 100, step 3)
+ *   4. the translation written first, i.e. the author's → fallbackUsed: true
+ *      original (a course written in Russian shows
+ *      Russian)
+ *   5. nothing at all                                  → null
  *
- * Step 3 replaced an English step that left a Ukrainian learner of a Russian-only course
- * with «translation unavailable» on every word. Ties in step 3 keep the array order.
+ * Step 4 replaced an English step that left a Ukrainian learner of a Russian-only course
+ * with «translation unavailable» on every word; step 3 settles a list whose first-written
+ * translation is not the course's language. Ties in step 4 keep the array order.
  */
 export function pickTranslation<T extends TranslatableEntry>(
   translations: readonly T[],
-  preferredLanguage: string,
+  preferredLanguage: string | undefined,
   knownLanguages: readonly string[] = [],
+  materialLanguage?: string,
 ): { translation: T | null; fallbackUsed: boolean } {
   if (translations.length === 0) return { translation: null, fallbackUsed: false };
   const exact = translations.find((t) => t.translationLanguage === preferredLanguage);
   if (exact) return { translation: exact, fallbackUsed: false };
-  for (const language of knownLanguages) {
+  for (const language of [...knownLanguages, ...(materialLanguage ? [materialLanguage] : [])]) {
     const known = translations.find((t) => t.translationLanguage === language);
     if (known) return { translation: known, fallbackUsed: true };
   }

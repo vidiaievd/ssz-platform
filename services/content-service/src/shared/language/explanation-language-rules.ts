@@ -30,12 +30,14 @@ const NORWEGIAN_LETTERS = /[æøå]/i;
 
 // Words an instruction is made of. Not a language detector — enough to tell the three Latin
 // labels apart in short imperative sentences («Sorter substantivene etter kjønn.»).
+// prettier-ignore
 const NORWEGIAN_WORDS = new Set([
   'og', 'er', 'i', 'på', 'du', 'det', 'den', 'de', 'en', 'et', 'til', 'med', 'som', 'ut', 'om',
   'etter', 'fra', 'hva', 'skriv', 'les', 'hør', 'svar', 'fyll', 'velg', 'sorter', 'marker',
   'finn', 'teksten', 'setningene', 'setningen', 'setninger', 'ordet', 'ordene', 'riktige', 'riktig',
   'gale', 'oppgaven', 'slik', 'dem', 'hele', 'høyt', 'tydelig', 'skjemaet', 'opptaket',
 ]);
+// prettier-ignore
 const ENGLISH_WORDS = new Set([
   'the', 'and', 'to', 'of', 'a', 'an', 'is', 'are', 'each', 'in', 'on', 'with', 'for', 'from',
   'what', 'choose', 'complete', 'read', 'listen', 'write', 'fill', 'select', 'sort', 'mark', 'find',
@@ -155,7 +157,9 @@ export function chooseExerciseLanguage(
   const written = new Set(rows.map((row) => row.language));
   const course = courseLanguages
     .map(normalizeLanguageCode)
-    .find((language) => isExplanationLanguage(language) && (rows.length === 0 || written.has(language)));
+    .find(
+      (language) => isExplanationLanguage(language) && (rows.length === 0 || written.has(language)),
+    );
   if (course) return { language: course as ExplanationLanguage, basis: 'course' };
 
   if (rows.length > 0) {

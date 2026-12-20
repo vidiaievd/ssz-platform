@@ -1,12 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
+import { EXPLANATION_LANGUAGES } from '@ssz/contracts';
 
 export class UpsertExerciseInstructionRequestDto {
-  @ApiProperty({ example: 'en' })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
-  instructionLanguage!: string;
+  @ApiPropertyOptional({
+    example: 'ru',
+    enum: EXPLANATION_LANGUAGES,
+    description:
+      "The instruction's language. Omitted: the language the exercise is written in " +
+      '(`sourceLanguage`) — what an editor of a one-language course sends.',
+  })
+  @IsOptional()
+  @IsIn(EXPLANATION_LANGUAGES)
+  instructionLanguage?: string;
 
   @ApiProperty({ example: 'Choose the correct translation for the highlighted word.' })
   @IsString()

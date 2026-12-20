@@ -58,11 +58,17 @@ describe('chooseCourseLanguage', () => {
   });
 
   it('keeps the taught language when it is the only one', () => {
-    expect(chooseCourseLanguage({ nb: 12 }, 'nb', null)).toMatchObject({ language: 'nb', basis: 'votes' });
+    expect(chooseCourseLanguage({ nb: 12 }, 'nb', null)).toMatchObject({
+      language: 'nb',
+      basis: 'votes',
+    });
   });
 
   it('breaks a tie and an empty tree by the school, else uk (A0-2)', () => {
-    expect(chooseCourseLanguage({ ru: 2, en: 2 }, 'nb', 'en')).toMatchObject({ language: 'en', basis: 'tie' });
+    expect(chooseCourseLanguage({ ru: 2, en: 2 }, 'nb', 'en')).toMatchObject({
+      language: 'en',
+      basis: 'tie',
+    });
     expect(chooseCourseLanguage({}, 'nb', null)).toMatchObject({ language: 'uk', basis: 'none' });
     expect(chooseCourseLanguage({}, 'nb', 'ru')).toMatchObject({ language: 'ru', basis: 'none' });
     // A school language outside the list is no answer.
@@ -80,7 +86,9 @@ describe('chooseExerciseLanguage', () => {
   const at = (iso: string) => new Date(iso);
 
   it('takes the only instruction', () => {
-    expect(chooseExerciseLanguage([{ language: 'nb', createdAt: at('2026-01-01') }], ['ru'], null)).toEqual({
+    expect(
+      chooseExerciseLanguage([{ language: 'nb', createdAt: at('2026-01-01') }], ['ru'], null),
+    ).toEqual({
       language: 'nb',
       basis: 'single_instruction',
     });
@@ -105,7 +113,10 @@ describe('chooseExerciseLanguage', () => {
       { language: 'en', createdAt: at('2026-01-01') },
     ];
 
-    expect(chooseExerciseLanguage(rows, ['ru'], null)).toEqual({ language: 'en', basis: 'earliest_instruction' });
+    expect(chooseExerciseLanguage(rows, ['ru'], null)).toEqual({
+      language: 'en',
+      basis: 'earliest_instruction',
+    });
   });
 
   it('falls back to the school, else uk, outside any course', () => {

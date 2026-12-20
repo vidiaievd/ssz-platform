@@ -48,6 +48,8 @@ export interface ReaderVideoCue {
 export interface ReaderListeningStageExercise {
   id: string;
   templateCode: string;
+  /** The language the exercise's texts are written in — the reader's fallback (plan 100, Р4). */
+  sourceLanguage: string;
   content: Record<string, unknown>;
   instructions: { language: string; text: string; hint: string | null }[];
 }
@@ -233,6 +235,7 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
             ? {
                 id: exercise.id,
                 templateCode: exercise.templateCode,
+                sourceLanguage: exercise.sourceLanguage,
                 content: exercise.content,
                 instructions: (exercise.instructions ?? []).map((i) => ({
                   language: i.instructionLanguage,

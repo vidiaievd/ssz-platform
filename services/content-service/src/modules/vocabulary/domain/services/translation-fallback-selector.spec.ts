@@ -1,4 +1,7 @@
-import { TranslationFallbackSelectorService } from './translation-fallback-selector.service.js';
+import {
+  TranslationFallbackSelectorService,
+  pickTranslation,
+} from './translation-fallback-selector.service.js';
 
 describe('TranslationFallbackSelectorService', () => {
   const selector = new TranslationFallbackSelectorService();
@@ -80,5 +83,29 @@ describe('TranslationFallbackSelectorService', () => {
     // Native (ru) absent → known (none) → the original → found
     expect(result.translation?.translationLanguage).toBe('en');
     expect(result.fallbackUsed).toBe(true);
+  });
+});
+
+describe('pickTranslation — the material language (plan 100, step 3)', () => {
+  const t = (language: string, iso: string) => ({
+    translationLanguage: language,
+    createdAt: new Date(iso),
+  });
+  const translations = [t('en', '2026-01-01'), t('ru', '2026-02-01')];
+
+  it("takes the material's language before the translation written first", () => {
+    expect(pickTranslation(translations, 'uk', [], 'ru')).toEqual({
+      translation: translations[1],
+      fallbackUsed: true,
+    });
+  });
+
+  it('keeps the learner and their known languages ahead of it', () => {
+    expect(pickTranslation(translations, 'en', [], 'ru').translation).toBe(translations[0]);
+    expect(pickTranslation(translations, 'uk', ['en'], 'ru').translation).toBe(translations[0]);
+  });
+
+  it('falls back to the translation written first when the material language is missing too', () => {
+    expect(pickTranslation(translations, 'uk', [], 'nb').translation).toBe(translations[0]);
   });
 });

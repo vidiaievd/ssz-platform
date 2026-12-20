@@ -20,13 +20,13 @@ function instruction(language: string): ExerciseInstructionEntity {
 }
 
 /** Stored in the order the database happens to return them — which is the whole problem. */
-function exercise(languages: string[]): ExerciseEntity {
+function exercise(languages: string[], sourceLanguage = 'ru'): ExerciseEntity {
   return ExerciseEntity.reconstitute('exercise-1', {
     exerciseTemplateId: 'template-1',
     templateCode: 'multiple_choice',
     title: null,
     targetLanguage: 'nb',
-    sourceLanguage: 'ru',
+    sourceLanguage,
     difficultyLevel: DifficultyLevel.B1,
     content: { questions: [] },
     expectedAnswers: {},
@@ -56,28 +56,37 @@ describe('the instruction a learner reads first', () => {
     expect(dto.instructions?.[0]?.instructionText).toBe('text-uk');
   });
 
-  it('falls back to English when the language asked for is not written', () => {
+  it('falls back to the language the exercise is written in, before English (plan 100, Р4)', () => {
     const dto = ExerciseResponseDto.from(exercise(['nb', 'en', 'ru']), 'uk');
+
+    expect(languagesOf(dto)[0]).toBe('ru');
+    expect(dto.sourceLanguage).toBe('ru');
+  });
+
+  it('falls back to English when neither the asked nor the exercise language is written', () => {
+    const dto = ExerciseResponseDto.from(exercise(['nb', 'en'], 'ru'), 'uk');
 
     expect(languagesOf(dto)[0]).toBe('en');
   });
 
   it('falls back to what there is when English is not written either', () => {
-    const dto = ExerciseResponseDto.from(exercise(['nb', 'ru']), 'uk');
+    const dto = ExerciseResponseDto.from(exercise(['nb', 'uk'], 'ru'), 'ru');
 
     expect(languagesOf(dto)[0]).toBe('nb');
   });
 
   it('keeps every instruction, and the rest in the order they arrived', () => {
     // Ordered, not filtered: an authoring screen has a use for the other languages.
-    const dto = ExerciseResponseDto.from(exercise(['nb', 'en', 'ru', 'uk']), 'ru');
+    const dto = ExerciseResponseDto.from(exercise(['nb', 'en', 'ru', 'uk'], 'nb'), 'ru');
 
-    expect(languagesOf(dto)).toEqual(['ru', 'en', 'nb', 'uk']);
+    expect(languagesOf(dto)).toEqual(['ru', 'nb', 'en', 'uk']);
   });
 
-  it('prefers English when nothing was asked for', () => {
+  it("puts the exercise's own language first when nothing was asked for", () => {
+    // The reader's /runner sends no lang: before plan 100 it got the en row — the label the web
+    // put on every instruction it wrote.
     const dto = ExerciseResponseDto.from(exercise(['nb', 'ru', 'en']));
 
-    expect(languagesOf(dto)[0]).toBe('en');
+    expect(languagesOf(dto)[0]).toBe('ru');
   });
 });

@@ -9,6 +9,7 @@ import type { ExerciseTemplateEntity } from '../../../../exercise-template/domai
 import type { IExerciseAxes } from '../../../../../shared/skills/domain/exercise-axes.port.js';
 import type { IExerciseItemTargetRepository } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
 import { ExerciseItemTarget } from '../../../domain/entities/exercise-item-target.entity.js';
+import { ExerciseInstructionEntity } from '../../../domain/entities/exercise-instruction.entity.js';
 import { AtomType, TargetRole } from '../../../domain/value-objects/atom-type.vo.js';
 import { sampleContent, toContent, toExpectedAnswers } from '@ssz/shared-kernel/inflection-table';
 
@@ -38,6 +39,7 @@ function build(
   axes: unknown,
   targets: ExerciseItemTarget[] = [],
   document: Document = SHORT_ANSWER,
+  instructions: ExerciseInstructionEntity[] = [],
 ) {
   const exercise = ExerciseEntity.reconstitute('ex-1', {
     exerciseTemplateId: 'template-1',
@@ -58,7 +60,7 @@ function build(
     deletedAt: null,
     draft: null,
     skillOverride: null,
-    instructions: [],
+    instructions,
   });
 
   const repo = { findById: () => Promise.resolve(exercise) } as unknown as IExerciseRepository;
@@ -170,5 +172,41 @@ describe('GetExerciseEnvelopeHandler targets', () => {
       { itemKey: 'r2:indefPl', atomType: 'vocabulary_item', atomId: 'w-bok', role: 'context' },
       { itemKey: 'r2:defPl', atomType: 'vocabulary_item', atomId: 'w-bok', role: 'context' },
     ]);
+  });
+});
+
+describe('GetExerciseEnvelopeHandler instruction (plan 100, Р4)', () => {
+  const instruction = (language: string) =>
+    ExerciseInstructionEntity.reconstitute(`i-${language}`, {
+      exerciseId: 'ex-1',
+      instructionLanguage: language,
+      instructionText: `text-${language}`,
+      hintText: null,
+      textOverrides: null,
+      createdAt: AT,
+      updatedAt: AT,
+      draft: null,
+    });
+  const pick = async (languages: string[], asked: string) => {
+    const handler = build(LISTENING, [], SHORT_ANSWER, languages.map(instruction));
+    const result = await handler.execute(new GetExerciseEnvelopeQuery('ex-1', asked, 'graded'));
+    if (result.isFail) throw new Error(result.error);
+    return result.value;
+  };
+
+  it("serves the learner's own language when it is written", async () => {
+    expect((await pick(['en', 'ru', 'uk'], 'uk')).instruction?.language).toBe('uk');
+  });
+
+  it('serves the language the exercise is written in before English', async () => {
+    const envelope = await pick(['en', 'ru'], 'uk');
+
+    expect(envelope.instruction?.language).toBe('ru');
+    expect(envelope.exercise.sourceLanguage).toBe('ru');
+  });
+
+  it('serves English, then any, when the exercise language is not written', async () => {
+    expect((await pick(['nb', 'en'], 'uk')).instruction?.language).toBe('en');
+    expect((await pick(['nb'], 'uk')).instruction?.language).toBe('nb');
   });
 });

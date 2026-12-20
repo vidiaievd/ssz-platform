@@ -41,9 +41,13 @@ export class UpsertExerciseInstructionHandler implements ICommandHandler<
       return Result.fail(ExerciseDomainError.EXERCISE_ALREADY_DELETED);
     }
 
+    // A client that names no language writes in the exercise's own — the editor of a one-language
+    // course never has to know which code that is (plan 100, Р1).
+    const instructionLanguage = command.instructionLanguage ?? exercise.sourceLanguage;
+
     const existing = await this.instructionRepo.findByExerciseAndLanguage(
       command.exerciseId,
-      command.instructionLanguage,
+      instructionLanguage,
     );
 
     if (existing) {
@@ -64,7 +68,7 @@ export class UpsertExerciseInstructionHandler implements ICommandHandler<
 
     const createResult = ExerciseInstructionEntity.create({
       exerciseId: command.exerciseId,
-      instructionLanguage: command.instructionLanguage,
+      instructionLanguage,
       instructionText: command.instructionText,
       hintText: command.hintText ?? undefined,
       textOverrides: command.textOverrides ?? undefined,
