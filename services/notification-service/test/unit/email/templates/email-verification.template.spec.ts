@@ -21,7 +21,7 @@ describe('emailVerificationTemplate', () => {
     expect(r.html).toContain(data.verificationUrl);
     expect(r.text).toContain('482913');
     expect(r.text).toContain(data.verificationUrl);
-    expect(r.text).toContain('1440');
+    expect(r.text).toContain('24 hours');
   });
 
   it('never puts the code in the subject (lock-screen previews)', () => {
@@ -76,5 +76,22 @@ describe('emailVerificationTemplate', () => {
 
   it('text does not contain html tags', () => {
     expect(emailVerificationTemplate(data).text).not.toMatch(/<[^>]+>/);
+  });
+
+  it.each([
+    ['uk', '24 години.', '30 хв.'],
+    ['ru', '24 часа.', '30 мин.'],
+    ['nb', '24 timer.', '30 minutter.'],
+    ['en', '24 hours.', '30 minutes.'],
+  ])('says whole hours as hours, never 1440 minutes (%s)', (locale, hours, minutes) => {
+    const out = emailVerificationTemplate({ ...data, locale });
+    expect(out.text).toContain(hours);
+    expect(out.text).toContain(minutes);
+    expect(out.text).not.toContain('1440');
+  });
+
+  it('keeps odd lengths in minutes and the singular hour', () => {
+    expect(emailVerificationTemplate({ ...data, expiresInMinutes: 90 }).text).toContain('90 minutes.');
+    expect(emailVerificationTemplate({ ...data, expiresInMinutes: 60 }).text).toContain('1 hour.');
   });
 });
