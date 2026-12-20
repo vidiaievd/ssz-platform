@@ -389,6 +389,13 @@ list); unknown, unreadable or of another translation language → 404 `CATALOG_I
 the item's word (`SurfaceForm.ofCatalogWord`: phrases allowed, ≤ 200). Without the id the old one-word match by form stays (phrases →
 422 `INVALID_SURFACE_FORM`; a form can land on another list's copy of the item). VoxOrd's list and glossary send the id.
 
+Course language (plan 91, 1.8-163 / 1.8-165): a word's translation is the learner's language, else one of their known languages,
+else the material's own — the translation written first, the author's original (`pickTranslation` in
+`vocabulary/domain/services/translation-fallback-selector.service.ts`; no English step any more). Applied by the list reader and word
+display, the lesson reader's glossary, «My words» (`translationLanguage` in the answer says which language came) and capture by
+`vocabularyItemId` (a word without the asked language joins the catalogue item, not a copy). `GET lessons/:id/reader` takes an optional
+`glossaryLanguage` (the learner's word-translation choice); the variant is still chosen by `studentNativeLanguage`.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.

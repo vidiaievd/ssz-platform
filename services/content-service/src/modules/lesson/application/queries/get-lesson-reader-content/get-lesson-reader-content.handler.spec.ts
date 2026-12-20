@@ -289,6 +289,49 @@ describe('GetLessonReaderContentHandler', () => {
     });
   });
 
+  it("shows the material's own translation when the learner's language is missing (1.8-163)", async () => {
+    const lesson = makeLesson(LessonKind.TEXT);
+    const vocabItem = VocabularyItemEntity.reconstitute(
+      'vocab-1',
+      {
+        vocabularyListId: 'list-1',
+        word: 'bo',
+        position: 0,
+        partOfSpeech: null,
+        ipaTranscription: null,
+        pronunciationAudioMediaId: null,
+        grammaticalProperties: null,
+        register: null,
+        notes: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+      [
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'ru',
+          primaryTranslation: 'жить',
+          createdByUserId: OWNER_ID,
+        }),
+      ],
+      [],
+    );
+    const { handler } = makeDeps({
+      lesson,
+      glossaryMarks: [{ id: 'mark-1', vocabularyItemId: 'vocab-1', occurrenceCount: 1 }],
+      vocabularyItems: [vocabItem],
+    });
+
+    const result = await handler.execute(makeQuery('uk'));
+
+    expect(result.value.glossary[0].translation).toEqual({
+      language: 'ru',
+      text: 'жить',
+      definition: null,
+    });
+  });
+
   it('resolves post-reading stage exercises for a TEXT lesson', async () => {
     const lesson = makeLesson(LessonKind.TEXT);
     const stage = LessonListeningStageEntity.create(

@@ -22,6 +22,7 @@ import { LESSON_GLOSSARY_MARK_REPOSITORY } from '../../../domain/repositories/le
 import type { ILessonGlossaryMarkRepository } from '../../../domain/repositories/lesson-glossary-mark.repository.interface.js';
 import { EXERCISE_REPOSITORY } from '../../../../exercise/domain/repositories/exercise.repository.interface.js';
 import type { IExerciseRepository } from '../../../../exercise/domain/repositories/exercise.repository.interface.js';
+import { pickTranslation } from '../../../../vocabulary/domain/services/translation-fallback-selector.service.js';
 import { VOCABULARY_ITEM_REPOSITORY } from '../../../../vocabulary/domain/repositories/vocabulary-item.repository.interface.js';
 import type { IVocabularyItemRepository } from '../../../../vocabulary/domain/repositories/vocabulary-item.repository.interface.js';
 
@@ -253,7 +254,8 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
     const items = await this.vocabularyItemRepo.findByIds(vocabularyItemIds, true);
 
     return items.map((item) => {
-      const translation = item.translations.find((t) => t.translationLanguage === language) ?? null;
+      // The learner's language, else the material's own (plan 91, 1.8-163).
+      const { translation } = pickTranslation(item.translations, language);
       return {
         id: item.id,
         word: item.word,

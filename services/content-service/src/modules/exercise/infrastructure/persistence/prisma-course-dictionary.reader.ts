@@ -57,7 +57,8 @@ export class PrismaCourseDictionaryReader implements ICourseDictionaryReader {
         grammaticalProperties: true,
         translations: {
           select: { translationLanguage: true, primaryTranslation: true },
-          orderBy: { translationLanguage: 'asc' },
+          // The first one written is the author's original — glossOf falls back to it.
+          orderBy: [{ createdAt: 'asc' }, { translationLanguage: 'asc' }],
         },
       },
     });
@@ -238,9 +239,9 @@ function glossOf(
   translations: Array<{ translationLanguage: string; primaryTranslation: string }>,
   language: string | undefined,
 ): string {
+  // The asked language, else the material's own — the translation written first (1.8-163).
   const pick =
     (language ? translations.find((t) => t.translationLanguage === language) : undefined) ??
-    translations.find((t) => t.translationLanguage === 'en') ??
     translations[0];
   return pick?.primaryTranslation ?? '';
 }
