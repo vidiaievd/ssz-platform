@@ -14,6 +14,7 @@ const STATS: SrsStats = {
   relearningCount:   1,
   suspendedCount:    3,
   dueNowCount:       7,
+  dueNowWordCount:   5,
   reviewedTodayCount: 4,
 };
 
@@ -51,6 +52,7 @@ describe('GetUserSrsStatsHandler', () => {
     expect(result.relearningCount).toBe(1);
     expect(result.suspendedCount).toBe(3);
     expect(result.dueNowCount).toBe(7);
+    expect(result.dueNowWordCount).toBe(5);
     expect(result.reviewedTodayCount).toBe(4);
   });
 });
