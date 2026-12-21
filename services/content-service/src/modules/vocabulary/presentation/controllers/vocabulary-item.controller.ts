@@ -25,6 +25,7 @@ import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
+import { ExplanationLanguageParamPipe } from '../../../../common/pipes/explanation-language-param.pipe.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 import type { Result } from '../../../../shared/kernel/result.js';
@@ -289,7 +290,7 @@ export class VocabularyItemController {
   @ApiOkResponse({ description: 'Returns the translation ID and whether it was newly created' })
   async upsertTranslation(
     @Param('itemId') itemId: string,
-    @Param('lang') lang: string,
+    @Param('lang', ExplanationLanguageParamPipe) lang: string,
     @Body() dto: UpsertItemTranslationRequestDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ translationId: string; wasCreated: boolean }> {

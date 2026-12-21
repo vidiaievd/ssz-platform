@@ -23,6 +23,7 @@ import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
+import { ExplanationLanguageParamPipe } from '../../../../common/pipes/explanation-language-param.pipe.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-verifier.service.js';
 import type { Result } from '../../../../shared/kernel/result.js';
@@ -144,7 +145,7 @@ export class VocabularyExampleController {
   async upsertExampleTranslation(
     @Param('itemId') itemId: string,
     @Param('exampleId') exampleId: string,
-    @Param('lang') lang: string,
+    @Param('lang', ExplanationLanguageParamPipe) lang: string,
     @Body() dto: UpsertExampleTranslationRequestDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ translationId: string }> {
