@@ -146,6 +146,8 @@ describe('job reports — application', () => {
   });
 
   it('the overview has every known job, a never-seen one silent', async () => {
+    // The handler reads the clock itself: pin it to the fixtures' time.
+    jest.useFakeTimers({ now: NOW });
     const repo = {
       summaries: jest.fn().mockResolvedValue([
         { service: 'media', job: 'orphan_recordings', lastRun: run(), lastFailure: null, failures: 0 },
@@ -158,6 +160,7 @@ describe('job reports — application', () => {
     expect(overview.items.find((i) => i.job === 'orphan_recordings')).toMatchObject({ silent: false, failures7d: 0 });
     expect(overview.items.find((i) => i.job === 'gone_job')).toBeUndefined();
     expect(overview.items[0]!.silent).toBe(true);
+    jest.useRealTimers();
   });
 
   it('runs of an unknown job or with a foreign cursor are refused', async () => {
