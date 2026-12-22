@@ -1,6 +1,7 @@
 // The Norwegian (bokmål) grammar catalogue (plan 101, session G1).
 //
-// DRAFT until the owner approves the list, the keys and the levels (plan 101, step 3).
+// Approved by the owner on 22.12.2026 (OQ-186). Once seeded (session G3) a key never changes; titles,
+// summaries, levels and order may.
 //
 // What is in: the grammar of the language as a whole, not only what the courses teach (owner's
 // decision, 22.12.2026). Completeness was checked chapter by chapter against published outlines:
