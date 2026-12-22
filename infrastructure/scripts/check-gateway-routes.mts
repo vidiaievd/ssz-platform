@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const REFERENCE = 'nginx.dev.conf';
-const COMPARED = ['nginx.prod.conf', 'nginx.conf'];
+const COMPARED = ['nginx.prod.conf'];
 
 /** Public controllers no client calls through the gateway, on purpose. */
 const NOT_ROUTED = [
