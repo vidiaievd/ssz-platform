@@ -68,7 +68,7 @@ q learning_db learning_service "
 q content_db content_service "
   SELECT t.exercise_id, t.item_key, t.atom_id, t.role, a.key, a.track
     FROM exercise_item_targets t
-    JOIN grammar_rule_atoms a ON a.id = t.atom_id
+    JOIN grammar_rule_atoms a ON a.id::text = t.atom_id
    WHERE t.atom_type = 'grammar_rule_atom'
    ORDER BY t.exercise_id, t.item_key;
 " > "$DIR/grammar-targets.tsv"
