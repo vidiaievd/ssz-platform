@@ -2,11 +2,18 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
+import {
+  aliasIdsOf,
+  currentTargets,
+  EXCHANGES,
+  LEARNING_EVENT_TYPES,
+  settleMessage,
+} from '@ssz/contracts';
 import type { AttemptRatedPayload, BaseEvent } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import type { AtomEvidenceCreateManyInput } from '../../../../generated/prisma/models/AtomEvidence.js';
+import { AtomAddressBook } from '../../grammar-atoms/atom-address.book.js';
 import { SkillMasteryProjector } from '../mastery/skill-mastery.projector.js';
 
 /** Ratings of an atom's own card rather than of an exercise (plans 21, 63 phase 5, 86 step 8.3). */
@@ -38,6 +45,7 @@ export class AttemptEvidenceConsumer implements OnModuleInit, OnModuleDestroy {
     private readonly config: ConfigService<AppConfig>,
     private readonly prisma: PrismaService,
     private readonly mastery: SkillMasteryProjector,
+    private readonly addresses: AtomAddressBook,
   ) {}
 
   onModuleInit(): void {
@@ -197,8 +205,12 @@ export class AttemptEvidenceConsumer implements OnModuleInit, OnModuleDestroy {
     p: AttemptRatedPayload,
     occurredAt: string,
   ): Promise<void> {
-    const targets = p.targets ?? [];
-    if (targets.length === 0) return;
+    if (!p.targets || p.targets.length === 0) return;
+    // A rating that waited in the queue may name an id its atom has left since (plan 101, step 16).
+    const targets = currentTargets(
+      p.targets,
+      await this.addresses.aliasesOf(aliasIdsOf(p.targets)),
+    );
 
     // The same atom addressed twice in one item is one observation, not two: a gap that
     // names a word as focus and again as context would otherwise rate it twice, and the
@@ -215,6 +227,7 @@ export class AttemptEvidenceConsumer implements OnModuleInit, OnModuleDestroy {
         exerciseId: p.exerciseId,
         atomType: target.atomType,
         atomId: target.atomId,
+        courseAtomId: target.courseAtomId ?? null,
         role: target.role ?? null,
         itemKey: p.itemKey ?? null,
         contentType: p.contentType ?? null,

@@ -327,6 +327,9 @@ model AtomEvidence {
   // travels: a new kind of atom must not require a migration to be recorded.
   atomType String @map("atom_type")
   atomId   String @map("atom_id")
+  // The course's own atom behind a catalogue key in `atomId` (plan 101, Р4): which course's rule
+  // the fact was proved on. Null for everything else.
+  courseAtomId String? @map("course_atom_id")
 
   // What the atom was doing in the item: `focus` examined it, `context` merely required
   // it. Null where nobody said — an atom that arrived through the practised-atom graph
@@ -700,6 +703,22 @@ model WeakRuleDaily {
   @@index([userId, day])
   @@index([containerId, day])
   @@map("weak_rules_daily")
+}
+
+// ─── AtomAlias ───────────────────────────────────────────────────────────────
+// Where an old grammar atom id leads (plan 101, step 14): a course atom's uuid → the catalogue key
+// it is linked to, a replaced key → its successor. Fed by `content.grammar_atom.address_changed`;
+// every write of `atom_evidence` and `weak_rules_daily` asks it. `toId` is null once the atom is
+// unlinked: the row stays so that a late `linked` cannot bring the alias back. Always one hop.
+// learning-service keeps its own copy. Not about a person.
+
+model AtomAlias {
+  fromId    String   @id @map("from_id")
+  toId      String?  @map("to_id")
+  changedAt DateTime @map("changed_at")
+
+  @@index([toId])
+  @@map("atom_aliases")
 }
 
 // ─── Journal: ReviewTermAcceptance ────────────────────────────────────────────
