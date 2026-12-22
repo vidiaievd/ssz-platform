@@ -389,6 +389,27 @@ list); unknown, unreadable or of another translation language → 404 `CATALOG_I
 the item's word (`SurfaceForm.ofCatalogWord`: phrases allowed, ≤ 200). Without the id the old one-word match by form stays (phrases →
 422 `INVALID_SURFACE_FORM`; a form can land on another list's copy of the item). VoxOrd's list and glossary send the id.
 
+Course language (plan 91, 1.8-163 / 1.8-165; plan 100, phase A): a word's translation is the learner's language, else one of their known
+languages, else the material's language (`materialLanguage` of `pickTranslation` in
+`vocabulary/domain/services/translation-fallback-selector.service.ts`, passed by the course dictionary only — the glossary, word display and
+«My words» do not know the course yet, so there the translation written first wins; no English step any more). Applied by the list reader and word
+display, the lesson reader's glossary, «My words» (`translationLanguage` in the answer says which language came) and capture by
+`vocabularyItemId` (a word without the asked language joins the catalogue item, not a copy). `GET lessons/:id/reader` takes an optional
+`glossaryLanguage` (the learner's word-translation choice); the variant is still chosen by `studentNativeLanguage`.
+
+Base language of a course (plan 100, phase A; OQ-168 (В)): `containers.base_language` is the language the course is explained in (`uk` /
+`ru` / `nb` / `en`, `EXPLANATION_LANGUAGES` in `@ssz/contracts`); `exercises.source_language` is the language the exercise's texts are written
+in — not the course's, since one exercise can sit in two courses. A COURSE requires `baseLanguage` (400 `BASE_LANGUAGE_REQUIRED`, foreign code
+400 `INVALID_BASE_LANGUAGE`); a module or collection takes its parent's, else `uk`. `PATCH containers/:id { baseLanguage }` changes only the
+default — exercises are not rewritten; the duplicator copies both fields. `POST exercises` takes `sourceLanguage` (default `uk`); the constructors
+send no language. Instruction order (`instruction-language-order.ts`, one rule for the envelope, `/display`, `GET exercises/:id` and every
+`instructions[]`): requested language → `source_language` → `en` → the rest in order. `sourceLanguage` is in the exercise answer (and `answers`),
+the envelope and the reader's stages. `POST exercises/:id/instructions` — `instructionLanguage` optional (default `source_language`), only from
+`EXPLANATION_LANGUAGES` (400 otherwise). `PUT …/translations/:lang` (word and example) refuses a code outside the list with 400 `INVALID_LANGUAGE`;
+`DELETE` is not checked. Data repair: `prisma/tools/fill-base-language.ts` (`--dry-run` by default; filled dev 20.12) and
+`prisma/tools/relabel-instructions.ts` (`--dry-run` by default; an `en`-labelled text that is not English gets its real label, a duplicate row
+is deleted, `ua` → `uk`). Phase B (translation layer `content_translations`, outside the constructors) is not built yet.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.

@@ -42,6 +42,14 @@ export class PersonalWordResponseDto {
   @ApiPropertyOptional({ example: 'приходить', nullable: true })
   translation: string | null;
 
+  @ApiPropertyOptional({
+    example: 'ru',
+    nullable: true,
+    description:
+      "Language of `translation`: the one asked for, else the material's own (the course's language)",
+  })
+  translationLanguage: string | null;
+
   @ApiProperty({ enum: ['pending', 'resolved'], description: 'pending = no translation yet' })
   status: 'pending' | 'resolved';
 
@@ -73,6 +81,7 @@ export class PersonalWordResponseDto {
     dto.surfaceForm = view.surfaceForm;
     dto.partOfSpeech = view.partOfSpeech;
     dto.translation = view.translation;
+    dto.translationLanguage = view.translationLanguage;
     dto.status = view.translation === null ? 'pending' : 'resolved';
     dto.ownWord = view.ownWord;
     dto.contextSentence = view.contextSentence;

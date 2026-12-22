@@ -7,6 +7,8 @@ import { Injectable } from '@nestjs/common';
  */
 export interface TranslatableEntry {
   translationLanguage: string;
+  /** When the translation was written — the earliest one is the author's original. */
+  createdAt?: Date;
 }
 
 export interface FallbackSelectionResult<T extends TranslatableEntry> {
@@ -17,16 +19,46 @@ export interface FallbackSelectionResult<T extends TranslatableEntry> {
 }
 
 /**
- * Selects the best available translation for a vocabulary item or usage example
- * according to the following priority chain:
+ * The translation a learner is shown (plan 91, 1.8-163):
  *
- *   1. Student's native language (exact match)          → fallbackUsed: false
- *   2. Any of student's known languages (in preference  → fallbackUsed: true
- *      order, first match wins)
- *   3. English ('en')                                   → fallbackUsed: true
- *   4. No translation available                         → immersionMode: true
+ *   1. the learner's language (exact match)            → fallbackUsed: false
+ *   2. any of the learner's known languages, in order  → fallbackUsed: true
+ *   3. the material's language, when the caller knows  → fallbackUsed: true
+ *      it — the course's `base_language`, the
+ *      exercise's `source_language` (plan 100, step 3)
+ *   4. the translation written first, i.e. the author's → fallbackUsed: true
+ *      original (a course written in Russian shows
+ *      Russian)
+ *   5. nothing at all                                  → null
  *
- * The same selector is used for item translations and example translations.
+ * Step 4 replaced an English step that left a Ukrainian learner of a Russian-only course
+ * with «translation unavailable» on every word; step 3 settles a list whose first-written
+ * translation is not the course's language. Ties in step 4 keep the array order.
+ */
+export function pickTranslation<T extends TranslatableEntry>(
+  translations: readonly T[],
+  preferredLanguage: string | undefined,
+  knownLanguages: readonly string[] = [],
+  materialLanguage?: string,
+): { translation: T | null; fallbackUsed: boolean } {
+  if (translations.length === 0) return { translation: null, fallbackUsed: false };
+  const exact = translations.find((t) => t.translationLanguage === preferredLanguage);
+  if (exact) return { translation: exact, fallbackUsed: false };
+  for (const language of [...knownLanguages, ...(materialLanguage ? [materialLanguage] : [])]) {
+    const known = translations.find((t) => t.translationLanguage === language);
+    if (known) return { translation: known, fallbackUsed: true };
+  }
+  return { translation: originalOf(translations), fallbackUsed: true };
+}
+
+function originalOf<T extends TranslatableEntry>(translations: readonly T[]): T {
+  return translations.reduce((first, t) =>
+    t.createdAt && first.createdAt && t.createdAt.getTime() < first.createdAt.getTime() ? t : first,
+  );
+}
+
+/**
+ * Selects the translation of a vocabulary item or usage example by `pickTranslation`.
  * Registered as a provider for DI convenience; contains no side effects.
  */
 @Injectable()
@@ -38,33 +70,11 @@ export class TranslationFallbackSelectorService {
     studentKnownLanguages: string[];
     targetLanguage: string;
   }): FallbackSelectionResult<T> {
-    const { translations, studentNativeLanguage, studentKnownLanguages } = input;
-
-    if (translations.length === 0) {
-      return { translation: null, fallbackUsed: false, immersionMode: true };
-    }
-
-    // Priority 1: native language
-    const native = translations.find((t) => t.translationLanguage === studentNativeLanguage);
-    if (native) {
-      return { translation: native, fallbackUsed: false, immersionMode: false };
-    }
-
-    // Priority 2: known languages in preference order
-    for (const lang of studentKnownLanguages) {
-      const known = translations.find((t) => t.translationLanguage === lang);
-      if (known) {
-        return { translation: known, fallbackUsed: true, immersionMode: false };
-      }
-    }
-
-    // Priority 3: English
-    const english = translations.find((t) => t.translationLanguage === 'en');
-    if (english) {
-      return { translation: english, fallbackUsed: true, immersionMode: false };
-    }
-
-    // Priority 4: immersion — no usable translation found
-    return { translation: null, fallbackUsed: false, immersionMode: true };
+    const { translation, fallbackUsed } = pickTranslation(
+      input.translations,
+      input.studentNativeLanguage,
+      input.studentKnownLanguages,
+    );
+    return { translation, fallbackUsed, immersionMode: translation === null };
   }
 }

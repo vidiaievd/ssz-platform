@@ -27,6 +27,7 @@ interface WordRow {
   surface_form: string;
   part_of_speech: string | null;
   translation: string | null;
+  translation_language: string | null;
   own_word: boolean;
   context_sentence: string | null;
   source_variant_id: string | null;
@@ -97,8 +98,15 @@ export class PrismaPersonalVocabularyReader implements IPersonalVocabularyReader
              l.target_language
         FROM vocabulary_items i
         JOIN vocabulary_lists l ON l.id = i.vocabulary_list_id
-        LEFT JOIN vocabulary_item_translations t
-               ON t.vocabulary_item_id = i.id AND t.translation_language = ${translationLanguage}
+        -- The asked language, else the item's own — the translation written first: a word of a
+        -- course written in Russian joins «My words» as that word, not as a copy (1.8-163).
+        LEFT JOIN LATERAL (
+          SELECT tr.primary_translation
+            FROM vocabulary_item_translations tr
+           WHERE tr.vocabulary_item_id = i.id
+           ORDER BY (tr.translation_language = ${translationLanguage}) DESC, tr.created_at, tr.id
+           LIMIT 1
+        ) t ON true
        WHERE i.id = ${itemId}::uuid
          AND i.deleted_at IS NULL
          AND l.deleted_at IS NULL
@@ -140,14 +148,21 @@ export class PrismaPersonalVocabularyReader implements IPersonalVocabularyReader
     const rows = await this.prisma.$queryRaw<WordRow[]>`
       SELECT e.id AS entry_id, e.vocabulary_item_id, e.target_language, i.word, e.surface_form,
              i.part_of_speech::text AS part_of_speech, t.primary_translation AS translation,
+             t.translation_language,
              (p.user_id IS NOT NULL) AS own_word,
              e.context_sentence, e.source_variant_id, e.source_paragraph, e.source_char_start,
              deck.list_id AS deck_list_id, deck.title AS deck_title,
              e.created_at
         FROM personal_vocabulary_entries e
         JOIN vocabulary_items i ON i.id = e.vocabulary_item_id
-        LEFT JOIN vocabulary_item_translations t
-               ON t.vocabulary_item_id = i.id AND t.translation_language = ${filter.translationLanguage}
+        -- The asked language, else the item's own — the one written first (1.8-163).
+        LEFT JOIN LATERAL (
+          SELECT tr.primary_translation, tr.translation_language
+            FROM vocabulary_item_translations tr
+           WHERE tr.vocabulary_item_id = i.id
+           ORDER BY (tr.translation_language = ${filter.translationLanguage}) DESC, tr.created_at, tr.id
+           LIMIT 1
+        ) t ON true
         LEFT JOIN personal_vocabulary_lists p
                ON p.vocabulary_list_id = i.vocabulary_list_id AND p.user_id = e.user_id
         -- The deck the word joins (D7): the first vocabulary list of the module its source
@@ -182,6 +197,7 @@ export class PrismaPersonalVocabularyReader implements IPersonalVocabularyReader
       surfaceForm: r.surface_form,
       partOfSpeech: r.part_of_speech as PartOfSpeech | null,
       translation: r.translation,
+      translationLanguage: r.translation_language,
       ownWord: r.own_word,
       contextSentence: r.context_sentence,
       sourceVariantId: r.source_variant_id,

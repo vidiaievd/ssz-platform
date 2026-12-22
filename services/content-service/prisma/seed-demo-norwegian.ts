@@ -674,6 +674,7 @@ async function main(): Promise<void> {
       slug: 'norsk-b1-stein-paa-stein',
       containerType: 'COURSE',
       targetLanguage: TARGET_LANG,
+      baseLanguage: EXPLANATION_LANG,
       difficultyLevel: LEVEL,
       title: 'Norsk B1 — Stein på stein',
       description:
@@ -893,6 +894,7 @@ async function main(): Promise<void> {
           exerciseTemplateId: templateByCode.get(ex.template)!,
           title: ex.title,
           targetLanguage: TARGET_LANG,
+          sourceLanguage: EXPLANATION_LANG,
           difficultyLevel: LEVEL,
           content: ex.content,
           expectedAnswers: ex.expectedAnswers,
@@ -1002,6 +1004,7 @@ async function seedModule(
       slug: `norsk-b1-${ch.key}`,
       containerType: 'MODULE',
       targetLanguage: TARGET_LANG,
+      baseLanguage: EXPLANATION_LANG,
       difficultyLevel: LEVEL,
       ...fields,
     },

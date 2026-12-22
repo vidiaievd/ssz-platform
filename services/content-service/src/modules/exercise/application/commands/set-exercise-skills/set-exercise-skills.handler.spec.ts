@@ -16,6 +16,7 @@ function makeExercise(): ExerciseEntity {
     templateCode: 'short_answer',
     title: null,
     targetLanguage: 'nb',
+    sourceLanguage: 'ru',
     difficultyLevel: DifficultyLevel.B1,
     content: {},
     expectedAnswers: {},

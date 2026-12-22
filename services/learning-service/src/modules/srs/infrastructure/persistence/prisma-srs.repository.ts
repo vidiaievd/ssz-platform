@@ -136,8 +136,10 @@ export class PrismaSrsRepository implements ISrsRepository {
         where: { userId, ...this.notShadow },
         _count: { _all: true },
       }),
-      this.prisma.srsReviewCard.count({
+      this.prisma.srsReviewCard.groupBy({
+        by: ['contentType'],
         where: { userId, dueAt: { lte: now }, state: { not: 'SUSPENDED' as any }, ...this.notShadow },
+        _count: { _all: true },
       }),
       this.prisma.srsReviewCard.count({
         where: { userId, lastReviewedAt: { gte: startOfDayUtc(now) }, ...this.notShadow },
@@ -154,7 +156,10 @@ export class PrismaSrsRepository implements ISrsRepository {
       reviewCount: byState['REVIEW'] ?? 0,
       relearningCount: byState['RELEARNING'] ?? 0,
       suspendedCount: byState['SUSPENDED'] ?? 0,
-      dueNowCount: dueNow,
+      dueNowCount: dueNow.reduce((sum, g) => sum + g._count._all, 0),
+      dueNowWordCount: dueNow
+        .filter((g) => (g.contentType as string) === 'VOCABULARY_WORD')
+        .reduce((sum, g) => sum + g._count._all, 0),
       reviewedTodayCount: reviewedToday,
     };
   }

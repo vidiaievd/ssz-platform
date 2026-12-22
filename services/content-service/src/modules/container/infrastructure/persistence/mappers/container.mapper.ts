@@ -27,6 +27,7 @@ export interface ContainerCreateData {
   slug: string | null;
   containerType: $Enums.ContainerType;
   targetLanguage: string;
+  baseLanguage: string;
   difficultyLevel: $Enums.DifficultyLevel;
   title: string;
   description: string | null;
@@ -70,6 +71,7 @@ export class ContainerMapper {
       slug: raw.slug,
       containerType: prismaContainerTypeToDomain(raw.containerType),
       targetLanguage: raw.targetLanguage,
+      baseLanguage: raw.baseLanguage,
       difficultyLevel: prismaDifficultyToDomain(raw.difficultyLevel),
       title: raw.title,
       description: raw.description,
@@ -104,6 +106,7 @@ export class ContainerMapper {
       slug: entity.slug,
       containerType: domainContainerTypeToPrisma(entity.containerType),
       targetLanguage: entity.targetLanguage,
+      baseLanguage: entity.baseLanguage,
       difficultyLevel: domainDifficultyToPrisma(entity.difficultyLevel),
       title: entity.title,
       description: entity.description,
@@ -135,6 +138,7 @@ export class ContainerMapper {
     return {
       slug: entity.slug,
       containerType: domainContainerTypeToPrisma(entity.containerType),
+      baseLanguage: entity.baseLanguage,
       difficultyLevel: domainDifficultyToPrisma(entity.difficultyLevel),
       title: entity.title,
       description: entity.description,

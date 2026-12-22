@@ -100,6 +100,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             slug: null,
             containerType: source.containerType,
             targetLanguage: source.targetLanguage,
+            baseLanguage: source.baseLanguage,
             difficultyLevel: source.difficultyLevel,
             title: source.title,
             description: source.description,
@@ -443,6 +444,8 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
         exerciseTemplateId: source.exerciseTemplateId,
         title: source.title,
         targetLanguage: source.targetLanguage,
+        // The copy is the same text, so it is written in the same language (plan 100, Р3).
+        sourceLanguage: source.sourceLanguage,
         difficultyLevel: source.difficultyLevel,
         content: source.content as Prisma.InputJsonValue,
         expectedAnswers: source.expectedAnswers as Prisma.InputJsonValue,

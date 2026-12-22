@@ -21,6 +21,11 @@ export interface PersonalWordView {
   surfaceForm: string;
   partOfSpeech: PartOfSpeech | null;
   translation: string | null;
+  /**
+   * The language `translation` is in: the one asked for, else the item's own (the material's
+   * original — plan 91, 1.8-163). Null with no translation.
+   */
+  translationLanguage: string | null;
   /** The item lives in the student's personal list, so the student may edit it. */
   ownWord: boolean;
   contextSentence: string | null;

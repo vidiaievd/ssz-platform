@@ -28,39 +28,58 @@ interface Copy {
   ignore: string;
 }
 
+/** Whole hours read as hours ("24 hours", not "1440 minutes"); anything else stays in minutes. */
+const wholeHours = (m: number): number | null => (m >= 60 && m % 60 === 0 ? m / 60 : null);
+const durUk = (m: number): string => {
+  const h = wholeHours(m);
+  return h === null ? `${m} хв` : `${h} ${h % 10 === 1 && h % 100 !== 11 ? 'годину' : h % 10 >= 2 && h % 10 <= 4 && (h % 100 < 12 || h % 100 > 14) ? 'години' : 'годин'}`;
+};
+const durRu = (m: number): string => {
+  const h = wholeHours(m);
+  return h === null ? `${m} мин` : `${h} ${h % 10 === 1 && h % 100 !== 11 ? 'час' : h % 10 >= 2 && h % 10 <= 4 && (h % 100 < 12 || h % 100 > 14) ? 'часа' : 'часов'}`;
+};
+const durNb = (m: number): string => {
+  const h = wholeHours(m);
+  return h === null ? `${m} minutter` : `${h} ${h === 1 ? 'time' : 'timer'}`;
+};
+const durEn = (m: number): string => {
+  const h = wholeHours(m);
+  return h === null ? `${m} minutes` : `${h} ${h === 1 ? 'hour' : 'hours'}`;
+};
+
 const COPY: Record<EmailLocale, Copy> = {
   uk: {
     subject: 'Підтвердіть адресу пошти',
-    codeIntro: (m) => `Введіть цей код на екрані реєстрації. Він дійсний ${m} хв.`,
-    linkIntro: (m) => `Або натисніть кнопку — посилання дійсне ${m} хв.`,
-    linkOnlyIntro: (m) => `Натисніть кнопку, щоб підтвердити адресу. Посилання дійсне ${m} хв.`,
+    codeIntro: (m) => `Введіть цей код на екрані реєстрації. Він дійсний ${durUk(m)}.`,
+    linkIntro: (m) => `Або натисніть кнопку — посилання дійсне ${durUk(m)}.`,
+    linkOnlyIntro: (m) => `Натисніть кнопку, щоб підтвердити адресу. Посилання дійсне ${durUk(m)}.`,
     button: 'Підтвердити адресу',
     copyLink: 'Якщо кнопка не працює, скопіюйте посилання в браузер:',
     ignore: 'Якщо ви не створювали акаунт, просто проігноруйте цей лист.',
   },
   ru: {
     subject: 'Подтвердите адрес почты',
-    codeIntro: (m) => `Введите этот код на экране регистрации. Он действует ${m} мин.`,
-    linkIntro: (m) => `Или нажмите кнопку — ссылка действует ${m} мин.`,
-    linkOnlyIntro: (m) => `Нажмите кнопку, чтобы подтвердить адрес. Ссылка действует ${m} мин.`,
+    codeIntro: (m) => `Введите этот код на экране регистрации. Он действует ${durRu(m)}.`,
+    linkIntro: (m) => `Или нажмите кнопку — ссылка действует ${durRu(m)}.`,
+    linkOnlyIntro: (m) => `Нажмите кнопку, чтобы подтвердить адрес. Ссылка действует ${durRu(m)}.`,
     button: 'Подтвердить адрес',
     copyLink: 'Если кнопка не работает, скопируйте ссылку в браузер:',
     ignore: 'Если вы не создавали аккаунт, просто проигнорируйте это письмо.',
   },
   nb: {
     subject: 'Bekreft e-postadressen din',
-    codeIntro: (m) => `Skriv inn denne koden på registreringssiden. Den gjelder i ${m} minutter.`,
-    linkIntro: (m) => `Eller trykk på knappen – lenken gjelder i ${m} minutter.`,
-    linkOnlyIntro: (m) => `Trykk på knappen for å bekrefte adressen. Lenken gjelder i ${m} minutter.`,
+    codeIntro: (m) => `Skriv inn denne koden på registreringssiden. Den gjelder i ${durNb(m)}.`,
+    linkIntro: (m) => `Eller trykk på knappen – lenken gjelder i ${durNb(m)}.`,
+    linkOnlyIntro: (m) => `Trykk på knappen for å bekrefte adressen. Lenken gjelder i ${durNb(m)}.`,
     button: 'Bekreft adressen',
     copyLink: 'Hvis knappen ikke virker, kopier lenken inn i nettleseren:',
     ignore: 'Hvis du ikke har opprettet en konto, kan du se bort fra denne e-posten.',
   },
   en: {
     subject: 'Confirm your email address',
-    codeIntro: (m) => `Enter this code on the sign-up screen. It is valid for ${m} minutes.`,
-    linkIntro: (m) => `Or press the button — the link is valid for ${m} minutes.`,
-    linkOnlyIntro: (m) => `Press the button to confirm your address. The link is valid for ${m} minutes.`,
+    codeIntro: (m) => `Enter this code on the sign-up screen. It is valid for ${durEn(m)}.`,
+    linkIntro: (m) => `Or press the button — the link is valid for ${durEn(m)}.`,
+    linkOnlyIntro: (m) => `Press the button to confirm your address. The link is valid for ${durEn(m)}.`,
     button: 'Confirm address',
     copyLink: 'If the button does not work, copy this link into your browser:',
     ignore: 'If you did not create an account, you can ignore this email.',

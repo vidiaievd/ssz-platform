@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsArray,
   IsEnum,
   IsNotEmpty,
@@ -12,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { DifficultyLevel } from '../../../container/domain/value-objects/difficulty-level.vo.js';
+import { EXPLANATION_LANGUAGES } from '@ssz/contracts';
 import { AtomType, TargetRole } from '../../../exercise/domain/value-objects/atom-type.vo.js';
 import { IsAtomIdOfItsType } from '../../../exercise/presentation/utils/is-atom-id-of-its-type.js';
 
@@ -63,6 +65,14 @@ export class InternalCreateExerciseRequestDto {
   @IsNotEmpty()
   @MaxLength(10)
   targetLanguage!: string;
+
+  @ApiPropertyOptional({
+    enum: EXPLANATION_LANGUAGES,
+    description: 'The language the exercise\'s explanations are written in; without it the platform default.',
+  })
+  @IsOptional()
+  @IsIn(EXPLANATION_LANGUAGES)
+  sourceLanguage?: string;
 
   @ApiProperty({ enum: DifficultyLevel })
   @IsEnum(DifficultyLevel)

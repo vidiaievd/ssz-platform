@@ -134,8 +134,8 @@ function makeDeps(
   return { handler, lessonRepo, variantRepo, exerciseRepo, vocabularyItemRepo };
 }
 
-function makeQuery(): GetLessonReaderContentQuery {
-  return new GetLessonReaderContentQuery(LESSON_ID, 'en', DifficultyLevel.A1, []);
+function makeQuery(glossaryLanguage?: string): GetLessonReaderContentQuery {
+  return new GetLessonReaderContentQuery(LESSON_ID, 'en', DifficultyLevel.A1, [], glossaryLanguage);
 }
 
 describe('GetLessonReaderContentHandler', () => {
@@ -239,6 +239,99 @@ describe('GetLessonReaderContentHandler', () => {
     expect(result.value.listeningStages).toEqual([]);
   });
 
+  it('translates the glossary into glossaryLanguage when it differs from the variant language (1.8-165)', async () => {
+    const lesson = makeLesson(LessonKind.TEXT);
+    const vocabItem = VocabularyItemEntity.reconstitute(
+      'vocab-1',
+      {
+        vocabularyListId: 'list-1',
+        word: 'bo',
+        position: 0,
+        partOfSpeech: null,
+        ipaTranscription: null,
+        pronunciationAudioMediaId: null,
+        grammaticalProperties: null,
+        register: null,
+        notes: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+      [
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'en',
+          primaryTranslation: 'to live',
+          createdByUserId: OWNER_ID,
+        }),
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'ru',
+          primaryTranslation: 'жить',
+          createdByUserId: OWNER_ID,
+        }),
+      ],
+      [],
+    );
+    const { handler } = makeDeps({
+      lesson,
+      glossaryMarks: [{ id: 'mark-1', vocabularyItemId: 'vocab-1', occurrenceCount: 1 }],
+      vocabularyItems: [vocabItem],
+    });
+
+    const result = await handler.execute(makeQuery('ru'));
+
+    expect(result.isOk).toBe(true);
+    expect(result.value.glossary[0].translation).toEqual({
+      language: 'ru',
+      text: 'жить',
+      definition: null,
+    });
+  });
+
+  it("shows the material's own translation when the learner's language is missing (1.8-163)", async () => {
+    const lesson = makeLesson(LessonKind.TEXT);
+    const vocabItem = VocabularyItemEntity.reconstitute(
+      'vocab-1',
+      {
+        vocabularyListId: 'list-1',
+        word: 'bo',
+        position: 0,
+        partOfSpeech: null,
+        ipaTranscription: null,
+        pronunciationAudioMediaId: null,
+        grammaticalProperties: null,
+        register: null,
+        notes: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+      [
+        VocabularyItemTranslationEntity.create({
+          vocabularyItemId: 'vocab-1',
+          translationLanguage: 'ru',
+          primaryTranslation: 'жить',
+          createdByUserId: OWNER_ID,
+        }),
+      ],
+      [],
+    );
+    const { handler } = makeDeps({
+      lesson,
+      glossaryMarks: [{ id: 'mark-1', vocabularyItemId: 'vocab-1', occurrenceCount: 1 }],
+      vocabularyItems: [vocabItem],
+    });
+
+    const result = await handler.execute(makeQuery('uk'));
+
+    expect(result.value.glossary[0].translation).toEqual({
+      language: 'ru',
+      text: 'жить',
+      definition: null,
+    });
+  });
+
   it('resolves post-reading stage exercises for a TEXT lesson', async () => {
     const lesson = makeLesson(LessonKind.TEXT);
     const stage = LessonListeningStageEntity.create(
@@ -257,6 +350,7 @@ describe('GetLessonReaderContentHandler', () => {
       templateCode: 'multiple_choice_v1',
       title: null,
       targetLanguage: 'no',
+      sourceLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       content: { question: 'Hvor bor hun?', options: [] },
       expectedAnswers: { correct_option_ids: ['a'] },
@@ -286,6 +380,7 @@ describe('GetLessonReaderContentHandler', () => {
           id: 'exercise-2',
           templateCode: 'multiple_choice_v1',
           content: { question: 'Hvor bor hun?', options: [] },
+          sourceLanguage: 'ru',
           instructions: [],
         },
       },
@@ -312,6 +407,7 @@ describe('GetLessonReaderContentHandler', () => {
       templateCode: 'gap_fill_v1',
       title: null,
       targetLanguage: 'no',
+      sourceLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       content: { text: 'Jeg ___ i Norge.' },
       expectedAnswers: { blanks: ['bor'] },
@@ -345,6 +441,7 @@ describe('GetLessonReaderContentHandler', () => {
           id: 'exercise-1',
           templateCode: 'gap_fill_v1',
           content: { text: 'Jeg ___ i Norge.' },
+          sourceLanguage: 'ru',
           instructions: [],
         },
       },

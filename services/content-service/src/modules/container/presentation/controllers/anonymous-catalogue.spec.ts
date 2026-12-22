@@ -18,6 +18,7 @@ function course(visibility: Visibility, published = true, id = 'c-1'): Container
     {
       containerType: ContainerType.COURSE,
       targetLanguage: 'nb',
+      baseLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       title: 'Norsk',
       ownerUserId: 'owner-1',
@@ -121,6 +122,7 @@ describe('catalogue list: free lessons of a course (plan 91, OQ-153 (б))', () =
       {
         containerType: ContainerType.MODULE,
         targetLanguage: 'nb',
+        baseLanguage: 'ru',
         difficultyLevel: DifficultyLevel.A1,
         title: 'Kapittel 1',
         ownerUserId: 'owner-1',

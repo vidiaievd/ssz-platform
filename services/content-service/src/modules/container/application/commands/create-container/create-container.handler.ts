@@ -36,6 +36,7 @@ export class CreateContainerHandler implements ICommandHandler<
     const containerResult = ContainerEntity.create({
       containerType: command.containerType,
       targetLanguage: command.targetLanguage,
+      baseLanguage: command.baseLanguage,
       difficultyLevel: command.difficultyLevel,
       title: command.title,
       description: command.description,

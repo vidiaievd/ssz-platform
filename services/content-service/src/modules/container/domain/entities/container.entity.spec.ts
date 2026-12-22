@@ -12,6 +12,7 @@ function createCourse(levelSystem?: LevelSystem) {
   const result = ContainerEntity.create({
     containerType: ContainerType.COURSE,
     targetLanguage: 'no',
+    baseLanguage: 'ru',
     difficultyLevel: DifficultyLevel.A1,
     title: 'Norwegian for Beginners',
     ownerUserId: 'owner-1',
@@ -22,6 +23,66 @@ function createCourse(levelSystem?: LevelSystem) {
   if (result.isFail) throw new Error('failed to build fixture container');
   return result.value;
 }
+
+describe('ContainerEntity — baseLanguage (plan 100, Р2)', () => {
+  const build = (containerType: ContainerType, baseLanguage?: string) =>
+    ContainerEntity.create({
+      containerType,
+      targetLanguage: 'nb',
+      baseLanguage,
+      difficultyLevel: DifficultyLevel.A1,
+      title: 'T',
+      ownerUserId: 'owner-1',
+      visibility: Visibility.PRIVATE,
+      accessTier: AccessTier.ASSIGNED_ONLY,
+    });
+
+  it('keeps the language a course is explained in', () => {
+    const result = build(ContainerType.COURSE, 'ru');
+
+    expect(result.isOk && result.value.baseLanguage).toBe('ru');
+  });
+
+  it('refuses a course that names no language', () => {
+    const result = build(ContainerType.COURSE);
+
+    expect(result.isFail && result.error).toBe(ContainerDomainError.BASE_LANGUAGE_REQUIRED);
+  });
+
+  it('gives a module without one the platform default', () => {
+    const result = build(ContainerType.MODULE);
+
+    expect(result.isOk && result.value.baseLanguage).toBe('uk');
+  });
+
+  it('refuses a code outside the explanation languages', () => {
+    const result = build(ContainerType.COURSE, 'ua');
+
+    expect(result.isFail && result.error).toBe(ContainerDomainError.INVALID_BASE_LANGUAGE);
+  });
+
+  it('changes the language on update and reports the field', () => {
+    const container = createCourse();
+    container.clearDomainEvents();
+
+    const result = container.update({ baseLanguage: 'uk' });
+
+    expect(result.isOk).toBe(true);
+    expect(container.baseLanguage).toBe('uk');
+    const [event] = container.getDomainEvents() as unknown as { payload: { updatedFields: string[] } }[];
+    expect(event.payload.updatedFields).toEqual(['baseLanguage']);
+  });
+
+  it('refuses an update to an unknown code and changes nothing', () => {
+    const container = createCourse();
+
+    const result = container.update({ baseLanguage: 'xx', title: 'New' });
+
+    expect(result.isFail && result.error).toBe(ContainerDomainError.INVALID_BASE_LANGUAGE);
+    expect(container.baseLanguage).toBe('ru');
+    expect(container.title).toBe('Norwegian for Beginners');
+  });
+});
 
 describe('ContainerEntity — levelSystem', () => {
   it('defaults to CEFR when not provided at creation', () => {
@@ -277,6 +338,7 @@ describe('ContainerEntity — maintenance status (plan 90, Q5)', () => {
     const created = ContainerEntity.create({
       containerType: ContainerType.MODULE,
       targetLanguage: 'no',
+      baseLanguage: 'ru',
       difficultyLevel: DifficultyLevel.A1,
       title: 'Leksjon 1',
       ownerUserId: 'owner-1',
@@ -315,6 +377,7 @@ function propsOf(c: ContainerEntity): Parameters<typeof ContainerEntity.reconsti
     slug: c.slug,
     containerType: c.containerType,
     targetLanguage: c.targetLanguage,
+    baseLanguage: c.baseLanguage,
     difficultyLevel: c.difficultyLevel,
     title: c.title,
     description: c.description,

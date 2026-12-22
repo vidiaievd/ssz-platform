@@ -12,3 +12,4 @@ export * from './revision-decision.js';
 export * from './exercise-template-code.js';
 export * from './admin-level.js';
 export * from './learner-intake.js';
+export * from './explanation-language.js';

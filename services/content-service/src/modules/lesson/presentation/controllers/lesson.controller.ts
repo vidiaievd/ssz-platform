@@ -94,6 +94,7 @@ import { LessonListQueryDto } from '../dto/requests/lesson-list-query.dto.js';
 import { CreateVariantRequestDto } from '../dto/requests/create-variant.request.dto.js';
 import { UpdateVariantRequestDto } from '../dto/requests/update-variant.request.dto.js';
 import { GetBestVariantRequestDto } from '../dto/requests/get-best-variant.request.dto.js';
+import { GetLessonReaderRequestDto } from '../dto/requests/get-lesson-reader.request.dto.js';
 import { LessonVariantsQueryDto } from '../dto/requests/lesson-variants-query.dto.js';
 import { SetVideoCuesRequestDto } from '../dto/requests/set-video-cues.request.dto.js';
 import { SetVideoQuestionRequestDto } from '../dto/requests/set-video-question.request.dto.js';
@@ -223,7 +224,7 @@ export class LessonController {
   @ApiOkResponse({ type: LessonReaderContentResponseDto })
   async getReaderContent(
     @Param('id') id: string,
-    @Query() dto: GetBestVariantRequestDto,
+    @Query() dto: GetLessonReaderRequestDto,
   ): Promise<LessonReaderContentResponseDto> {
     const result = await this.queryBus.execute<
       GetLessonReaderContentQuery,
@@ -234,6 +235,7 @@ export class LessonController {
         dto.studentNativeLanguage,
         dto.studentCurrentLevel,
         dto.studentKnownLanguages ?? [],
+        dto.glossaryLanguage,
       ),
     );
 

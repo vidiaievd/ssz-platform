@@ -18,6 +18,12 @@ export class ContainerResponseDto {
   @ApiProperty({ example: 'no' })
   targetLanguage!: string;
 
+  @ApiProperty({
+    example: 'uk',
+    description: 'The language the course is explained in (instructions, explanations), not the one it teaches.',
+  })
+  baseLanguage!: string;
+
   @ApiProperty({ example: 'A1', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] })
   difficultyLevel!: string;
 
@@ -141,6 +147,7 @@ export class ContainerResponseDto {
     dto.slug = entity.slug;
     dto.containerType = entity.containerType;
     dto.targetLanguage = entity.targetLanguage;
+    dto.baseLanguage = entity.baseLanguage;
     dto.difficultyLevel = entity.difficultyLevel;
     dto.title = entity.title;
     dto.description = entity.description;

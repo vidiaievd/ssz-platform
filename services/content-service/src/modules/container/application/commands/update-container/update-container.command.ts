@@ -17,5 +17,6 @@ export class UpdateContainerCommand {
     public readonly levelSystem?: LevelSystem,
     public readonly gatingMode?: GatingMode,
     public readonly learningGoals?: string[],
+    public readonly baseLanguage?: string,
   ) {}
 }

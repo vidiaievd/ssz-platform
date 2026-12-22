@@ -29,6 +29,7 @@ function makeModule(): ContainerEntity {
   const result = ContainerEntity.create({
     containerType: ContainerType.MODULE,
     targetLanguage: 'nb',
+    baseLanguage: 'ru',
     difficultyLevel: DifficultyLevel.A2,
     title: '17C — Maria danser',
     ownerUserId: 'someone-else',

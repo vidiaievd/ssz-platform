@@ -8,6 +8,12 @@ export interface SrsStats {
   relearningCount: number;
   suspendedCount: number;
   dueNowCount: number;
+  /**
+   * Of `dueNowCount`, the word cards (`VOCABULARY_WORD`); the rest are exercise and gap cards.
+   * The clients' «N words» beside the due number reads it — counted from the words on the phone
+   * it disagreed with the server's total (platform plan 91, 1.8-179).
+   */
+  dueNowWordCount: number;
   reviewedTodayCount: number;
 }
 

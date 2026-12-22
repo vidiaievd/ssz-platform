@@ -88,6 +88,7 @@ export interface SrsStatsDto {
   relearningCount: number;
   suspendedCount: number;
   dueNowCount: number;
+  dueNowWordCount: number;
   reviewedTodayCount: number;
 }
 

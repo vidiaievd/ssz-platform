@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ExerciseEntity } from '../../../domain/entities/exercise.entity.js';
 import { ExerciseInstructionResponseDto } from './exercise-instruction.response.dto.js';
 import { studentSafeContent } from '../../../domain/services/student-safe-content.js';
+import { orderByInstructionLanguage } from '../../../domain/services/instruction-language-order.js';
 
 export class ExerciseResponseDto {
   @ApiProperty({ example: 'a1b2c3d4-e5f6-...' })
@@ -22,6 +23,14 @@ export class ExerciseResponseDto {
 
   @ApiProperty({ example: 'no' })
   targetLanguage!: string;
+
+  @ApiProperty({
+    example: 'ru',
+    description:
+      "The language the exercise's texts are written in (instruction, explanations) — the reader's " +
+      'fallback after their own language, and the instruction an editor opens.',
+  })
+  sourceLanguage!: string;
 
   @ApiProperty({ example: 'A1', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] })
   difficultyLevel!: string;
@@ -66,23 +75,23 @@ export class ExerciseResponseDto {
    *
    * Ordered rather than filtered: the list is small, an authoring screen has a use for
    * the rest of it, and dropping languages here would make the endpoint answer a
-   * different question than the one it has always answered. The fallback chain is the
-   * one `get-exercise-envelope.handler.ts` already uses — the asked-for language, then
-   * English, then whatever there is — so the two paths cannot drift into disagreeing
-   * about which instruction a learner gets.
+   * different question than the one it has always answered. The chain is the envelope's
+   * (`instruction-language-order.ts`, plan 100 Р4) — the asked-for language, then the
+   * exercise's own, then English, then whatever there is — so the two paths cannot drift
+   * into disagreeing about which instruction a learner gets. Without `lang` the exercise's
+   * own language comes first.
    */
   private static ordered(
     instructions: ExerciseInstructionResponseDto[],
-    preferredLanguage?: string,
+    preferredLanguage: string | undefined,
+    sourceLanguage: string,
   ): ExerciseInstructionResponseDto[] {
-    const rank = (dto: ExerciseInstructionResponseDto): number => {
-      if (preferredLanguage !== undefined && dto.instructionLanguage === preferredLanguage) {
-        return 0;
-      }
-      return dto.instructionLanguage === 'en' ? 1 : 2;
-    };
-    // A stable sort, so instructions of equal rank keep the order they arrived in.
-    return [...instructions].sort((a, b) => rank(a) - rank(b));
+    return orderByInstructionLanguage(
+      instructions,
+      (dto) => dto.instructionLanguage,
+      preferredLanguage,
+      sourceLanguage,
+    );
   }
 
   static from(entity: ExerciseEntity, preferredLanguage?: string): ExerciseResponseDto {
@@ -92,6 +101,7 @@ export class ExerciseResponseDto {
     dto.templateCode = entity.templateCode;
     dto.title = entity.title;
     dto.targetLanguage = entity.targetLanguage;
+    dto.sourceLanguage = entity.sourceLanguage;
     dto.difficultyLevel = entity.difficultyLevel;
     // Not `entity.content`. For word_bank_gap_fill the answers are inside the
     // sentences, so the raw content is only safe where the expected answers are
@@ -108,6 +118,7 @@ export class ExerciseResponseDto {
       ? ExerciseResponseDto.ordered(
           entity.instructions.map((i) => ExerciseInstructionResponseDto.from(i)),
           preferredLanguage,
+          entity.sourceLanguage,
         )
       : null;
     dto.createdAt = entity.createdAt;

@@ -21,6 +21,7 @@ function course(ownerSchoolId: string | null = SCHOOL): ContainerEntity {
   const created = ContainerEntity.create({
     containerType: ContainerType.COURSE,
     targetLanguage: 'nb',
+    baseLanguage: 'ru',
     difficultyLevel: DifficultyLevel.A2,
     title: 'Ny i Norge — A2',
     ownerUserId: 'author-1',

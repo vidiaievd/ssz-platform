@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { pickTranslation } from '../../../vocabulary/domain/services/translation-fallback-selector.service.js';
 import type {
   CourseDictionaryEntry,
   CourseDictionaryOptions,
@@ -34,6 +35,11 @@ export class PrismaCourseDictionaryReader implements ICourseDictionaryReader {
   ): Promise<CourseDictionaryEntry[]> {
     const lists = await this.listsOf(exerciseId);
     if (lists.length === 0) return [];
+    // The language the exercise is written in: its glosses are frozen into it (plan 100, step 3).
+    const exercise = await this.prisma.exercise.findUnique({
+      where: { id: exerciseId },
+      select: { sourceLanguage: true },
+    });
 
     const unitOf = new Map<string, string>();
     for (const list of lists) if (!unitOf.has(list.listId)) unitOf.set(list.listId, list.unit);
@@ -56,8 +62,9 @@ export class PrismaCourseDictionaryReader implements ICourseDictionaryReader {
         partOfSpeech: true,
         grammaticalProperties: true,
         translations: {
-          select: { translationLanguage: true, primaryTranslation: true },
-          orderBy: { translationLanguage: 'asc' },
+          select: { translationLanguage: true, primaryTranslation: true, createdAt: true },
+          // The first one written is the author's original — glossOf falls back to it.
+          orderBy: [{ createdAt: 'asc' }, { translationLanguage: 'asc' }],
         },
       },
     });
@@ -74,7 +81,7 @@ export class PrismaCourseDictionaryReader implements ICourseDictionaryReader {
       id: w.id,
       word: w.word,
       pos: w.partOfSpeech ?? '',
-      gloss: glossOf(w.translations, options.glossLanguage),
+      gloss: glossOf(w.translations, options.glossLanguage, exercise?.sourceLanguage),
       unit: unitOf.get(w.vocabularyListId) ?? '',
       properties: asRecord(w.grammaticalProperties),
     }));
@@ -235,14 +242,13 @@ function joinUnit(section: string, module: string): string {
 }
 
 function glossOf(
-  translations: Array<{ translationLanguage: string; primaryTranslation: string }>,
+  translations: Array<{ translationLanguage: string; primaryTranslation: string; createdAt: Date }>,
   language: string | undefined,
+  exerciseLanguage: string | undefined,
 ): string {
-  const pick =
-    (language ? translations.find((t) => t.translationLanguage === language) : undefined) ??
-    translations.find((t) => t.translationLanguage === 'en') ??
-    translations[0];
-  return pick?.primaryTranslation ?? '';
+  // The asked language, else the exercise's, else the translation written first (1.8-163, plan 100).
+  const { translation } = pickTranslation(translations, language, [], exerciseLanguage);
+  return translation?.primaryTranslation ?? '';
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

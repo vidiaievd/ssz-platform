@@ -1,6 +1,8 @@
 import { ExerciseEntity } from './exercise.entity.js';
 import { DifficultyLevel } from '../../../container/domain/value-objects/difficulty-level.vo.js';
 import { Visibility } from '../../../container/domain/value-objects/visibility.vo.js';
+import { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
+import { ExerciseDomainError } from '../exceptions/exercise-domain.exceptions.js';
 
 const LIVE_AT = new Date('2026-08-05T10:00:00.000Z');
 
@@ -10,6 +12,7 @@ function makeExercise(): ExerciseEntity {
     templateCode: 'word_bank_gap_fill',
     title: null,
     targetLanguage: 'nb',
+    sourceLanguage: 'ru',
     difficultyLevel: DifficultyLevel.B1,
     content: { sentences: ['live'] },
     expectedAnswers: { feedback: { a: 'live' } },
@@ -188,5 +191,52 @@ describe('ExerciseEntity skill axes override', () => {
     const result = exercise.setSkillOverride({ skills: ['reading'], focus: [] });
 
     expect(result.isFail).toBe(true);
+  });
+});
+
+describe('ExerciseEntity source language (plan 100, Р3)', () => {
+  const template = ExerciseTemplateEntity.reconstitute('template-1', {
+    code: 'word_bank_gap_fill',
+    name: 'Gap fill',
+    description: null,
+    contentSchema: { type: 'object' },
+    answerSchema: { type: 'object' },
+    defaultCheckSettings: null,
+    supportedLanguages: null,
+    isActive: true,
+    createdAt: LIVE_AT,
+  });
+  const create = (sourceLanguage?: string) =>
+    ExerciseEntity.create(
+      {
+        exerciseTemplateId: 'template-1',
+        templateCode: 'word_bank_gap_fill',
+        targetLanguage: 'nb',
+        sourceLanguage,
+        difficultyLevel: DifficultyLevel.A1,
+        content: {},
+        expectedAnswers: {},
+        ownerUserId: 'user-1',
+        visibility: Visibility.PUBLIC,
+      },
+      template,
+    );
+
+  it('keeps the language the author writes in', () => {
+    const result = create('ru');
+
+    expect(result.isOk && result.value.sourceLanguage).toBe('ru');
+  });
+
+  it('takes the platform default when the client names none', () => {
+    const result = create();
+
+    expect(result.isOk && result.value.sourceLanguage).toBe('uk');
+  });
+
+  it('refuses a code outside the explanation languages', () => {
+    const result = create('ua');
+
+    expect(result.isFail && result.error).toBe(ExerciseDomainError.INVALID_SOURCE_LANGUAGE);
   });
 });

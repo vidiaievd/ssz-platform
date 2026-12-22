@@ -14,12 +14,15 @@ import { EXERCISE_AXES } from '../../../../../shared/skills/domain/exercise-axes
 import type { IExerciseAxes } from '../../../../../shared/skills/domain/exercise-axes.port.js';
 import { EXERCISE_ITEM_TARGET_REPOSITORY } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
 import type { IExerciseItemTargetRepository } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
+import { pickByInstructionLanguage } from '../../../domain/services/instruction-language-order.js';
 
 export interface ExerciseEnvelope {
   exercise: {
     id: string;
     templateCode: string;
     targetLanguage: string;
+    /** The language the exercise's texts are written in (plan 100, Р3). */
+    sourceLanguage: string;
     difficultyLevel: string;
     content: Record<string, unknown>;
     // null when query.mode === 'graded' — withheld so the client can't read it.
@@ -136,18 +139,20 @@ export class GetExerciseEnvelopeHandler implements IQueryHandler<
       ),
     ];
 
-    const instructions = exercise.instructions ?? [];
-    const picked =
-      instructions.find((i) => i.instructionLanguage === query.preferredInstructionLanguage) ??
-      instructions.find((i) => i.instructionLanguage === 'en') ??
-      instructions[0] ??
-      null;
+    // The learner's language, then the exercise's own, then English, then any (plan 100, Р4).
+    const picked = pickByInstructionLanguage(
+      exercise.instructions ?? [],
+      (i) => i.instructionLanguage,
+      query.preferredInstructionLanguage,
+      exercise.sourceLanguage,
+    );
 
     return Result.ok({
       exercise: {
         id: exercise.id,
         templateCode: exercise.templateCode,
         targetLanguage: exercise.targetLanguage,
+        sourceLanguage: exercise.sourceLanguage,
         difficultyLevel: exercise.difficultyLevel,
         // `graded` is the learner's envelope: the engine will do the grading, so
         // the client gets neither the expected answers nor — for the template

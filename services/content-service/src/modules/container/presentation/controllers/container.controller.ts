@@ -135,6 +135,7 @@ export class ContainerController {
         dto.ownerSchoolId,
         dto.accessTier,
         dto.levelSystem,
+        dto.baseLanguage,
       ),
     );
 
@@ -579,6 +580,7 @@ export class ContainerController {
         dto.levelSystem,
         dto.gatingMode,
         dto.learningGoals,
+        dto.baseLanguage,
       ),
     );
 

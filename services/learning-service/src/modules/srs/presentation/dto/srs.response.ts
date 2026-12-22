@@ -128,6 +128,13 @@ export class SrsStatsResponse implements SrsStatsDto {
   @ApiProperty({ description: 'Cards due right now (not suspended)', example: 8 })
   dueNowCount!: number;
 
+  @ApiProperty({
+    description:
+      'Of dueNowCount, the word cards (VOCABULARY_WORD); the rest are exercise and gap cards (plan 91, 1.8-179)',
+    example: 5,
+  })
+  dueNowWordCount!: number;
+
   @ApiProperty({ description: 'Reviews completed today (UTC)', example: 24 })
   reviewedTodayCount!: number;
 }

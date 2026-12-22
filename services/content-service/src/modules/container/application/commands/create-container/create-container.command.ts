@@ -17,5 +17,6 @@ export class CreateContainerCommand {
     public readonly ownerSchoolId?: string,
     public readonly accessTier?: AccessTier,
     public readonly levelSystem?: LevelSystem,
+    public readonly baseLanguage?: string,
   ) {}
 }
