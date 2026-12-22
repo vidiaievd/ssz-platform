@@ -40,6 +40,11 @@ export interface GrammarCatalogAtomSeed {
   /** Usually introduced at — advice to the author, never a gate (decision Р13). */
   level: GrammarCatalogLevel;
   texts: Record<GrammarCatalogLocale, GrammarCatalogAtomText>;
+  /**
+   * The full key of the atom that replaced this one (decision Р9). The retired atom stays in the
+   * file for good; the target must be a live atom of the same language.
+   */
+  replacedBy?: string;
 }
 
 export interface GrammarCatalogTopicSeed {
