@@ -676,6 +676,15 @@ days over-state unconfirmed (learners have not rated yet). Nothing goes into `ai
 
 ### 10. API Gateway (nginx — exists)
 Request routing, rate limiting, CORS, SSL termination.
+Configs in `infrastructure/nginx`: `nginx.dev.conf` (mounted by dev compose) is the reference, `nginx.prod.conf` (mounted by prod
+compose) must route the same; `nginx.conf` is an unmounted twin. After adding a controller or a `location` run
+`node --experimental-strip-types infrastructure/scripts/check-gateway-routes.mts` (plan 91, 1.8-87): it compares the configs (service,
+read timeout, body size, regex order), checks that every public controller route reaches its own service, and refuses any `location`
+under `/api/v1/internal` — internal routes are never exposed (1.8-188: analytics `internal/events`, now behind `x-internal-token`).
+Rate limits (plan 91, OQ-140): `api_limit` counts by session (tail of the access token's signature, unverified — a key only; no token →
+the address), prod 20 r/s burst 50; `ip_limit` caps the address, prod 100 r/s burst 200; both are set once at server level.
+`/api/v1/auth` has its own `auth_limit` by address only. A refusal is 503. Changing a zone's key needs an nginx **restart**: a reload is
+rejected (`[emerg]` in the log) and the old config stays.
 
 ### 11. API Docs Service (static + nginx)
 Aggregated Swagger UI for all microservices via multi-spec dropdown.
