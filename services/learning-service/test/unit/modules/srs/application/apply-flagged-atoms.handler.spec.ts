@@ -36,7 +36,12 @@ function payload(
   };
 }
 
-function setup(cards: ReviewCard[], seen: string[] = [], earlierDays = 0) {
+function setup(
+  cards: ReviewCard[],
+  seen: string[] = [],
+  earlierDays = 0,
+  aliases: Array<[string, string | null]> = [],
+) {
   const byAtom = new Map(cards.map((c) => [`${c.contentType}:${c.contentId}`, c]));
   const repo = {
     findByUserAndContent: jest.fn((_u: string, type: string, atomId: string) =>
@@ -60,6 +65,7 @@ function setup(cards: ReviewCard[], seen: string[] = [], earlierDays = 0) {
     flags,
     { now: () => NOW },
     commandBus as never,
+    { aliasesOf: () => Promise.resolve(new Map(aliases)) } as never,
   );
   const run = (p: ExerciseFeedbackAtomsFlaggedPayload) => handler.execute(new ApplyFlaggedAtomsCommand(p));
   return { run, repo, flags, recorded, commandBus };
@@ -86,6 +92,17 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
 
     expect(await run(payload('ai_voice', [['atom-far', true]]))).toEqual(['pulled']);
     expect(far.dueAt).toEqual(new Date(NOW.getTime() + DAY));
+    expect(commandBus.execute).not.toHaveBeenCalled();
+  });
+
+  it('finds the card of the key by the old id, once for two ids of one fact (plan 101, step 15)', async () => {
+    const OLD = '11111111-1111-4111-8111-111111111111';
+    const KEY = 'nb:passive.s-form';
+    const { run, recorded, commandBus } = setup([card(KEY, 20)], [], 0, [[OLD, KEY]]);
+
+    // The hand-in rated the fact already, whichever id the letter calls a target.
+    expect(await run(payload('teacher', [[KEY, false], [OLD, true]]))).toEqual(['in_targets']);
+    expect(recorded.map((r) => r.atomId)).toEqual([KEY]);
     expect(commandBus.execute).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 import { CommandBus, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
-import type { FlaggedAtom } from '@ssz/contracts';
+import { aliasIdsOf, currentFlags, type FlaggedAtom } from '@ssz/contracts';
 import { SRS_REPOSITORY, type ISrsRepository } from '../../domain/repositories/srs-repository.interface.js';
 import {
   ATOM_FLAG_LOG,
@@ -8,6 +8,10 @@ import {
   type AtomFlagSource,
   type IAtomFlagLog,
 } from '../../domain/repositories/atom-flag-log.interface.js';
+import {
+  ATOM_ADDRESS_BOOK,
+  type IAtomAddressBook,
+} from '../../domain/repositories/atom-address-book.interface.js';
 import { ATOM_CARD_TYPES, SHADOW_CONTENT_TYPES, type ReviewCard } from '../../domain/entities/review-card.entity.js';
 import { CLOCK, type IClock } from '../../../../shared/application/ports/clock.port.js';
 import { ApplyFlaggedAtomsCommand } from './apply-flagged-atoms.command.js';
@@ -64,6 +68,7 @@ export class ApplyFlaggedAtomsHandler implements ICommandHandler<ApplyFlaggedAto
     @Inject(ATOM_FLAG_LOG) private readonly flags: IAtomFlagLog,
     @Inject(CLOCK) private readonly clock: IClock,
     private readonly commandBus: CommandBus,
+    @Inject(ATOM_ADDRESS_BOOK) private readonly addresses: IAtomAddressBook,
   ) {}
 
   /** What became of each carded atom that was not a repeat today, in the letter's order. */
@@ -72,7 +77,10 @@ export class ApplyFlaggedAtomsHandler implements ICommandHandler<ApplyFlaggedAto
     const flaggedOn = utcDay(p.occurredAt, now);
     const applied: AtomFlagOutcome[] = [];
 
-    for (const atom of p.atoms) {
+    // Work opened before its atom was linked names the old id (plan 101, step 15).
+    const atoms = currentFlags(p.atoms, await this.addresses.aliasesOf(aliasIdsOf(p.atoms)));
+
+    for (const atom of atoms) {
       const contentType = ATOM_CARD_TYPES[atom.atomType];
       if (!contentType) continue;
 

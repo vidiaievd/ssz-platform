@@ -230,6 +230,9 @@ model SrsReviewCard {
   // restore puts back `stateBeforePause`. Cleared whenever the card leaves SUSPENDED.
   pausedBySchoolId String?       @map("paused_by_school_id")
   stateBeforePause SrsCardState? @map("state_before_pause")
+  // Two cards turned out to be one fact (plan 101, Р7): this one is suspended and names the card
+  // that stayed. `stateBeforePause` is what an unlink of its atom puts back.
+  mergedInto       String?       @map("merged_into")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
 
@@ -267,6 +270,21 @@ model AtomFlag {
   @@unique([userId, exerciseId, atomType, atomId, source, flaggedOn], map: "atom_flags_dedup_key")
   @@index([userId, atomId])
   @@map("atom_flags")
+}
+
+// ─── Atom aliases (plan 101, step 14) ────────────────────────────────────────
+// Where an old grammar atom id leads: a course atom's uuid → the catalogue key it is linked to, a
+// replaced key → its successor. Fed by `content.grammar_atom.address_changed`; every write of a
+// card or a flag asks it, since open attempts keep the id they started with. `toId` is null once
+// the atom is unlinked: the row stays so that a late `linked` cannot bring the alias back. Always
+// one hop. Not about a person.
+model AtomAlias {
+  fromId    String   @id @map("from_id")
+  toId      String?  @map("to_id")
+  changedAt DateTime @map("changed_at")
+
+  @@index([toId])
+  @@map("atom_aliases")
 }
 
 // ─── Can-do progress (Plan 23 B1.4) ──────────────────────────────────────────

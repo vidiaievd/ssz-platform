@@ -5,6 +5,7 @@ import { EnrollmentsModule } from '../enrollments/enrollments.module.js';
 import { ProgressModule } from '../progress/progress.module.js';
 import { SRS_REPOSITORY } from './domain/repositories/srs-repository.interface.js';
 import { ATOM_FLAG_LOG } from './domain/repositories/atom-flag-log.interface.js';
+import { ATOM_ADDRESS_BOOK } from './domain/repositories/atom-address-book.interface.js';
 import { SRS_SCHEDULER } from './application/ports/srs-scheduler.port.js';
 import { SRS_LIMITS_POLICY } from './application/ports/srs-limits-policy.port.js';
 import { CLOCK, SystemClock } from '../../shared/application/ports/clock.port.js';
@@ -15,6 +16,7 @@ import { RedisSrsLimitsPolicy } from './infrastructure/cache/redis-srs-limits-po
 import { RedisReviewIdempotencyService } from './infrastructure/cache/redis-review-idempotency.service.js';
 import { PrismaSrsRepository } from './infrastructure/persistence/prisma-srs.repository.js';
 import { PrismaAtomFlagLog } from './infrastructure/persistence/prisma-atom-flag.log.js';
+import { PrismaAtomAddressBook } from './infrastructure/persistence/prisma-atom-address.book.js';
 
 // Command handlers
 import { IntroduceCardHandler } from './application/commands/introduce-card.handler.js';
@@ -81,6 +83,7 @@ const QueryHandlers = [
   providers: [
     { provide: SRS_REPOSITORY, useClass: PrismaSrsRepository },
     { provide: ATOM_FLAG_LOG, useClass: PrismaAtomFlagLog },
+    { provide: ATOM_ADDRESS_BOOK, useClass: PrismaAtomAddressBook },
     { provide: SRS_SCHEDULER, useClass: FsrsScheduler },
     { provide: SRS_LIMITS_POLICY, useClass: RedisSrsLimitsPolicy },
     { provide: CLOCK, useClass: SystemClock },
@@ -99,6 +102,7 @@ const QueryHandlers = [
     ApplyFlaggedAtomsHandler,
     GrammarRuleMasteryService,
     SRS_REPOSITORY,
+    ATOM_ADDRESS_BOOK,
     SRS_SCHEDULER,
     CLOCK,
   ],

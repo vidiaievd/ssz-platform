@@ -35,7 +35,17 @@ import type {
   ExerciseAttemptCompletedPayload,
   RatedTarget,
 } from '@ssz/contracts';
-import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
+import {
+  aliasIdsOf,
+  currentTargets,
+  EXCHANGES,
+  LEARNING_EVENT_TYPES,
+  settleMessage,
+} from '@ssz/contracts';
+import {
+  ATOM_ADDRESS_BOOK,
+  type IAtomAddressBook,
+} from '../../srs/domain/repositories/atom-address-book.interface.js';
 
 interface EventEnvelope {
   eventId: string;
@@ -381,6 +391,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
     private readonly config: ConfigService<AppConfig>,
     private readonly canDoEvaluator: CanDoEvaluatorService,
     @Inject(LEARNING_EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
+    @Inject(ATOM_ADDRESS_BOOK) private readonly addresses: IAtomAddressBook,
   ) {}
 
   onModuleInit(): void {
@@ -437,7 +448,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         return;
       }
 
-      const p = payload as ExerciseAttemptCompletedPayload;
+      const p = await this.underCurrentAddresses(payload as ExerciseAttemptCompletedPayload);
 
       // Work a teacher sent back (plan 63 §4). It moves memory and not the mark: the
       // submission was already recorded as an attempt when it was routed for review, and
@@ -699,6 +710,33 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
       );
       settleMessage(channel, msg, 'drop', this.logger);
     }
+  }
+
+  /**
+   * The attempt with its grammar atoms under the ids they have today (plan 101, step 15): one
+   * opened before its atom was linked carries the old id. Done before anything reads a target, so
+   * that two old ids of one fact are one observation and rate its card once.
+   */
+  private async underCurrentAddresses(
+    p: ExerciseAttemptCompletedPayload,
+  ): Promise<ExerciseAttemptCompletedPayload> {
+    const ids = aliasIdsOf([
+      ...(p.targets ?? []),
+      ...(p.gapResults ?? []).flatMap((gap) => gap.targets ?? []),
+    ]);
+    const aliases = await this.addresses.aliasesOf(ids);
+    if (aliases.size === 0) return p;
+    return {
+      ...p,
+      ...(p.targets ? { targets: currentTargets(p.targets, aliases) } : {}),
+      ...(p.gapResults
+        ? {
+            gapResults: p.gapResults.map((gap) =>
+              gap.targets ? { ...gap, targets: currentTargets(gap.targets, aliases) } : gap,
+            ),
+          }
+        : {}),
+    };
   }
 
   /**
