@@ -519,12 +519,21 @@ export class ExerciseController {
       'Broken targets are reported rather than hidden: a gap key holds a token index, so ' +
       'editing a sentence moves it.',
   })
+  @ApiQuery({
+    name: 'locale',
+    required: false,
+    example: 'uk',
+    description: 'Language of the names of catalogue atoms; English when absent.',
+  })
   @ApiOkResponse({ type: ExerciseTargetsResponseDto })
-  async getTargets(@Param('id') exerciseId: string): Promise<ExerciseTargetsResponseDto> {
+  async getTargets(
+    @Param('id') exerciseId: string,
+    @Query('locale') locale?: string,
+  ): Promise<ExerciseTargetsResponseDto> {
     const result = await this.queryBus.execute<
       GetItemTargetsQuery,
       Result<ExerciseTargetsView, ExerciseDomainError>
-    >(new GetItemTargetsQuery(exerciseId));
+    >(new GetItemTargetsQuery(exerciseId, typeof locale === 'string' ? locale : 'en'));
 
     if (result.isFail) throwHttpException(result.error);
     return ExerciseTargetsResponseDto.from(result.value);

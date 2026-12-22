@@ -166,7 +166,7 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
         ? Promise.resolve([])
         : this.prisma.grammarRuleAtom.findMany({
             where: { id: { in: grammarIds }, deletedAt: null },
-            select: { id: true, title: true, track: true, grammarRuleId: true },
+            select: { id: true, title: true, track: true, grammarRuleId: true, catalogAtomId: true },
           }),
       // A replaced atom still answers by its own name: old records may name it.
       catalogKeys.length === 0
@@ -205,6 +205,7 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
         title: atom.title,
         track: atom.track === 'LEXIS' ? 'lexis' : 'grammar',
         parentId: atom.grammarRuleId,
+        catalogAtomId: atom.catalogAtomId,
       })),
       ...catalogAtoms.map((atom) => ({
         atomType: GRAMMAR,

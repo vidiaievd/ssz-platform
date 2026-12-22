@@ -12,6 +12,8 @@ export interface AtomDescriptor {
   track: string | null;
   /** The rule an atom belongs to, for grouping in the editor. Null for a word and a catalogue atom. */
   parentId: string | null;
+  /** Set on a course grammar atom: the catalogue atom it is linked to, or null. */
+  catalogAtomId?: string | null;
 }
 
 /** Words and grammar atoms an exercise is already linked to, before anything is addressed. */

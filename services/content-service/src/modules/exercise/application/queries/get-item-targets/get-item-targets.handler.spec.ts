@@ -139,4 +139,32 @@ describe('GetItemTargetsHandler', () => {
     expect(result.value.items[0].itemKey).toBeNull();
     expect(result.value.items[0].targets[0].broken).toBeNull();
   });
+
+  it('gives a template graded as a whole one row to point from, even unaddressed', async () => {
+    // Without the row the panel says there is nothing to address, although the server has
+    // already worked out which atoms to offer (plan 101, К-9).
+    const handler = makeHandler({ templateCode: 'multiple_choice', content: {} });
+
+    const result = await handler.execute(new GetItemTargetsQuery(EXERCISE_ID));
+
+    expect(result.value.addressable).toBe(false);
+    expect(result.value.items).toEqual([{ itemKey: null, label: null, targets: [] }]);
+  });
+
+  it('keeps the targets of the whole exercise on that one row', async () => {
+    const handler = makeHandler({
+      templateCode: 'multiple_choice',
+      content: {},
+      targets: [makeTarget(null)],
+    });
+
+    const result = await handler.execute(new GetItemTargetsQuery(EXERCISE_ID));
+
+    expect(result.value.items).toHaveLength(1);
+    expect(result.value.items[0].targets[0]).toMatchObject({
+      atomId: ATOM_ID,
+      broken: null,
+      catalogAtomId: null,
+    });
+  });
 });

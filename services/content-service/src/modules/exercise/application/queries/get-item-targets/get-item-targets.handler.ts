@@ -16,6 +16,8 @@ export interface ResolvedTarget {
   /** Null when the atom is gone — the target is then broken and says so. */
   atomTitle: string | null;
   track: string | null;
+  /** The catalogue atom a course atom is linked to — where its level is read from. */
+  catalogAtomId: string | null;
   /** Why this target cannot be used, or null when it is fine. */
   broken: 'atom_missing' | 'item_missing' | null;
 }
@@ -76,6 +78,7 @@ export class GetItemTargetsHandler implements IQueryHandler<
     const targets = await this.targetRepo.findByExerciseId(query.exerciseId);
     const atoms = await this.targetRepo.describeAtoms(
       targets.map((target) => ({ atomType: target.atomType, atomId: target.atomId })),
+      query.locale,
     );
     const atomByRef = new Map(atoms.map((atom) => [`${atom.atomType}:${atom.atomId}`, atom]));
 
@@ -85,6 +88,11 @@ export class GetItemTargetsHandler implements IQueryHandler<
     const byKey = new Map<string | null, ItemTargets>();
     for (const item of documentItems ?? []) {
       byKey.set(item.key, { itemKey: item.key, label: item.label, targets: [] });
+    }
+    // A template that grades as a whole has one address: the exercise itself. It gets its row
+    // for the same reason — without it there is nothing for an author to point from.
+    if (documentItems === null) {
+      byKey.set(null, { itemKey: null, label: null, targets: [] });
     }
 
     for (const target of targets) {
@@ -107,6 +115,7 @@ export class GetItemTargetsHandler implements IQueryHandler<
         role: target.role,
         atomTitle: atom?.title ?? null,
         track: atom?.track ?? null,
+        catalogAtomId: atom?.catalogAtomId ?? null,
         // The item being gone is reported first: re-anchoring it is the author's next move
         // either way, and a target on a gap that no longer exists cannot be acted on at all.
         broken: itemMissing ? 'item_missing' : atom === undefined ? 'atom_missing' : null,
