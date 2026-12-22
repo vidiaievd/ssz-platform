@@ -338,6 +338,11 @@ export interface AttemptTarget {
   atomType: string;
   atomId: string;
   role: 'focus' | 'context';
+  /**
+   * The course's own atom, when `atomId` is the catalogue key it is linked to (plan 101, Р4).
+   * Absent everywhere else.
+   */
+  courseAtomId?: string;
 }
 
 /** How the learner had to know it — mirrored from `@ssz/shared-kernel/skills`. */

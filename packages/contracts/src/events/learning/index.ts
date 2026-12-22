@@ -296,6 +296,8 @@ export interface RatedTarget {
   atomType: string;
   atomId: string;
   role: 'focus' | 'context' | null;
+  /** The course's own atom behind a catalogue key in `atomId` — see `AttemptTarget`. */
+  courseAtomId?: string;
 }
 
 /**
