@@ -4005,7 +4005,7 @@
       },
       "targets": [
         {
-          "atom": "1:polite-modal",
+          "atom": "1:modal-infinitive",
           "role": "focus"
         },
         {
@@ -4014,6 +4014,10 @@
         },
         {
           "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
           "role": "focus"
         },
         {
@@ -4223,10 +4227,6 @@
         },
         {
           "atom": "1:softening-phrases",
-          "role": "focus"
-        },
-        {
-          "atom": "1:indirect-question-order",
           "role": "focus"
         }
       ]
@@ -4512,6 +4512,10 @@
         {
           "atom": "1:indirect-question-order",
           "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
         }
       ]
     },
@@ -4596,7 +4600,11 @@
           "role": "focus"
         },
         {
-          "atom": "1:polite-modal",
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        },
+        {
+          "atom": "1:modal-infinitive",
           "role": "focus"
         },
         {
@@ -8716,11 +8724,11 @@
           "role": "focus"
         },
         {
-          "atom": "1:polite-modal",
+          "atom": "1:modal-infinitive",
           "role": "focus"
         },
         {
-          "atom": "1:indirect-question-order",
+          "atom": "1:subordinate-adverb",
           "role": "focus"
         },
         {
@@ -12717,7 +12725,7 @@
           "role": "focus"
         },
         {
-          "atom": "2:perfect-word-order",
+          "atom": "2:inversion",
           "role": "focus"
         },
         {
@@ -12725,7 +12733,7 @@
           "role": "focus"
         },
         {
-          "atom": "1:polite-modal",
+          "atom": "1:modal-infinitive",
           "role": "focus"
         }
       ]

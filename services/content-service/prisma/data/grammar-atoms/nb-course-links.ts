@@ -162,6 +162,8 @@ export interface CourseAtomSplit extends CourseAtomLink {
   from: string;
   /** What the author sees. The other texts come from the catalogue. */
   title: string;
+  /** A new note for the atom that narrows, where the old one claimed both facts. */
+  narrowedNote?: string;
   exercises: { move: readonly string[]; add: readonly string[]; drop: readonly string[] };
 }
 
@@ -224,6 +226,7 @@ export const NB_COURSE_ATOM_SPLITS: readonly CourseAtomSplit[] = [
     from: 'som-subject-object',
     atom: 'som-omission',
     title: 'Når «som» kan sløyfes',
+    narrowedNote: '«som» as the subject or the object of a relative clause.',
     catalogKey: 'nb:relative.som-omission',
     exercises: {
       move: [
