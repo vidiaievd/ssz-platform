@@ -2,10 +2,11 @@
 //
 // DRAFT until the owner approves the list, the keys and the levels (plan 101, step 3).
 //
-// What is in: every fact the courses' rules explain and that a learner can get wrong on its
-// own — not a full grammar of the language. What is out: anything learnt word by word (gender,
-// strong verbs, irregular forms, what `bør` or `dessuten` means, which suffix a noun takes).
-// Knowing `tok` says nothing about `skrev`, so such atoms stay in their course (decision Р12).
+// What is in: the core sentence patterns of the language, and every fact the written courses
+// teach (seeded or not) that a learner can get wrong on its own. What is out: anything learnt
+// word by word (gender, strong verbs, irregular forms, what `bør` or `dessuten` means, which
+// suffix a noun takes) — knowing `tok` says nothing about `skrev`, so such atoms stay in their
+// course (decision Р12) — and style or composition, which no single answer proves.
 
 import type { GrammarCatalogSeed } from './types.js';
 
@@ -15,7 +16,12 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
     {
       slug: 'noun',
       category: 'NOUNS',
-      titles: { en: 'Nouns', nb: 'Substantiv', ru: 'Существительное', uk: 'Іменник' },
+      titles: {
+        en: 'Nouns',
+        nb: 'Substantiv',
+        ru: 'Существительное',
+        uk: 'Іменник',
+      },
       atoms: [
         {
           slug: 'definite-singular',
@@ -143,8 +149,38 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
     {
       slug: 'possessive',
       category: 'PRONOUNS',
-      titles: { en: 'Possession', nb: 'Eiendom', ru: 'Принадлежность', uk: 'Належність' },
+      titles: {
+        en: 'Possession',
+        nb: 'Eiendom',
+        ru: 'Принадлежность',
+        uk: 'Належність',
+      },
       atoms: [
+        {
+          slug: 'placement',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'bilen min or min bil',
+              summary:
+                'After the noun — definite form: bilen min. Before it — indefinite: min bil.',
+            },
+            nb: {
+              title: 'bilen min eller min bil',
+              summary: 'Etter substantivet – bestemt form: bilen min. Foran – ubestemt: min bil.',
+            },
+            ru: {
+              title: 'bilen min или min bil',
+              summary:
+                'После существительного — определённая форма: bilen min. Перед ним — неопределённая: min bil.',
+            },
+            uk: {
+              title: 'bilen min чи min bil',
+              summary:
+                'Після іменника — означена форма: bilen min. Перед ним — неозначена: min bil.',
+            },
+          },
+        },
         {
           slug: 'reflexive-sin',
           level: 'A2',
@@ -199,9 +235,163 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
       ],
     },
     {
+      slug: 'pronoun',
+      category: 'PRONOUNS',
+      titles: {
+        en: 'Pronouns',
+        nb: 'Pronomen',
+        ru: 'Местоимения',
+        uk: 'Займенники',
+      },
+      atoms: [
+        {
+          slug: 'object-form',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'Object form: meg, deg, henne, dem',
+              summary: 'Hun hjelper meg. Jeg ser henne. — not «Hun hjelper jeg».',
+            },
+            nb: {
+              title: 'Objektsform: meg, deg, henne, dem',
+              summary: 'Hun hjelper meg. Jeg ser henne. – ikke «Hun hjelper jeg».',
+            },
+            ru: {
+              title: 'Форма дополнения: meg, deg, henne, dem',
+              summary: 'Hun hjelper meg. Jeg ser henne. — не «Hun hjelper jeg».',
+            },
+            uk: {
+              title: 'Форма додатка: meg, deg, henne, dem',
+              summary: 'Hun hjelper meg. Jeg ser henne. — не «Hun hjelper jeg».',
+            },
+          },
+        },
+        {
+          slug: 'den-or-det',
+          level: 'A1',
+          texts: {
+            en: {
+              title: '«It»: den or det',
+              summary: 'By the gender of the noun: bilen → den, huset → det.',
+            },
+            nb: {
+              title: 'den eller det om ting',
+              summary: 'Etter kjønnet på substantivet: bilen → den, huset → det.',
+            },
+            ru: {
+              title: 'den или det о предметах',
+              summary: 'По роду существительного: bilen → den, huset → det.',
+            },
+            uk: {
+              title: 'den чи det про предмети',
+              summary: 'За родом іменника: bilen → den, huset → det.',
+            },
+          },
+        },
+        {
+          slug: 'reflexive',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Verbs with meg / deg / seg',
+              summary: 'The pronoun follows the subject: Jeg føler meg bra. Han føler seg syk.',
+            },
+            nb: {
+              title: 'Refleksive verb: meg / deg / seg',
+              summary: 'Pronomenet følger subjektet: Jeg føler meg bra. Han føler seg syk.',
+            },
+            ru: {
+              title: 'Возвратные глаголы: meg / deg / seg',
+              summary: 'Местоимение меняется по лицу: Jeg føler meg bra. Han føler seg syk.',
+            },
+            uk: {
+              title: 'Зворотні дієслова: meg / deg / seg',
+              summary: 'Займенник змінюється за особою: Jeg føler meg bra. Han føler seg syk.',
+            },
+          },
+        },
+        {
+          slug: 'noen-or-noe',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'noen or noe',
+              summary: 'What can be counted — noen: noen spørsmål. What cannot — noe: noe vann.',
+            },
+            nb: {
+              title: 'noen eller noe',
+              summary:
+                'Det som kan telles – noen: noen spørsmål. Det som ikke kan telles – noe: noe vann.',
+            },
+            ru: {
+              title: 'noen или noe',
+              summary: 'Исчисляемое — noen: noen spørsmål. Неисчисляемое — noe: noe vann.',
+            },
+            uk: {
+              title: 'noen чи noe',
+              summary: 'Злічуване — noen: noen spørsmål. Незлічуване — noe: noe vann.',
+            },
+          },
+        },
+        {
+          slug: 'man',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'man: people in general',
+              summary: '«You», «one», «people»: Man må bestille time.',
+            },
+            nb: {
+              title: 'man: folk generelt',
+              summary: 'Når det gjelder alle eller hvem som helst: Man må bestille time.',
+            },
+            ru: {
+              title: 'man: люди вообще',
+              summary: 'Когда речь о любом человеке: Man må bestille time — «нужно записаться».',
+            },
+            uk: {
+              title: 'man: люди взагалі',
+              summary: 'Коли йдеться про будь-кого: Man må bestille time — «треба записатися».',
+            },
+          },
+        },
+        {
+          slug: 'ingen-or-ikke-noen',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'ingen or ikke … noen',
+              summary:
+                'With two verbs only ikke … noen works: Jeg har ingen venner her. Jeg har ikke møtt noen.',
+            },
+            nb: {
+              title: 'ingen eller ikke … noen',
+              summary:
+                'Med to verb brukes ikke … noen: Jeg har ingen venner her. Jeg har ikke møtt noen.',
+            },
+            ru: {
+              title: 'ingen или ikke … noen',
+              summary:
+                'Если глаголов два, только ikke … noen: Jeg har ingen venner her. Jeg har ikke møtt noen.',
+            },
+            uk: {
+              title: 'ingen чи ikke … noen',
+              summary:
+                'Якщо дієслів два, лише ikke … noen: Jeg har ingen venner her. Jeg har ikke møtt noen.',
+            },
+          },
+        },
+      ],
+    },
+    {
       slug: 'adjective',
       category: 'ADJECTIVES',
-      titles: { en: 'Adjectives', nb: 'Adjektiv', ru: 'Прилагательное', uk: 'Прикметник' },
+      titles: {
+        en: 'Adjectives',
+        nb: 'Adjektiv',
+        ru: 'Прилагательное',
+        uk: 'Прикметник',
+      },
       atoms: [
         {
           slug: 'indefinite-agreement',
@@ -278,12 +468,250 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'superlative-definite',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Superlative with den / det / de: -e',
+              summary: 'den billigste løsningen, but Løsningen er billigst.',
+            },
+            nb: {
+              title: 'Superlativ etter den / det / de: -e',
+              summary: 'den billigste løsningen, men Løsningen er billigst.',
+            },
+            ru: {
+              title: 'Превосходная степень после den / det / de: -e',
+              summary: 'den billigste løsningen, но Løsningen er billigst.',
+            },
+            uk: {
+              title: 'Найвищий ступінь після den / det / de: -e',
+              summary: 'den billigste løsningen, але Løsningen er billigst.',
+            },
+          },
+        },
+        {
+          slug: 'as-or-than',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'like … som and … enn',
+              summary: 'Equal — like stor som, different — større enn.',
+            },
+            nb: {
+              title: 'like … som og … enn',
+              summary: 'Likt – like stor som, ulikt – større enn.',
+            },
+            ru: {
+              title: 'like … som и … enn',
+              summary: 'Одинаково — like stor som, по-разному — større enn.',
+            },
+            uk: {
+              title: 'like … som і … enn',
+              summary: 'Однаково — like stor som, по-різному — større enn.',
+            },
+          },
+        },
+        {
+          slug: 'participle',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Participle as an adjective',
+              summary:
+                'It agrees with the noun: et stengt vindu, stengte dører. Forms in -ende do not change: en spennende bok.',
+            },
+            nb: {
+              title: 'Partisipp som adjektiv',
+              summary:
+                'Det bøyes etter substantivet: et stengt vindu, stengte dører. Former på -ende bøyes ikke: en spennende bok.',
+            },
+            ru: {
+              title: 'Причастие как прилагательное',
+              summary:
+                'Согласуется с существительным: et stengt vindu, stengte dører. Формы на -ende не меняются: en spennende bok.',
+            },
+            uk: {
+              title: 'Дієприкметник як прикметник',
+              summary:
+                'Узгоджується з іменником: et stengt vindu, stengte dører. Форми на -ende не змінюються: en spennende bok.',
+            },
+          },
+        },
+        {
+          slug: 'as-noun',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Adjective instead of a noun',
+              summary: 'de unge — young people, det viktigste — the main thing.',
+            },
+            nb: {
+              title: 'Adjektiv brukt som substantiv',
+              summary: 'de unge = unge mennesker, det viktigste = den viktigste saken.',
+            },
+            ru: {
+              title: 'Прилагательное вместо существительного',
+              summary: 'de unge — молодые люди, det viktigste — самое важное.',
+            },
+            uk: {
+              title: 'Прикметник замість іменника',
+              summary: 'de unge — молоді люди, det viktigste — найважливіше.',
+            },
+          },
+        },
+        {
+          slug: 'extended-participle',
+          level: 'C1',
+          texts: {
+            en: {
+              title: 'Long participle phrase before the noun',
+              summary:
+                'Legal and formal writing: de i fjor vedtatte endringene = endringene som ble vedtatt i fjor.',
+            },
+            nb: {
+              title: 'Utvidet partisipp foran substantivet',
+              summary:
+                'Juridisk og formell stil: de i fjor vedtatte endringene = endringene som ble vedtatt i fjor.',
+            },
+            ru: {
+              title: 'Причастный оборот перед существительным',
+              summary:
+                'Официальный стиль: de i fjor vedtatte endringene = endringene som ble vedtatt i fjor.',
+            },
+            uk: {
+              title: 'Дієприкметниковий зворот перед іменником',
+              summary:
+                'Офіційний стиль: de i fjor vedtatte endringene = endringene som ble vedtatt i fjor.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      slug: 'adverb',
+      category: 'ADVERBS',
+      titles: {
+        en: 'Adverbs',
+        nb: 'Adverb',
+        ru: 'Наречия',
+        uk: 'Прислівники',
+      },
+      atoms: [
+        {
+          slug: 'from-adjective',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Adverbs from adjectives: -t',
+              summary: 'How it is done: Hun synger pent. De jobber raskt.',
+            },
+            nb: {
+              title: 'Adverb av adjektiv: -t',
+              summary: 'Hvordan noe gjøres: Hun synger pent. De jobber raskt.',
+            },
+            ru: {
+              title: 'Наречие от прилагательного: -t',
+              summary: 'Как что-то делают: Hun synger pent. De jobber raskt.',
+            },
+            uk: {
+              title: 'Прислівник від прикметника: -t',
+              summary: 'Як щось роблять: Hun synger pent. De jobber raskt.',
+            },
+          },
+        },
+        {
+          slug: 'comparison',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Comparison of adverbs',
+              summary: 'Hun jobber raskere enn meg. Han løper raskest. — no den and no -e.',
+            },
+            nb: {
+              title: 'Gradbøying av adverb',
+              summary: 'Hun jobber raskere enn meg. Han løper raskest. – uten den og uten -e.',
+            },
+            ru: {
+              title: 'Степени сравнения наречий',
+              summary: 'Hun jobber raskere enn meg. Han løper raskest. — без den и без -e.',
+            },
+            uk: {
+              title: 'Ступені порівняння прислівників',
+              summary: 'Hun jobber raskere enn meg. Han løper raskest. — без den і без -e.',
+            },
+          },
+        },
+        {
+          slug: 'place-or-direction',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'hjemme or hjem, ute or ut',
+              summary: 'Where — with -e, where to — without: Jeg er hjemme. Jeg går hjem.',
+            },
+            nb: {
+              title: 'hjemme eller hjem, ute eller ut',
+              summary: 'Sted – med -e, retning – uten: Jeg er hjemme. Jeg går hjem.',
+            },
+            ru: {
+              title: 'hjemme или hjem, ute или ut',
+              summary: 'Где — с -e, куда — без него: Jeg er hjemme. Jeg går hjem.',
+            },
+            uk: {
+              title: 'hjemme чи hjem, ute чи ut',
+              summary: 'Де — з -e, куди — без нього: Jeg er hjemme. Jeg går hjem.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      slug: 'preposition',
+      category: 'PREPOSITIONS',
+      titles: {
+        en: 'Prepositions',
+        nb: 'Preposisjoner',
+        ru: 'Предлоги',
+        uk: 'Прийменники',
+      },
+      atoms: [
+        {
+          slug: 'time',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Time: i, for … siden, om',
+              summary:
+                'How long — i tre år; in the past — for tre år siden; in the future — om tre år.',
+            },
+            nb: {
+              title: 'Tid: i, for … siden, om',
+              summary:
+                'Hvor lenge – i tre år; i fortida – for tre år siden; i framtida – om tre år.',
+            },
+            ru: {
+              title: 'Время: i, for … siden, om',
+              summary: 'Как долго — i tre år; тому назад — for tre år siden; через — om tre år.',
+            },
+            uk: {
+              title: 'Час: i, for … siden, om',
+              summary:
+                'Як довго — i tre år; тому — for tre år siden; за (у майбутньому) — om tre år.',
+            },
+          },
+        },
       ],
     },
     {
       slug: 'tense',
       category: 'TENSES',
-      titles: { en: 'Tenses', nb: 'Verbets tider', ru: 'Времена глагола', uk: 'Часи дієслова' },
+      titles: {
+        en: 'Tenses',
+        nb: 'Verbets tider',
+        ru: 'Времена глагола',
+        uk: 'Часи дієслова',
+      },
       atoms: [
         {
           slug: 'present-form',
@@ -304,6 +732,28 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             uk: {
               title: 'Теперішній час: -r',
               summary: 'Одна форма для всіх осіб: jeg jobber, hun jobber, vi bor.',
+            },
+          },
+        },
+        {
+          slug: 'ongoing',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Happening right now: sitter og …, holder på å …',
+              summary: 'Hun sitter og leser. Jeg holder på å lage mat.',
+            },
+            nb: {
+              title: 'Pågående handling: sitter og …, holder på å …',
+              summary: 'Hun sitter og leser. Jeg holder på å lage mat.',
+            },
+            ru: {
+              title: 'Действие в процессе: sitter og …, holder på å …',
+              summary: 'Hun sitter og leser. Jeg holder på å lage mat.',
+            },
+            uk: {
+              title: 'Дія в процесі: sitter og …, holder på å …',
+              summary: 'Hun sitter og leser. Jeg holder på å lage mat.',
             },
           },
         },
@@ -406,6 +856,32 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
           },
         },
         {
+          slug: 'future-in-past',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'Future seen from the past: skulle, ville, kom til å',
+              summary:
+                'A plan or a guess made then: Møtet skulle begynne klokka ni. Vi trodde det ville ta to timer.',
+            },
+            nb: {
+              title: 'Framtid i fortida: skulle, ville, kom til å',
+              summary:
+                'Plan eller antakelse den gangen: Møtet skulle begynne klokka ni. Vi trodde det ville ta to timer.',
+            },
+            ru: {
+              title: 'Будущее в прошедшем: skulle, ville, kom til å',
+              summary:
+                'План или предположение тогда: Møtet skulle begynne klokka ni. Vi trodde det ville ta to timer.',
+            },
+            uk: {
+              title: 'Майбутнє в минулому: skulle, ville, kom til å',
+              summary:
+                'План або припущення тоді: Møtet skulle begynne klokka ni. Vi trodde det ville ta to timer.',
+            },
+          },
+        },
+        {
           slug: 'future-choice',
           level: 'A2',
           texts: {
@@ -454,6 +930,89 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
               title: 'Теперішній час про майбутнє',
               summary:
                 'Якщо час названо, вистачає презенса: Toget går klokka ti. Vi flytter på lørdag.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      slug: 'infinitive',
+      category: 'VERBS',
+      titles: {
+        en: 'Infinitive',
+        nb: 'Infinitiv',
+        ru: 'Инфинитив',
+        uk: 'Інфінітив',
+      },
+      atoms: [
+        {
+          slug: 'with-a',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'Infinitive with å',
+              summary: 'After ordinary verbs and phrases: Jeg liker å lese. Det er gøy å reise.',
+            },
+            nb: {
+              title: 'Infinitiv med å',
+              summary: 'Etter vanlige verb og uttrykk: Jeg liker å lese. Det er gøy å reise.',
+            },
+            ru: {
+              title: 'Инфинитив с å',
+              summary: 'После обычных глаголов и оборотов: Jeg liker å lese. Det er gøy å reise.',
+            },
+            uk: {
+              title: 'Інфінітив з å',
+              summary: 'Після звичайних дієслів і зворотів: Jeg liker å lese. Det er gøy å reise.',
+            },
+          },
+        },
+        {
+          slug: 'purpose',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Purpose: for å',
+              summary: 'Why you do it: Jeg jobber for å tjene penger. — not just «å tjene».',
+            },
+            nb: {
+              title: 'Hensikt: for å',
+              summary:
+                'Hvorfor man gjør noe: Jeg jobber for å tjene penger. – ikke bare «å tjene».',
+            },
+            ru: {
+              title: 'Цель: for å',
+              summary: 'Зачем: Jeg jobber for å tjene penger. — не просто «å tjene».',
+            },
+            uk: {
+              title: 'Мета: for å',
+              summary: 'Навіщо: Jeg jobber for å tjene penger. — не просто «å tjene».',
+            },
+          },
+        },
+        {
+          slug: 'after-preposition',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Preposition + å',
+              summary:
+                'uten å spørre, interessert i å lære: the preposition stays, then å + infinitive.',
+            },
+            nb: {
+              title: 'Preposisjon + å',
+              summary:
+                'uten å spørre, interessert i å lære: preposisjonen blir stående, så å + infinitiv.',
+            },
+            ru: {
+              title: 'Предлог + å',
+              summary:
+                'uten å spørre, interessert i å lære: предлог сохраняется, за ним å + инфинитив.',
+            },
+            uk: {
+              title: 'Прийменник + å',
+              summary:
+                'uten å spørre, interessert i å lære: прийменник зберігається, за ним å + інфінітив.',
             },
           },
         },
@@ -538,12 +1097,61 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'epistemic',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'How sure you are: må, kan, bør',
+              summary: 'A conclusion, not a duty: Han må ha glemt det. Det kan være en feil.',
+            },
+            nb: {
+              title: 'Hvor sikker man er: må, kan, bør',
+              summary: 'En slutning, ikke en plikt: Han må ha glemt det. Det kan være en feil.',
+            },
+            ru: {
+              title: 'Степень уверенности: må, kan, bør',
+              summary: 'Вывод, а не обязанность: Han må ha glemt det. Det kan være en feil.',
+            },
+            uk: {
+              title: 'Ступінь упевненості: må, kan, bør',
+              summary: 'Висновок, а не обов’язок: Han må ha glemt det. Det kan være en feil.',
+            },
+          },
+        },
+        {
+          slug: 'hearsay-skal',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'skal ha + participle: «reportedly»',
+              summary: 'You pass it on without confirming it: Han skal ha sagt opp.',
+            },
+            nb: {
+              title: 'skal ha + partisipp: etter det som sies',
+              summary: 'Man gjengir noe uten å bekrefte det: Han skal ha sagt opp.',
+            },
+            ru: {
+              title: 'skal ha + причастие: «говорят, что»',
+              summary: 'Передаём, но не подтверждаем: Han skal ha sagt opp.',
+            },
+            uk: {
+              title: 'skal ha + дієприкметник: «кажуть, що»',
+              summary: 'Передаємо, але не підтверджуємо: Han skal ha sagt opp.',
+            },
+          },
+        },
       ],
     },
     {
       slug: 'passive',
       category: 'VOICE',
-      titles: { en: 'Passive', nb: 'Passiv', ru: 'Пассив', uk: 'Пасив' },
+      titles: {
+        en: 'Passive',
+        nb: 'Passiv',
+        ru: 'Пассив',
+        uk: 'Пасив',
+      },
       atoms: [
         {
           slug: 's-form',
@@ -666,12 +1274,237 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'fa-form',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'få-passive',
+              summary:
+                'The one who receives comes first: Vi fikk godkjent søknaden. Hun fikk utbetalt pengene.',
+            },
+            nb: {
+              title: 'få-passiv',
+              summary:
+                'Mottakeren står først: Vi fikk godkjent søknaden. Hun fikk utbetalt pengene.',
+            },
+            ru: {
+              title: 'få-пассив',
+              summary:
+                'Первым стоит тот, кто получает: Vi fikk godkjent søknaden. Hun fikk utbetalt pengene.',
+            },
+            uk: {
+              title: 'få-пасив',
+              summary:
+                'Першим стоїть той, хто отримує: Vi fikk godkjent søknaden. Hun fikk utbetalt pengene.',
+            },
+          },
+        },
+        {
+          slug: 'impersonal',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'Impersonal passive with det',
+              summary:
+                'No doer and no object in front: Det kreves dokumentasjon. Det ble bestemt at …',
+            },
+            nb: {
+              title: 'Upersonlig passiv med det',
+              summary:
+                'Verken den som handler eller objektet står først: Det kreves dokumentasjon. Det ble bestemt at …',
+            },
+            ru: {
+              title: 'Безличный пассив с det',
+              summary:
+                'Впереди нет ни деятеля, ни объекта: Det kreves dokumentasjon. Det ble bestemt at …',
+            },
+            uk: {
+              title: 'Безособовий пасив з det',
+              summary:
+                'Попереду немає ні діяча, ні об’єкта: Det kreves dokumentasjon. Det ble bestemt at …',
+            },
+          },
+        },
+      ],
+    },
+    {
+      slug: 'sentence',
+      category: 'OTHER',
+      titles: {
+        en: 'Sentence types',
+        nb: 'Setningstyper',
+        ru: 'Типы предложений',
+        uk: 'Типи речень',
+      },
+      atoms: [
+        {
+          slug: 'yes-no-question',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'Yes/no question',
+              summary: 'The verb comes first: Kommer du i morgen?',
+            },
+            nb: {
+              title: 'Ja/nei-spørsmål',
+              summary: 'Verbet står først: Kommer du i morgen?',
+            },
+            ru: {
+              title: 'Вопрос «да/нет»',
+              summary: 'Первым стоит глагол: Kommer du i morgen?',
+            },
+            uk: {
+              title: 'Питання «так/ні»',
+              summary: 'Першим стоїть дієслово: Kommer du i morgen?',
+            },
+          },
+        },
+        {
+          slug: 'hv-question',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'Question with a question word',
+              summary: 'Question word, verb, subject: Hvor bor du? Når kommer bussen?',
+            },
+            nb: {
+              title: 'Spørsmål med spørreord',
+              summary: 'Spørreord, verb, subjekt: Hvor bor du? Når kommer bussen?',
+            },
+            ru: {
+              title: 'Вопрос с вопросительным словом',
+              summary: 'Вопросительное слово, глагол, подлежащее: Hvor bor du? Når kommer bussen?',
+            },
+            uk: {
+              title: 'Питання з питальним словом',
+              summary: 'Питальне слово, дієслово, підмет: Hvor bor du? Når kommer bussen?',
+            },
+          },
+        },
+        {
+          slug: 'imperative',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'Imperative',
+              summary: 'The infinitive without -e: å sende → Send! å vente → Vent!',
+            },
+            nb: {
+              title: 'Imperativ',
+              summary: 'Infinitiv uten -e: å sende → Send! å vente → Vent!',
+            },
+            ru: {
+              title: 'Повелительная форма',
+              summary: 'Инфинитив без -e: å sende → Send! å vente → Vent!',
+            },
+            uk: {
+              title: 'Наказова форма',
+              summary: 'Інфінітив без -e: å sende → Send! å vente → Vent!',
+            },
+          },
+        },
+        {
+          slug: 'presenting-det',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'det for something new',
+              summary:
+                'What there is or what appears: Det er en kafé her. Det står en bil utenfor.',
+            },
+            nb: {
+              title: 'Presentering med det',
+              summary:
+                'Det som finnes eller dukker opp: Det er en kafé her. Det står en bil utenfor.',
+            },
+            ru: {
+              title: 'det, когда вводим новое',
+              summary: 'Что где есть: Det er en kafé her. Det står en bil utenfor.',
+            },
+            uk: {
+              title: 'det, коли вводимо нове',
+              summary: 'Що де є: Det er en kafé her. Det står en bil utenfor.',
+            },
+          },
+        },
+        {
+          slug: 'negative-imperative',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Negative imperative: ikke first',
+              summary: 'Ikke rør! Ikke send e-posten ennå.',
+            },
+            nb: {
+              title: 'Nektende imperativ: ikke først',
+              summary: 'Ikke rør! Ikke send e-posten ennå.',
+            },
+            ru: {
+              title: 'Запрет: ikke перед глаголом',
+              summary: 'Ikke rør! Ikke send e-posten ennå.',
+            },
+            uk: {
+              title: 'Заборона: ikke перед дієсловом',
+              summary: 'Ikke rør! Ikke send e-posten ennå.',
+            },
+          },
+        },
+        {
+          slug: 'formal-subject',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Formal subject det',
+              summary: 'A sentence needs a subject: Det regner. Det er viktig å sove nok.',
+            },
+            nb: {
+              title: 'Formelt subjekt: det',
+              summary: 'Setningen må ha et subjekt: Det regner. Det er viktig å sove nok.',
+            },
+            ru: {
+              title: 'Формальное подлежащее det',
+              summary: 'Без подлежащего нельзя: Det regner. Det er viktig å sove nok.',
+            },
+            uk: {
+              title: 'Формальний підмет det',
+              summary: 'Без підмета не можна: Det regner. Det er viktig å sove nok.',
+            },
+          },
+        },
+        {
+          slug: 'cleft',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Emphasis: det er … som',
+              summary: 'Det var Kari som ringte. — Kari, not somebody else.',
+            },
+            nb: {
+              title: 'Utbrytning: det er … som',
+              summary: 'Det var Kari som ringte. – Kari, ikke en annen.',
+            },
+            ru: {
+              title: 'Выделение: det er … som',
+              summary: 'Det var Kari som ringte. — именно Кари.',
+            },
+            uk: {
+              title: 'Виділення: det er … som',
+              summary: 'Det var Kari som ringte. — саме Карі.',
+            },
+          },
+        },
       ],
     },
     {
       slug: 'word-order',
       category: 'WORD_ORDER',
-      titles: { en: 'Word order', nb: 'Ordstilling', ru: 'Порядок слов', uk: 'Порядок слів' },
+      titles: {
+        en: 'Word order',
+        nb: 'Ordstilling',
+        ru: 'Порядок слов',
+        uk: 'Порядок слів',
+      },
       atoms: [
         {
           slug: 'main-adverb',
@@ -748,6 +1581,28 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
           },
         },
         {
+          slug: 'adverbial-order',
+          level: 'A2',
+          texts: {
+            en: {
+              title: 'Place before time',
+              summary: 'At the end of the sentence: Vi drar til Bergen på lørdag.',
+            },
+            nb: {
+              title: 'Sted før tid',
+              summary: 'Sist i setningen: Vi drar til Bergen på lørdag.',
+            },
+            ru: {
+              title: 'Сначала место, потом время',
+              summary: 'В конце предложения: Vi drar til Bergen på lørdag.',
+            },
+            uk: {
+              title: 'Спочатку місце, потім час',
+              summary: 'У кінці речення: Vi drar til Bergen på lørdag.',
+            },
+          },
+        },
+        {
           slug: 'subordinate-adverb',
           level: 'A2',
           texts: {
@@ -792,6 +1647,106 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'pronoun-before-ikke',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Pronoun before ikke',
+              summary:
+                'Jeg kjenner ham ikke, but Jeg kjenner ikke Per. With two verbs: Jeg har ikke sett ham.',
+            },
+            nb: {
+              title: 'Pronomen foran ikke',
+              summary:
+                'Jeg kjenner ham ikke, men Jeg kjenner ikke Per. Med to verb: Jeg har ikke sett ham.',
+            },
+            ru: {
+              title: 'Местоимение перед ikke',
+              summary:
+                'Jeg kjenner ham ikke, но Jeg kjenner ikke Per. Если глаголов два: Jeg har ikke sett ham.',
+            },
+            uk: {
+              title: 'Займенник перед ikke',
+              summary:
+                'Jeg kjenner ham ikke, але Jeg kjenner ikke Per. Якщо дієслів два: Jeg har ikke sett ham.',
+            },
+          },
+        },
+        {
+          slug: 'particle-verb-object',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'Object of a particle verb',
+              summary:
+                'A pronoun goes in the middle: Slå den av! — not «Slå av den». A noun: Slå av maskinen!',
+            },
+            nb: {
+              title: 'Objekt ved partikkelverb',
+              summary:
+                'Pronomenet står i midten: Slå den av! – ikke «Slå av den». Substantiv: Slå av maskinen!',
+            },
+            ru: {
+              title: 'Дополнение у глагола с частицей',
+              summary:
+                'Местоимение — в середине: Slå den av! — не «Slå av den». Существительное: Slå av maskinen!',
+            },
+            uk: {
+              title: 'Додаток у дієслова з часткою',
+              summary:
+                'Займенник — посередині: Slå den av! — не «Slå av den». Іменник: Slå av maskinen!',
+            },
+          },
+        },
+        {
+          slug: 'fronted-object',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'Object in first place',
+              summary: 'For emphasis or contrast: Den boka har jeg ikke lest.',
+            },
+            nb: {
+              title: 'Objektet først',
+              summary: 'For å framheve eller vise kontrast: Den boka har jeg ikke lest.',
+            },
+            ru: {
+              title: 'Дополнение на первом месте',
+              summary: 'Чтобы выделить или противопоставить: Den boka har jeg ikke lest.',
+            },
+            uk: {
+              title: 'Додаток на першому місці',
+              summary: 'Щоб виділити або протиставити: Den boka har jeg ikke lest.',
+            },
+          },
+        },
+        {
+          slug: 'nested-clauses',
+          level: 'C1',
+          texts: {
+            en: {
+              title: 'A clause inside a clause',
+              summary:
+                'Each keeps its own word order: Jeg tror at de som ikke har svart, trenger mer tid.',
+            },
+            nb: {
+              title: 'Leddsetning i leddsetning',
+              summary:
+                'Hver setning har sin egen ordstilling: Jeg tror at de som ikke har svart, trenger mer tid.',
+            },
+            ru: {
+              title: 'Придаточное внутри придаточного',
+              summary:
+                'У каждого свой порядок слов: Jeg tror at de som ikke har svart, trenger mer tid.',
+            },
+            uk: {
+              title: 'Підрядне всередині підрядного',
+              summary:
+                'У кожного свій порядок слів: Jeg tror at de som ikke har svart, trenger mer tid.',
+            },
+          },
+        },
       ],
     },
     {
@@ -804,6 +1759,32 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
         uk: 'Зв’язок речень',
       },
       atoms: [
+        {
+          slug: 'coordinating',
+          level: 'A1',
+          texts: {
+            en: {
+              title: 'og, men, eller, for',
+              summary:
+                'They join two main clauses and change no word order: Han er syk, men han jobber.',
+            },
+            nb: {
+              title: 'og, men, eller, for',
+              summary:
+                'De binder sammen helsetninger uten å endre ordstillingen: Han er syk, men han jobber.',
+            },
+            ru: {
+              title: 'og, men, eller, for',
+              summary:
+                'Соединяют главные предложения, порядок слов не меняют: Han er syk, men han jobber.',
+            },
+            uk: {
+              title: 'og, men, eller, for',
+              summary:
+                'З’єднують головні речення, порядок слів не змінюють: Han er syk, men han jobber.',
+            },
+          },
+        },
         {
           slug: 'nar-or-da',
           level: 'A2',
@@ -856,6 +1837,74 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'preposition-or-conjunction',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'på grunn av or fordi, til tross for or selv om',
+              summary: 'Before a noun — på grunn av regnet; before a clause — fordi det regner.',
+            },
+            nb: {
+              title: 'på grunn av eller fordi, til tross for eller selv om',
+              summary:
+                'Foran substantiv – på grunn av regnet; foran leddsetning – fordi det regner.',
+            },
+            ru: {
+              title: 'på grunn av или fordi, til tross for или selv om',
+              summary:
+                'Перед существительным — på grunn av regnet, перед придаточным — fordi det regner.',
+            },
+            uk: {
+              title: 'på grunn av чи fordi, til tross for чи selv om',
+              summary: 'Перед іменником — på grunn av regnet, перед підрядним — fordi det regner.',
+            },
+          },
+        },
+        {
+          slug: 'jo-desto',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'jo … desto',
+              summary: 'The more … the more: Jo mer du øver, desto bedre blir det.',
+            },
+            nb: {
+              title: 'jo … desto',
+              summary: 'To ting øker sammen: Jo mer du øver, desto bedre blir det.',
+            },
+            ru: {
+              title: 'jo … desto',
+              summary: 'Чем … тем: Jo mer du øver, desto bedre blir det.',
+            },
+            uk: {
+              title: 'jo … desto',
+              summary: 'Що … то: Jo mer du øver, desto bedre blir det.',
+            },
+          },
+        },
+        {
+          slug: 'hvor-enn',
+          level: 'C1',
+          texts: {
+            en: {
+              title: 'hvor … enn',
+              summary: 'No matter how: Hvor vanskelig det enn er, må vi prøve.',
+            },
+            nb: {
+              title: 'hvor … enn',
+              summary: 'Uansett hvor mye: Hvor vanskelig det enn er, må vi prøve.',
+            },
+            ru: {
+              title: 'hvor … enn',
+              summary: 'Как бы ни: Hvor vanskelig det enn er, må vi prøve.',
+            },
+            uk: {
+              title: 'hvor … enn',
+              summary: 'Хоч би як: Hvor vanskelig det enn er, må vi prøve.',
+            },
+          },
+        },
       ],
     },
     {
@@ -891,6 +1940,30 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
               title: 'at, om чи питальне слово',
               summary:
                 'Твердження — at, питання «так/ні» — om, інше питання — hvor, når, hva: Jeg lurte på om …',
+            },
+          },
+        },
+        {
+          slug: 'hv-som',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'hvem som, hva som',
+              summary:
+                'som is added when the question word is the subject: Jeg vet ikke hvem som ringte.',
+            },
+            nb: {
+              title: 'hvem som, hva som',
+              summary: 'som settes inn når spørreordet er subjekt: Jeg vet ikke hvem som ringte.',
+            },
+            ru: {
+              title: 'hvem som, hva som',
+              summary:
+                'som нужен, если вопросительное слово — подлежащее: Jeg vet ikke hvem som ringte.',
+            },
+            uk: {
+              title: 'hvem som, hva som',
+              summary: 'som потрібен, якщо питальне слово — підмет: Jeg vet ikke hvem som ringte.',
             },
           },
         },
@@ -996,6 +2069,30 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             uk: {
               title: 'Умова в минулому: hvis + hadde, ville ha',
               summary: 'Уже не змінити: Hvis vi hadde visst det, ville vi ha kommet.',
+            },
+          },
+        },
+        {
+          slug: 'double-hadde',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'hadde in both halves',
+              summary:
+                'Common in speech instead of ville ha: Hadde jeg visst det, hadde jeg kommet.',
+            },
+            nb: {
+              title: 'hadde i begge ledd',
+              summary:
+                'Vanlig i tale i stedet for ville ha: Hadde jeg visst det, hadde jeg kommet.',
+            },
+            ru: {
+              title: 'hadde в обеих частях',
+              summary: 'В речи часто вместо ville ha: Hadde jeg visst det, hadde jeg kommet.',
+            },
+            uk: {
+              title: 'hadde в обох частинах',
+              summary: 'У мовленні часто замість ville ha: Hadde jeg visst det, hadde jeg kommet.',
             },
           },
         },
@@ -1128,12 +2225,113 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             },
           },
         },
+        {
+          slug: 'det-som',
+          level: 'B1',
+          texts: {
+            en: {
+              title: 'det som, alt som',
+              summary:
+                '«What», «everything that»: Det som er viktig, er tid. Alt som skjer, blir lagret.',
+            },
+            nb: {
+              title: 'det som, alt som',
+              summary:
+                'Uten et substantiv foran: Det som er viktig, er tid. Alt som skjer, blir lagret.',
+            },
+            ru: {
+              title: 'det som, alt som',
+              summary: 'То, что; всё, что: Det som er viktig, er tid. Alt som skjer, blir lagret.',
+            },
+            uk: {
+              title: 'det som, alt som',
+              summary: 'Те, що; усе, що: Det som er viktig, er tid. Alt som skjer, blir lagret.',
+            },
+          },
+        },
+        {
+          slug: 'noe-som',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'noe som about the whole sentence',
+              summary: 'Han svarte ikke, noe som overrasket meg. — not just «som».',
+            },
+            nb: {
+              title: 'noe som om hele setningen',
+              summary: 'Han svarte ikke, noe som overrasket meg. – ikke bare «som».',
+            },
+            ru: {
+              title: 'noe som обо всём предложении',
+              summary:
+                '«Что» о целой мысли: Han svarte ikke, noe som overrasket meg. — не просто «som».',
+            },
+            uk: {
+              title: 'noe som про все речення',
+              summary:
+                '«Що» про цілу думку: Han svarte ikke, noe som overrasket meg. — не просто «som».',
+            },
+          },
+        },
+        {
+          slug: 'comma',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'Comma before som',
+              summary:
+                'Extra information — comma: Bilen min, som er gammel, … Which one — none: Biler som er gamle, …',
+            },
+            nb: {
+              title: 'Komma foran som',
+              summary:
+                'Tilleggsopplysning – komma: Bilen min, som er gammel, … Nødvendig – ikke komma: Biler som er gamle, …',
+            },
+            ru: {
+              title: 'Запятая перед som',
+              summary:
+                'Попутное сведение — запятая: Bilen min, som er gammel, … Уточнение, какие именно, — без неё: Biler som er gamle, …',
+            },
+            uk: {
+              title: 'Кома перед som',
+              summary:
+                'Додаткова відомість — кома: Bilen min, som er gammel, … Уточнення, які саме, — без неї: Biler som er gamle, …',
+            },
+          },
+        },
+        {
+          slug: 'hvis-genitive',
+          level: 'C1',
+          texts: {
+            en: {
+              title: 'hvis meaning «whose»',
+              summary: 'Laws and contracts: en leverandør hvis produkter ikke er godkjent.',
+            },
+            nb: {
+              title: 'hvis som eiendomsord',
+              summary: 'I lover og kontrakter: en leverandør hvis produkter ikke er godkjent.',
+            },
+            ru: {
+              title: 'hvis в значении «чей»',
+              summary: 'Законы и договоры: en leverandør hvis produkter ikke er godkjent.',
+            },
+            uk: {
+              title: 'hvis у значенні «чий»',
+              summary: 'Закони й договори: en leverandør hvis produkter ikke er godkjent.',
+            },
+          },
+        },
       ],
     },
     {
       slug: 'word-formation',
       category: 'OTHER',
-      titles: { en: 'Word formation', nb: 'Ordlaging', ru: 'Словообразование', uk: 'Словотвір' },
+      titles: {
+        en: 'Word formation',
+        nb: 'Ordlaging',
+        ru: 'Словообразование',
+        uk: 'Словотвір',
+      },
       atoms: [
         {
           slug: 'compounds',
@@ -1158,6 +2356,32 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
               title: 'Складні слова',
               summary:
                 'Пишуться разом; рід визначає остання частина: et jobbintervju, en arbeidsplass.',
+            },
+          },
+        },
+        {
+          slug: 'nominalisation',
+          level: 'B2',
+          texts: {
+            en: {
+              title: 'Noun instead of a verb',
+              summary:
+                'Formal style: å gjennomføre testen → gjennomføringen av testen. In plain style, back to the verb.',
+            },
+            nb: {
+              title: 'Nominalisering',
+              summary:
+                'Formell stil: å gjennomføre testen → gjennomføringen av testen. I klarspråk tilbake til verbet.',
+            },
+            ru: {
+              title: 'Существительное вместо глагола',
+              summary:
+                'Официальный стиль: å gjennomføre testen → gjennomføringen av testen. В простом стиле — снова глагол.',
+            },
+            uk: {
+              title: 'Іменник замість дієслова',
+              summary:
+                'Офіційний стиль: å gjennomføre testen → gjennomføringen av testen. У простому стилі — знову дієслово.',
             },
           },
         },
