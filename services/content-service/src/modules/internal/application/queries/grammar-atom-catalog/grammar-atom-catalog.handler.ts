@@ -4,13 +4,18 @@ import { PrismaService } from '../../../../../infrastructure/database/prisma.ser
 import { CACHE_SERVICE, type ICacheService } from '../../../../../shared/application/ports/cache.port.js';
 import type { Result } from '../../../../../shared/kernel/result.js';
 import { GetAtomCoverageQuery } from '../../../../container/application/queries/get-atom-coverage/get-atom-coverage.query.js';
-import type { AtomCoverageResult } from '../../../../container/application/queries/get-atom-coverage/get-atom-coverage.handler.js';
+import type {
+  AtomCoverageEntry,
+  AtomCoverageResult,
+} from '../../../../container/application/queries/get-atom-coverage/get-atom-coverage.handler.js';
 import type { ContainerDomainError } from '../../../../container/domain/exceptions/container-domain.exceptions.js';
 import { AtomType } from '../../../../exercise/domain/value-objects/atom-type.vo.js';
+import { publicAddress } from '../../../../../shared/grammar-atoms/atom-address.js';
 import { pickVariant, trimText } from '../assist-material/assist-material.projection.js';
 import { GetGrammarAtomCatalogQuery } from './grammar-atom-catalog.query.js';
 
 export interface GrammarAtomCatalogEntry {
+  /** The address answers are kept under: a linked atom's catalogue key, else its own uuid. */
   atomId: string;
   ruleId: string;
   /** The rule's explanation title in the asked language, else the rule's own title. */
@@ -39,6 +44,13 @@ const CATALOG_TTL_SECONDS = 10 * 60;
 
 const cacheKey = (courseId: string, language: string) =>
   `content:grammar-atom-catalog:${courseId}:${language}`;
+
+/** How plainly the course says it teaches the atom: outright, only by drilling its rule, not at all. */
+function introduction(row: AtomCoverageEntry | undefined): number {
+  const sources = row?.introducedBy ?? [];
+  if (sources.some((source) => source !== 'exercise_pool')) return 2;
+  return sources.length > 0 ? 1 : 0;
+}
 
 /**
  * Every grammar atom of a course's published version — introduced or only practised —
@@ -71,22 +83,29 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
     >(new GetAtomCoverageQuery(query.courseId, 'published'));
     if (coverage.isFail) throw new NotFoundException(`Course ${query.courseId} not found`);
 
-    const atomIds = coverage.value.atoms
-      .filter((atom) => atom.atomType === AtomType.GRAMMAR_RULE_ATOM)
-      .map((atom) => atom.atomId);
+    // A row without a rule is a catalogue atom no rule of the course is linked to: there is no rule
+    // to name it by, and learning-service never calls it reached.
+    const rows = new Map(
+      coverage.value.atoms
+        .filter((atom) => atom.atomType === AtomType.GRAMMAR_RULE_ATOM && atom.parentId !== null)
+        .map((atom) => [atom.atomId, atom]),
+    );
 
     const catalog: GrammarAtomCatalog = {
       courseId: query.courseId,
       language: query.language,
-      atoms: atomIds.length === 0 ? [] : await this.entries(atomIds, query.language),
+      atoms: rows.size === 0 ? [] : await this.entries(rows, query.language),
     };
     await this.cache.set(key, catalog, CATALOG_TTL_SECONDS);
     return catalog;
   }
 
-  private async entries(atomIds: string[], language: string): Promise<GrammarAtomCatalogEntry[]> {
+  private async entries(
+    rows: ReadonlyMap<string, AtomCoverageEntry>,
+    language: string,
+  ): Promise<GrammarAtomCatalogEntry[]> {
     const atoms = await this.prisma.grammarRuleAtom.findMany({
-      where: { id: { in: atomIds }, deletedAt: null },
+      where: { id: { in: [...rows.keys()] }, deletedAt: null },
       orderBy: [{ grammarRuleId: 'asc' }, { position: 'asc' }],
       select: {
         id: true,
@@ -105,14 +124,25 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
       },
     });
 
-    return atoms.map((atom) => {
+    // Two rules may be cut into the same fact; the model is shown it once, under the rule the course
+    // teaches it by (plan 101, step 12).
+    const chosen = new Map<string, (typeof atoms)[number]>();
+    for (const atom of atoms) {
+      const { atomId } = publicAddress(atom.id, rows.get(atom.id)?.catalogAtomId ?? null);
+      const kept = chosen.get(atomId);
+      if (!kept || introduction(rows.get(atom.id)) > introduction(rows.get(kept.id))) {
+        chosen.set(atomId, atom);
+      }
+    }
+
+    return [...chosen].map(([atomId, atom]) => {
       const explanation = pickVariant(
         atom.grammarRule.explanations.map((e) => ({ ...e, minLevel: String(e.minLevel) })),
         language,
       );
       const note = atom.description?.split('\n')[0]?.trim();
       return {
-        atomId: atom.id,
+        atomId,
         ruleId: atom.grammarRuleId,
         ruleTitle: explanation?.displayTitle || atom.grammarRule.title,
         title: atom.title,

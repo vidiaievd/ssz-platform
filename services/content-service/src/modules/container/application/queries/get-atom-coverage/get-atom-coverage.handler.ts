@@ -4,6 +4,9 @@ import { Inject } from '@nestjs/common';
 import { MODALITIES } from '@ssz/shared-kernel/skills';
 import type { Modality } from '@ssz/shared-kernel/skills';
 import { derivedTargetRows, withDerived } from '../../../../../shared/targets/derived-targets.js';
+import { AtomAddresses } from '../../../../../shared/grammar-atoms/atom-address.js';
+import { loadAtomAddresses } from '../../../../../shared/grammar-atoms/load-atom-addresses.js';
+import { catalogLocales, pickCatalogText } from '../../../../../shared/grammar-atoms/catalog-text.js';
 import { GetAtomCoverageQuery } from './get-atom-coverage.query.js';
 import type { AtomCoverageVersionScope } from './get-atom-coverage.query.js';
 import { Result } from '../../../../../shared/kernel/result.js';
@@ -29,7 +32,13 @@ export type ModalityTally = Record<Modality, number>;
 
 export interface AtomCoverageEntry {
   atomType: string;
+  /**
+   * The course's own atom: the author's report is about the atoms their rules are cut into. Only a
+   * catalogue atom no rule of this scope is linked to stands here under its key (plan 101).
+   */
   atomId: string;
+  /** The living catalogue atom it is linked to — the address the learner's answers go to. */
+  catalogAtomId: string | null;
   title: string;
   track: string;
   /** The rule a grammar atom belongs to. Null for a word, which belongs to no rule. */
@@ -260,7 +269,11 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       if (target.atomType === AtomType.VOCABULARY_ITEM) wordIds.add(target.atomId);
     }
 
-    const [words, rules] = await Promise.all([this.words(wordIds), this.rules(ruleIds, targets)]);
+    const [words, grammar] = await Promise.all([
+      this.words(wordIds),
+      this.grammar(ruleIds, targets),
+    ]);
+    const { rules, addresses } = grammar;
 
     const entries: AtomCoverageEntry[] = [];
     for (const word of words) {
@@ -269,6 +282,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
           {
             atomType: AtomType.VOCABULARY_ITEM,
             atomId: word.id,
+            catalogAtomId: null,
             title: word.word,
             track: AtomTrack.LEXIS,
             parentId: null,
@@ -286,6 +300,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
             {
               atomType: AtomType.GRAMMAR_RULE_ATOM,
               atomId: atom.id,
+              catalogAtomId: addresses.catalogKeyOf(atom.id),
               title: atom.title,
               track: atom.track === 'LEXIS' ? AtomTrack.LEXIS : AtomTrack.GRAMMAR,
               parentId: rule.id,
@@ -296,11 +311,28 @@ export class GetAtomCoverageHandler implements IQueryHandler<
             // every atom be named in a text span — would report a freshly cut rule as
             // teaching nothing.
             sources,
-            targets,
+            grammar.targets,
             rule.id,
           ),
         );
       }
+    }
+    for (const atom of grammar.catalogOnly) {
+      entries.push(
+        this.entry(
+          {
+            atomType: AtomType.GRAMMAR_RULE_ATOM,
+            atomId: atom.id,
+            catalogAtomId: atom.id,
+            title: atom.title,
+            track: AtomTrack.GRAMMAR,
+            parentId: null,
+            parentTitle: null,
+          },
+          sources,
+          grammar.targets,
+        ),
+      );
     }
 
     entries.sort(worstFirst);
@@ -315,6 +347,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     atom: {
       atomType: AtomType;
       atomId: string;
+      catalogAtomId: string | null;
       title: string;
       track: AtomTrack;
       parentId: string | null;
@@ -325,8 +358,13 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     /** Grammar atoms are introduced through their rule, so that is the key to look up. */
     sourceKey?: string,
   ): AtomCoverageEntry {
-    const mine = targets.filter(
-      (target) => target.atomType === atom.atomType && target.atomId === atom.atomId,
+    const mine = onePerItem(
+      targets.filter(
+        (target) =>
+          target.atomType === atom.atomType &&
+          (target.atomId === atom.atomId ||
+            (target.catalogKey !== undefined && target.catalogKey === atom.catalogAtomId)),
+      ),
     );
     const byModality = EMPTY_TALLY();
     const exercises = new Set<string>();
@@ -346,6 +384,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     return {
       atomType: atom.atomType,
       atomId: atom.atomId,
+      catalogAtomId: atom.catalogAtomId,
       title: atom.title,
       track: atom.track,
       parentId: atom.parentId,
@@ -537,6 +576,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
 
     return rows.map((row) => ({
       exerciseId: row.exerciseId,
+      itemKey: row.itemKey,
       atomType: ATOM_TYPE_OF_ROW[row.atomType],
       atomId: row.atomId,
       role: row.role === 'FOCUS' ? TargetRole.FOCUS : TargetRole.CONTEXT,
@@ -553,6 +593,59 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       select: { id: true, word: true },
       orderBy: { word: 'asc' },
     });
+  }
+
+  /**
+   * The rules of the scope, where each of their atoms goes, and the targets read through that
+   * (plan 101, step 12).
+   */
+  private async grammar(
+    ruleIds: Set<string>,
+    targets: ResolvedTarget[],
+  ): Promise<{
+    rules: Awaited<ReturnType<GetAtomCoverageHandler['rules']>>;
+    addresses: AtomAddresses;
+    targets: ResolvedTarget[];
+    /** Catalogue atoms the scope practises and no rule of it is linked to. */
+    catalogOnly: Array<{ id: string; title: string }>;
+  }> {
+    const rules = await this.rules(ruleIds, targets);
+    const living = new Set(rules.withAtoms.flatMap((rule) => rule.atoms.map((atom) => atom.id)));
+    const addresses = await loadAtomAddresses(this.prisma, [
+      ...living,
+      ...targets.filter((t) => t.atomType === AtomType.GRAMMAR_RULE_ATOM).map((t) => t.atomId),
+    ]);
+
+    const resolved = targets.map((target) => {
+      if (target.atomType !== AtomType.GRAMMAR_RULE_ATOM || living.has(target.atomId)) return target;
+      const catalogKey = addresses.catalogKeyOf(target.atomId);
+      return catalogKey === null ? target : { ...target, catalogKey };
+    });
+
+    const linked = new Set([...living].map((id) => addresses.catalogKeyOf(id)));
+    const unclaimed = new Set(
+      resolved.flatMap((t) =>
+        t.catalogKey !== undefined && !linked.has(t.catalogKey) ? [t.catalogKey] : [],
+      ),
+    );
+    return { rules, addresses, targets: resolved, catalogOnly: await this.catalogAtoms(unclaimed) };
+  }
+
+  /** Catalogue atoms named in their own language, as an author's atoms usually are. */
+  private async catalogAtoms(keys: Set<string>): Promise<Array<{ id: string; title: string }>> {
+    if (keys.size === 0) return [];
+    const locales = [...new Set([...keys].flatMap((key) => catalogLocales(languageOf(key))))];
+    const rows = await this.prisma.grammarCatalogAtom.findMany({
+      where: { id: { in: [...keys] } },
+      select: {
+        id: true,
+        texts: { where: { locale: { in: locales } }, select: { locale: true, title: true } },
+      },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      title: pickCatalogText(row.texts, languageOf(row.id))?.title ?? row.id,
+    }));
   }
 
   /**
@@ -615,6 +708,9 @@ export class GetAtomCoverageHandler implements IQueryHandler<
   }
 }
 
+/** `nb:passive.s-form` → `nb`. */
+const languageOf = (catalogAtomId: string): string => catalogAtomId.split(':')[0];
+
 // Prisma hands back the enum member NAME. A sound target (plan 86, step 8.2) has to stay a
 // sound: read as a grammar atom, its `nb:kj` would reach a uuid column in `rules()` and fail
 // the whole report. Sounds count towards «addressed» but get no coverage entry yet — the
@@ -627,10 +723,33 @@ const ATOM_TYPE_OF_ROW: Record<string, AtomType> = {
 
 interface ResolvedTarget {
   exerciseId: string;
+  itemKey: string | null;
   atomType: AtomType;
   atomId: string;
+  /**
+   * Set when the address names no living course atom of the scope and leads to the catalogue: it
+   * was written there directly, or its course atom is retired. It counts for every atom linked to
+   * that key — the learner's answer goes to the same place.
+   */
+  catalogKey?: string;
   role: TargetRole;
   modality: Modality;
+}
+
+/**
+ * An item is counted once per atom, as the attempt envelope sends it: it may name the atom both by
+ * its uuid and by the catalogue key. `focus` wins.
+ */
+function onePerItem(targets: readonly ResolvedTarget[]): ResolvedTarget[] {
+  const byItem = new Map<string, ResolvedTarget>();
+  for (const target of targets) {
+    const key = `${target.exerciseId}|${target.itemKey ?? ''}`;
+    const kept = byItem.get(key);
+    if (kept === undefined || (kept.role !== TargetRole.FOCUS && target.role === TargetRole.FOCUS)) {
+      byItem.set(key, target);
+    }
+  }
+  return [...byItem.values()];
 }
 
 function emptySummary(): AtomCoverageSummary {

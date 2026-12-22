@@ -81,8 +81,20 @@ class AtomCoverageEntryDto {
   @ApiProperty({ example: 'vocabulary_item', enum: ['vocabulary_item', 'grammar_rule_atom'] })
   atomType!: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description:
+      'The course atom (or word). A catalogue key when an exercise names a catalogue atom that no ' +
+      'rule of this scope is linked to.',
+  })
   atomId!: string;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'nb:passive.s-form',
+    description: 'The platform catalogue atom it is linked to; null for a word.',
+  })
+  catalogAtomId!: string | null;
 
   @ApiProperty({ example: 'stillingsannonse' })
   title!: string;

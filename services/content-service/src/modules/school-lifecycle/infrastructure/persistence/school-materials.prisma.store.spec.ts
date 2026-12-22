@@ -236,6 +236,45 @@ describe('SchoolMaterialsPrismaStore.deleteMaterials', () => {
   });
 });
 
+describe('SchoolMaterialsPrismaStore and the grammar catalogue (plan 101, step 13)', () => {
+  const RULE_ATOM = 'a1000000-0000-5000-8000-000000000001';
+  const target = (exerciseId: string, atomId: string) => ({
+    exerciseId,
+    atomType: 'GRAMMAR_RULE_ATOM',
+    atomId,
+  });
+  const rows = (...exerciseItemTarget: unknown[]) => ({
+    exercise: [{ id: 'E1' }],
+    grammarRule: [{ id: 'R1' }],
+    grammarRuleAtom: [{ id: RULE_ATOM, grammarRuleId: 'R1', catalogAtomId: 'nb:passive.s-form' }],
+    exerciseItemTarget,
+  });
+
+  it('holds nothing of the school through a catalogue key, own exercise or foreign', async () => {
+    const { store: s } = store(
+      rows(target('E1', 'nb:passive.s-form'), target('FOREIGN', 'nb:passive.s-form')),
+    );
+    const graph = await s.loadGraph(OWNER, new Date());
+    expect(graph.edges).toEqual([]);
+    expect(graph.holds).toEqual([]);
+  });
+
+  it('still holds a rule whose linked atom a foreign exercise names by uuid', async () => {
+    const { store: s } = store(rows(target('FOREIGN', RULE_ATOM)));
+    const graph = await s.loadGraph(OWNER, new Date());
+    expect(graph.holds).toEqual([
+      { to: { kind: 'grammar_rule', id: 'R1' }, reason: 'foreign_reference' },
+    ]);
+  });
+
+  it('deletes the rule and never the catalogue', async () => {
+    // The fake has no catalogue models: a call to one would throw.
+    const { store: s, log } = store({});
+    await s.deleteMaterials(OWNER, [{ kind: 'grammar_rule', id: 'R1' }]);
+    expect(log.map(([m, op]) => `${m}.${op}`)).toContain('grammarRule.deleteMany');
+  });
+});
+
 describe('SchoolMaterialsPrismaStore — an author as owner (step 4c)', () => {
   it("reads the author's own rows (no school) and no tags or can-do", async () => {
     const { store: s, log } = store({ lesson: [{ id: 'L1' }] });
