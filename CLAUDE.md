@@ -1104,6 +1104,10 @@ All events include: `eventId` (UUID), `eventType` (string), `timestamp` (ISO 860
 
 ## Conventions
 
+- CI (`.github/workflows/ci.yml`, plan 91, 4-2): on every PR and push to `dev` — build, typecheck and tests of every NestJS
+  service, contracts tests, auth `dotnet test`, `check-gateway-routes.mts`, `check-compose-env.mts` (dummy values in
+  `.github/ci/compose.env` — add a new required compose variable there). A new service joins the matrix. ESLint is report-only
+  (OQ-178); install is `npm install`, not `npm ci`, until the lock files are in step (OQ-177).
 - Code comments in English only
 - Detailed command explanations in responses
 - When context is ambiguous, share full file contents
