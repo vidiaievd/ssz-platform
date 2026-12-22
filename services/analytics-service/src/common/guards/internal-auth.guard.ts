@@ -6,11 +6,6 @@ import type { AppConfig } from '../../config/configuration.js';
 /**
  * Gates service-to-service routes. Header name matches what every internal HTTP client in
  * the platform already sends: `x-internal-token`.
- *
- * The mastery profile is the first route here that answers about *one named learner*, which
- * is why it is guarded at all where `internal/events` is merely `@Public()` and left to the
- * network: a replay of event envelopes is a firehose nobody can aim, a profile is a question
- * about a person.
  */
 @Injectable()
 export class InternalAuthGuard implements CanActivate {
