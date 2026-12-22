@@ -30,7 +30,11 @@ import {
   LEARNING_EVENT_PUBLISHER,
   type IEventPublisher,
 } from '../../../shared/application/ports/event-publisher.port.js';
-import type { AttemptRatedPayload, ExerciseAttemptCompletedPayload } from '@ssz/contracts';
+import type {
+  AttemptRatedPayload,
+  ExerciseAttemptCompletedPayload,
+  RatedTarget,
+} from '@ssz/contracts';
 import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
 
 interface EventEnvelope {
@@ -235,6 +239,8 @@ function gapScore(gap: { correct: boolean; score?: number }): number {
 interface AtomObservation {
   atomType: string;
   atomId: string;
+  /** The course's own atom behind a catalogue key in `atomId` (plan 101, Р4). */
+  courseAtomId?: string;
   role: 'focus' | 'context';
   rating: ReviewRatingValue;
   /** The piece of the exercise this verdict came from; null for the exercise as a whole. */
@@ -271,6 +277,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
       add({
         atomType: target.atomType,
         atomId: target.atomId,
+        courseAtomId: target.courseAtomId,
         role: target.role,
         rating: ratingForAtom(p, gapScore(gap), target.role, position),
         itemKey: gap.gapKey,
@@ -284,6 +291,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
     add({
       atomType: target.atomType,
       atomId: target.atomId,
+      courseAtomId: target.courseAtomId,
       role: target.role,
       rating: ratingForAtom(p, p.score as number, target.role, null),
       itemKey: null,
@@ -358,7 +366,7 @@ function daysSince(lastReviewedAt: string | null | undefined, now: Date): number
 interface RatingAddress {
   contentType: string;
   itemKey: string | null;
-  targets: Array<{ atomType: string; atomId: string; role: 'focus' | 'context' | null }> | null;
+  targets: RatedTarget[] | null;
 }
 
 @Injectable()
@@ -802,6 +810,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
               atomType: observation.atomType,
               atomId: observation.atomId,
               role: observation.role,
+              ...(observation.courseAtomId ? { courseAtomId: observation.courseAtomId } : {}),
             },
           ],
         },

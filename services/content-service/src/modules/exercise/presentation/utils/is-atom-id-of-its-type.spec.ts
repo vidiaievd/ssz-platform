@@ -28,6 +28,13 @@ describe('IsAtomIdOfItsType', () => {
     expect(errorsOf('vocabulary_item', 'nb:kj')).toEqual(['atomId']);
   });
 
+  it('takes a catalogue key for a grammar atom only (plan 101)', () => {
+    expect(errorsOf('grammar_rule_atom', 'nb:passive.s-form')).toEqual([]);
+    expect(errorsOf('grammar_rule_atom', 'nb:kj')).toEqual(['atomId']);
+    expect(errorsOf('vocabulary_item', 'nb:passive.s-form')).toEqual(['atomId']);
+    expect(errorsOf('sound', 'nb:passive.s-form')).toEqual(['atomId']);
+  });
+
   it('refuses a non-string', () => {
     expect(errorsOf('sound', 42)).toEqual(['atomId']);
   });

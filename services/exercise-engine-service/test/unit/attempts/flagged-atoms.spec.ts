@@ -52,6 +52,25 @@ describe('atomsFlagged (plan 85, step 4)', () => {
     });
   });
 
+  it('marks a linked target by the catalogue key and by the course atom (plan 101)', () => {
+    const linked = {
+      ...attempt,
+      itemTargets: [
+        {
+          itemKey: null,
+          atomType: 'grammar_rule_atom',
+          atomId: 'nb:passive.s-form',
+          role: 'focus',
+          courseAtomId: 'atom-course',
+        },
+      ],
+    } as unknown as Attempt;
+
+    const payload = atomsFlagged(linked, 'teacher', [grammar('nb:passive.s-form'), grammar('atom-course')], now);
+
+    expect(payload?.atoms.map((a) => a.inExerciseTargets)).toEqual([true, true]);
+  });
+
   it('is null when nothing was named', () => {
     expect(atomsFlagged(attempt, 'ai_review', [], now)).toBeNull();
     expect(atomsFlagged(attempt, 'ai_review', [null, { atomType: 'grammar_rule_atom', atomId: '' }], now)).toBeNull();

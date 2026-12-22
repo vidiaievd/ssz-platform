@@ -1538,6 +1538,40 @@ describe('ExerciseAttemptedConsumer — grammar atom cards, in shadow', () => {
     });
   });
 
+  it('rates the card of a catalogue key and keeps the course atom beside it (plan 101)', async () => {
+    const { consumer, commandBus, publisher } = makeConsumer();
+    const target = {
+      atomType: 'grammar_rule_atom',
+      atomId: 'nb:passive.s-form',
+      role: 'focus',
+      courseAtomId: 'atom-1',
+    };
+
+    await (consumer as any).handleMessage(
+      makeChannel(),
+      makeMsg(
+        envelope({
+          userId: USER_ID,
+          exerciseId: EXERCISE_ID,
+          score: 100,
+          timeSpentSeconds: 30,
+          completed: true,
+          targets: [target],
+        }),
+      ),
+    );
+
+    const introduced = commandBus.execute.mock.calls
+      .map((c: unknown[]) => c[0])
+      .filter((c: unknown) => c instanceof IntroduceCardCommand) as IntroduceCardCommand[];
+    expect(introduced.map((c) => c.contentId)).toContain('nb:passive.s-form');
+    const atomRating = publisher.publish.mock.calls
+      .filter((c: unknown[]) => c[0] === 'learning.attempt.rated')
+      .map((c: unknown[]) => c[1] as { contentType: string; targets: unknown })
+      .find((p: { contentType: string }) => p.contentType === 'GRAMMAR_ATOM');
+    expect(atomRating?.targets).toEqual([target]);
+  });
+
   it('barely moves a card for an atom the item only needed', async () => {
     const { consumer, commandBus } = makeConsumer();
     await (consumer as any).handleMessage(

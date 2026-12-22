@@ -15,6 +15,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { isCatalogAtomKey } from '@ssz/contracts';
 import type { ProposedDraft } from '../../domain/entities/attempt-ai-draft.entity.js';
 
 /**
@@ -33,17 +34,20 @@ export class AiDraftAtomRefDto {
 const SOUND_ATOM_ID = /^[a-z]{2,3}:[a-z_]{1,32}$/;
 
 /**
- * A grammar atom's id is a UUID of any version (seeded content ids are uuidv5); a sound's is
- * `SOUND_ATOM_ID`. One validator rather than two `ValidateIf`s: those combine with "and".
+ * A grammar atom's id is a UUID of any version (seeded content ids are uuidv5) or a catalogue key
+ * (plan 101); a sound's is `SOUND_ATOM_ID`. One validator rather than two `ValidateIf`s: those combine with "and".
  */
 function IsAtomIdOfItsType() {
   return ValidateBy({
     name: 'isAtomIdOfItsType',
     validator: {
-      validate: (value: unknown, args) =>
-        typeof value === 'string' &&
-        ((args?.object as AiDraftAtomRefDto).atomType === 'sound' ? SOUND_ATOM_ID.test(value) : isUUID(value)),
-      defaultMessage: () => 'atomId must be a UUID for a grammar_rule_atom, `<language>:<family>` for a sound',
+      validate: (value: unknown, args) => {
+        if (typeof value !== 'string') return false;
+        if ((args?.object as AiDraftAtomRefDto).atomType === 'sound') return SOUND_ATOM_ID.test(value);
+        return isUUID(value) || isCatalogAtomKey(value);
+      },
+      defaultMessage: () =>
+        'atomId must be a UUID or `<language>:<topic>.<atom>` for a grammar_rule_atom, `<language>:<family>` for a sound',
     },
   });
 }

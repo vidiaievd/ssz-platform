@@ -8,7 +8,6 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseUUIDPipe,
   Post,
   Query,
   ServiceUnavailableException,
@@ -75,6 +74,7 @@ import {
 } from './dto/card-states.dto.js';
 import { ApplyPlacementCommand } from '../application/commands/apply-placement/apply-placement.command.js';
 import type { ApplyPlacementResult } from '../application/commands/apply-placement/apply-placement.handler.js';
+import { ParseGrammarAtomIdPipe } from './pipes/parse-grammar-atom-id.pipe.js';
 
 @ApiTags('srs')
 @ApiBearerAuth()
@@ -342,7 +342,11 @@ export class SrsController {
       'phase 7: it is scheduled, flags pull it in, but `GET srs/due` does not list it yet, ' +
       'and it is not charged to the daily new-card budget.',
   })
-  @ApiParam({ name: 'atomId', format: 'uuid', description: 'grammar_rule_atom id' })
+  @ApiParam({
+    name: 'atomId',
+    description: 'grammar_rule_atom id: a UUID or a catalogue key `<language>:<topic>.<atom>`',
+    example: 'nb:passive.s-form',
+  })
   @ApiResponse({ status: 200, type: ReviewCardResponse })
   @ApiResponse({ status: 422, description: 'The learner has not reached this atom in the course' })
   @ApiResponse({
@@ -351,7 +355,7 @@ export class SrsController {
   })
   async addReachedAtom(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('atomId', new ParseUUIDPipe()) atomId: string,
+    @Param('atomId', ParseGrammarAtomIdPipe) atomId: string,
     @Body() body: AddReachedAtomRequest,
   ): Promise<ReviewCardResponse> {
     const result: Result<ReviewCardDto, SrsApplicationError> = await this.commandBus.execute(

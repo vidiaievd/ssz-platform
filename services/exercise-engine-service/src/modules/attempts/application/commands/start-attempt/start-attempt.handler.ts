@@ -1003,7 +1003,7 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
         : sitting === null
           ? merged
           : mpAtomsForMemory(sitting.document, merged);
-    const exerciseTargets =
+    const exerciseTargets: Target[] =
       blankAtoms !== null
         ? blankAtoms.targets
         : sitting === null
@@ -1046,6 +1046,7 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
         atomType: target.atomType,
         atomId: target.atomId,
         role: target.role === 'context' ? ('context' as const) : ('focus' as const),
+        ...(target.courseAtomId ? { courseAtomId: target.courseAtomId } : {}),
       })),
       // Where the definition came from, snapshotted for the same reason as everything
       // above it and one more: the probe it came from is meant to be gone by tomorrow

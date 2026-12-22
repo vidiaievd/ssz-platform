@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { isCatalogAtomKey } from '@ssz/contracts';
 import {
   CONTENT_CLIENT,
   type IContentClient,
@@ -44,6 +45,8 @@ export class AtomTrackResolverService {
   async resolve(contentType: SrsContentType, contentId: string): Promise<SrsTrack> {
     const settled = trackForContentType(contentType);
     if (settled) return settled;
+    // The catalogue holds grammar only — a `LEXIS` atom stays in its course (plan 101, Р12).
+    if (isCatalogAtomKey(contentId)) return 'grammar';
 
     const cached = await this.readCache(contentId);
     if (cached) return cached;

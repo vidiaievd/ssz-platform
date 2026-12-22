@@ -63,6 +63,13 @@ export class ProbeTargetDto {
   })
   @IsEnum(['focus', 'context'])
   role!: 'focus' | 'context';
+
+  @ApiPropertyOptional({
+    description: "The course's own atom, when `atomId` is a catalogue key it is linked to (plan 101).",
+  })
+  @IsString()
+  @IsOptional()
+  courseAtomId?: string;
 }
 
 export class ProbeInstructionDto {

@@ -28,7 +28,12 @@ export function atomsFlagged(
   named: ReadonlyArray<NamedAtom | null | undefined>,
   now: Date,
 ): ExerciseFeedbackAtomsFlaggedPayload | null {
-  const targets = new Set(attempt.itemTargets.map((t) => keyOf(t)));
+  // Both ids of a linked atom: a remark written before the link names the course's own one.
+  const targets = new Set(
+    attempt.itemTargets.flatMap((t) =>
+      t.courseAtomId ? [keyOf(t), keyOf({ atomType: t.atomType, atomId: t.courseAtomId })] : [keyOf(t)],
+    ),
+  );
   const seen = new Set<string>();
   const atoms: ExerciseFeedbackAtomsFlaggedPayload['atoms'] = [];
   for (const atom of named) {

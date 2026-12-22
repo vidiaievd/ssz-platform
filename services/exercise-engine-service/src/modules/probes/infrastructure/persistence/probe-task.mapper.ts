@@ -24,7 +24,7 @@ function readTargets(value: unknown): AttemptItemTarget[] {
   const out: AttemptItemTarget[] = [];
   for (const raw of value) {
     if (typeof raw !== 'object' || raw === null) continue;
-    const { itemKey, atomType, atomId, role } = raw as Record<string, unknown>;
+    const { itemKey, atomType, atomId, role, courseAtomId } = raw as Record<string, unknown>;
     if (typeof atomType !== 'string' || atomType === '') continue;
     if (typeof atomId !== 'string' || atomId === '') continue;
     out.push({
@@ -34,6 +34,7 @@ function readTargets(value: unknown): AttemptItemTarget[] {
       // Anything but the word `context` weighs as `focus`. The safe reading of a broken
       // role is the one the probe was made for: a probe exists to examine its subject.
       role: role === 'context' ? 'context' : 'focus',
+      ...(typeof courseAtomId === 'string' && courseAtomId !== '' ? { courseAtomId } : {}),
     });
   }
   return out;

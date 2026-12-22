@@ -1,3 +1,4 @@
+import { isUUID } from 'class-validator';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import {
@@ -134,9 +135,13 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
     const VOCABULARY: string = AtomType.VOCABULARY_ITEM;
     const SOUND: string = AtomType.SOUND;
 
-    const grammarIds = refs.filter((ref) => ref.atomType === GRAMMAR).map((ref) => ref.atomId);
+    // A grammar atom's id may be a catalogue key (plan 101), and a key sent to a uuid column
+    // fails the whole query. Until the catalogue has its tables it resolves to nothing.
+    const grammarIds = refs
+      .filter((ref) => ref.atomType === GRAMMAR && isUUID(ref.atomId))
+      .map((ref) => ref.atomId);
     const vocabularyIds = refs
-      .filter((ref) => ref.atomType === VOCABULARY)
+      .filter((ref) => ref.atomType === VOCABULARY && isUUID(ref.atomId))
       .map((ref) => ref.atomId);
     const soundIds = refs.filter((ref) => ref.atomType === SOUND).map((ref) => ref.atomId);
 

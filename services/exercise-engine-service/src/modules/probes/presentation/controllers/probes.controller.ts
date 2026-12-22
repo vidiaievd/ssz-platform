@@ -111,6 +111,7 @@ export class ProbesController {
           atomType: t.atomType,
           atomId: t.atomId,
           role: t.role,
+          ...(t.courseAtomId ? { courseAtomId: t.courseAtomId } : {}),
         })) ?? null,
         dto.ttlSeconds ?? null,
         'manual',

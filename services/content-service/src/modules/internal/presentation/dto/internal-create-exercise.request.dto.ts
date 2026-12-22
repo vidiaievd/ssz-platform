@@ -33,7 +33,7 @@ export class InternalExerciseTargetDto {
   atomType!: AtomType;
 
   @ApiProperty({
-    description: 'A uuid for a word or a grammar atom; `<language>:<family>` for a sound.',
+    description: 'A uuid for a word; a uuid or `<language>:<topic>.<atom>` for a grammar atom; `<language>:<family>` for a sound.',
   })
   @IsAtomIdOfItsType()
   atomId!: string;

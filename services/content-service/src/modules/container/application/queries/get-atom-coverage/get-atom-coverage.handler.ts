@@ -1,3 +1,4 @@
+import { isUUID } from 'class-validator';
 import { QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { MODALITIES } from '@ssz/shared-kernel/skills';
@@ -571,8 +572,11 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     }>;
     withoutAtoms: Array<{ ruleId: string; title: string }>;
   }> {
+    // An address may name a catalogue key (plan 101): only a course atom's uuid can be looked up.
     const addressedAtomIds = targets
-      .filter((target) => target.atomType === AtomType.GRAMMAR_RULE_ATOM)
+      .filter(
+        (target) => target.atomType === AtomType.GRAMMAR_RULE_ATOM && isUUID(target.atomId),
+      )
       .map((target) => target.atomId);
 
     const extraRuleIds =

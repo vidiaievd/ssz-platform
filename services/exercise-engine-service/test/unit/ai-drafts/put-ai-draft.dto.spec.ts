@@ -27,6 +27,10 @@ describe('AiDraftBodyDto atomRef', () => {
     expect(await errorsOf(body({ atomRef: { atomType: 'grammar_rule_atom', atomId: ATOM } }))).toEqual([]);
   });
 
+  it('accepts a catalogue key for a grammar atom (plan 101)', async () => {
+    expect(await errorsOf(body({ atomRef: { atomType: 'grammar_rule_atom', atomId: 'nb:passive.s-form' } }))).toEqual([]);
+  });
+
   it('refuses another atom type, an id that is not one, and stray fields', async () => {
     expect(await errorsOf(body({ atomRef: { atomType: 'vocabulary_item', atomId: ATOM } }))).not.toEqual([]);
     expect(await errorsOf(body({ atomRef: { atomType: 'grammar_rule_atom', atomId: 'x' } }))).not.toEqual([]);
