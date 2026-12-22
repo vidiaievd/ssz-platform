@@ -10,6 +10,7 @@ import type { IExerciseAxes } from '../../../../../shared/skills/domain/exercise
 import type { IExerciseItemTargetRepository } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
 import { ExerciseItemTarget } from '../../../domain/entities/exercise-item-target.entity.js';
 import { ExerciseInstructionEntity } from '../../../domain/entities/exercise-instruction.entity.js';
+import { AtomAddresses } from '../../../../../shared/grammar-atoms/atom-address.js';
 import { AtomType, TargetRole } from '../../../domain/value-objects/atom-type.vo.js';
 import { sampleContent, toContent, toExpectedAnswers } from '@ssz/shared-kernel/inflection-table';
 
@@ -40,6 +41,7 @@ function build(
   targets: ExerciseItemTarget[] = [],
   document: Document = SHORT_ANSWER,
   instructions: ExerciseInstructionEntity[] = [],
+  addresses: AtomAddresses = AtomAddresses.NONE,
 ) {
   const exercise = ExerciseEntity.reconstitute('ex-1', {
     exerciseTemplateId: 'template-1',
@@ -81,6 +83,7 @@ function build(
     { forExercise: () => Promise.resolve(axes) } as unknown as IExerciseAxes,
     {
       findByExerciseId: () => Promise.resolve(targets),
+      addressesOf: () => Promise.resolve(addresses),
     } as unknown as IExerciseItemTargetRepository,
   );
 }
@@ -171,6 +174,71 @@ describe('GetExerciseEnvelopeHandler targets', () => {
       { itemKey: 'r2:defSg', atomType: 'vocabulary_item', atomId: 'w-bok', role: 'focus' },
       { itemKey: 'r2:indefPl', atomType: 'vocabulary_item', atomId: 'w-bok', role: 'context' },
       { itemKey: 'r2:defPl', atomType: 'vocabulary_item', atomId: 'w-bok', role: 'context' },
+    ]);
+  });
+});
+
+describe('GetExerciseEnvelopeHandler grammar addresses (plan 101, step 11)', () => {
+  const LINKED = 'a1000000-0000-5000-8000-000000000001';
+  const LINKED_TWIN = 'a1000000-0000-5000-8000-000000000002';
+  const LINKED_TO_REPLACED = 'a1000000-0000-5000-8000-000000000003';
+  const OWN = 'a1000000-0000-5000-8000-000000000004';
+  const KEY = 'nb:passive.s-form';
+  const OLD_KEY = 'nb:passive.old';
+  const addresses = new AtomAddresses(
+    new Map([
+      [LINKED, KEY],
+      [LINKED_TWIN, KEY],
+      [LINKED_TO_REPLACED, OLD_KEY],
+    ]),
+    new Map([[OLD_KEY, KEY]]),
+  );
+  const target = (itemKey: string | null, atomId: string, role = TargetRole.FOCUS) =>
+    ExerciseItemTarget.create({
+      exerciseId: 'ex-1',
+      itemKey,
+      atomType: AtomType.GRAMMAR_RULE_ATOM,
+      atomId,
+      role,
+      createdByUserId: 'user-1',
+    }).value;
+  const served = async (targets: ExerciseItemTarget[]) => {
+    const handler = build(LISTENING, targets, SHORT_ANSWER, [], addresses);
+    return (await handler.execute(new GetExerciseEnvelopeQuery('ex-1', 'ru', 'graded'))).value
+      .targets;
+  };
+  const grammar = { atomType: 'grammar_rule_atom', role: 'focus' };
+
+  it('serves an atom without a link as it is written', async () => {
+    const [only] = await served([target('g1', OWN)]);
+    expect(only).toStrictEqual({ itemKey: 'g1', atomId: OWN, ...grammar });
+  });
+
+  it('serves a linked atom under its key, with the course atom beside it', async () => {
+    expect(await served([target('g1', LINKED)])).toEqual([
+      { itemKey: 'g1', atomId: KEY, courseAtomId: LINKED, ...grammar },
+    ]);
+  });
+
+  it('follows a replaced key, written directly or through a link', async () => {
+    expect(await served([target('g1', LINKED_TO_REPLACED), target('g2', OLD_KEY)])).toEqual([
+      { itemKey: 'g1', atomId: KEY, courseAtomId: LINKED_TO_REPLACED, ...grammar },
+      { itemKey: 'g2', atomId: KEY, ...grammar },
+    ]);
+  });
+
+  it('keeps one of two addresses that meet on an item, focus before context', async () => {
+    expect(
+      await served([
+        target('g1', LINKED, TargetRole.CONTEXT),
+        target('g1', LINKED_TWIN),
+        target('g2', LINKED, TargetRole.CONTEXT),
+        target(null, LINKED),
+      ]),
+    ).toEqual([
+      { itemKey: 'g1', atomId: KEY, courseAtomId: LINKED_TWIN, ...grammar },
+      { itemKey: 'g2', atomId: KEY, courseAtomId: LINKED, ...grammar, role: 'context' },
+      { itemKey: null, atomId: KEY, courseAtomId: LINKED, ...grammar },
     ]);
   });
 });

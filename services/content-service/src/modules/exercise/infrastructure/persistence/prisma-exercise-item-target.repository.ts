@@ -1,3 +1,4 @@
+import { isCatalogAtomKey } from '@ssz/contracts';
 import { isUUID } from 'class-validator';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
@@ -8,6 +9,13 @@ import {
   EXERCISE_ITEM_TARGET_REPOSITORY,
 } from '../../domain/repositories/exercise-item-target.repository.interface.js';
 import { ExerciseItemTarget } from '../../domain/entities/exercise-item-target.entity.js';
+import type { AtomAddresses } from '../../../../shared/grammar-atoms/atom-address.js';
+import { loadAtomAddresses } from '../../../../shared/grammar-atoms/load-atom-addresses.js';
+import {
+  catalogLocales,
+  normaliseCatalogLocale,
+  pickCatalogText,
+} from '../../../../shared/grammar-atoms/catalog-text.js';
 import { AtomType } from '../../domain/value-objects/atom-type.vo.js';
 import { ExerciseItemTargetMapper } from './mappers/exercise-item-target.mapper.js';
 
@@ -128,7 +136,12 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
    */
   async describeAtoms(
     refs: Array<{ atomType: string; atomId: string }>,
+    locale = 'en',
   ): Promise<AtomDescriptor[]> {
+    const textLocale = normaliseCatalogLocale(locale);
+    const locales = catalogLocales(textLocale);
+    const titleIn = (texts: Array<{ locale: string; title: string }>): string | undefined =>
+      pickCatalogText(texts, textLocale)?.title;
     // The refs arrive as plain strings — they come off the wire and out of the target rows —
     // so the comparison is against the enum's values rather than its members.
     const GRAMMAR: string = AtomType.GRAMMAR_RULE_ATOM;
@@ -136,7 +149,10 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
     const SOUND: string = AtomType.SOUND;
 
     // A grammar atom's id may be a catalogue key (plan 101), and a key sent to a uuid column
-    // fails the whole query. Until the catalogue has its tables it resolves to nothing.
+    // fails the whole query.
+    const catalogKeys = refs
+      .filter((ref) => ref.atomType === GRAMMAR && isCatalogAtomKey(ref.atomId))
+      .map((ref) => ref.atomId);
     const grammarIds = refs
       .filter((ref) => ref.atomType === GRAMMAR && isUUID(ref.atomId))
       .map((ref) => ref.atomId);
@@ -145,12 +161,22 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
       .map((ref) => ref.atomId);
     const soundIds = refs.filter((ref) => ref.atomType === SOUND).map((ref) => ref.atomId);
 
-    const [grammarAtoms, vocabularyItems, sounds] = await Promise.all([
+    const [grammarAtoms, catalogAtoms, vocabularyItems, sounds] = await Promise.all([
       grammarIds.length === 0
         ? Promise.resolve([])
         : this.prisma.grammarRuleAtom.findMany({
             where: { id: { in: grammarIds }, deletedAt: null },
             select: { id: true, title: true, track: true, grammarRuleId: true },
+          }),
+      // A replaced atom still answers by its own name: old records may name it.
+      catalogKeys.length === 0
+        ? Promise.resolve([])
+        : this.prisma.grammarCatalogAtom.findMany({
+            where: { id: { in: catalogKeys } },
+            select: {
+              id: true,
+              texts: { where: { locale: { in: locales } }, select: { locale: true, title: true } },
+            },
           }),
       vocabularyIds.length === 0
         ? Promise.resolve([])
@@ -158,8 +184,8 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
             where: { id: { in: vocabularyIds }, deletedAt: null },
             select: { id: true, word: true },
           }),
-      // The catalogue's English title: an author's target list names the sound, and the
-      // learner-facing texts are the catalogue's own business (`internal/sound-atoms`).
+      // The title only: the learner-facing texts are the sound catalogue's own business
+      // (`internal/sound-atoms`).
       soundIds.length === 0
         ? Promise.resolve([])
         : this.prisma.soundAtom.findMany({
@@ -167,7 +193,7 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
             select: {
               id: true,
               ipa: true,
-              texts: { where: { locale: 'en' }, select: { title: true } },
+              texts: { where: { locale: { in: locales } }, select: { locale: true, title: true } },
             },
           }),
     ]);
@@ -179,6 +205,14 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
         title: atom.title,
         track: atom.track === 'LEXIS' ? 'lexis' : 'grammar',
         parentId: atom.grammarRuleId,
+      })),
+      ...catalogAtoms.map((atom) => ({
+        atomType: GRAMMAR,
+        atomId: atom.id,
+        title: titleIn(atom.texts) ?? atom.id,
+        // Only the grammar track is linked to the catalogue (Р12).
+        track: 'grammar',
+        parentId: null,
       })),
       ...vocabularyItems.map((item) => ({
         atomType: VOCABULARY,
@@ -192,12 +226,16 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
       ...sounds.map((sound) => ({
         atomType: SOUND,
         atomId: sound.id,
-        title: sound.texts[0]?.title ?? sound.ipa,
+        title: titleIn(sound.texts) ?? sound.ipa,
         // Neither lexis nor grammar: which memory a sound card charges is learning-service's
         // to settle (plan 86, step 8.3), as it is for a word.
         track: null,
         parentId: null,
       })),
     ];
+  }
+
+  addressesOf(grammarAtomIds: readonly string[]): Promise<AtomAddresses> {
+    return loadAtomAddresses(this.prisma, grammarAtomIds);
   }
 }

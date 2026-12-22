@@ -7,5 +7,9 @@
  * queue, and the same shape: one round trip for a whole screenful.
  */
 export class DescribeAtomsQuery {
-  constructor(public readonly refs: ReadonlyArray<{ atomType: string; atomId: string }>) {}
+  constructor(
+    public readonly refs: ReadonlyArray<{ atomType: string; atomId: string }>,
+    /** For the platform's own atoms, which are translated; a course atom has one title. */
+    public readonly locale: string = 'en',
+  ) {}
 }

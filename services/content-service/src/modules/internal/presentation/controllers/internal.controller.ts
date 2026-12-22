@@ -464,16 +464,17 @@ export class InternalController {
   // travels through the event stream as two strings and nothing more. Without this it
   // would either draw uuids on a teacher's screen or keep a copy of the catalogue.
   // Addresses that resolve to nothing are absent from the answer, not an error — a
-  // retired atom is an ordinary thing for an old record to point at.
+  // retired atom is an ordinary thing for an old record to point at. A grammar atom may be asked
+  // about by a course uuid (its author's title) or a catalogue key (the title in `locale`).
   @Post('atoms/describe')
   @HttpCode(200)
   async describeAtoms(
-    @Body() dto: { refs?: Array<{ atomType: string; atomId: string }> },
+    @Body() dto: { refs?: Array<{ atomType: string; atomId: string }>; locale?: string },
   ): Promise<AtomDescriptor[]> {
     const refs = dto.refs ?? [];
     if (refs.length > 500) throw new BadRequestException('At most 500 atoms per request');
     return this.queryBus.execute<DescribeAtomsQuery, AtomDescriptor[]>(
-      new DescribeAtomsQuery(refs),
+      new DescribeAtomsQuery(refs, typeof dto.locale === 'string' ? dto.locale : 'en'),
     );
   }
 

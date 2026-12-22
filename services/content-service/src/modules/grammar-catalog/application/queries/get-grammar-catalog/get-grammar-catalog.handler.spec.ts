@@ -1,4 +1,5 @@
-import { GetGrammarCatalogHandler, normaliseCatalogLocale } from './get-grammar-catalog.handler.js';
+import { normaliseCatalogLocale } from '../../../../../shared/grammar-atoms/catalog-text.js';
+import { GetGrammarCatalogHandler } from './get-grammar-catalog.handler.js';
 import { GetGrammarCatalogQuery } from './get-grammar-catalog.query.js';
 
 jest.mock('../../../../../infrastructure/database/prisma.service.js', () => ({

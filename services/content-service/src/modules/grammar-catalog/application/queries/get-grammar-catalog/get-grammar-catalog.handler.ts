@@ -5,6 +5,11 @@ import {
   CACHE_SERVICE,
   type ICacheService,
 } from '../../../../../shared/application/ports/cache.port.js';
+import {
+  catalogLocales,
+  normaliseCatalogLocale,
+  pickCatalogText,
+} from '../../../../../shared/grammar-atoms/catalog-text.js';
 import { GetGrammarCatalogQuery } from './get-grammar-catalog.query.js';
 
 export interface GrammarCatalogAtomEntry {
@@ -31,28 +36,11 @@ export interface GrammarCatalog {
   topics: GrammarCatalogTopicEntry[];
 }
 
-const FALLBACK_LOCALE = 'en';
-
 /** The rows change only by a seed run. */
 const CATALOG_TTL_SECONDS = 10 * 60;
 
 const cacheKey = (language: string, locale: string) =>
   `content:grammar-catalog:${language}:${locale}`;
-
-/** The primary subtag of a locale (`nb-NO` → `nb`); anything else is English. */
-export function normaliseCatalogLocale(locale: string): string {
-  const match = /^([a-z]{2,3})(?:[-_][a-z0-9]+)*$/i.exec(locale.trim());
-  return match ? match[1].toLowerCase() : FALLBACK_LOCALE;
-}
-
-/** The asked locale's text, else English. */
-function pickText<T extends { locale: string }>(texts: readonly T[], locale: string): T | null {
-  return (
-    texts.find((t) => t.locale === locale) ??
-    texts.find((t) => t.locale === FALLBACK_LOCALE) ??
-    null
-  );
-}
 
 /**
  * The grammar catalogue of a language, topic by topic (plan 101, step 9). A replaced atom is not
@@ -76,7 +64,7 @@ export class GetGrammarCatalogHandler implements IQueryHandler<
     const cached = await this.cache.get<GrammarCatalog>(key);
     if (cached !== null) return cached;
 
-    const locales = [...new Set([locale, FALLBACK_LOCALE])];
+    const locales = catalogLocales(locale);
     const rows = await this.prisma.grammarCatalogTopic.findMany({
       where: { language },
       orderBy: { position: 'asc' },
@@ -91,9 +79,9 @@ export class GetGrammarCatalogHandler implements IQueryHandler<
     });
 
     const topics = rows.flatMap((row): GrammarCatalogTopicEntry[] => {
-      const topicText = pickText(row.texts, locale);
+      const topicText = pickCatalogText(row.texts, locale);
       const atoms = row.atoms.flatMap((atom): GrammarCatalogAtomEntry[] => {
-        const text = pickText(atom.texts, locale);
+        const text = pickCatalogText(atom.texts, locale);
         if (!text) return [];
         return [{ atomId: atom.id, level: atom.level, title: text.title, summary: text.summary }];
       });

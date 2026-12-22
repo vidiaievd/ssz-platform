@@ -14,6 +14,8 @@ import { EXERCISE_AXES } from '../../../../../shared/skills/domain/exercise-axes
 import type { IExerciseAxes } from '../../../../../shared/skills/domain/exercise-axes.port.js';
 import { EXERCISE_ITEM_TARGET_REPOSITORY } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
 import type { IExerciseItemTargetRepository } from '../../../domain/repositories/exercise-item-target.repository.interface.js';
+import { AtomType } from '../../../domain/value-objects/atom-type.vo.js';
+import { toPublicTargets } from '../../../../../shared/grammar-atoms/atom-address.js';
 import { pickByInstructionLanguage } from '../../../domain/services/instruction-language-order.js';
 
 export interface ExerciseEnvelope {
@@ -70,8 +72,11 @@ export interface ExerciseEnvelope {
     /** The template's own name for the piece; `null` addresses the exercise as a whole. */
     itemKey: string | null;
     atomType: string;
+    /** A linked grammar atom goes out under its catalogue key (plan 101, Р4). */
     atomId: string;
     role: string;
+    /** The course's own atom behind such a key; absent everywhere else. */
+    courseAtomId?: string;
   }>;
 }
 
@@ -122,12 +127,21 @@ export class GetExerciseEnvelopeHandler implements IQueryHandler<
     // Not resolved against the atoms here: a target whose atom has been retired is the
     // editor's problem to show, and an attempt that refused to start over one would punish
     // the learner for an author's housekeeping. The consumer skips what it cannot place.
-    const explicit = (await this.itemTargets.findByExerciseId(query.exerciseId)).map((target) => ({
-      itemKey: target.itemKey,
-      atomType: target.atomType as string,
-      atomId: target.atomId,
-      role: target.role as string,
-    }));
+    const rows = await this.itemTargets.findByExerciseId(query.exerciseId);
+    const addresses = await this.itemTargets.addressesOf(
+      rows
+        .filter((target) => target.atomType === AtomType.GRAMMAR_RULE_ATOM)
+        .map((target) => target.atomId),
+    );
+    const explicit = toPublicTargets(
+      rows.map((target) => ({
+        itemKey: target.itemKey,
+        atomType: target.atomType as string,
+        atomId: target.atomId,
+        role: target.role as string,
+      })),
+      addresses,
+    );
     // Plus what the published document addresses by itself (plan 69, Q1-B): a dictionary row of
     // an inflection table names its word on each cell it asks. An author's row for the same
     // address wins — they may have said the word is the focus.
