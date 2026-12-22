@@ -15,11 +15,14 @@ import {
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
@@ -61,6 +64,7 @@ import { UpdateAtomCommand } from '../../application/commands/update-atom/update
 import { DeleteAtomCommand } from '../../application/commands/delete-atom/delete-atom.command.js';
 import { ReorderAtomsCommand } from '../../application/commands/reorder-atoms/reorder-atoms.command.js';
 import { MoveAtomCommand } from '../../application/commands/move-atom/move-atom.command.js';
+import { SetCatalogLinkCommand } from '../../application/commands/set-catalog-link/set-catalog-link.command.js';
 
 // Queries
 import { GetGrammarRulesQuery } from '../../application/queries/get-grammar-rules/get-grammar-rules.query.js';
@@ -97,6 +101,7 @@ import { CreateAtomRequestDto } from '../dto/requests/create-atom.request.dto.js
 import { UpdateAtomRequestDto } from '../dto/requests/update-atom.request.dto.js';
 import { ReorderAtomsRequestDto } from '../dto/requests/reorder-atoms.request.dto.js';
 import { MoveAtomRequestDto } from '../dto/requests/move-atom.request.dto.js';
+import { SetCatalogLinkRequestDto } from '../dto/requests/set-catalog-link.request.dto.js';
 import { GrammarRuleExplanationsQueryDto } from '../dto/requests/grammar-rule-explanations-query.dto.js';
 import { GrammarRulePoolQueryDto } from '../dto/requests/grammar-rule-pool-query.dto.js';
 
@@ -724,6 +729,62 @@ export class GrammarRuleController {
         dto.key,
       ),
     );
+
+    if (result.isFail) throwHttpException(result.error);
+  }
+
+  @Put(':id/atoms/:atomId/catalog-link')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('edit', { entityType: TaggableEntityType.GRAMMAR_RULE })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Link an atom to the platform grammar catalogue',
+    description:
+      'From here on answers about this atom are kept under the catalogue atom, shared by every ' +
+      'course linked to it. The first link also moves what learners already know, and that move ' +
+      'cannot be undone; linking to another atom later changes only new answers. Repeating the ' +
+      'same link does nothing.',
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: '`ATOM_NOT_FOUND`, `CATALOG_ATOM_NOT_FOUND`' })
+  @ApiConflictResponse({ description: '`CATALOG_ATOM_REPLACED` — link to its successor.' })
+  @ApiUnprocessableEntityResponse({
+    description:
+      '`CATALOG_ATOM_OF_ANOTHER_LANGUAGE`; `ATOM_TRACK_NOT_LINKABLE` — a `lexis` atom stays in ' +
+      'the course.',
+  })
+  async linkAtom(
+    @Param('id') ruleId: string,
+    @Param('atomId') atomId: string,
+    @Body() dto: SetCatalogLinkRequestDto,
+  ): Promise<void> {
+    await this.setCatalogLink(ruleId, atomId, dto.catalogAtomId);
+  }
+
+  @Delete(':id/atoms/:atomId/catalog-link')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('edit', { entityType: TaggableEntityType.GRAMMAR_RULE })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Take the catalogue link off an atom',
+    description:
+      'New answers stay with the course atom again. What moved to the catalogue atom stays there.',
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: '`ATOM_NOT_FOUND`' })
+  async unlinkAtom(@Param('id') ruleId: string, @Param('atomId') atomId: string): Promise<void> {
+    await this.setCatalogLink(ruleId, atomId, null);
+  }
+
+  private async setCatalogLink(
+    ruleId: string,
+    atomId: string,
+    catalogAtomId: string | null,
+  ): Promise<void> {
+    const result = await this.commandBus.execute<
+      SetCatalogLinkCommand,
+      Result<void, GrammarRuleDomainError>
+    >(new SetCatalogLinkCommand(ruleId, atomId, catalogAtomId));
 
     if (result.isFail) throwHttpException(result.error);
   }

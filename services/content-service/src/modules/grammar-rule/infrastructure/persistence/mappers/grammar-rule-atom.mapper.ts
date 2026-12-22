@@ -34,6 +34,7 @@ export class GrammarRuleAtomMapper {
       description: raw.description,
       track: prismaAtomTrackToDomain(raw.track),
       position: raw.position,
+      catalogAtomId: raw.catalogAtomId,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
       createdByUserId: raw.createdByUserId,

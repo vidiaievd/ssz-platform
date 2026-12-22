@@ -41,6 +41,7 @@ import { UpdateAtomHandler } from './application/commands/update-atom/update-ato
 import { DeleteAtomHandler } from './application/commands/delete-atom/delete-atom.handler.js';
 import { ReorderAtomsHandler } from './application/commands/reorder-atoms/reorder-atoms.handler.js';
 import { MoveAtomHandler } from './application/commands/move-atom/move-atom.handler.js';
+import { SetCatalogLinkHandler } from './application/commands/set-catalog-link/set-catalog-link.handler.js';
 
 // Query handlers
 import { GetGrammarRulesHandler } from './application/queries/get-grammar-rules/get-grammar-rules.handler.js';
@@ -76,6 +77,7 @@ const CommandHandlers = [
   DeleteAtomHandler,
   ReorderAtomsHandler,
   MoveAtomHandler,
+  SetCatalogLinkHandler,
 ];
 
 const QueryHandlers = [

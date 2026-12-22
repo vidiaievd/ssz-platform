@@ -21,6 +21,14 @@ export class GrammarRuleAtomResponseDto {
   @ApiProperty({ enum: AtomTrack, example: AtomTrack.GRAMMAR })
   track!: AtomTrack;
 
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'nb:passive.s-form',
+    description: 'The atom of the platform grammar catalogue this one is linked to.',
+  })
+  catalogAtomId!: string | null;
+
   @ApiProperty({ example: 0 })
   position!: number;
 
@@ -38,6 +46,7 @@ export class GrammarRuleAtomResponseDto {
     dto.title = atom.title;
     dto.description = atom.description;
     dto.track = atom.track;
+    dto.catalogAtomId = atom.catalogAtomId;
     dto.position = atom.position;
     dto.createdAt = atom.createdAt.toISOString();
     dto.updatedAt = atom.updatedAt.toISOString();

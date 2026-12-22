@@ -9,32 +9,15 @@
  * nothing else would send it.
  */
 import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
-import {
-  CONTENT_EVENT_TYPES,
-  EXCHANGES,
-  type GrammarAtomAddressChangedEvent,
-} from '@ssz/contracts';
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { NB_GRAMMAR_CATALOG } from './data/grammar-atoms/nb.js';
 import { planGrammarCatalog } from './grammar-catalog-plan.js';
+import { announceAddressChange } from '../src/modules/grammar-rule/infrastructure/persistence/catalog-link.writer.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: `${process.env.DATABASE_URL}` }),
 });
-
-function replacedEvent(from: string, to: string): GrammarAtomAddressChangedEvent {
-  const now = new Date().toISOString();
-  return {
-    eventId: randomUUID(),
-    eventType: CONTENT_EVENT_TYPES.GRAMMAR_ATOM_ADDRESS_CHANGED,
-    eventVersion: '1.0',
-    occurredAt: now,
-    source: 'content-service',
-    payload: { from, to, reason: 'replaced', changedAt: now },
-  };
-}
 
 async function main() {
   const [storedTopics, storedAtoms] = await Promise.all([
@@ -81,17 +64,7 @@ async function main() {
 
       for (const { from, to } of plan.replacements) {
         await tx.grammarCatalogAtom.update({ where: { id: from }, data: { replacedById: to } });
-        const event = replacedEvent(from, to);
-        await tx.outbox.create({
-          data: {
-            eventId: event.eventId,
-            eventType: event.eventType,
-            exchange: EXCHANGES.CONTENT,
-            routingKey: event.eventType,
-            payload: JSON.stringify(event),
-            occurredAt: new Date(event.occurredAt),
-          },
-        });
+        await announceAddressChange(tx, { from, to, reason: 'replaced' });
       }
     },
     { timeout: 120_000 },

@@ -5,6 +5,9 @@ import {
   GRAMMAR_RULE_ATOM_REPOSITORY,
 } from '../../domain/repositories/grammar-rule-atom.repository.interface.js';
 import { GrammarRuleAtom } from '../../domain/entities/grammar-rule-atom.entity.js';
+import { Result } from '../../../../shared/kernel/result.js';
+import type { GrammarRuleDomainError } from '../../domain/exceptions/grammar-rule-domain.exceptions.js';
+import { writeCatalogLink } from './catalog-link.writer.js';
 import { GrammarRuleAtomMapper } from './mappers/grammar-rule-atom.mapper.js';
 
 export { GRAMMAR_RULE_ATOM_REPOSITORY };
@@ -54,6 +57,17 @@ export class PrismaGrammarRuleAtomRepository implements IGrammarRuleAtomReposito
         });
 
     return GrammarRuleAtomMapper.toDomain(raw);
+  }
+
+  async setCatalogLink(
+    ruleId: string,
+    atomId: string,
+    catalogAtomId: string | null,
+  ): Promise<Result<void, GrammarRuleDomainError>> {
+    const result = await this.prisma.$transaction((tx) =>
+      writeCatalogLink(tx, { ruleId, courseAtomId: atomId, catalogAtomId }),
+    );
+    return result.isFail ? Result.fail(result.error) : Result.ok();
   }
 
   async softDeleteByRuleId(ruleId: string): Promise<number> {
