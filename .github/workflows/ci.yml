@@ -1,0 +1,123 @@
+# Build, tests and lint of the platform on every pull request (plan 91, session 4-2).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, feature/launch-phase-4-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Prisma loads prisma.config.ts even to generate; nothing connects to this.
+  DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+jobs:
+  packages:
+    name: packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - run: .github/ci/build-packages.sh
+      - run: npm test
+        working-directory: packages/contracts
+
+  service:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - ai-service
+          - analytics-service
+          - content-service
+          - exercise-engine-service
+          - learning-service
+          - media-service
+          - notification-service
+          - operations-service
+          - organization-service
+          - scheduling-service
+          - subscription-service
+          - user-profile-service
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - run: .github/ci/build-packages.sh
+        working-directory: .
+      # `install`, not `ci`: several lock files are behind their package.json (OQ-177).
+      - run: npm install --install-links --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npm run build
+      - run: npm run typecheck --if-present
+      - run: npm test
+
+  auth:
+    name: auth-service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet test AuthService.sln -c Release
+        working-directory: services/auth-service
+
+  config:
+    name: gateway and compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Gateway routes
+        run: node --experimental-strip-types infrastructure/scripts/check-gateway-routes.mts
+      - run: .github/ci/build-packages.sh
+      # The env check imports every service's configuration.ts, which needs its dependencies.
+      - name: Service dependencies
+        run: |
+          for s in services/*-service; do
+            [ -f "$s/package.json" ] || continue
+            (cd "$s" && npm install --install-links --ignore-scripts --no-audit --no-fund)
+          done
+      - name: Production compose environment
+        working-directory: infrastructure
+        run: |
+          docker compose --env-file ../.github/ci/compose.env \
+            -f docker-compose.base.yml -f docker-compose.prod.yml config --format json > "$RUNNER_TEMP/prod.json"
+          node --experimental-strip-types scripts/check-compose-env.mts "$RUNNER_TEMP/prod.json"
+
+  # Report only (OQ-178): these two are the services with an ESLint config, and both
+  # carry hundreds of old errors. Without --fix, so the job never rewrites anything.
+  lint:
+    name: lint ${{ matrix.service }} (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [content-service, user-profile-service]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - run: .github/ci/build-packages.sh
+        working-directory: .
+      - run: npm install --install-links --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npx eslint "{src,test}/**/*.ts"
