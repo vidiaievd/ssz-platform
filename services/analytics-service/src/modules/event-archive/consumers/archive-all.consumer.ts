@@ -121,12 +121,22 @@ export class ArchiveAllConsumer implements OnModuleInit, OnModuleDestroy {
 }
 
 /**
- * The deletion event carries the address only so organization can drop invitations by it
- * (VoxOrd plan 07, step 3c); kept here it would outlive the account it announces the end of.
+ * Whoever holds one of these can act as its addressee, so the archive never keeps them (plan 91,
+ * 1.8-189): it lives as long as the account and goes into every backup. A replay does not need
+ * them — the letter they were for has been sent. A new event with such a field adds it here.
  */
+const SECRET_FIELDS = ['resetUrl', 'verificationUrl', 'invitationUrl', 'invitationToken'];
+
+/** Fields dropped for one event only: `code` elsewhere is a plan's or a course's code. */
+const DROPPED_BY_EVENT: Record<string, string[]> = {
+  [AUTH_EVENT_TYPES.EMAIL_VERIFICATION_REQUESTED]: ['code'],
+  // The deletion event carries the address only so organization can drop invitations by it
+  // (VoxOrd plan 07, step 3c); kept here it would outlive the account it announces the end of.
+  [AUTH_EVENT_TYPES.USER_DELETED]: ['email'],
+};
+
 export function archivedPayload(routingKey: string, payload: unknown): object {
-  const p = (payload ?? {}) as Record<string, unknown>;
-  if (routingKey !== AUTH_EVENT_TYPES.USER_DELETED) return p;
-  const { email: _email, ...rest } = p;
-  return rest;
+  const kept = { ...((payload ?? {}) as Record<string, unknown>) };
+  for (const field of [...SECRET_FIELDS, ...(DROPPED_BY_EVENT[routingKey] ?? [])]) delete kept[field];
+  return kept;
 }

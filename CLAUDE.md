@@ -249,7 +249,7 @@ Schools of a user (plan 90, phase 6, step 4): `GET admin/users/:userId/schools` 
 `admin-schools`) → `{ owned[], memberships[] }` — owned schools (with the groups the owner teaches today) and roster rows (role,
 status, groups, `joinedAt`); each school carries `id`, `name`, `slug`, `kind`, `status`, `closesAt`, `purgeAt`; `purged` ones are
 left out, closed ones shown. Unknown user → 200 with empty lists; non-UUID → 404 without a query. Gateway `location
-/api/v1/admin/users` → organization in all three nginx configs.
+/api/v1/admin/users` → organization in both nginx configs.
 
 Student seats (plan 90, phase 4): `GET schools/:id/seats` (owner / admin / manager) → `{ used, limit, ceiling, state }`; panel
 reads the plan limit from the `school_seat_limits` projection only. `admin/schools` rows carry `seats { used, limit }` and
@@ -589,7 +589,7 @@ before the first `await`; the skipped nightly / operator run is still written as
 journal: `admin_audit` + `outbox` in `media_db` (relay from `@ssz/messaging`), event `admin.action.performed` on `media.events`,
 action `media.sweep.deleted`, targetType `media_sweep`, targetId = kind, `after` = report + `runId` (a failed run: `after { error }`).
 The journal is written after the run in its own transaction; a failure is only logged (files are already gone, the answer is 200).
-Gateway: `location /api/v1/admin/media` in all three nginx configs.
+Gateway: `location /api/v1/admin/media` in both nginx configs.
 Learner's data archive (plan 96, step 15): `POST internal/media/data-exports?ownerId=&exportId=&filename=` (`x-internal-token`,
 body = the zip itself, `Content-Type: application/zip`, ≤ 100 MB; raw parser in `main.ts`) → `{ assetId, sizeBytes, created }`;
 asset kind `data_export` (`DATA_EXPORT_ASSET_KIND`), owned by the user, READY at once, private bucket, no variants; a repeat for
@@ -670,12 +670,23 @@ review-gate`, `/api/v1/admin/ai/usage`): ai-service owns `admin/ai/usage/:payerT
 Advisory agreement (plan 91, 1.8-91, step 5): table `ai_advisory_agreement_daily` (day of hand-in × template × model × prompt; `requested`,
 `rated`, suggested × chosen; no userId), queue `analytics-service.ai-advisory-agreement` (`advisory_requested` + every
 `attempt.completed`; only self-ratings with `advisoryRequested` are written; `processed_events` key `ai-advisory-agreement-daily`).
-`GET admin/ai/advisory-agreement?from=&to=` (level `support`; exact nginx `location =` in all three configs) → `{ from, to, totals,
+`GET admin/ai/advisory-agreement?from=&to=` (level `support`; exact nginx `location =` in both configs) → `{ from, to, totals,
 templates[] { …counts, models[] { modelId, confirmed, agreed, agreementRate, matrix } } }`; `unconfirmed` = requested − rated. The newest
 days over-state unconfirmed (learners have not rated yet). Nothing goes into `ai_draft_quality_daily` (the gate).
 
 ### 10. API Gateway (nginx — exists)
 Request routing, rate limiting, CORS, SSL termination.
+Configs in `infrastructure/nginx`: `nginx.dev.conf` (mounted by dev compose) is the reference, `nginx.prod.conf` (mounted by prod
+compose) must route the same. After adding a controller or a `location` run
+`node --experimental-strip-types infrastructure/scripts/check-gateway-routes.mts` (plan 91, 1.8-87): it compares the configs (service,
+read timeout, body size, regex order), checks that every public controller route reaches its own service, and refuses any `location`
+under `/api/v1/internal` — internal routes are never exposed (1.8-188: analytics `internal/events`, now behind `x-internal-token`).
+The event archive (`analytics_db.event_archive`) drops links, codes and invitation tokens before writing (`archivedPayload`, 1.8-189); a new
+event carrying such a secret adds its field there.
+Rate limits (plan 91, OQ-140): `api_limit` counts by session (tail of the access token's signature, unverified — a key only; no token →
+the address), prod 20 r/s burst 50; `ip_limit` caps the address, prod 100 r/s burst 200; both are set once at server level.
+`/api/v1/auth` has its own `auth_limit` by address only. A refusal is 503. Changing a zone's key needs an nginx **restart**: a reload is
+rejected (`[emerg]` in the log) and the old config stays.
 
 ### 11. API Docs Service (static + nginx)
 Aggregated Swagger UI for all microservices via multi-spec dropdown.
@@ -1019,7 +1030,7 @@ step 19). Stored in media (`data_export`), then `ready` + `expiresAt` (+7 days) 
 one transaction. `auth.user.deleted` (queue `operations-service.auth.user-deleted`) deletes the user's requests; a collector
 finishing after that discards its archive. Upkeep hourly: `ready` past `expiresAt` → `expired`, `collecting` > 15 min →
 `failed { interrupted }`, rows > 90 days deleted. Env: the twelve `*_SERVICE_URL` (auth `:5062` dev / `:5000` prod).
-Gateway: `location /api/v1/me/data-export` (longer than content's `/api/v1/me`) and `/api/v1/operations/` in all three configs.
+Gateway: `location /api/v1/me/data-export` (longer than content's `/api/v1/me`) and `/api/v1/operations/` in both configs.
 Reports (plan 96, steps 16–17): every service that handles `auth.user.deleted` publishes `ops.user.erased` (`userErasedPayload` from
 `packages/contracts`; outcome `erased` / `nothing_to_erase`, zero counts dropped) on its own exchange, and each service's timed pass
 publishes `ops.job.reported` through the shared `OpsJobReporter` (port `OPS_JOB_REPORTER`); operations binds both keys on every
