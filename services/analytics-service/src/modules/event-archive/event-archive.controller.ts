@@ -8,8 +8,8 @@ import { ReplayEventsQuery as ReplayEventsQueryDto, ReplayEventsResponseDto } fr
 
 /**
  * `@Public()` only takes the route out of the global JWT guard; `InternalAuthGuard` takes over.
- * The archive holds every payload as published — password-reset links, e-mail codes and
- * invitation tokens included — so it is never answered without the service token (plan 91, 1.8-188).
+ * The archive holds the events of every user, addresses included, so it is never answered without
+ * the service token (plan 91, 1.8-188); links, codes and tokens are not kept (`archivedPayload`).
  */
 @ApiTags('event-archive')
 @Public()

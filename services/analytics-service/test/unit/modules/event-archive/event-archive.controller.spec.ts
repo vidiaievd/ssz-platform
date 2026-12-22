@@ -8,7 +8,7 @@ import { EventArchiveController } from '../../../../src/modules/event-archive/ev
 const request = (headers: Record<string, string>): ExecutionContext =>
   ({ switchToHttp: () => ({ getRequest: () => ({ headers }) }) }) as unknown as ExecutionContext;
 
-// The archive keeps payloads as published, password-reset links included (plan 91, 1.8-188).
+// The archive holds the events of every user (plan 91, 1.8-188).
 describe('EventArchiveController', () => {
   it('stands behind the service token', () => {
     expect(Reflect.getMetadata('__guards__', EventArchiveController)).toContain(InternalAuthGuard);

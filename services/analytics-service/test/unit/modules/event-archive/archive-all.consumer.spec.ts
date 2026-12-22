@@ -5,7 +5,7 @@ jest.unstable_mockModule('../../../../src/infrastructure/database/prisma.service
   PrismaService: class {},
 }));
 
-const { ArchiveAllConsumer } = await import('../../../../src/modules/event-archive/consumers/archive-all.consumer.js');
+const { ArchiveAllConsumer, archivedPayload } = await import('../../../../src/modules/event-archive/consumers/archive-all.consumer.js');
 
 // Plan 91, 1.8-118: a repeat event went round the queue, and a nack on a closed channel took the service down.
 
@@ -47,6 +47,28 @@ describe('ArchiveAllConsumer', () => {
         }),
       )(channel, 'operations.events', message(event)),
     ).resolves.toBeUndefined();
+  });
+});
+
+// Plan 91, 1.8-189: the archive goes into every backup, so what lets its holder act as someone stays out.
+describe('archivedPayload', () => {
+  it.each([
+    ['auth.password_reset_requested', { userId: 'u', resetUrl: 'x' }, { userId: 'u' }],
+    ['auth.email_verification_requested', { userId: 'u', code: '123456', verificationUrl: 'x' }, { userId: 'u' }],
+    ['school.invitation.sent', { invitationId: 'i', invitationUrl: 'x', invitationToken: 't' }, { invitationId: 'i' }],
+    ['tutoring.invitation.sent', { invitationId: 'i', invitationUrl: 'x', invitationToken: 't' }, { invitationId: 'i' }],
+    ['auth.user.deleted', { userId: 'u', email: 'a@b.c' }, { userId: 'u' }],
+  ])('%s keeps no secret', (routingKey, published, archived) => {
+    expect(archivedPayload(routingKey, published)).toEqual(archived);
+  });
+
+  it('leaves other events, their `code` included, and the message itself alone', () => {
+    const published = { code: 'tutor_pro', email: 'a@b.c' };
+    expect(archivedPayload('subscription.plan.changed', published)).toEqual(published);
+    const reset = { resetUrl: 'x' };
+    archivedPayload('auth.password_reset_requested', reset);
+    expect(reset).toEqual({ resetUrl: 'x' });
+    expect(archivedPayload('any.event', null)).toEqual({});
   });
 });
 
