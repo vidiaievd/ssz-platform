@@ -43,4 +43,19 @@ describe('AllExceptionsFilter', () => {
     );
     expect(body.message).toBe('a must be a string; b is required');
   });
+
+  it('answers 400 to an id the database cannot read as a uuid', () => {
+    const exception = new Error('invalid input syntax for type uuid: "undefined"');
+    exception.name = 'PrismaClientKnownRequestError';
+    expect(run(exception)).toMatchObject({
+      statusCode: 400,
+      message: 'An id in the request is not a valid UUID',
+    });
+  });
+
+  it('keeps every other database error a 500', () => {
+    const exception = new Error('Unique constraint failed');
+    exception.name = 'PrismaClientKnownRequestError';
+    expect(run(exception)).toMatchObject({ statusCode: 500 });
+  });
 });
