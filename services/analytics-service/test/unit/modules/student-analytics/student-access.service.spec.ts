@@ -42,23 +42,33 @@ describe('who may read a learner’s numbers', () => {
   });
 });
 
-describe('which courses’ facts a viewer sees (plan 101, OQ-180)', () => {
-  const rows = [
-    { userId: 'anna', schoolId: 's1', containerId: 'course-school' },
+describe('which courses’ facts a viewer sees (plan 101, OQ-180 / OQ-188)', () => {
+  const enrollments = [
     { userId: 'anna', schoolId: 's1', containerId: 'course-school' },
     { userId: 'anna', schoolId: 's2', containerId: 'course-elsewhere' },
     { userId: 'anna', schoolId: null, containerId: 'course-own' },
+    { userId: 'anna', schoolId: null, containerId: 'course-group' },
   ];
   const members = [
     { userId: 'teacher', schoolId: 's1' },
     { userId: 'anna', schoolId: 's1' },
     { userId: 'anna', schoolId: 's2' },
   ];
-  type Where = { userId: string; schoolId?: { in: string[] } };
+  const groups = [
+    { groupId: 'g-run', schoolId: 's1', status: 'active', courseId: 'course-group' },
+    { groupId: 'g-past', schoolId: 's1', status: 'archived', courseId: 'course-past' },
+    { groupId: 'g-draft', schoolId: 's1', status: 'draft', courseId: 'course-draft' },
+    { groupId: 'g-bare', schoolId: 's1', status: 'active', courseId: null },
+    { groupId: 'g-other', schoolId: 's2', status: 'active', courseId: 'course-other-group' },
+  ];
+  type In = { in: string[] };
+  type Where = { userId: string | In; schoolId?: In };
   const matching = <T extends { userId: string; schoolId: string | null }>(all: T[], where: Where) =>
     all.filter(
       (row) =>
-        row.userId === where.userId &&
+        (typeof where.userId === 'string'
+          ? row.userId === where.userId
+          : where.userId.in.includes(row.userId)) &&
         (where.schoolId === undefined || where.schoolId.in.includes(row.schoolId ?? '')),
     );
   const service = new StudentAccessService({
@@ -67,7 +77,20 @@ describe('which courses’ facts a viewer sees (plan 101, OQ-180)', () => {
       findFirst: async ({ where }: { where: Where }) => matching(members, where)[0] ?? null,
     },
     enrollmentProjection: {
-      findMany: async ({ where }: { where: Where }) => matching(rows, where),
+      findMany: async ({ where }: { where: Where }) => matching(enrollments, where),
+    },
+    groupMembership: {
+      findMany: async ({ where }: { where: Where }) =>
+        matching(
+          groups.map(({ groupId, schoolId }) => ({ userId: 'anna', groupId, schoolId })),
+          where,
+        ),
+    },
+    groupDirectory: {
+      findMany: async ({ where }: { where: { groupId: In; status: { not: string } } }) =>
+        groups.filter(
+          (group) => where.groupId.in.includes(group.groupId) && group.status !== where.status.not,
+        ),
     },
   } as never);
 
@@ -75,8 +98,13 @@ describe('which courses’ facts a viewer sees (plan 101, OQ-180)', () => {
     await expect(service.visibleCourses('anna', 'anna')).resolves.toBeNull();
   });
 
-  it('shows a teacher only the courses taken through a school they share', async () => {
-    await expect(service.visibleCourses('anna', 'teacher')).resolves.toEqual(['course-school']);
+  it('shows a teacher what the shared school teaches: its enrolments and its groups’ courses', async () => {
+    // `course-group` was taken on the learner's own before the school's group for it.
+    await expect(service.visibleCourses('anna', 'teacher')).resolves.toEqual([
+      'course-school',
+      'course-group',
+      'course-past',
+    ]);
   });
 
   it('still answers "not found" to a stranger', async () => {
