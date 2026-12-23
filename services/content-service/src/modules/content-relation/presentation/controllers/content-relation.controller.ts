@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -33,6 +34,14 @@ import { CreateContentRelationRequestDto } from '../dto/requests/create-content-
 import { ListContentRelationsRequestDto } from '../dto/requests/list-content-relations.request.dto.js';
 import { ContentRelationResponseDto } from '../dto/responses/content-relation.response.dto.js';
 import type { ContentRelationEntity } from '../../domain/entities/content-relation.entity.js';
+
+/**
+ * An edge names two materials of any owner and any kind, so there is no single right to check
+ * here; before plan 101 any signed-in user could write and delete them all.
+ */
+function assertPlatformAdmin(user: AuthenticatedUser): void {
+  if (!user.isPlatformAdmin) throw new ForbiddenException('INSUFFICIENT_PERMISSIONS');
+}
 
 @ApiTags('content-relations')
 @ApiBearerAuth()
@@ -73,12 +82,18 @@ export class ContentRelationController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create a content relation (idempotent on the same edge)' })
+  @ApiOperation({
+    summary: 'Create a content relation (platform admin; idempotent on the same edge)',
+    description:
+      'Authors link through the routes of the material they may edit, e.g. ' +
+      '`PUT lessons/:id/exercises/:exerciseId`.',
+  })
   @ApiCreatedResponse({ type: ContentRelationResponseDto })
   async createRelation(
     @Body() dto: CreateContentRelationRequestDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<ContentRelationResponseDto> {
+    assertPlatformAdmin(user);
     const relation = await this.commandBus.execute<
       CreateContentRelationCommand,
       ContentRelationEntity
@@ -98,9 +113,13 @@ export class ContentRelationController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Hard-delete a content relation (explicit unlink)' })
+  @ApiOperation({ summary: 'Hard-delete a content relation (platform admin)' })
   @ApiNoContentResponse()
-  async deleteRelation(@Param('id') id: string): Promise<void> {
+  async deleteRelation(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    assertPlatformAdmin(user);
     await this.commandBus.execute(new DeleteContentRelationCommand(id));
   }
 }
