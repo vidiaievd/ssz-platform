@@ -41,3 +41,45 @@ describe('who may read a learner’s numbers', () => {
     );
   });
 });
+
+describe('which courses’ facts a viewer sees (plan 101, OQ-180)', () => {
+  const rows = [
+    { userId: 'anna', schoolId: 's1', containerId: 'course-school' },
+    { userId: 'anna', schoolId: 's1', containerId: 'course-school' },
+    { userId: 'anna', schoolId: 's2', containerId: 'course-elsewhere' },
+    { userId: 'anna', schoolId: null, containerId: 'course-own' },
+  ];
+  const members = [
+    { userId: 'teacher', schoolId: 's1' },
+    { userId: 'anna', schoolId: 's1' },
+    { userId: 'anna', schoolId: 's2' },
+  ];
+  type Where = { userId: string; schoolId?: { in: string[] } };
+  const matching = <T extends { userId: string; schoolId: string | null }>(all: T[], where: Where) =>
+    all.filter(
+      (row) =>
+        row.userId === where.userId &&
+        (where.schoolId === undefined || where.schoolId.in.includes(row.schoolId ?? '')),
+    );
+  const service = new StudentAccessService({
+    schoolMembership: {
+      findMany: async ({ where }: { where: Where }) => matching(members, where),
+      findFirst: async ({ where }: { where: Where }) => matching(members, where)[0] ?? null,
+    },
+    enrollmentProjection: {
+      findMany: async ({ where }: { where: Where }) => matching(rows, where),
+    },
+  } as never);
+
+  it('shows the learner everything of their own', async () => {
+    await expect(service.visibleCourses('anna', 'anna')).resolves.toBeNull();
+  });
+
+  it('shows a teacher only the courses taken through a school they share', async () => {
+    await expect(service.visibleCourses('anna', 'teacher')).resolves.toEqual(['course-school']);
+  });
+
+  it('still answers "not found" to a stranger', async () => {
+    await expect(service.visibleCourses('anna', 'stranger')).rejects.toThrow('Student not found');
+  });
+});

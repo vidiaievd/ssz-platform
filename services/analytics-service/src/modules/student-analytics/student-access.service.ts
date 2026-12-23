@@ -12,6 +12,10 @@ import { PrismaService } from '../../infrastructure/database/prisma.service.js';
  * As on the group routes, this is membership of a shared school and no finer — which
  * teacher may open which learner is checked where the rosters are already loaded
  * (plan 58 §2 F), and the endpoint is knowingly softer than the screen (§4).
+ *
+ * What may be read is narrower than who may read (plan 101, OQ-180 / OQ-185): a learner's memory
+ * of an atom is one across all their courses, so anyone but the learner sees only what was shown in
+ * courses the learner is enrolled in through a school the two share.
  */
 @Injectable()
 export class StudentAccessService {
@@ -31,5 +35,29 @@ export class StudentAccessService {
       select: { userId: true },
     });
     if (!shared) throw new NotFoundException('Student not found');
+  }
+
+  /**
+   * The courses whose facts about the learner the viewer may see; `null` — all of them, the
+   * learner asking about themselves. An enrolment in any status counts: what was proved there stays
+   * the school's to see after the course is finished or left.
+   */
+  async visibleCourses(studentId: string, viewerUserId: string): Promise<string[] | null> {
+    if (studentId === viewerUserId) return null;
+    await this.assertMayRead(studentId, viewerUserId);
+
+    const viewerSchools = await this.prisma.schoolMembership.findMany({
+      where: { userId: viewerUserId },
+      select: { schoolId: true },
+    });
+    const studentSchools = await this.prisma.schoolMembership.findMany({
+      where: { userId: studentId, schoolId: { in: viewerSchools.map((row) => row.schoolId) } },
+      select: { schoolId: true },
+    });
+    const enrollments = await this.prisma.enrollmentProjection.findMany({
+      where: { userId: studentId, schoolId: { in: studentSchools.map((row) => row.schoolId) } },
+      select: { containerId: true },
+    });
+    return [...new Set(enrollments.map((row) => row.containerId))];
   }
 }

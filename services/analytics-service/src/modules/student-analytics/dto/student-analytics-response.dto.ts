@@ -146,6 +146,13 @@ export class ModalityGapDto {
   })
   title!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'For a catalogue atom in a chosen course: how that course words it',
+  })
+  courseTitle!: string | null;
+
   @ApiProperty({ type: String, nullable: true, enum: ['lexis', 'grammar', null] })
   track!: string | null;
 

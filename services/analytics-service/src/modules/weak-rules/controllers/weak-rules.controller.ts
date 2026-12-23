@@ -22,6 +22,8 @@ const WINDOW_QUERY = {
   description: 'Days back from today (UTC), or the whole course. Default 30 (plan 85, Q3)',
 } as const;
 
+const LOCALE_QUERY = { name: 'locale', required: false, description: 'Language of catalogue atom names' } as const;
+
 /** Rules the checks of learners' work named as the ground of a mistake (plan 85, step 10). */
 @ApiTags('Analytics')
 @ApiBearerAuth()
@@ -33,20 +35,25 @@ export class WeakRulesController {
   @ApiOperation({ summary: 'Grammar rules the group\'s work was most often flagged on' })
   @ApiParam({ name: 'groupId', format: 'uuid' })
   @ApiQuery(WINDOW_QUERY)
+  @ApiQuery(LOCALE_QUERY)
   @ApiOkResponse({ type: WeakRulesResponseDto })
   @ApiNotFoundResponse({ description: 'Group not found or viewer is not in its school' })
   async group(
     @Param('groupId', ParseUUIDPipe) groupId: string,
     @CurrentUser() user: AuthenticatedUser,
     @Query('window') window?: string,
+    @Query('locale') locale?: string,
   ): Promise<WeakRulesResponseDto> {
-    return this.queryBus.execute(new GetGroupWeakRulesQuery(groupId, user.userId, parseWindow(window)));
+    return this.queryBus.execute(
+      new GetGroupWeakRulesQuery(groupId, user.userId, parseWindow(window), locale),
+    );
   }
 
   @Get('students/:studentId/weak-rules')
   @ApiOperation({ summary: 'Grammar rules this learner\'s work was most often flagged on' })
   @ApiParam({ name: 'studentId', format: 'uuid' })
   @ApiQuery(WINDOW_QUERY)
+  @ApiQuery(LOCALE_QUERY)
   @ApiQuery({ name: 'courseId', required: false, description: 'Narrow to one course' })
   @ApiOkResponse({ type: WeakRulesResponseDto })
   @ApiNotFoundResponse({ description: 'No student the viewer shares a school with' })
@@ -55,9 +62,10 @@ export class WeakRulesController {
     @CurrentUser() user: AuthenticatedUser,
     @Query('window') window?: string,
     @Query('courseId') courseId?: string,
+    @Query('locale') locale?: string,
   ): Promise<WeakRulesResponseDto> {
     return this.queryBus.execute(
-      new GetStudentWeakRulesQuery(studentId, user.userId, parseWindow(window), courseId ?? null),
+      new GetStudentWeakRulesQuery(studentId, user.userId, parseWindow(window), courseId ?? null, locale),
     );
   }
 }

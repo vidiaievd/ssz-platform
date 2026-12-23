@@ -50,6 +50,8 @@ export interface AtomDescriptor {
 export interface UnitAtom {
   atomType: string;
   atomId: string;
+  /** The course's own atom behind a catalogue key in `atomId`. */
+  courseAtomId?: string;
   title: string;
   track: string;
   parentId: string | null;
@@ -179,6 +181,20 @@ export class ContentClient {
   }
 
   /**
+   * How one course words the catalogue atoms it is linked to (plan 101, step 25), by catalogue key.
+   * Empty without a course, and when content could not be asked: the catalogue name still stands.
+   */
+  async getCourseAtomTitles(courseId: string | null): Promise<Map<string, string>> {
+    const atoms = courseId === null ? null : await this.getUnitAtoms(courseId);
+    const titles = new Map<string, Set<string>>();
+    for (const atom of atoms ?? []) {
+      if (atom.courseAtomId === undefined) continue;
+      titles.set(atom.atomId, (titles.get(atom.atomId) ?? new Set()).add(atom.title));
+    }
+    return new Map([...titles].map(([atomId, set]) => [atomId, [...set].join(' · ')]));
+  }
+
+  /**
    * What the atoms a report is about are called (plan 63, phase 4).
    *
    * This service holds addresses and nothing else — an address reaches it through the
@@ -188,6 +204,7 @@ export class ContentClient {
    */
   async describeAtoms(
     refs: ReadonlyArray<{ atomType: string; atomId: string }>,
+    locale = 'en',
   ): Promise<Map<string, AtomDescriptor>> {
     const named = new Map<string, AtomDescriptor>();
     if (refs.length === 0) return named;
@@ -196,7 +213,7 @@ export class ContentClient {
       const res = await fetch(`${this.baseUrl}/api/v1/internal/atoms/describe`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-internal-token': this.token },
-        body: JSON.stringify({ refs }),
+        body: JSON.stringify({ refs, locale }),
       });
 
       if (!res.ok) {

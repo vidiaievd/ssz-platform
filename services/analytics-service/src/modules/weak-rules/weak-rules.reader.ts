@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { isCatalogAtomKey } from '@ssz/contracts';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { ContentClient } from '../../infrastructure/http/content.client.js';
 import {
@@ -27,21 +28,25 @@ export class WeakRulesReader {
   ) {}
 
   async read(input: {
-    userIds: readonly string[];
+    /** Each learner with the courses the viewer may see of theirs; `null` — all of them. */
+    learners: ReadonlyArray<{ userId: string; courseIds: string[] | null }>;
     courseId: string | null;
     window: WeakRulesWindow;
+    locale?: string;
     now?: Date;
   }): Promise<WeakRulesResponseDto> {
     const since = windowSince(input.window, input.now ?? new Date());
 
     const rows =
-      input.userIds.length === 0
+      input.learners.length === 0
         ? []
         : await this.prisma.weakRuleDaily.findMany({
             where: {
-              userId: { in: [...input.userIds] },
+              OR: input.learners.map(({ userId, courseIds }) =>
+                courseIds === null ? { userId } : { userId, containerId: { in: courseIds } },
+              ),
               atomType: GRAMMAR_RULE_ATOM,
-              ...(input.courseId === null ? {} : { containerId: input.courseId }),
+              ...(input.courseId === null ? {} : { AND: [{ containerId: input.courseId }] }),
               ...(since === null ? {} : { day: { gte: new Date(since) } }),
             },
             select: { userId: true, atomId: true, exerciseId: true, source: true, flaggedAt: true },
@@ -51,9 +56,15 @@ export class WeakRulesReader {
       rows.map((row): FlagFact => ({ ...row, source: row.source as FlagFact['source'] })),
     );
     // Best-effort: a rule whose name could not be asked is still a real finding.
-    const named = await this.content.describeAtoms(
-      rules.map((rule) => ({ atomType: GRAMMAR_RULE_ATOM, atomId: rule.atomId })),
-    );
+    const [named, courseTitles] = await Promise.all([
+      this.content.describeAtoms(
+        rules.map((rule) => ({ atomType: GRAMMAR_RULE_ATOM, atomId: rule.atomId })),
+        input.locale,
+      ),
+      rules.some((rule) => isCatalogAtomKey(rule.atomId))
+        ? this.content.getCourseAtomTitles(input.courseId)
+        : Promise.resolve(new Map<string, string>()),
+    ]);
 
     return {
       window: input.window,
@@ -64,6 +75,7 @@ export class WeakRulesReader {
         return {
           atomId: rule.atomId,
           title: atom?.title ?? null,
+          courseTitle: courseTitles.get(rule.atomId) ?? null,
           ruleId: atom?.parentId ?? null,
           flags: rule.flags,
           learners: rule.learners,
