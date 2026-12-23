@@ -101,6 +101,8 @@ interface ExerciseDef {
   template: string;
   instruction: string;
   hint?: string;
+  /** Rule whose pool holds the exercise, when it is not the rule of its own module. */
+  rule?: string;
   content: Prisma.InputJsonValue;
   expectedAnswers: Prisma.InputJsonValue;
 }
@@ -630,19 +632,23 @@ async function populateModuleVersion(
         // exercises: seed each, and wire into the grammar rule's practice pool
         // only when the Leksjon has a grammar rule with this key (grammar module).
         const hasGrammarRule = grammarMeta[item.key] !== undefined;
-        const grammarId = id('grammar', item.key);
         for (const [exIndex, ex] of exercises[item.key].entries()) {
           await seedExercise(ex, templateByCode.get(ex.template)!);
           if (hasGrammarRule) {
+            // A later leksjon's rule is not there yet on an empty database.
+            if (ex.rule) await seedGrammar(ex.rule);
             const poolId = id('grammar-pool', ex.key);
+            const grammarRuleId = id('grammar', ex.rule ?? item.key);
+            // An exercise of another rule goes after that rule's own ones.
+            const position = ex.rule ? exercises[ex.rule].length + exIndex : exIndex;
             await prisma.grammarRuleExercisePool.upsert({
               where: { id: poolId },
-              update: { position: exIndex },
+              update: { grammarRuleId, position },
               create: {
                 id: poolId,
-                grammarRuleId: grammarId,
+                grammarRuleId,
                 exerciseId: id('exercise', ex.key),
-                position: exIndex,
+                position,
                 addedByUserId: TEACHER_ID,
               },
             });

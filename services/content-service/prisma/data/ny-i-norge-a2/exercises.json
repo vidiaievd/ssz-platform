@@ -69,12 +69,13 @@
     {
       "key": "g17-fib-ikke",
       "template": "fill_in_blank",
-      "instruction": "Поставьте наречие «ikke» на правильное место в придаточном предложении.",
+      "instruction": "Где стоит «ikke» в придаточном предложении? Выберите правильный порядок слов.",
       "hint": "В придаточном setningsadverb (ikke) стоит ПЕРЕД глаголом.",
       "content": {
-        "text_with_blanks": "Han kjøper grovbrød fordi det ___1___ er sunt å spise loff.",
+        "text_with_blanks": "Han kjøper grovbrød fordi det ___1___ sunt å spise loff.",
         "word_bank": [
-          "ikke"
+          "er ikke",
+          "ikke er"
         ]
       },
       "expectedAnswers": {
@@ -82,11 +83,11 @@
           {
             "blank_id": 1,
             "accepted_answers": [
-              "ikke"
+              "ikke er"
             ]
           }
         ],
-        "explanation": "В придаточном: «... fordi det ikke er sunt ...» — ikke перед er."
+        "explanation": "В придаточном: «... fordi det ikke er sunt ...» — ikke перед er. «Er ikke» — порядок слов главного предложения."
       }
     },
     {

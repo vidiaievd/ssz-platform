@@ -249,8 +249,8 @@
       },
       {
         "exerciseIds": ["8c9a4bff-6fbe-56bb-b8a3-cc03fbaede4f"],
-        "about": "[Skal] du bli med på kino i kveld?",
-        "skip": "The key takes «Skal» only, and «Vil du bli med …?» is just as right: the verdict would record a mistake nobody made."
+        "about": "Har du planer i kveld? – Ja, jeg [skal] på kino.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
       },
       {
         "exerciseIds": ["465e7cbd-57cf-534b-8d76-25f2fce54a7a"],
@@ -341,7 +341,7 @@
       {
         "exerciseIds": ["2acce863-46b8-577f-bef5-dab8d2d5a666"],
         "about": "ten gaps: at / om / spørreord",
-        "skip": "Graded as one, and two of its ten gaps (6 and 7) refuse a right answer. Replaced in the module by the exercise with one verdict per gap."
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
       },
       {
         "exerciseIds": ["db5c4a3f-3665-5ea0-b223-949e53a0b6f4"],
@@ -357,11 +357,12 @@
           { "item": "s3#3", "atom": "at-om-hv", "role": "focus" },
           { "item": "s4#3", "atom": "at-om-hv", "role": "focus" },
           { "item": "s5#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s6#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s7#2", "atom": "at-om-hv", "role": "focus" },
           { "item": "s8#4", "atom": "at-om-hv", "role": "focus" },
           { "item": "s9#2", "atom": "at-om-hv", "role": "focus" },
           { "item": "s10#2", "atom": "at-om-hv", "role": "focus" }
-        ],
-        "note": "Gaps s6#2 («Kari spurte … han ville bytte jobb») and s7#2 («Han forklarte … han ikke kunne komme») are left out: «om» and «at» are right there too, and the key refuses them."
+        ]
       },
       {
         "exerciseIds": ["70a491f5-fdef-5f93-866d-e1d092c73a05"],
@@ -434,12 +435,12 @@
       {
         "exerciseIds": ["32082fc9-5d38-5941-9096-23513cdb0a6a"],
         "about": "Kari spurte [hvorfor] han ville bytte jobb.",
-        "skip": "«om» is right too — the key itself calls it acceptable — but only «hvorfor» is accepted."
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
       },
       {
         "exerciseIds": ["13ef3f15-9ec7-5d43-9ce5-160fb828d820"],
         "about": "Han forklarte [hvorfor] han ikke kunne komme.",
-        "skip": "«at» is right too — the key itself calls it acceptable — but only «hvorfor» is accepted."
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
       },
       {
         "exerciseIds": ["6810eeb2-d1f8-5a7c-8fde-b471761f7aeb"],
@@ -499,12 +500,6 @@
         "exerciseIds": ["e20bd289-ef5a-5ea9-9216-d0e372c93010"],
         "about": "Hun fortalte [at] hun hadde fått jobben.",
         "targets": [{ "atom": "at-om-hv", "role": "focus" }]
-      },
-      {
-        "exerciseIds": ["d5394ec1-6438-553b-aa68-da6a3b0a1029"],
-        "about": "Derfor meldte jeg …, Likevel ga hun …, Dessuten snakker han …",
-        "targets": [{ "atom": "nb:word-order.inversion", "role": "focus" }],
-        "note": "Not about reported speech: it stands in the pool of the wrong rule."
       },
       {
         "exerciseIds": ["243f1b4a-3a11-5e83-b14c-e4876a3f0bb5"],
@@ -789,8 +784,8 @@
           "a341862b-f029-597e-8a3e-d8d152fe32c2",
           "b4015785-4f41-51ec-ab83-36b4a2b5e04f"
         ],
-        "about": "… fordi det [ikke] er sunt å spise loff.",
-        "skip": "One word in the bank and one gap, already in its place: there is nothing to get wrong."
+        "about": "… fordi det [ikke er] sunt å spise loff.",
+        "targets": [{ "atom": "subordinate-adverb", "role": "focus" }]
       },
       {
         "exerciseIds": [
@@ -950,8 +945,8 @@
       },
       {
         "exerciseIds": ["700a7ae2-605f-5c47-8a95-1b41e46b0d71"],
-        "about": "[Til slutt] besto hun prøven med glans.",
-        "skip": "No context: «Likevel», «Derfor» and «Dessuten» are just as right, and the key takes «Til slutt» only."
+        "about": "Først …, så … [Til slutt] koker du dem i ti minutter.",
+        "targets": [{ "atom": "connector-meaning", "role": "focus" }]
       },
       {
         "exerciseIds": ["52fb8225-1103-5bec-8ec7-cc3328710d06"],
@@ -991,6 +986,12 @@
         "exerciseIds": ["fe10c44b-db13-547d-b45a-27f629d5c299"],
         "about": "mulig – mulighet, oppleve – opplevelse …",
         "targets": [{ "atom": "word-derivation", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["d5394ec1-6438-553b-aa68-da6a3b0a1029"],
+        "about": "Derfor meldte jeg …, Likevel ga hun …, Dessuten snakker han …",
+        "targets": [{ "atom": "inversion", "role": "focus" }],
+        "note": "The exercise itself stands in the module of leksjon 1."
       },
       {
         "exerciseIds": ["6e10b07b-810e-5835-b239-d57f64aea98f"],
