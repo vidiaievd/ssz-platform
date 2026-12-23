@@ -299,6 +299,12 @@ Follows Clean Architecture.
 Database: `content_db`
 Grammar atom catalog (plan 85): `GET internal/courses/:courseId/grammar-atom-catalog?language=` (`x-internal-token`,
 Redis 10 min per course + language). Atoms have no translations; `ruleTitle` only is localised.
+What an exercise is about (plan 101, K1): a rule — `grammar_rule_exercise_pool`; a text — `content_relations` `lesson practiced_by exercise`
+(`GET lessons/:id/exercises`, `PUT` / `DELETE lessons/:id/exercises/:exerciseId`, `GET exercises/:id/texts`). A text is not an atom: every reader of
+`practiced_by` filters the source type (axes here, `getPracticedAtoms` in the engine). Raw `content-relations` writes are `platform_admin` only.
+Grammar a text shows: `lesson_grammar_examples` (≤ 3, course atom uuid or catalogue key; `GET` / `PUT lessons/:id/grammar-examples`), not versioned; it
+introduces nothing. Atom coverage: `introducedBy` = `placed` / `relation` (words also `glossary` / `text_span`), `occursIn` = `text_span` /
+`text_example` / `exercise_pool`; learning calls an atom reached on any `introducedBy`, never on `occursIn`.
 Sound atoms (plan 86): natural keys `nb:kj`, catalogue + articulation base per locale (en/nb/ru/uk) —
 `GET internal/sound-atoms?language=&locale=` (`x-internal-token`, Redis 10 min); the learner's card of a sound
 `GET sound-atoms/:atomId?locale=` (JWT, a slice of the same cached catalogue; region dropped, unknown locale → `en`).
