@@ -1,0 +1,1028 @@
+[
+  {
+    "rule": "Betingelsessetninger",
+    "ruleIds": ["5e5f6c1f-41ab-5bec-be5e-b62b53aace52"],
+    "atoms": [
+      {
+        "key": "real-condition",
+        "title": "Reell betingelse: hvis + presens",
+        "description": "Noe som godt kan skje: Hvis det regner, blir vi hjemme.",
+        "track": "grammar",
+        "catalog": "nb:conditional.real"
+      },
+      {
+        "key": "hypothetical-condition",
+        "title": "Tenkt betingelse: hvis + preteritum, ville",
+        "description": "Noe vi bare tenker oss nå: Hvis jeg var rik, ville jeg reise mye.",
+        "track": "grammar",
+        "catalog": "nb:conditional.hypothetical"
+      },
+      {
+        "key": "counterfactual-condition",
+        "title": "Umulig fortid: hvis + hadde, ville ha",
+        "description": "Det er for sent å endre: Hvis vi hadde visst det, ville vi ha kommet.",
+        "track": "grammar",
+        "catalog": "nb:conditional.counterfactual"
+      },
+      {
+        "key": "condition-without-hvis",
+        "title": "Betingelse uten «hvis»: verbet først",
+        "description": "Regner det i morgen, blir vi hjemme.",
+        "track": "grammar",
+        "catalog": "nb:conditional.verb-first"
+      },
+      {
+        "key": "inversion-after-clause",
+        "title": "Inversjon etter leddsetning",
+        "description": "Leddsetningen fyller første plass, så kommer verbet: Hvis ingen sier ifra, blir ingenting bedre.",
+        "track": "grammar",
+        "catalog": "nb:word-order.inversion-after-clause"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["d00de900-c369-59fa-b942-d1512885d001"],
+        "about": "Hvis du [stemmer], er du med …",
+        "targets": [{ "atom": "real-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["9cff8bd4-07de-584a-bf29-a41dbd797748"],
+        "about": "Hvis jeg [var] rik, ville jeg …",
+        "targets": [{ "atom": "hypothetical-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["8c64f5cf-9141-545f-8ead-ccbe3f23ecfd"],
+        "about": "Hvis vi [hadde visst] det, ville vi ha kommet.",
+        "targets": [{ "atom": "counterfactual-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["c9e74515-0bdd-5a5f-86a0-18f8eb96229f"],
+        "about": "Dersom flere [deltar], blir …",
+        "targets": [{ "atom": "real-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["a05f08fd-c7d9-5716-a2be-db0a65f97a9d"],
+        "about": "Hvis menn [tok] halvparten, ville …",
+        "targets": [{ "atom": "hypothetical-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["38b8156c-d1ce-5092-ab05-92541b5bf40e"],
+        "about": "type: Hvis det regner, blir vi hjemme.",
+        "targets": [{ "atom": "real-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["c6e06488-0411-5987-a48e-42326c7e6d7c"],
+        "about": "type: Hvis jeg hadde vunnet, ville jeg ha reist.",
+        "targets": [{ "atom": "counterfactual-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["3dd99a03-91c9-5235-9b91-a7af45aa4780"],
+        "about": "type: Hvis jeg var deg, ville jeg sagt ifra.",
+        "targets": [{ "atom": "hypothetical-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["79d64768-6d9b-58ed-b7d2-81869cab1a99"],
+        "about": "type: Dersom du trener, blir du sterkere.",
+        "targets": [{ "atom": "real-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["377ff1d1-a560-5e79-8e77-10b8cad7427d"],
+        "about": "type: Hvis vi hadde stemt, ville …",
+        "targets": [{ "atom": "counterfactual-condition", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["5f3fd508-0d34-5ef0-b1fb-61265643f931"],
+        "about": "Hadde jeg tid, ville jeg hjulpet.",
+        "targets": [{ "atom": "condition-without-hvis", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["4b5cbe32-45c9-56ef-b3d0-1bee3836acff"],
+        "about": "Er du uenig, kan du si ifra.",
+        "targets": [{ "atom": "condition-without-hvis", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["000bb586-9648-5bb9-9c22-55cccd775b28"],
+        "about": "Hadde vi visst det, ville vi ha kommet.",
+        "targets": [{ "atom": "condition-without-hvis", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["7eddea06-c76a-59b1-8363-3f87fcc40926"],
+        "about": "Regner det i morgen, blir vi hjemme.",
+        "targets": [{ "atom": "condition-without-hvis", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["46044446-51c0-5de5-aaa1-f3da533ac76f"],
+        "about": "essay: Hvis jeg var ordfører …",
+        "targets": [
+          { "atom": "hypothetical-condition", "role": "focus" },
+          { "atom": "real-condition", "role": "context" }
+        ],
+        "note": "The condition without «hvis» is an optional point of the task: a text without it proves nothing."
+      }
+    ]
+  },
+  {
+    "rule": "Fordi/derfor, selv om/likevel, når/da",
+    "ruleIds": ["92373030-e9a4-55f3-b5d9-151ba91a1e2a", "6ac7fa00-af4a-593f-a993-a782c41c6833"],
+    "atoms": [
+      {
+        "key": "conjunction-or-adverb",
+        "title": "fordi eller derfor, selv om eller likevel",
+        "description": "«fordi» og «selv om» innleder en leddsetning, «derfor» og «likevel» en ny helsetning.",
+        "track": "grammar",
+        "catalog": "nb:conjunction.conjunction-or-adverb"
+      },
+      {
+        "key": "inversion",
+        "title": "Inversjon etter «derfor» og «likevel»",
+        "description": "Adverbet fyller første plass, så kommer verbet: Derfor trenger de mye mat.",
+        "track": "grammar",
+        "catalog": "nb:word-order.inversion"
+      },
+      {
+        "key": "nar-or-da",
+        "title": "når eller da",
+        "description": "Én gang i fortid: da. Hver gang eller i framtid: når.",
+        "track": "grammar",
+        "catalog": "nb:conjunction.nar-or-da"
+      },
+      {
+        "key": "linking-meaning",
+        "title": "Par med samme betydning: fordi – derfor, selv om – likevel",
+        "description": "Hvilket adverb som svarer til hvilken subjunksjon.",
+        "track": "lexis"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": [
+          "79fcbabe-1435-5d9d-ade5-4cff7860330d",
+          "e1106357-45a1-50a6-a9a8-9fdf15e888b8"
+        ],
+        "about": "[Derfor] trenger de mye mat.",
+        "targets": [{ "atom": "conjunction-or-adverb", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "dd3a845b-7691-5140-b521-b659a4829d05",
+          "b060ad7f-0056-5961-ae9b-8dc2e7079ca7"
+        ],
+        "about": "… jul [selv om] de ikke er spesielt troende.",
+        "targets": [{ "atom": "conjunction-or-adverb", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "35eaaf32-b9f0-5773-9d81-4765b95397ec",
+          "5d352646-f9fb-56ed-afe8-73788c9b4591"
+        ],
+        "about": "Derfor [skal] de på fjellet.",
+        "targets": [{ "atom": "inversion", "role": "focus" }],
+        "note": "The connector is printed; the options differ in where the verb stands."
+      },
+      {
+        "exerciseIds": [
+          "aec1da06-c9db-5af4-8227-da1c5405ac07",
+          "1e870d39-3fbc-50b3-a1a7-d568d56ecb89"
+        ],
+        "about": "[Når] dere kommer hit, får vi det hyggelig.",
+        "targets": [{ "atom": "nar-or-da", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "bc956a8d-8501-5d2a-8371-f470fc865c06",
+          "234a300f-1fe2-5c47-a0a2-475f72208306"
+        ],
+        "about": "Derfor trenger de mye mat.",
+        "targets": [{ "atom": "inversion", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "82a0b65b-a7be-53aa-8517-57f451819efc",
+          "bacd982e-4f92-5792-af2e-99750c9258ef"
+        ],
+        "about": "fordi – derfor, selv om – likevel, hvis – i så fall",
+        "targets": [{ "atom": "linking-meaning", "role": "focus" }]
+      }
+    ]
+  },
+  {
+    "rule": "Futurum",
+    "ruleIds": ["64c1af3a-061f-522b-88c9-a96fd10de852"],
+    "atoms": [
+      {
+        "key": "future-choice",
+        "title": "Framtid: skal, vil eller kommer til å",
+        "description": "Plan: skal. Antakelse: vil. Tegn på at det skjer: kommer til å.",
+        "track": "grammar",
+        "catalog": "nb:tense.future-choice"
+      },
+      {
+        "key": "future-present",
+        "title": "Presens om framtid",
+        "description": "Med tidsuttrykk holder det med presens: Toget går klokka ti.",
+        "track": "grammar",
+        "catalog": "nb:tense.future-present"
+      },
+      {
+        "key": "polite-wish",
+        "title": "Ønske og høflig tilbud: vil gjerne",
+        "description": "Jeg vil gjerne ha en kaffe. Jeg vil gjerne hjelpe deg.",
+        "track": "grammar",
+        "catalog": "nb:modal.polite"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["43347325-dcab-5660-8b4a-d71796ac02df"],
+        "about": "Det [kommer til å] regne snart.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["398dac13-ff1a-5ca4-b825-ff758fb3f643"],
+        "about": "Neste sommer [skal] vi reise til Spania.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["54d6c438-644e-5908-a471-7a08c79c3478"],
+        "about": "Jeg tror prisene [vil] fortsette å stige.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["8c9a4bff-6fbe-56bb-b8a3-cc03fbaede4f"],
+        "about": "[Skal] du bli med på kino i kveld?",
+        "skip": "The key takes «Skal» only, and «Vil du bli med …?» is just as right: the verdict would record a mistake nobody made."
+      },
+      {
+        "exerciseIds": ["465e7cbd-57cf-534b-8d76-25f2fce54a7a"],
+        "about": "… så han [kommer til å] bli god.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["4145de65-c15c-58d4-a708-d0ebe5e796ee"],
+        "about": "Jeg [vil] gjerne ha en kaffe, takk.",
+        "targets": [{ "atom": "polite-wish", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["826b4e51-e26a-5b0a-b30e-44a1981d2992"],
+        "about": "Toget [går] klokka 09.15.",
+        "targets": [{ "atom": "future-present", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["315b7993-27b3-55f2-a34a-a26e58b4df1b"],
+        "about": "Vi [skal] flytte til ny leilighet neste måned.",
+        "targets": [{ "atom": "future-choice", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["9d2ab032-cf22-505e-bea0-3a4762170e2b"],
+        "about": "Jeg [vil] gjerne hjelpe deg.",
+        "targets": [{ "atom": "polite-wish", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["b4f209b7-3118-54d9-8583-f7a100fdeda0"],
+        "about": "plan – skal, ønske – vil, tegn – kommer til å, rutetabell – presens",
+        "targets": [
+          { "atom": "future-choice", "role": "focus" },
+          { "atom": "future-present", "role": "context" },
+          { "atom": "polite-wish", "role": "context" }
+        ],
+        "note": "The engine reports no verdict per pair, so an address on one pair would reach nobody."
+      },
+      {
+        "exerciseIds": ["5d597b1d-bbbc-5be1-941c-ceaf0a7f7e96"],
+        "about": "essay: planer for neste år",
+        "targets": [
+          { "atom": "future-choice", "role": "focus" },
+          { "atom": "future-present", "role": "context" }
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "Indirekte tale",
+    "ruleIds": ["3727d651-ec9a-5f1b-b885-551c94b3621b"],
+    "atoms": [
+      {
+        "key": "at-om-hv",
+        "title": "at, om eller spørreord",
+        "description": "Påstand: at. Ja/nei-spørsmål: om. Andre spørsmål: spørreordet.",
+        "track": "grammar",
+        "catalog": "nb:reported.at-om-hv"
+      },
+      {
+        "key": "indirect-question-order",
+        "title": "Ordstilling i indirekte spørsmål",
+        "description": "Subjektet står foran verbet: Hun spurte hvor jeg bodde — ikke «hvor bodde jeg».",
+        "track": "grammar",
+        "catalog": "nb:word-order.indirect-question"
+      },
+      {
+        "key": "subordinate-adverb",
+        "title": "«ikke» foran verbet i leddsetning",
+        "description": "Han sier at han ikke kommer.",
+        "track": "grammar",
+        "catalog": "nb:word-order.subordinate-adverb"
+      },
+      {
+        "key": "backshift",
+        "title": "Tidsforskyvning etter sa, spurte, fortalte",
+        "description": "Tida flyttes ett steg tilbake: «Jeg er syk» → Han sa at han var syk. Etter «sier» flyttes den ikke.",
+        "track": "grammar",
+        "catalog": "nb:reported.backshift"
+      },
+      {
+        "key": "person-shift",
+        "title": "Pronomen og tidsuttrykk skifter",
+        "description": "«Jeg jobber her» → Han sa at han jobbet der.",
+        "track": "grammar",
+        "catalog": "nb:reported.person-and-time"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["2acce863-46b8-577f-bef5-dab8d2d5a666"],
+        "about": "ten gaps: at / om / spørreord",
+        "skip": "Graded as one, and two of its ten gaps (6 and 7) refuse a right answer. Replaced in the module by the exercise with one verdict per gap."
+      },
+      {
+        "exerciseIds": ["db5c4a3f-3665-5ea0-b223-949e53a0b6f4"],
+        "about": "Han sier [at] han er sliten.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["ec8ea3f0-1d2b-5330-a309-43a3672ba9ca"],
+        "about": "ten gaps: at / om / spørreord",
+        "targets": [
+          { "item": "s1#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s2#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s3#3", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s4#3", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s5#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s8#4", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s9#2", "atom": "at-om-hv", "role": "focus" },
+          { "item": "s10#2", "atom": "at-om-hv", "role": "focus" }
+        ],
+        "note": "Gaps s6#2 («Kari spurte … han ville bytte jobb») and s7#2 («Han forklarte … han ikke kunne komme») are left out: «om» and «at» are right there too, and the key refuses them."
+      },
+      {
+        "exerciseIds": ["70a491f5-fdef-5f93-866d-e1d092c73a05"],
+        "about": "Bartek sa at han [var] trøtt …",
+        "targets": [
+          { "item": "s1#4", "atom": "backshift", "role": "focus" },
+          { "item": "s2#4", "atom": "backshift", "role": "focus" },
+          { "item": "s3#4", "atom": "backshift", "role": "focus" },
+          { "item": "s4#4", "atom": "backshift", "role": "focus" },
+          { "item": "s5#4", "atom": "backshift", "role": "focus" },
+          { "item": "s6#4", "atom": "backshift", "role": "focus" },
+          { "item": "s7#4", "atom": "backshift", "role": "focus" }
+        ]
+      },
+      {
+        "exerciseIds": ["136ed70c-a53b-57b3-b325-5ff2e1f2f067"],
+        "about": "Hun spurte [om] jeg hadde bil.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["37e29b16-233e-5991-aa41-59c32c21a88d"],
+        "about": "Bartek sa at han jobbet som elektriker.",
+        "targets": [
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "person-shift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["55eaac4b-7800-5186-8bae-430f881e1cbc"],
+        "about": "De lurte på [hvor] jeg bodde.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["3fdd4781-1e47-5960-8d80-dc11d3ec420a"],
+        "about": "Jeg vet ikke [når] toget går.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["26de3413-67f6-5bbd-a9af-8888ab3a4a2f"],
+        "about": "Kari spurte om han kom på tirsdag.",
+        "targets": [
+          { "atom": "at-om-hv", "role": "focus" },
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "indirect-question-order", "role": "context" },
+          { "atom": "person-shift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["02b1ee24-f76e-5838-ad73-1b223fde5b59"],
+        "about": "Hun spurte hvor han bodde.",
+        "targets": [
+          { "atom": "indirect-question-order", "role": "focus" },
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "person-shift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["a36a3afe-1056-5913-8452-227ea939c0a9"],
+        "about": "Bartek spurte [hvordan] en vanlig arbeidsdag så ut.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["7e7eb292-c93c-58b9-8fec-b0a8100419c6"],
+        "about": "Bartek sa at han skulle begynne 1. april.",
+        "targets": [
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "person-shift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["32082fc9-5d38-5941-9096-23513cdb0a6a"],
+        "about": "Kari spurte [hvorfor] han ville bytte jobb.",
+        "skip": "«om» is right too — the key itself calls it acceptable — but only «hvorfor» is accepted."
+      },
+      {
+        "exerciseIds": ["13ef3f15-9ec7-5d43-9ce5-160fb828d820"],
+        "about": "Han forklarte [hvorfor] han ikke kunne komme.",
+        "skip": "«at» is right too — the key itself calls it acceptable — but only «hvorfor» is accepted."
+      },
+      {
+        "exerciseIds": ["6810eeb2-d1f8-5a7c-8fde-b471761f7aeb"],
+        "about": "at han ikke hadde …, om jeg hadde …, hvor jeg bodde",
+        "targets": [
+          { "atom": "subordinate-adverb", "role": "focus" },
+          { "atom": "indirect-question-order", "role": "focus" },
+          { "atom": "at-om-hv", "role": "context" },
+          { "atom": "backshift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["fcffa1a0-dec0-5f1d-9845-576d260c5c7a"],
+        "about": "Han sa at han [var] syk.",
+        "targets": [{ "atom": "backshift", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["1f947b3e-813e-5f83-a34e-b02a8350e31b"],
+        "about": "Jeg er usikker på [om] hun kommer i kveld.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["9cb1f95f-b0d5-5222-9484-13504435bb80"],
+        "about": "five questions: er / var, har / hadde …",
+        "targets": [
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "subordinate-adverb", "role": "context" }
+        ],
+        "note": "Four questions of five are about the tense alone, the fifth about the place of «ikke» as well."
+      },
+      {
+        "exerciseIds": ["0766c503-e978-50f9-b4b2-65e8b6ce72cb"],
+        "about": "retell: Kari intervjuer Bartek",
+        "targets": [
+          { "atom": "at-om-hv", "role": "focus" },
+          { "atom": "backshift", "role": "focus" },
+          { "atom": "indirect-question-order", "role": "context" },
+          { "atom": "person-shift", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["01c51bdb-2c4b-5aa2-b4ab-71a6c3192f05"],
+        "about": "Hun spurte om jeg [hadde] tid.",
+        "targets": [{ "atom": "backshift", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["7766772f-1462-51ee-a8d0-6a579a104276"],
+        "about": "Vet du [hva] klokka er?",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["2ef8c8f8-eba8-525a-84ea-3999cce1afc9"],
+        "about": "Bartek sa at han [skulle] reise.",
+        "targets": [{ "atom": "backshift", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["e20bd289-ef5a-5ea9-9216-d0e372c93010"],
+        "about": "Hun fortalte [at] hun hadde fått jobben.",
+        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["d5394ec1-6438-553b-aa68-da6a3b0a1029"],
+        "about": "Derfor meldte jeg …, Likevel ga hun …, Dessuten snakker han …",
+        "targets": [{ "atom": "nb:word-order.inversion", "role": "focus" }],
+        "note": "Not about reported speech: it stands in the pool of the wrong rule."
+      },
+      {
+        "exerciseIds": ["243f1b4a-3a11-5e83-b14c-e4876a3f0bb5"],
+        "about": "De fortalte at de allerede [hadde spist].",
+        "targets": [{ "atom": "backshift", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["65f88c00-36f9-522f-ba90-9b8154a9d334"],
+        "about": "Bartek sa at han jobbet …; Hun spurte om jeg hadde …",
+        "targets": [
+          { "atom": "at-om-hv", "role": "focus" },
+          { "atom": "backshift", "role": "focus" }
+        ]
+      },
+      {
+        "exerciseIds": ["4bc8b37a-89e3-5131-950e-abdced26bbdf"],
+        "about": "Han forklarte at han [ikke kunne] komme.",
+        "targets": [
+          { "atom": "backshift", "role": "context" },
+          { "atom": "subordinate-adverb", "role": "context" }
+        ],
+        "note": "The options differ in both the tense and the place of «ikke»: either one alone gives the answer."
+      }
+    ]
+  },
+  {
+    "rule": "Modale verb",
+    "ruleIds": ["d13e8a55-5cee-54b6-8f41-d604beee6811"],
+    "atoms": [
+      {
+        "key": "modal-infinitive",
+        "title": "Modalverb + infinitiv uten «å»",
+        "description": "Jeg vil lære norsk — ikke «vil å lære».",
+        "track": "grammar",
+        "catalog": "nb:modal.bare-infinitive"
+      },
+      {
+        "key": "modal-meaning",
+        "title": "Betydningen av modalverbene",
+        "description": "kan, må, vil, skal, bør — læres verb for verb.",
+        "track": "lexis"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["499c9bb5-91ad-5080-944a-ea2f507637a9"],
+        "about": "Karim [må] stå opp tidlig.",
+        "targets": [{ "atom": "modal-infinitive", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["f8000999-bb33-5ca4-b198-6b1b8e9b0d64"],
+        "about": "Karim [vil] ta mer utdanning, og nå [kan] han …",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["3747f430-79b2-5775-80c5-68939b1895d6"],
+        "about": "Jeg vil lære norsk.",
+        "targets": [{ "atom": "modal-infinitive", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["6e8e68de-19ec-55e9-ad8e-070ecf4cab31"],
+        "about": "stilling, sjef, ferie, rettighet",
+        "skip": "Words of the chapter, no grammar in the answer."
+      }
+    ]
+  },
+  {
+    "rule": "Modalverb og vaner",
+    "ruleIds": ["0f76aa58-170b-5d05-8f45-d87e7ffff4d5"],
+    "atoms": [
+      {
+        "key": "modal-infinitive",
+        "title": "Modalverb + infinitiv uten «å»",
+        "description": "Du bør gå tur — men: Jeg pleier å gå tur.",
+        "track": "grammar",
+        "catalog": "nb:modal.bare-infinitive"
+      },
+      {
+        "key": "modal-meaning",
+        "title": "Betydningen av modalverbene",
+        "description": "må, bør, kan, skal, vil, får — læres verb for verb.",
+        "track": "lexis"
+      },
+      {
+        "key": "modal-preterite",
+        "title": "Preteritum av modalverbene",
+        "description": "må – måtte, bør – burde, kan – kunne, skal – skulle.",
+        "track": "lexis"
+      },
+      {
+        "key": "regret",
+        "title": "Anger: burde / skulle ha + partisipp",
+        "description": "Det var lurt, men skjedde ikke: Jeg skulle ha tatt pause.",
+        "track": "grammar",
+        "catalog": "nb:modal.regret"
+      },
+      {
+        "key": "pleie-a",
+        "title": "Vane: pleier å, pleide å",
+        "description": "Hver morgen pleier jeg å gå tur. Før pleide jeg å sove godt.",
+        "track": "lexis"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["94c67df6-0d62-5342-b0c2-06a9631dd1c0"],
+        "about": "Du er syk – du [bør] bli hjemme.",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["ed19eeaf-7557-5754-a290-99fc039daeb9"],
+        "about": "[Kan] du hjelpe meg med denne veska?",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["1d900315-b2e2-5909-b9e3-896add173a51"],
+        "about": "Her [får] du ikke røyke.",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["d5b91a53-1b35-5ac2-bc8d-d698c2c2d020"],
+        "about": "Legen sa at jeg [måtte] ta pillene hver dag.",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["826c5726-253f-5bce-8005-4a9cd5ac12d3"],
+        "about": "Jeg [vil] gjerne bli frisk igjen.",
+        "targets": [{ "atom": "modal-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["3ac9f660-148d-521c-9d17-92692bab0b9b"],
+        "about": "I går [måtte] jeg jobbe overtid.",
+        "targets": [{ "atom": "modal-preterite", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["2699fcdd-e009-5643-852f-8b1aa85fd90d"],
+        "about": "Jeg skulle ha tatt pause.",
+        "targets": [{ "atom": "regret", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["a81c0022-7709-52b4-bad0-e5614006f7da"],
+        "about": "Du burde ha gått til legen før.",
+        "targets": [{ "atom": "regret", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["fcfff37e-6476-5252-883d-635eecc60f9b"],
+        "about": "Vi skulle ha sagt fra.",
+        "targets": [{ "atom": "regret", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["4d61f95c-0a27-5c33-86db-a4e9b748ef77"],
+        "about": "Hun burde ha bedt om hjelp.",
+        "targets": [{ "atom": "regret", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["7928e65f-68c0-5afe-9bc2-5a047162ebd0"],
+        "about": "Hver morgen [pleier] jeg å gå en tur.",
+        "targets": [{ "atom": "pleie-a", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["dd4c1206-93fe-5489-be58-a7b15e440d78"],
+        "about": "Før [pleide] jeg å sove godt.",
+        "targets": [{ "atom": "pleie-a", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["87832dcb-cf41-5f74-80fa-da100bfb305a"],
+        "about": "Vi [pleier] å spise middag klokka fem.",
+        "targets": [{ "atom": "pleie-a", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["325c1b50-8723-5d56-b5ba-f3e47655546c"],
+        "about": "essay: gi et råd",
+        "targets": [
+          { "atom": "modal-infinitive", "role": "focus" },
+          { "atom": "modal-meaning", "role": "context" }
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "Presens og preteritum",
+    "ruleIds": ["595107c1-c1a8-5c34-9959-5fddcf5e7cef"],
+    "atoms": [
+      {
+        "key": "present-form",
+        "title": "Presens: -r",
+        "description": "Én form for alle personer: jeg jobber, hun jobber, vi bor.",
+        "track": "grammar",
+        "catalog": "nb:tense.present-form"
+      },
+      {
+        "key": "weak-preterite",
+        "title": "Preteritum av svake verb (-et / -te / -de / -dde)",
+        "description": "jobbet, spiste, levde, bodde.",
+        "track": "grammar",
+        "catalog": "nb:tense.preterite-weak"
+      },
+      {
+        "key": "strong-preterite",
+        "title": "Preteritum av sterke verb",
+        "description": "være → var, gå → gikk, se → så — læres verb for verb.",
+        "track": "lexis"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["386b35e6-d652-5301-85d9-774b8072d570"],
+        "about": "Anna [jobber] som sykepleier.",
+        "targets": [{ "atom": "present-form", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["294616d2-4977-5064-b4a7-556b326df361"],
+        "about": "I går [spiste] vi middag, og så [så] vi på tv.",
+        "targets": [
+          { "atom": "weak-preterite", "role": "focus" },
+          { "atom": "strong-preterite", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["5471c248-94dd-509f-9e6c-09191e87e067"],
+        "about": "Familien bor i Bergen.",
+        "targets": [{ "atom": "present-form", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["690e4617-ce7c-59a1-86a9-0f11000957a6"],
+        "about": "frokost, lekser, å hente, hverdag",
+        "skip": "Words of the chapter, no grammar in the answer."
+      }
+    ]
+  },
+  {
+    "rule": "Subjunksjoner og ordstilling",
+    "ruleIds": ["63958103-e93e-5ab2-adc6-19310ca8d80f", "5afddcec-485b-50ff-a6df-fd09d97dd719"],
+    "atoms": [
+      {
+        "key": "subordinate-adverb",
+        "title": "«ikke» foran verbet i leddsetning",
+        "description": "Han kjøper grovbrød fordi det ikke er sunt å spise loff.",
+        "track": "grammar",
+        "catalog": "nb:word-order.subordinate-adverb"
+      },
+      {
+        "key": "inversion-after-clause",
+        "title": "Inversjon etter leddsetning",
+        "description": "Leddsetningen fyller første plass, så kommer verbet: Før Urai kom til Norge, arbeidet hun på en fabrikk.",
+        "track": "grammar",
+        "catalog": "nb:word-order.inversion-after-clause"
+      },
+      {
+        "key": "nar-or-da",
+        "title": "når eller da",
+        "description": "Én gang i fortid: da. Hver gang eller i framtid: når.",
+        "track": "grammar",
+        "catalog": "nb:conjunction.nar-or-da"
+      },
+      {
+        "key": "conjunction-meaning",
+        "title": "Betydningen av subjunksjonene",
+        "description": "fordi, selv om, før, hvis, mens, etter at — læres ord for ord.",
+        "track": "lexis"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": [
+          "cf38e1e1-9f4e-541c-bfc8-e2e6417d174f",
+          "874c442a-b2e3-52c3-a322-3cc494e997ec"
+        ],
+        "about": "[Da] Urai kom til Norge, snakket hun ikke norsk.",
+        "targets": [{ "atom": "nar-or-da", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "59b5f485-d392-5cec-a69e-131f7455344d",
+          "688ac58b-b238-59cd-ae34-86e223792e3f"
+        ],
+        "about": "Maria skriver en e-post [fordi] hun vil fortelle …",
+        "targets": [{ "atom": "conjunction-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "a341862b-f029-597e-8a3e-d8d152fe32c2",
+          "b4015785-4f41-51ec-ab83-36b4a2b5e04f"
+        ],
+        "about": "… fordi det [ikke] er sunt å spise loff.",
+        "skip": "One word in the bank and one gap, already in its place: there is nothing to get wrong."
+      },
+      {
+        "exerciseIds": [
+          "187e39fb-7a17-5548-9595-30e562689fa4",
+          "112499be-a1bf-533c-a528-8d0a126fd935"
+        ],
+        "about": "Før Urai kom til Norge, [arbeidet] hun på en stor fabrikk.",
+        "targets": [{ "atom": "inversion-after-clause", "role": "focus" }]
+      },
+      {
+        "exerciseIds": [
+          "f81c1974-87f9-5e11-8b50-eaace3834818",
+          "76ce13da-b7d9-5940-ac5d-d8bd0adb513c"
+        ],
+        "about": "Jeg kommer hvis du roper. Hvis jeg har tid, kommer jeg i morgen.",
+        "targets": [
+          { "atom": "inversion-after-clause", "role": "focus" },
+          { "atom": "conjunction-meaning", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": [
+          "315e2034-5330-5b48-8869-13661af7f484",
+          "50035473-2495-5f49-a48c-827fded2fab2"
+        ],
+        "about": "fordi, selv om, før, hvis",
+        "targets": [{ "atom": "conjunction-meaning", "role": "focus" }]
+      }
+    ]
+  },
+  {
+    "rule": "Substantiv — bestemt og ubestemt form",
+    "ruleIds": ["0a39e926-60ed-5302-8254-737fa54ce30e"],
+    "atoms": [
+      {
+        "key": "definite-singular",
+        "title": "Bestemt form entall (-en / -a / -et)",
+        "description": "bilen, jenta, huset.",
+        "track": "grammar",
+        "catalog": "nb:noun.definite-singular"
+      },
+      {
+        "key": "definite-or-indefinite",
+        "title": "Bestemt eller ubestemt form",
+        "description": "Nytt: ubestemt. Kjent: bestemt. Jeg leier en leilighet. Leiligheten er liten.",
+        "track": "grammar",
+        "catalog": "nb:noun.definite-or-indefinite"
+      },
+      {
+        "key": "indefinite-plural",
+        "title": "Ubestemt form flertall (-er / -Ø)",
+        "description": "biler, jenter, men hus.",
+        "track": "grammar",
+        "catalog": "nb:noun.indefinite-plural"
+      },
+      {
+        "key": "definite-plural",
+        "title": "Bestemt form flertall (-ene)",
+        "description": "bilene, jentene, husene.",
+        "track": "grammar",
+        "catalog": "nb:noun.definite-plural"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["8d7cf18f-4dd4-5d48-acc5-5d89178a92f3"],
+        "about": "… kjøpte et hus. [Huset] har en stor hage.",
+        "targets": [
+          { "atom": "definite-singular", "role": "focus" },
+          { "atom": "definite-or-indefinite", "role": "context" }
+        ],
+        "note": "The instruction already says «definite»: what is left to know is the form."
+      },
+      {
+        "exerciseIds": ["56eca2f7-3874-531b-b4ac-39673157722f"],
+        "about": "[Leiligheten] er liten, men [nabolaget] er trygt.",
+        "targets": [
+          { "atom": "definite-singular", "role": "focus" },
+          { "atom": "definite-or-indefinite", "role": "context" }
+        ],
+        "note": "The instruction already says «definite»: what is left to know is the form."
+      },
+      {
+        "exerciseIds": ["2aca8edc-4dda-5244-b2ac-90413b9ee721"],
+        "about": "Husleia er høy i Oslo.",
+        "targets": [
+          { "atom": "definite-or-indefinite", "role": "focus" },
+          { "atom": "definite-singular", "role": "focus" }
+        ],
+        "note": "Nothing says «definite» here: the learner chooses it and forms it."
+      },
+      {
+        "exerciseIds": ["8e5a26ba-33b4-51ed-91d5-d4fb4a2cddbe"],
+        "about": "bolig, hage, å leie, soverom",
+        "skip": "Words of the chapter, no grammar in the answer."
+      }
+    ]
+  },
+  {
+    "rule": "Tekstbinding og ordlaging",
+    "ruleIds": ["02592698-8870-5696-909b-dccf8bd68795"],
+    "atoms": [
+      {
+        "key": "inversion",
+        "title": "Inversjon etter bindeord først i setningen",
+        "description": "Derfor meldte jeg meg inn. Til slutt besto hun prøven.",
+        "track": "grammar",
+        "catalog": "nb:word-order.inversion"
+      },
+      {
+        "key": "conjunction-or-adverb",
+        "title": "fordi eller derfor, selv om eller likevel",
+        "description": "Subjunksjon: leddsetning med rett ordstilling. Adverb: ny helsetning med inversjon.",
+        "track": "grammar",
+        "catalog": "nb:conjunction.conjunction-or-adverb"
+      },
+      {
+        "key": "connector-meaning",
+        "title": "Betydningen av bindeordene",
+        "description": "derfor, dessuten, likevel, imidlertid, for eksempel, til slutt — læres ord for ord.",
+        "track": "lexis"
+      },
+      {
+        "key": "word-derivation",
+        "title": "Forstavelser og endelser: u-, mis-, -het, -else, -ing",
+        "description": "mulig → mulighet, oppleve → opplevelse, forstå → misforstå.",
+        "track": "lexis"
+      },
+      {
+        "key": "compounds",
+        "title": "Sammensatte ord",
+        "description": "Siste ledd er hovedordet og gir kjønnet: jobb + intervju = et jobbintervju.",
+        "track": "grammar",
+        "catalog": "nb:word-formation.compounds"
+      }
+    ],
+    "exercises": [
+      {
+        "exerciseIds": ["0e4ae549-7662-5671-9997-25949c5a36a3"],
+        "about": "[Derfor] meldte jeg meg inn i et kor.",
+        "targets": [{ "atom": "connector-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["ee3f998e-7a13-5ec1-86ce-a25e88b4562c"],
+        "about": "[Likevel] ga hun ikke opp.",
+        "targets": [{ "atom": "connector-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["4c8bb467-00fd-5c40-a2c9-1eeabba0341e"],
+        "about": "[Dessuten] blir den bedre for hver dag.",
+        "targets": [{ "atom": "connector-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["1a2e2df4-7450-5244-976f-d9add61d5ac5"],
+        "about": "…, [for eksempel] ved å lese nyheter.",
+        "targets": [{ "atom": "connector-meaning", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["700a7ae2-605f-5c47-8a95-1b41e46b0d71"],
+        "about": "[Til slutt] besto hun prøven med glans.",
+        "skip": "No context: «Likevel», «Derfor» and «Dessuten» are just as right, and the key takes «Til slutt» only."
+      },
+      {
+        "exerciseIds": ["52fb8225-1103-5bec-8ec7-cc3328710d06"],
+        "about": "Det regnet. Derfor ble vi hjemme.",
+        "targets": [
+          { "atom": "conjunction-or-adverb", "role": "focus" },
+          { "atom": "inversion", "role": "context" }
+        ],
+        "note": "The source already has «ble vi», so the inversion can be copied."
+      },
+      {
+        "exerciseIds": ["d5d6cddb-f421-5c85-9853-bb176a76bd8d"],
+        "about": "Det var tungt. Likevel ga han ikke opp.",
+        "targets": [
+          { "atom": "conjunction-or-adverb", "role": "focus" },
+          { "atom": "inversion", "role": "focus" }
+        ],
+        "note": "The source has no inversion: the learner turns the clause round."
+      },
+      {
+        "exerciseIds": ["f447be2a-03d4-5816-9373-f14f645b2735"],
+        "about": "Fordi hun sparte penger, kunne hun kjøpe leilighet.",
+        "targets": [
+          { "atom": "conjunction-or-adverb", "role": "focus" },
+          { "atom": "nb:word-order.inversion-after-clause", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["0dcdf3b6-1c43-59d7-a2df-e6d42227d2a0"],
+        "about": "Selv om det var kaldt, gikk vi på tur.",
+        "targets": [
+          { "atom": "conjunction-or-adverb", "role": "focus" },
+          { "atom": "nb:word-order.inversion-after-clause", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["fe10c44b-db13-547d-b45a-27f629d5c299"],
+        "about": "mulig – mulighet, oppleve – opplevelse …",
+        "targets": [{ "atom": "word-derivation", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["6e10b07b-810e-5835-b239-d57f64aea98f"],
+        "about": "Derfor meldte jeg meg inn i et kor",
+        "targets": [{ "atom": "inversion", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["4c2e6b4c-5fd0-5f6c-987f-819a6faf67ab"],
+        "about": "Til slutt besto hun prøven",
+        "targets": [{ "atom": "inversion", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["6949eae0-ba02-5474-8a53-ec27375f10f5"],
+        "about": "fordi hun ikke ga opp",
+        "targets": [
+          { "atom": "nb:word-order.subordinate-adverb", "role": "focus" },
+          { "atom": "conjunction-or-adverb", "role": "context" }
+        ]
+      },
+      {
+        "exerciseIds": ["c51cf3ed-7b03-54b4-9927-b5eda755e22b"],
+        "about": "selv om det var tungt",
+        "targets": [{ "atom": "conjunction-or-adverb", "role": "focus" }]
+      },
+      {
+        "exerciseIds": ["0101ed6e-3485-5181-b508-8e9104f26214"],
+        "about": "essay: leserinnlegg",
+        "targets": [
+          { "atom": "inversion", "role": "focus" },
+          { "atom": "connector-meaning", "role": "context" }
+        ]
+      }
+    ]
+  }
+]
