@@ -5,6 +5,7 @@ import { StartAttemptCommand } from '../../../src/modules/attempts/application/c
 import { Result } from '../../../src/shared/kernel/result.js';
 import { Attempt } from '../../../src/modules/attempts/domain/entities/attempt.entity.js';
 import { attemptShuffle } from '../../../src/shared/application/services/multiple-choice-attempt.js';
+import { withStudentAudio } from '@ssz/shared-kernel/audio';
 import { toStudentProjection as mcToStudentProjection } from '@ssz/shared-kernel/multiple-choice';
 import {
   shuffled as mcgShuffled,
@@ -966,6 +967,79 @@ describe('StartAttemptHandler — what leaves with the attempt', () => {
     });
   });
 
+  describe('in GRADED mode an envelope content-service already projected (plan 91, 1.8-199)', () => {
+    const gapFillProjected = {
+      sentences: [
+        { id: 's1', tokens: [{ kind: 'gap', gapKey: 's1#3', label: 'G1', before: '', after: '' }] },
+      ],
+      bank: ['bestille'],
+      settings: { allowReuse: false, showBankCount: true, input: 'bank' },
+    };
+    const pairs = {
+      left_items: [{ id: 'l1', text: 'mulig' }],
+      right_items: [{ id: 'r1', text: 'mulighet' }],
+    };
+    const pairsProjected = {
+      variant: 'pairs',
+      slots: [{ slotId: 'l1', left: 'mulig' }],
+      pool: [{ itemId: 'ql1', text: 'mulighet' }],
+      settings: { showRemaining: true },
+    };
+    /** `projected` is what the graded envelope holds, `null` key and all. */
+    const start = async (code: string, projected: unknown, content: unknown, key: unknown) => {
+      const { handler, modes } = makeHandlerByMode(code, (mode) => {
+        if (mode === 'GRADED') return { content: projected, expectedAnswers: null };
+        return content === null ? null : { content, expectedAnswers: key };
+      });
+      const { value } = await handler.execute(graded);
+      expect(modes).toEqual(['GRADED', 'PRACTICE']);
+      expect(value.expectedAnswers).toBeNull();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return value.exerciseContent as any;
+    };
+
+    it('ships the words of a gap-fill, and not the gapped ones', async () => {
+      const shipped = await start(
+        'word_bank_gap_fill',
+        gapFillProjected,
+        gapFillContent,
+        gapFillAnswers,
+      );
+
+      expect(shipped.sentences).toHaveLength(2);
+      expect(shipped.sentences[0].tokens).toHaveLength(6);
+      expect(JSON.stringify(shipped.sentences)).not.toContain('bestille');
+    });
+
+    it('ships the slots and the pool of match_pairs, and not the pairing', async () => {
+      const shipped = await start('match_pairs', pairsProjected, pairs, {
+        pairs: [{ left_id: 'l1', right_id: 'r1' }],
+      });
+
+      expect(shipped.slots).toEqual([{ slotId: 'l1', left: 'mulig' }]);
+      expect(shipped.pool).toEqual([{ itemId: 'ql1', text: 'mulighet' }]);
+    });
+
+    it('counts the mistakes of an error correction', async () => {
+      const shipped = await start(
+        'error_correction',
+        errorCorrectionContent,
+        errorCorrectionContent,
+        errorCorrectionAnswers,
+      );
+
+      expect(shipped.totalErrors).toBeGreaterThan(0);
+      expect(JSON.stringify(shipped)).not.toContain('gikk jeg');
+    });
+
+    it('is handed on as it stands when the document cannot be fetched', async () => {
+      expect(await start('word_bank_gap_fill', gapFillProjected, null, null)).toEqual(
+        gapFillProjected,
+      );
+      expect(await start('match_pairs', pairsProjected, null, null)).toEqual(pairsProjected);
+    });
+  });
+
   it('leaves the other templates exactly as they were', async () => {
     const content = { text_with_blanks: 'Jeg ___1___ norsk' };
     const answers = { blanks: [{ blank_id: 1, accepted_answers: ['snakker'] }] };
@@ -1211,7 +1285,12 @@ describe('StartAttemptHandler — dictation', () => {
 
   it('in GRADED mode hands on the envelope content-service already projected, under graded settings (Q8-A)', async () => {
     const d = doc(false);
-    const alreadyProjected = dcToStudentProjection(dcToContent(d), dcToExpectedAnswers(d));
+    // As content-service answers it: the audio block with the timecodes already on it.
+    const alreadyProjected = withStudentAudio(
+      dcToStudentProjection(dcToContent(d), dcToExpectedAnswers(d)) as unknown as Record<string, unknown>,
+      dcToContent(d),
+      'dictation',
+    );
     const { handler, modes } = makeHandlerByMode('dictation', () => ({
       content: alreadyProjected,
       expectedAnswers: null,
@@ -1220,6 +1299,9 @@ describe('StartAttemptHandler — dictation', () => {
     const result = (await handler.execute(graded)).value;
 
     expect(modes).toEqual(['GRADED']);
+    // The clip of each sentence is still there to play (plan 91, 1.8-199).
+    expect((alreadyProjected['audio'] as Record<string, unknown>)['segments']).toBeDefined();
+    expect((result.exerciseContent as Projection).audio).toEqual(alreadyProjected['audio']);
     expect((result.exerciseContent as Projection).segments).toEqual([{ id: 'a' }]);
     expect((result.exerciseContent as Projection).settings).toEqual({
       attempts: 1,
