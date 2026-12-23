@@ -1,5 +1,6 @@
 import { Inject, NotFoundException } from '@nestjs/common';
 import { QueryBus, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
+import { isCatalogAtomKey } from '@ssz/contracts';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
 import { CACHE_SERVICE, type ICacheService } from '../../../../../shared/application/ports/cache.port.js';
 import type { Result } from '../../../../../shared/kernel/result.js';
@@ -11,16 +12,28 @@ import type {
 import type { ContainerDomainError } from '../../../../container/domain/exceptions/container-domain.exceptions.js';
 import { AtomType } from '../../../../exercise/domain/value-objects/atom-type.vo.js';
 import { publicAddress } from '../../../../../shared/grammar-atoms/atom-address.js';
+import {
+  catalogLocales,
+  normaliseCatalogLocale,
+  pickCatalogText,
+} from '../../../../../shared/grammar-atoms/catalog-text.js';
 import { pickVariant, trimText } from '../assist-material/assist-material.projection.js';
 import { GetGrammarAtomCatalogQuery } from './grammar-atom-catalog.query.js';
 
 export interface GrammarAtomCatalogEntry {
   /** The address answers are kept under: a linked atom's catalogue key, else its own uuid. */
   atomId: string;
-  ruleId: string;
-  /** The rule's explanation title in the asked language, else the rule's own title. */
+  /** Null for a catalogue atom the course practises without a rule of its own. */
+  ruleId: string | null;
+  /**
+   * The rule's explanation title in the asked language, else the rule's own title; without a rule,
+   * the catalogue topic.
+   */
   ruleTitle: string;
-  /** As the author wrote it — atoms carry no translations; usually the target language. */
+  /**
+   * The catalogue's name of a linked atom in the asked language; else as the author wrote it — course
+   * atoms carry no translations, usually the target language.
+   */
   title: string;
   /** One line of the author's note, or null. Not translated either. */
   description: string | null;
@@ -30,6 +43,12 @@ export interface GrammarAtomCatalog {
   courseId: string;
   language: string;
   atoms: GrammarAtomCatalogEntry[];
+}
+
+interface CatalogName {
+  title: string | null;
+  summary: string | null;
+  topic: string | null;
 }
 
 /** One line in a prompt line-up — the model needs a hint, not the note. */
@@ -83,18 +102,25 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
     >(new GetAtomCoverageQuery(query.courseId, 'published'));
     if (coverage.isFail) throw new NotFoundException(`Course ${query.courseId} not found`);
 
-    // A row without a rule is a catalogue atom no rule of the course is linked to: there is no rule
-    // to name it by, and learning-service never calls it reached.
+    const grammar = coverage.value.atoms.filter(
+      (atom) => atom.atomType === AtomType.GRAMMAR_RULE_ATOM,
+    );
     const rows = new Map(
-      coverage.value.atoms
-        .filter((atom) => atom.atomType === AtomType.GRAMMAR_RULE_ATOM && atom.parentId !== null)
-        .map((atom) => [atom.atomId, atom]),
+      grammar.filter((atom) => atom.parentId !== null).map((atom) => [atom.atomId, atom]),
+    );
+    // A row without a rule is a catalogue atom an exercise names directly while no rule of the course
+    // is linked to it: a learner who answered it has its card, so the model may point at it too.
+    const direct = grammar.flatMap((atom) =>
+      atom.parentId === null && atom.catalogAtomId !== null ? [atom.catalogAtomId] : [],
     );
 
     const catalog: GrammarAtomCatalog = {
       courseId: query.courseId,
       language: query.language,
-      atoms: rows.size === 0 ? [] : await this.entries(rows, query.language),
+      atoms:
+        rows.size === 0 && direct.length === 0
+          ? []
+          : await this.entries(rows, direct, query.language),
     };
     await this.cache.set(key, catalog, CATALOG_TTL_SECONDS);
     return catalog;
@@ -102,9 +128,10 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
 
   private async entries(
     rows: ReadonlyMap<string, AtomCoverageEntry>,
+    direct: readonly string[],
     language: string,
   ): Promise<GrammarAtomCatalogEntry[]> {
-    const atoms = await this.prisma.grammarRuleAtom.findMany({
+    const atoms = rows.size === 0 ? [] : await this.prisma.grammarRuleAtom.findMany({
       where: { id: { in: [...rows.keys()] }, deletedAt: null },
       orderBy: [{ grammarRuleId: 'asc' }, { position: 'asc' }],
       select: {
@@ -135,7 +162,13 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
       }
     }
 
-    return [...chosen].map(([atomId, atom]) => {
+    const locale = normaliseCatalogLocale(language);
+    const names = await this.catalogNames(
+      [...direct, ...[...chosen.keys()].filter(isCatalogAtomKey)],
+      locale,
+    );
+
+    const entries: GrammarAtomCatalogEntry[] = [...chosen].map(([atomId, atom]) => {
       const explanation = pickVariant(
         atom.grammarRule.explanations.map((e) => ({ ...e, minLevel: String(e.minLevel) })),
         language,
@@ -145,9 +178,48 @@ export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAto
         atomId,
         ruleId: atom.grammarRuleId,
         ruleTitle: explanation?.displayTitle || atom.grammarRule.title,
-        title: atom.title,
+        title: names.get(atomId)?.title ?? atom.title,
         description: note ? trimText(note, DESCRIPTION_CHARS).text : null,
       };
     });
+
+    for (const atomId of new Set(direct)) {
+      const named = names.get(atomId);
+      if (chosen.has(atomId) || !named?.title || !named.topic) continue;
+      entries.push({
+        atomId,
+        ruleId: null,
+        ruleTitle: named.topic,
+        title: named.title,
+        description: named.summary ? trimText(named.summary, DESCRIPTION_CHARS).text : null,
+      });
+    }
+    return entries;
+  }
+
+  private async catalogNames(keys: readonly string[], locale: string) {
+    if (keys.length === 0) return new Map<string, CatalogName>();
+    const where = { locale: { in: catalogLocales(locale) } };
+    const atoms = await this.prisma.grammarCatalogAtom.findMany({
+      where: { id: { in: [...keys] } },
+      select: {
+        id: true,
+        texts: { where, select: { locale: true, title: true, summary: true } },
+        topic: { select: { texts: { where, select: { locale: true, title: true } } } },
+      },
+    });
+    return new Map<string, CatalogName>(
+      atoms.map((atom) => {
+        const text = pickCatalogText(atom.texts, locale);
+        return [
+          atom.id,
+          {
+            title: text?.title ?? null,
+            summary: text?.summary ?? null,
+            topic: pickCatalogText(atom.topic.texts, locale)?.title ?? null,
+          },
+        ];
+      }),
+    );
   }
 }

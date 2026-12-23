@@ -19,9 +19,12 @@ const explanation = (explanationLanguage: string, displayTitle: string) => ({
   displayTitle,
 });
 
-function makeHandler(options: { coverage?: unknown; cached?: unknown; atoms?: unknown[] } = {}) {
+function makeHandler(
+  options: { coverage?: unknown; cached?: unknown; atoms?: unknown[]; catalog?: unknown[] } = {},
+) {
   const prisma = {
     grammarRuleAtom: { findMany: jest.fn().mockResolvedValue(options.atoms ?? []) },
+    grammarCatalogAtom: { findMany: jest.fn().mockResolvedValue(options.catalog ?? []) },
   };
   const queryBus = {
     execute: jest.fn().mockResolvedValue(
@@ -181,9 +184,49 @@ describe('GetGrammarAtomCatalogHandler', () => {
       expect(atoms.map((a) => [a.atomId, a.ruleId])).toEqual([[KEY, 'rule-of-b']]);
     });
 
-    it('leaves out a catalogue atom no rule of the course is linked to', async () => {
-      const { atoms, prisma } = await catalogOf([covered(KEY, [], KEY, null)], []);
-      expect(atoms).toEqual([]);
+    const named = {
+      id: KEY,
+      texts: [
+        { locale: 'en', title: 'The s-passive', summary: 'Rules and routines.' },
+        { locale: 'ru', title: 'S-пассив', summary: 'Правила и распорядок: Døren åpnes.' },
+      ],
+      topic: { texts: [{ locale: 'en', title: 'Passive' }] },
+    };
+
+    it('takes the name of a linked atom from the catalogue, in the asked language', async () => {
+      const { handler } = makeHandler({
+        coverage: Result.ok({ available: true, atoms: [covered('a', ['placed'])] }),
+        atoms: [atom('a')],
+        catalog: [named],
+      });
+      const { atoms } = await handler.execute(new GetGrammarAtomCatalogQuery(COURSE, 'ru'));
+      expect(atoms).toEqual([
+        {
+          atomId: KEY,
+          ruleId: 'rule-of-a',
+          ruleTitle: 'Rule of a',
+          title: 'S-пассив',
+          description: null,
+        },
+      ]);
+    });
+
+    it('names an atom practised without a rule of the course by its catalogue topic', async () => {
+      const { handler, prisma } = makeHandler({
+        coverage: Result.ok({ available: true, atoms: [covered(KEY, [], KEY, null)] }),
+        catalog: [named],
+      });
+      const { atoms } = await handler.execute(new GetGrammarAtomCatalogQuery(COURSE, 'ru'));
+      expect(atoms).toEqual([
+        {
+          atomId: KEY,
+          ruleId: null,
+          // No Russian topic title in this fixture: English stands in.
+          ruleTitle: 'Passive',
+          title: 'S-пассив',
+          description: 'Правила и распорядок: Døren åpnes.',
+        },
+      ]);
       expect(prisma.grammarRuleAtom.findMany).not.toHaveBeenCalled();
     });
   });
