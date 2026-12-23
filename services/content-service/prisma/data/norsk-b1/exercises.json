@@ -3,7 +3,7 @@
     {
       "key": "b1-g1-wbf-01",
       "template": "word_bank_gap_fill",
-      "instruction": "Вставьте нужный союз (at / om) или вопросительное слово (hvor / når / hvorfor / hvordan / hva).",
+      "instruction": "Перескажите реплику: вставьте нужный союз (at / om) или вопросительное слово (hvor / når / hvorfor / hvordan / hva). Реплика дана подсказкой к каждому предложению.",
       "hint": "at — утверждение, om — вопрос да/нет, вопросительное слово — спецвопрос.",
       "content": {
         "sentences": [
@@ -12,70 +12,80 @@
             "text": "Han sier at han er sliten.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Jeg er sliten», sier han."
           },
           {
             "id": "s2",
             "text": "Hun spurte om jeg hadde bil.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Har du bil?», spurte hun."
           },
           {
             "id": "s3",
             "text": "De lurte på hvor jeg bodde.",
             "gaps": [
               3
-            ]
+            ],
+            "hint": "«Hvor bor du?», spurte de."
           },
           {
             "id": "s4",
             "text": "Jeg vet ikke når toget går.",
             "gaps": [
               3
-            ]
+            ],
+            "hint": "«Når går toget?» – Det vet jeg ikke."
           },
           {
             "id": "s5",
             "text": "Bartek spurte hvordan en vanlig arbeidsdag så ut.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Hvordan ser en vanlig arbeidsdag ut?», spurte Bartek."
           },
           {
             "id": "s6",
             "text": "Kari spurte hvorfor han ville bytte jobb.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Hvorfor vil du bytte jobb?», spurte Kari."
           },
           {
             "id": "s7",
             "text": "Han forklarte hvorfor han ikke kunne komme.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Hvorfor kan du ikke komme?», spurte vi. Han ga oss grunnen."
           },
           {
             "id": "s8",
             "text": "Jeg er usikker på om hun kommer i kveld.",
             "gaps": [
               4
-            ]
+            ],
+            "hint": "«Kommer hun i kveld?» – Jeg er ikke sikker."
           },
           {
             "id": "s9",
             "text": "Vet du hva klokka er?",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Hva er klokka?»"
           },
           {
             "id": "s10",
             "text": "Hun fortalte at hun hadde fått jobben.",
             "gaps": [
               2
-            ]
+            ],
+            "hint": "«Jeg har fått jobben», fortalte hun."
           }
         ],
         "distractors": [],
@@ -156,17 +166,17 @@
             "why": "Пересказан вопрос о причине («Hvorfor vil du bytte jobb?»).",
             "pairs": {
               "om": {
-                "text": "«Om» подошло бы к вопросу да/нет, но здесь спрашивают именно о причине.",
+                "text": "«Om» нужно, когда в вопросе нет вопросительного слова. Здесь оно есть: «Hvorfor vil du …?».",
                 "origin": "author"
               }
             }
           },
           "s7#2": {
-            "fallback": "«Forklare» вводит причину, а не утверждение и не вопрос да/нет.",
-            "why": "«Forklare hvorfor» — объяснить причину.",
+            "fallback": "Он ответил на вопрос «Hvorfor …?» — нужно вопросительное слово причины.",
+            "why": "Он ответил на вопрос «Hvorfor kan du ikke komme?»: «forklare hvorfor» — объяснить причину.",
             "pairs": {
               "at": {
-                "text": "«Forklare at» сообщало бы факт; здесь объясняют, почему он не смог прийти.",
+                "text": "«Forklare at» сообщило бы только факт, а спросили о причине, и он её назвал.",
                 "origin": "author"
               }
             }
@@ -986,6 +996,7 @@
     {
       "key": "b1-g1-tr-01",
       "template": "translate_to_target",
+      "rule": "10",
       "instruction": "Переведите на норвежский. Каждое предложение начинается со слова-связки.",
       "hint": "Наречие-связка на первом месте → глагол на втором, подлежащее после него.",
       "content": {
@@ -1772,15 +1783,15 @@
       "template": "multiple_choice",
       "instruction": "Выберите наиболее естественную форму.",
       "content": {
-        "question": "___ du bli med på kino i kveld? Jeg spanderer.",
+        "question": "Har du planer i kveld? – Ja, jeg ___ på kino. Billettene er kjøpt.",
         "options": [
           {
             "id": "a",
-            "text": "Skal"
+            "text": "skal"
           },
           {
             "id": "b",
-            "text": "Vil"
+            "text": "vil"
           }
         ]
       },
@@ -1788,7 +1799,7 @@
         "correct_option_ids": [
           "a"
         ],
-        "explanation": "Приглашение/план на вечер → skal."
+        "explanation": "Решённый план (билеты куплены) → skal. «Jeg vil på kino» — только желание."
       }
     },
     {
@@ -2281,7 +2292,9 @@
         "reference_answer": "Jeg skulle ha tatt pause.",
         "accepted_answers": [
           "jeg skulle ha tatt pause",
-          "jeg burde ha tatt pause"
+          "jeg burde ha tatt pause",
+          "jeg skulle tatt pause",
+          "jeg burde tatt pause"
         ]
       }
     },
@@ -2297,7 +2310,9 @@
         "reference_answer": "Du burde ha gått til legen før.",
         "accepted_answers": [
           "du burde ha gått til legen før",
-          "du skulle ha gått til legen før"
+          "du skulle ha gått til legen før",
+          "du skulle gått til legen før",
+          "du burde gått til legen før"
         ]
       }
     },
@@ -2313,7 +2328,9 @@
         "reference_answer": "Vi skulle ha sagt fra.",
         "accepted_answers": [
           "vi skulle ha sagt fra",
-          "vi burde ha sagt fra"
+          "vi burde ha sagt fra",
+          "vi skulle sagt fra",
+          "vi burde sagt fra"
         ]
       }
     },
@@ -2329,7 +2346,9 @@
         "reference_answer": "Hun burde ha bedt om hjelp.",
         "accepted_answers": [
           "hun burde ha bedt om hjelp",
-          "hun skulle ha bedt om hjelp"
+          "hun skulle ha bedt om hjelp",
+          "hun skulle bedt om hjelp",
+          "hun burde bedt om hjelp"
         ]
       }
     },
@@ -4826,7 +4845,7 @@
       "template": "fill_in_blank",
       "instruction": "Вставьте подходящее связующее слово.",
       "content": {
-        "text_with_blanks": "___1___ besto hun prøven med glans.",
+        "text_with_blanks": "Først vasker du grønnsakene, så kutter du dem. ___1___ koker du dem i ti minutter.",
         "word_bank": [
           "derfor",
           "dessuten",
@@ -4932,7 +4951,7 @@
           },
           {
             "id": "l5",
-            "text": "forstå (feil)"
+            "text": "misforstå"
           }
         ],
         "right_items": [
@@ -4954,7 +4973,7 @@
           },
           {
             "id": "r5",
-            "text": "misforstå"
+            "text": "misforståelse"
           }
         ]
       },
