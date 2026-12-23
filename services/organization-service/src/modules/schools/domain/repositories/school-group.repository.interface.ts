@@ -14,12 +14,12 @@ export interface ISchoolGroupRepository {
    */
   findByCourseId(schoolId: string, courseId: string): Promise<SchoolGroup[]>;
   /**
-   * The courses the school's groups teach each of these learners: a group's main course and its
+   * The courses the school's groups — every school's when `null` — teach each of these learners: a group's main course and its
    * additional materials. Read off the groups as they stand — the `group.material.*` events are
    * per member at the time of attaching, so whoever joins later is in none of them (plan 101,
    * OQ-188). Archived groups count, drafts and deleted ones do not.
    */
-  findTaughtCourses(schoolId: string, userIds: string[]): Promise<Map<string, string[]>>;
+  findTaughtCourses(schoolId: string | null, userIds: string[]): Promise<Map<string, string[]>>;
   save(group: SchoolGroup): Promise<void>;
   saveWithMember(
     group: SchoolGroup,

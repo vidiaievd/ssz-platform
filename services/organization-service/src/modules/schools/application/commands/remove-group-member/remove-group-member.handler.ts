@@ -1,6 +1,5 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Inject, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { RemoveGroupMemberCommand } from './remove-group-member.command.js';
 import {
   SCHOOL_REPOSITORY,
@@ -17,7 +16,7 @@ import {
 import { SchoolNotFoundException } from '../../../domain/exceptions/school-not-found.exception.js';
 import { ForbiddenOperationException } from '../../../domain/exceptions/forbidden-operation.exception.js';
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
-import { GroupMemberRemovedEvent } from '../../../domain/events/group-member-removed.event.js';
+import { announceGroupDeparture } from '../../services/announce-group-departure.js';
 
 @CommandHandler(RemoveGroupMemberCommand)
 export class RemoveGroupMemberHandler implements ICommandHandler<RemoveGroupMemberCommand> {
@@ -49,14 +48,6 @@ export class RemoveGroupMemberHandler implements ICommandHandler<RemoveGroupMemb
 
     await this.groupRepository.removeMember(command.groupId, command.userId);
 
-    await this.eventPublisher.publish(
-      new GroupMemberRemovedEvent(
-        randomUUID(),
-        command.schoolId,
-        command.groupId,
-        command.userId,
-        group.courseId ?? null,
-      ),
-    );
+    await announceGroupDeparture(this.eventPublisher, this.groupRepository, group, command.userId);
   }
 }

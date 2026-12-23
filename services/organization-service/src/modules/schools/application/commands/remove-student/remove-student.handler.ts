@@ -15,7 +15,11 @@ import { MemberNotFoundException } from '../../../domain/exceptions/member-not-f
 import { ForbiddenOperationException } from '../../../domain/exceptions/forbidden-operation.exception.js';
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
-import { GroupMemberRemovedEvent } from '../../../domain/events/group-member-removed.event.js';
+import { announceGroupDeparture } from '../../services/announce-group-departure.js';
+import {
+  SCHOOL_GROUP_REPOSITORY,
+  type ISchoolGroupRepository,
+} from '../../../domain/repositories/school-group.repository.interface.js';
 import { StudentRemovedEvent } from '../../../domain/events/student-removed.event.js';
 
 @CommandHandler(RemoveStudentCommand)
@@ -24,6 +28,7 @@ export class RemoveStudentHandler implements ICommandHandler<RemoveStudentComman
     @Inject(SCHOOL_REPOSITORY) private readonly schoolRepository: ISchoolRepository,
     @Inject(EVENT_PUBLISHER) private readonly eventPublisher: IEventPublisher,
     private readonly prisma: PrismaService,
+    @Inject(SCHOOL_GROUP_REPOSITORY) private readonly groupRepository: ISchoolGroupRepository,
   ) {}
 
   async execute(command: RemoveStudentCommand): Promise<void> {
@@ -47,7 +52,7 @@ export class RemoveStudentHandler implements ICommandHandler<RemoveStudentComman
     // (membership/level history must remain readable after removal — see SD.1/SD.2).
     const activeMemberships = await (this.prisma as any).schoolGroupMember.findMany({
       where: { userId: studentUserId, status: 'active', group: { schoolId } },
-      include: { group: true },
+      include: { group: { include: { materials: true } } },
     });
 
     const now = new Date();
@@ -63,14 +68,11 @@ export class RemoveStudentHandler implements ICommandHandler<RemoveStudentComman
     ] as any);
 
     for (const membership of activeMemberships) {
-      await this.eventPublisher.publish(
-        new GroupMemberRemovedEvent(
-          randomUUID(),
-          schoolId,
-          membership.groupId,
-          studentUserId,
-          membership.group.courseId ?? null,
-        ),
+      await announceGroupDeparture(
+        this.eventPublisher,
+        this.groupRepository,
+        membership.group,
+        studentUserId,
       );
     }
 

@@ -59,14 +59,14 @@ export class SchoolGroupPrismaRepository implements ISchoolGroupRepository {
     return rows.map(SchoolGroupMapper.toDomain);
   }
 
-  async findTaughtCourses(schoolId: string, userIds: string[]): Promise<Map<string, string[]>> {
+  async findTaughtCourses(schoolId: string | null, userIds: string[]): Promise<Map<string, string[]>> {
     const groups: Array<{
       courseId: string | null;
       materials: Array<{ courseId: string }>;
       members: Array<{ userId: string }>;
     }> = await (this.prisma as any).schoolGroup.findMany({
       where: {
-        schoolId,
+        ...(schoolId === null ? {} : { schoolId }),
         deletedAt: null,
         status: { not: 'draft' },
         members: { some: { userId: { in: userIds }, status: 'active' } },
