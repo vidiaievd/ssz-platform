@@ -48,6 +48,7 @@ function fakePrisma(rows: Rows) {
     'lessonVideoQuestion',
     'lessonVariantGlossaryMark',
     'lessonTextSpan',
+    'lessonGrammarExample',
     'exerciseItemTarget',
     'grammarRuleExercisePool',
     'contentShare',
@@ -262,6 +263,26 @@ describe('SchoolMaterialsPrismaStore and the grammar catalogue (plan 101, step 1
   it('still holds a rule whose linked atom a foreign exercise names by uuid', async () => {
     const { store: s } = store(rows(target('FOREIGN', RULE_ATOM)));
     const graph = await s.loadGraph(OWNER, new Date());
+    expect(graph.holds).toEqual([
+      { to: { kind: 'grammar_rule', id: 'R1' }, reason: 'foreign_reference' },
+    ]);
+  });
+
+  it("holds a rule through the grammar a text shows, the school's own text or a foreign one", async () => {
+    const { store: s } = store({
+      lesson: [{ id: 'L1' }],
+      grammarRule: [{ id: 'R1' }],
+      grammarRuleAtom: [{ id: RULE_ATOM, grammarRuleId: 'R1', catalogAtomId: null }],
+      lessonGrammarExample: [
+        { lessonId: 'L1', atomId: RULE_ATOM },
+        { lessonId: 'FOREIGN', atomId: RULE_ATOM },
+        { lessonId: 'FOREIGN', atomId: 'nb:passive.s-form' },
+      ],
+    });
+    const graph = await s.loadGraph(OWNER, new Date());
+    expect(graph.edges).toEqual([
+      { from: { kind: 'lesson', id: 'L1' }, to: { kind: 'grammar_rule', id: 'R1' } },
+    ]);
     expect(graph.holds).toEqual([
       { to: { kind: 'grammar_rule', id: 'R1' }, reason: 'foreign_reference' },
     ]);

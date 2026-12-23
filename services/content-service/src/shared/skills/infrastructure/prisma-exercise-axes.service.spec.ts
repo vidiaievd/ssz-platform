@@ -10,7 +10,9 @@ interface Rows {
   exercises?: unknown[];
   stages?: unknown[];
   videoQuestions?: unknown[];
-  relations?: unknown[];
+  relations?: Array<{ sourceType: string; sourceId: string; targetId: string }>;
+  /** `GrammarRuleExercisePool` rows — what the editor writes for a rule's exercise. */
+  pool?: unknown[];
   /** `ExerciseItemTarget` rows — what an exercise is about, element by element. */
   targets?: unknown[];
 }
@@ -27,7 +29,13 @@ function prismaWith(rows: Rows): PrismaService {
     exercise: { findMany: () => Promise.resolve(rows.exercises ?? []) },
     lessonListeningStage: { findMany: () => Promise.resolve(rows.stages ?? []) },
     lessonVideoQuestion: { findMany: () => Promise.resolve(rows.videoQuestions ?? []) },
-    contentRelation: { findMany: () => Promise.resolve(rows.relations ?? []) },
+    contentRelation: {
+      findMany: ({ where }: { where: { sourceType: { in: string[] } } }) =>
+        Promise.resolve(
+          (rows.relations ?? []).filter((r) => where.sourceType.in.includes(r.sourceType)),
+        ),
+    },
+    grammarRuleExercisePool: { findMany: () => Promise.resolve(rows.pool ?? []) },
     exerciseItemTarget: { findMany: () => Promise.resolve(rows.targets ?? []) },
   } as unknown as PrismaService;
 }
@@ -244,6 +252,50 @@ describe('PrismaExerciseAxesService', () => {
     expect(axes?.focusSource).toBe('atoms');
     // One statement about the whole exercise, whatever it is made of.
     expect(axes?.focusWeights).toEqual({ grammar: 1 });
+  });
+
+  it("takes a rule from its exercise pool, the editor's only link (plan 101, step 36a)", async () => {
+    const service = new PrismaExerciseAxesService(
+      prismaWith({
+        exercises: [exerciseRow()],
+        pool: [{ grammarRuleId: 'r-1', exerciseId: 'ex-1' }],
+      }),
+    );
+
+    const axes = await service.forExercise('ex-1');
+
+    expect(axes?.focus).toEqual(['grammar']);
+    expect(axes?.focusSource).toBe('atoms');
+  });
+
+  it('counts a rule once when both the pool and a relation name it', async () => {
+    const service = new PrismaExerciseAxesService(
+      prismaWith({
+        exercises: [exerciseRow()],
+        pool: [{ grammarRuleId: 'r-1', exerciseId: 'ex-1' }],
+        relations: [
+          { sourceType: 'GRAMMAR_RULE', sourceId: 'r-1', targetId: 'ex-1' },
+          { sourceType: 'VOCABULARY_ITEM', sourceId: 'v-1', targetId: 'ex-1' },
+        ],
+      }),
+    );
+
+    const axes = await service.forExercise('ex-1');
+
+    expect(axes?.focusWeights).toEqual({ grammar: 1, vocabulary: 1 });
+  });
+
+  it('does not take the text an exercise is about for its subject (plan 101, step 36)', async () => {
+    const service = new PrismaExerciseAxesService(
+      prismaWith({
+        exercises: [exerciseRow()],
+        relations: [{ sourceType: 'LESSON', sourceId: 'l-1', targetId: 'ex-1' }],
+      }),
+    );
+
+    const axes = await service.forExercise('ex-1');
+
+    expect(axes?.focusSource).not.toBe('atoms');
   });
 
   // An addressed exercise is addressed: weighing its leftover relation rows as

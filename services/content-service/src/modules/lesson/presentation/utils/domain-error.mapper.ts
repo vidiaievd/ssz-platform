@@ -16,6 +16,7 @@ const NOT_FOUND_ERRORS = new Set<LessonDomainError>([
   LessonDomainError.VOCABULARY_ITEM_NOT_FOUND,
   LessonDomainError.GRAMMAR_RULE_NOT_FOUND,
   LessonDomainError.SPAN_NOT_FOUND,
+  LessonDomainError.GRAMMAR_ATOM_NOT_FOUND,
 ]);
 
 const GONE_ERRORS = new Set<LessonDomainError>([
@@ -45,6 +46,9 @@ const UNPROCESSABLE_ERRORS = new Set<LessonDomainError>([
   LessonDomainError.SPAN_RANGE_INVALID,
   LessonDomainError.SPAN_TOO_LONG,
   LessonDomainError.SPAN_REF_KIND_MISMATCH,
+  LessonDomainError.GRAMMAR_ATOM_OF_ANOTHER_LANGUAGE,
+  LessonDomainError.TOO_MANY_GRAMMAR_EXAMPLES,
+  LessonDomainError.DUPLICATE_GRAMMAR_EXAMPLE,
 ]);
 
 export function throwHttpException(error: LessonDomainError): never {

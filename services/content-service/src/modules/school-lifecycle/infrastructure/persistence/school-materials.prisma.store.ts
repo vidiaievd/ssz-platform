@@ -334,6 +334,22 @@ export class SchoolMaterialsPrismaStore implements ISchoolMaterialsStore {
       }
     }
 
+    // 4a. The grammar a lesson shows → rules. The atom id has no FK, so a deleted rule would leave
+    // the kept lesson naming nothing. Catalogue keys belong to the platform.
+    const atomIds = schoolAtoms.map((a) => a.id);
+    for (const [lessonChunk, atomChunk] of pairChunks(lessonIds, atomIds)) {
+      const examples = await this.prisma.lessonGrammarExample.findMany({
+        where: { OR: [{ lessonId: { in: lessonChunk } }, { atomId: { in: atomChunk } }] },
+        select: { lessonId: true, atomId: true },
+      });
+      for (const row of examples) {
+        const ruleId = ruleOfAtom.get(row.atomId);
+        if (ruleId) {
+          link({ kind: 'lesson', id: row.lessonId }, { kind: 'grammar_rule', id: ruleId });
+        }
+      }
+    }
+
     // 5. A rule's exercise pool.
     for (const [ruleChunk, exerciseChunk] of pairChunks(ruleIds, exerciseIds)) {
       const pool = await this.prisma.grammarRuleExercisePool.findMany({

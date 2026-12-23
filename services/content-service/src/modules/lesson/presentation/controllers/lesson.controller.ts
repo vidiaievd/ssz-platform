@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
@@ -117,6 +118,16 @@ import { LessonTextSpanResponseDto } from '../dto/responses/lesson-text-span.res
 import { LessonReaderContentResponseDto } from '../dto/responses/lesson-reader-content.response.dto.js';
 import { PaginatedResponseDto } from '../../../../shared/discovery/presentation/dto/paginated-response.dto.js';
 import { ApiPaginatedResponse } from '../../../../shared/discovery/presentation/decorators/api-paginated-response.decorator.js';
+import { SetGrammarExamplesCommand } from '../../application/commands/set-grammar-examples/set-grammar-examples.command.js';
+import { LinkLessonExerciseCommand } from '../../application/commands/link-lesson-exercise/link-lesson-exercise.command.js';
+import { UnlinkLessonExerciseCommand } from '../../application/commands/unlink-lesson-exercise/unlink-lesson-exercise.command.js';
+import { GetGrammarExamplesQuery } from '../../application/queries/get-grammar-examples/get-grammar-examples.query.js';
+import { GetLessonExercisesQuery } from '../../application/queries/get-lesson-exercises/get-lesson-exercises.query.js';
+import type { LessonExerciseLink } from '../../application/queries/get-lesson-exercises/get-lesson-exercises.handler.js';
+import type { GrammarExampleView } from '../../domain/repositories/lesson-grammar-example.repository.interface.js';
+import { SetGrammarExamplesRequestDto } from '../dto/requests/set-grammar-examples.request.dto.js';
+import { GrammarExampleResponseDto } from '../dto/responses/grammar-example.response.dto.js';
+import { LessonExerciseLinkResponseDto } from '../dto/responses/lesson-exercise-link.response.dto.js';
 
 // Error mapper
 import { throwHttpException } from '../utils/domain-error.mapper.js';
@@ -818,5 +829,111 @@ export class LessonController {
     >(new DeleteTextSpanCommand(user.userId, variantId, spanId));
 
     if (result.isFail) throwHttpException(result.error);
+  }
+
+  // ── Grammar the text shows (plan 101, step 37) ─────────────────────────────
+
+  @Get(':id/grammar-examples')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('view', { entityType: TaggableEntityType.LESSON })
+  @ApiOperation({
+    summary: 'The grammar this text is there to show, with its places in the text',
+    description:
+      'An author’s note: it introduces no rule and counts as nobody’s knowledge. Places are the ' +
+      'grammar marks of this lesson on the rules that hold the atom.',
+  })
+  @ApiQuery({
+    name: 'locale',
+    required: false,
+    example: 'uk',
+    description: 'Language of the names of catalogue atoms; English when absent.',
+  })
+  @ApiOkResponse({ type: [GrammarExampleResponseDto] })
+  async findGrammarExamples(
+    @Param('id') lessonId: string,
+    @Query('locale') locale?: string,
+  ): Promise<GrammarExampleResponseDto[]> {
+    const views = await this.queryBus.execute<GetGrammarExamplesQuery, GrammarExampleView[]>(
+      new GetGrammarExamplesQuery(lessonId, typeof locale === 'string' ? locale : 'en'),
+    );
+    return views.map((view) => GrammarExampleResponseDto.from(view));
+  }
+
+  @Put(':id/grammar-examples')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Replace the grammar this text is there to show (three atoms at most)',
+    description:
+      '404 GRAMMAR_ATOM_NOT_FOUND; 422 TOO_MANY_GRAMMAR_EXAMPLES, DUPLICATE_GRAMMAR_EXAMPLE (a ' +
+      'course atom and its catalogue atom are one), GRAMMAR_ATOM_OF_ANOTHER_LANGUAGE.',
+  })
+  @ApiNoContentResponse()
+  async setGrammarExamples(
+    @Param('id') lessonId: string,
+    @Body() dto: SetGrammarExamplesRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    const result = await this.commandBus.execute<
+      SetGrammarExamplesCommand,
+      Result<void, LessonDomainError>
+    >(new SetGrammarExamplesCommand(user.userId, lessonId, dto.atomIds));
+
+    if (result.isFail) throwHttpException(result.error);
+  }
+
+  // ── Exercises to the text (plan 101, step 36) ──────────────────────────────
+
+  @Get(':id/exercises')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('view', { entityType: TaggableEntityType.LESSON })
+  @ApiOperation({
+    summary: 'List the exercises linked to this text',
+    description:
+      'Listening stages and the video question are part of the lesson and are not listed here.',
+  })
+  @ApiOkResponse({ type: [LessonExerciseLinkResponseDto] })
+  async findLinkedExercises(
+    @Param('id') lessonId: string,
+  ): Promise<LessonExerciseLinkResponseDto[]> {
+    const links = await this.queryBus.execute<GetLessonExercisesQuery, LessonExerciseLink[]>(
+      new GetLessonExercisesQuery(lessonId),
+    );
+    return links.map((link) => LessonExerciseLinkResponseDto.from(link));
+  }
+
+  @Put(':id/exercises/:exerciseId')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Link an exercise to this text. Idempotent; places it nowhere' })
+  @ApiNoContentResponse()
+  async linkExercise(
+    @Param('id') lessonId: string,
+    @Param('exerciseId', ParseUUIDPipe) exerciseId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    const result = await this.commandBus.execute<
+      LinkLessonExerciseCommand,
+      Result<void, LessonDomainError>
+    >(new LinkLessonExerciseCommand(user.userId, lessonId, exerciseId));
+
+    if (result.isFail) throwHttpException(result.error);
+  }
+
+  @Delete(':id/exercises/:exerciseId')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Take an exercise off this text. Idempotent; the exercise stays' })
+  @ApiNoContentResponse()
+  async unlinkExercise(
+    @Param('id') lessonId: string,
+    @Param('exerciseId', ParseUUIDPipe) exerciseId: string,
+  ): Promise<void> {
+    await this.commandBus.execute<UnlinkLessonExerciseCommand, void>(
+      new UnlinkLessonExerciseCommand(lessonId, exerciseId),
+    );
   }
 }

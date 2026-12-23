@@ -391,7 +391,8 @@ model Lesson {
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt           DateTime?       @map("deleted_at") @db.Timestamptz
 
-  variants LessonContentVariant[]
+  variants        LessonContentVariant[]
+  grammarExamples LessonGrammarExample[]
 
   @@index([ownerUserId])
   @@index([ownerSchoolId])
@@ -399,6 +400,26 @@ model Lesson {
   @@index([targetLanguage, difficultyLevel])
   @@index([deletedAt, visibility, targetLanguage])
   @@map("lessons")
+}
+
+// The grammar a text is there to show (plan 101, Р14): up to three atoms, the command's rule. It
+// teaches nothing and proves nothing about a learner. Belongs to the lesson and is not versioned,
+// like its body and spans.
+model LessonGrammarExample {
+  lessonId String @map("lesson_id") @db.Uuid
+  // Written like an exercise's address (ExerciseItemTarget.atomId): a course atom's uuid or a
+  // catalogue key, hence no FK; read through shared/grammar-atoms/atom-address.ts.
+  atomId   String @map("atom_id") @db.VarChar(64)
+  position Int
+
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, atomId])
+  @@index([atomId])
+  @@map("lesson_grammar_examples")
 }
 
 // One variant per (lesson_id, explanation_language, min_level, max_level) combination.

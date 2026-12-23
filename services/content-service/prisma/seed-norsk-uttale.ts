@@ -38,6 +38,7 @@ import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient, Prisma } from '../generated/prisma/client';
+import { linkExercisesToTexts } from './text-links.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { v5 as uuidv5 } from 'uuid';
 import * as mp from '@ssz/shared-kernel/minimal-pairs';
@@ -231,6 +232,12 @@ async function main(): Promise<void> {
       }
     }
   }
+
+  await linkExercisesToTexts(
+    prisma,
+    course.lessons.map((lesson) => id('module-container', lesson.key)),
+    TEACHER_ID,
+  );
 
   console.log(
     `  ✓ ${placed} exercises in modules, ${held} minimal_pairs held (clips missing or waiting for native recordings), ` +

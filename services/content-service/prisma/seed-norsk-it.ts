@@ -63,6 +63,7 @@ import {
   type CandidateWord,
   type ExerciseCandidates,
 } from './atom-links.js';
+import { linkExercisesToTexts } from './text-links.js';
 import { writeCatalogLink } from '../src/modules/grammar-rule/infrastructure/persistence/catalog-link.writer.js';
 
 const prisma = new PrismaClient({
@@ -526,6 +527,12 @@ async function main(): Promise<void> {
   console.log(
     `  \u2713 Practised atoms: ${atoms.vocabulary} vocabulary, ${atoms.grammar} grammar ` +
       `(${atoms.unlinked} of ${candidates.length} exercises matched nothing)`,
+  );
+
+  await linkExercisesToTexts(
+    prisma,
+    modules.map((mod) => id('module-container', mod.key)),
+    TEACHER_ID,
   );
 
   const links: ModuleLink[] = modules.map((mod) => ({

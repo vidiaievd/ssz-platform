@@ -100,6 +100,9 @@ import {
   ExerciseWithAnswersResponseDto,
 } from '../dto/responses/exercise.response.dto.js';
 import { ExerciseInstructionResponseDto } from '../dto/responses/exercise-instruction.response.dto.js';
+import { ExerciseTextLinkResponseDto } from '../dto/responses/exercise-text-link.response.dto.js';
+import { GetExerciseTextsQuery } from '../../application/queries/get-exercise-texts/get-exercise-texts.query.js';
+import type { ExerciseTextLink } from '../../application/queries/get-exercise-texts/get-exercise-texts.handler.js';
 import { ExerciseRuleLinkResponseDto } from '../dto/responses/exercise-rule-link.response.dto.js';
 import { ExerciseAxesResponseDto } from '../dto/responses/exercise-axes.response.dto.js';
 import { PaginatedResponseDto } from '../../../../shared/discovery/presentation/dto/paginated-response.dto.js';
@@ -501,6 +504,22 @@ export class ExerciseController {
     );
 
     return links.map((link) => ExerciseRuleLinkResponseDto.from(link));
+  }
+
+  @Get(':id/texts')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('view', { entityType: TaggableEntityType.EXERCISE })
+  @ApiOperation({
+    summary: 'List the texts this exercise is linked to',
+    description: 'Written from the text: `PUT lessons/:id/exercises/:exerciseId`.',
+  })
+  @ApiOkResponse({ type: ExerciseTextLinkResponseDto, isArray: true })
+  async findTexts(@Param('id') id: string): Promise<ExerciseTextLinkResponseDto[]> {
+    const links = await this.queryBus.execute<GetExerciseTextsQuery, ExerciseTextLink[]>(
+      new GetExerciseTextsQuery(id),
+    );
+
+    return links.map((link) => ExerciseTextLinkResponseDto.from(link));
   }
 
   // ── Item targets (plan 63, phase 1) ────────────────────────────────────────

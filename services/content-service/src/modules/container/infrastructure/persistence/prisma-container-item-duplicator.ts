@@ -20,6 +20,13 @@ import { domainAccessTierToPrisma, domainVisibilityToPrisma } from './mappers/en
 type Tx = Prisma.TransactionClient;
 type RelatableType = 'EXERCISE' | 'LESSON' | 'CONTAINER';
 
+/** `text PRACTICED_BY exercise` — copied by `copyTextLinks`, never by `copyRelations`. */
+const TEXT_LINK = {
+  sourceType: 'LESSON',
+  targetType: 'EXERCISE',
+  relationKind: 'PRACTICED_BY',
+} as const;
+
 /** A nullable JSON column read back as null is written as JSON null, as the mappers do. */
 function json(
   value: Prisma.JsonValue | null,
@@ -48,6 +55,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
 
       const copy = await this.copyExercise(tx, row.itemId, input);
       if (!copy) return null;
+      await this.copyTextLinks(tx, new Map([[row.itemId, copy]]), new Map(), input.userId);
 
       const placed = await this.placeAfter(tx, row, copy.exerciseId);
       return { ...placed, ...copy };
@@ -62,6 +70,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
       const exerciseCopies = new Map<string, CopiedExercise | null>();
       const copy = await this.copyLesson(tx, row.itemId, input, exerciseCopies);
       if (!copy) return null;
+      await this.copyTextLinks(tx, exerciseCopies, new Map([[row.itemId, copy]]), input.userId);
 
       const placed = await this.placeAfter(tx, row, copy.lessonId);
       return { ...placed, ...copy, exercises: copiedOnly(exerciseCopies) };
@@ -198,6 +207,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
         if (rows.length > 0) {
           await tx.containerItem.createMany({ data: rows });
         }
+        await this.copyTextLinks(tx, exerciseCopies, lessonCopies, input.userId);
 
         const placed = await this.placeAfter(tx, row, containerId);
         return {
@@ -255,6 +265,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             textSpans: true,
           },
         },
+        grammarExamples: true,
       },
     });
     if (!source) return null;
@@ -403,6 +414,17 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
       }
     }
 
+    if (source.grammarExamples.length > 0) {
+      await tx.lessonGrammarExample.createMany({
+        data: source.grammarExamples.map((example) => ({
+          lessonId,
+          atomId: example.atomId,
+          position: example.position,
+          createdByUserId: input.userId,
+        })),
+      });
+    }
+
     await this.copyRelations(tx, 'LESSON', source.id, lessonId, input.userId);
 
     return { lessonId, targetLanguage: source.targetLanguage, variants };
@@ -500,6 +522,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
     // target suggestions and the related-exercise reads know the exercise by. Without
     // them the copy would train the same words and count towards none of them.
     await this.copyRelations(tx, 'EXERCISE', source.id, exerciseId, input.userId);
+    await this.copyRuleSubjects(tx, source.id, exerciseId, input);
 
     return {
       exerciseId,
@@ -508,7 +531,75 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
     };
   }
 
-  /** Every relation edge touching the source, re-pointed at the copy. */
+  /**
+   * The rules the source is attached to through their pools (what the editor writes, plan 101,
+   * step 36a), as plain edges on the copy: it is about the same rules, but whether it joins a
+   * rule's pool is the rule author's choice.
+   */
+  private async copyRuleSubjects(
+    tx: Tx,
+    sourceId: string,
+    copyId: string,
+    input: DuplicateRowInput,
+  ): Promise<void> {
+    const pool = await tx.grammarRuleExercisePool.findMany({
+      where: { exerciseId: sourceId },
+      select: { grammarRuleId: true },
+    });
+    if (pool.length === 0) return;
+
+    await tx.contentRelation.createMany({
+      data: pool.map(({ grammarRuleId }) => ({
+        sourceType: 'GRAMMAR_RULE' as const,
+        sourceId: grammarRuleId,
+        targetType: 'EXERCISE' as const,
+        targetId: copyId,
+        relationKind: 'PRACTICED_BY' as const,
+        ownerSchoolId: input.ownerSchoolId,
+        createdByUserId: input.userId,
+      })),
+      // The source may carry the edge as well, and `copyRelations` has just copied it.
+      skipDuplicates: true,
+    });
+  }
+
+  /**
+   * "This exercise is about this text" for the copied exercises (plan 101, step 36). Written
+   * once everything is copied: the link goes to the copy of the text when the text was copied
+   * too, and stays with the original when it was not. A copied text takes no exercise that
+   * stayed behind.
+   */
+  private async copyTextLinks(
+    tx: Tx,
+    exerciseCopies: ReadonlyMap<string, CopiedExercise | null>,
+    lessonCopies: ReadonlyMap<string, CopiedLesson | null>,
+    userId: string,
+  ): Promise<void> {
+    const sourceIds = [...exerciseCopies].flatMap(([id, copy]) => (copy === null ? [] : [id]));
+    if (sourceIds.length === 0) return;
+
+    const links = await tx.contentRelation.findMany({
+      where: { ...TEXT_LINK, targetId: { in: sourceIds } },
+    });
+    const data = links.flatMap((link) => {
+      const exercise = exerciseCopies.get(link.targetId);
+      // A null copy is a text deleted since: nothing to link to.
+      const lesson = lessonCopies.get(link.sourceId);
+      if (!exercise || lesson === null) return [];
+      return [
+        {
+          ...TEXT_LINK,
+          sourceId: lesson?.lessonId ?? link.sourceId,
+          targetId: exercise.exerciseId,
+          ownerSchoolId: link.ownerSchoolId,
+          createdByUserId: userId,
+        },
+      ];
+    });
+    if (data.length > 0) await tx.contentRelation.createMany({ data, skipDuplicates: true });
+  }
+
+  /** Every relation edge touching the source, re-pointed at the copy; text links are separate. */
   private async copyRelations(
     tx: Tx,
     type: RelatableType,
@@ -522,6 +613,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
           { sourceType: type, sourceId },
           { targetType: type, targetId: sourceId },
         ],
+        NOT: TEXT_LINK,
       },
     });
     if (relations.length === 0) return;
