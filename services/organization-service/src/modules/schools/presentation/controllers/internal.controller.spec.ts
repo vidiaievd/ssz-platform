@@ -98,3 +98,29 @@ describe('InternalController.getSchoolStatus', () => {
     await expect(withStatus(null).getSchoolStatus(SCHOOL_ID)).rejects.toBeInstanceOf(NotFoundException);
   });
 });
+
+describe('InternalController.getGroupCourses (plan 101, OQ-188)', () => {
+  const withTaught = (taught: Map<string, string[]>) => {
+    const findTaughtCourses = jest.fn<() => Promise<Map<string, string[]>>>().mockResolvedValue(taught);
+    const controller = new InternalController({} as never, { findTaughtCourses } as never, {} as never);
+    return { controller, findTaughtCourses };
+  };
+
+  it('lists the courses of each learner who sits in a group', async () => {
+    const { controller } = withTaught(new Map([[TEACHER_ID, ['c1', 'c2']]]));
+
+    await expect(
+      controller.getGroupCourses(SCHOOL_ID, { userIds: [TEACHER_ID, STRANGER_ID] }),
+    ).resolves.toEqual({ learners: [{ userId: TEACHER_ID, courseIds: ['c1', 'c2'] }] });
+  });
+
+  it('asks nothing for nobody and refuses an id that is not one', async () => {
+    const { controller, findTaughtCourses } = withTaught(new Map());
+
+    await expect(controller.getGroupCourses(SCHOOL_ID, {})).resolves.toEqual({ learners: [] });
+    await expect(controller.getGroupCourses(SCHOOL_ID, { userIds: ['x'] })).rejects.toThrow(
+      'At most 500',
+    );
+    expect(findTaughtCourses).not.toHaveBeenCalled();
+  });
+});

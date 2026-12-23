@@ -58,4 +58,33 @@ export class OrganizationClient {
       return null;
     }
   }
+
+  /**
+   * The courses a school's groups teach these learners, additional materials included — asked and
+   * not projected: the material events do not name learners who join a group later (plan 101).
+   * `null` when organization could not be asked.
+   */
+  async groupCourses(
+    schoolId: string,
+    userIds: string[],
+  ): Promise<Array<{ userId: string; courseIds: string[] }> | null> {
+    try {
+      const res = await fetch(`${this.baseUrl}/api/v1/internal/schools/${schoolId}/group-courses`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-internal-token': this.token },
+        body: JSON.stringify({ userIds }),
+      });
+
+      if (!res.ok) {
+        this.logger.warn(`Group courses of school ${schoolId} failed: ${res.status}`);
+        return null;
+      }
+
+      return ((await res.json()) as { learners: Array<{ userId: string; courseIds: string[] }> })
+        .learners;
+    } catch (error) {
+      this.logger.warn(`Group courses unreachable: ${(error as Error).message}`);
+      return null;
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { ContentClient } from '../../infrastructure/http/content.client.js';
+import { OrganizationClient } from '../../infrastructure/http/organization.client.js';
 import { GrammarAtomsModule } from '../grammar-atoms/grammar-atoms.module.js';
 import { StudentAccessService } from '../student-analytics/student-access.service.js';
 import { AtomsFlaggedConsumer } from './consumers/atoms-flagged.consumer.js';
@@ -19,6 +20,7 @@ import { WeakRulesReader } from './weak-rules.reader.js';
     GetStudentWeakRulesHandler,
     ContentClient,
     StudentAccessService,
+    OrganizationClient,
   ],
 })
 export class WeakRulesModule {}

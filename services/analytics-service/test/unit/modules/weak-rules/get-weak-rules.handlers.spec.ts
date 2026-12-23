@@ -40,7 +40,7 @@ describe('a group’s weak rules (plan 101, OQ-180)', () => {
 
     await new GetGroupWeakRulesHandler(
       prisma as never,
-      new StudentAccessService(prisma as never),
+      new StudentAccessService(prisma as never, { groupCourses: async () => null } as never),
       reader as never,
     ).execute(
       new GetGroupWeakRulesQuery('g1', 'teacher', '30'),

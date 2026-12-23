@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
+import { OrganizationClient } from '../../infrastructure/http/organization.client.js';
 
 /**
  * Who may read a named learner's numbers.
@@ -19,7 +20,10 @@ import { PrismaService } from '../../infrastructure/database/prisma.service.js';
  */
 @Injectable()
 export class StudentAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly organization: OrganizationClient,
+  ) {}
 
   async assertMayRead(studentId: string, viewerUserId: string): Promise<void> {
     if (studentId === viewerUserId) return;
@@ -61,7 +65,8 @@ export class StudentAccessService {
    * Which courses these schools teach each of these learners: the ones enrolled in through the
    * school, in any status, and the course of every group of the school the learner sits in. The
    * second is needed because an enrolment is not re-filed: who took a course on their own and then
-   * joined a group for it keeps an enrolment that names no school (OQ-188).
+   * joined a group for it keeps an enrolment that names no school (OQ-188). A group's additional
+   * materials are asked of organization; unreachable, the answer is the narrower one from here.
    */
   async coursesThrough(schoolIds: string[], userIds: string[]): Promise<Map<string, string[]>> {
     const [enrollments, memberships] = await Promise.all([
@@ -86,6 +91,12 @@ export class StudentAccessService {
     for (const row of memberships) {
       const courseId = courseOfGroup.get(row.groupId);
       if (courseId) courses.get(row.userId)?.add(courseId);
+    }
+    const answers = userIds.length === 0
+      ? []
+      : await Promise.all(schoolIds.map((schoolId) => this.organization.groupCourses(schoolId, userIds)));
+    for (const learner of answers.flatMap((answer) => answer ?? [])) {
+      for (const courseId of learner.courseIds) courses.get(learner.userId)?.add(courseId);
     }
     return new Map([...courses].map(([userId, set]) => [userId, [...set]]));
   }

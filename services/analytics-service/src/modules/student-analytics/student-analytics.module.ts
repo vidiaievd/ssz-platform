@@ -8,6 +8,7 @@ import { GetModalityGapHandler } from './queries/get-modality-gap.handler.js';
 import { GetNextPracticeHandler } from './queries/get-next-practice.handler.js';
 import { StudentAccessService } from './student-access.service.js';
 import { ContentClient } from '../../infrastructure/http/content.client.js';
+import { OrganizationClient } from '../../infrastructure/http/organization.client.js';
 import { LearningClient } from '../../infrastructure/http/learning.client.js';
 // The learner's position is the group's own median read from the other side, and the
 // work-context bar is literally the same count: both come from group-analytics rather
@@ -24,6 +25,7 @@ import { GroupAnalyticsModule } from '../group-analytics/group-analytics.module.
     GetModalityGapHandler,
     GetNextPracticeHandler,
     StudentAccessService,
+    OrganizationClient,
     ContentClient,
     LearningClient,
   ],

@@ -15,7 +15,7 @@ function serviceFor(viewerSchools: string[], studentShares: boolean) {
       findFirst: async () => (studentShares ? { userId: 'anna' } : null),
     },
   };
-  return new StudentAccessService(prisma as never);
+  return new StudentAccessService(prisma as never, {} as never);
 }
 
 describe('who may read a learner’s numbers', () => {
@@ -43,6 +43,8 @@ describe('who may read a learner’s numbers', () => {
 });
 
 describe('which courses’ facts a viewer sees (plan 101, OQ-180 / OQ-188)', () => {
+  /** What organization answers about the groups' courses; null — it could not be asked. */
+  let fromOrganization: Array<{ userId: string; courseIds: string[] }> | null = [];
   const enrollments = [
     { userId: 'anna', schoolId: 's1', containerId: 'course-school' },
     { userId: 'anna', schoolId: 's2', containerId: 'course-elsewhere' },
@@ -92,7 +94,7 @@ describe('which courses’ facts a viewer sees (plan 101, OQ-180 / OQ-188)', () 
           (group) => where.groupId.in.includes(group.groupId) && group.status !== where.status.not,
         ),
     },
-  } as never);
+  } as never, { groupCourses: async () => fromOrganization } as never);
 
   it('shows the learner everything of their own', async () => {
     await expect(service.visibleCourses('anna', 'anna')).resolves.toBeNull();
@@ -105,6 +107,21 @@ describe('which courses’ facts a viewer sees (plan 101, OQ-180 / OQ-188)', () 
       'course-group',
       'course-past',
     ]);
+  });
+
+  it('adds the additional materials organization knows of', async () => {
+    fromOrganization = [{ userId: 'anna', courseIds: ['course-material', 'course-school'] }];
+    await expect(service.visibleCourses('anna', 'teacher')).resolves.toEqual([
+      'course-school',
+      'course-group',
+      'course-past',
+      'course-material',
+    ]);
+  });
+
+  it('answers the narrower list when organization cannot be asked', async () => {
+    fromOrganization = null;
+    await expect(service.visibleCourses('anna', 'teacher')).resolves.toHaveLength(3);
   });
 
   it('still answers "not found" to a stranger', async () => {
