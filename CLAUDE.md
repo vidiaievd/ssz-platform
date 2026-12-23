@@ -305,6 +305,17 @@ What an exercise is about (plan 101, K1): a rule — `grammar_rule_exercise_pool
 Grammar a text shows: `lesson_grammar_examples` (≤ 3, course atom uuid or catalogue key; `GET` / `PUT lessons/:id/grammar-examples`), not versioned; it
 introduces nothing. Atom coverage: `introducedBy` = `placed` / `relation` (words also `glossary` / `text_span`), `occursIn` = `text_span` /
 `text_example` / `exercise_pool`; learning calls an atom reached on any `introducedBy`, never on `occursIn`.
+Platform grammar catalogue (plan 101, G3–G4): tables `grammar_catalog_topics` (+ `_texts` per locale), `grammar_catalog_atoms` (`topic_id`,
+`level`, `position`, `replaced_by_id`), `grammar_catalog_texts`; a course atom links to it by `grammar_rule_atoms.catalog_atom_id` (nullable).
+Keys `<lang>:<topic>.<atom>` (`nb:passive.s-form`) never change; data is `prisma/data/grammar-atoms/<lang>.ts`, the seed is
+`prisma/seed-grammar-catalog.ts` (upsert; a key that left the data fails the run; `replacedBy` writes its event in the same transaction).
+Read: `GET grammar-catalog?language=&locale=` (JWT, Redis 10 min). Link: `PUT` / `DELETE grammar-rules/:id/atoms/:atomId/catalog-link`
+(one function `writeCatalogLink` for API and seeds; a `LEXIS` atom cannot be linked, `CHECK` in the database). Each link or unlink sends
+`content.grammar_atom.address_changed` through the outbox in the same transaction; a move from a retired atom to its successor writes the
+row but sends no event (the event is about an address change, not a column). Exit ids (exercise targets, `atoms`, the coverage report) go through
+the same substitution; a retired id resolves to its live successor. A catalogue reference holds no school's materials, and the catalogue is
+not deleted with a rule.
+Catalogue atom picker (plan 101, G7): `GET exercises/:id/targets?locale=` names the catalogue key in the reader's language; level advice only (Р13).
 Sound atoms (plan 86): natural keys `nb:kj`, catalogue + articulation base per locale (en/nb/ru/uk) —
 `GET internal/sound-atoms?language=&locale=` (`x-internal-token`, Redis 10 min); the learner's card of a sound
 `GET sound-atoms/:atomId?locale=` (JWT, a slice of the same cached catalogue; region dropped, unknown locale → `en`).
@@ -424,6 +435,11 @@ Consumes `exercise.feedback.atoms_flagged` (plan 85; queue `learning-service.ato
 applies it to `GRAMMAR_ATOM` cards: `ai_precheck` / `ai_review` pull `dueAt` to at most +1 day, no FSRS rating;
 `teacher` outside the exercise targets → one `AGAIN` (lapse); table `atom_flags` dedups by (learner, exercise, atom,
 source, UTC day). Internal: `GET internal/learners/:userId/grammar-atoms?courseId=` (`x-service-token`).
+Catalogue address changes (plan 101, G5): table `atom_aliases (from_id, to_id, changed_at)`; `to_id = null` after an unlink (kept, so a late
+`linked` cannot bring the old id back). `AtomAddressChangedConsumer` (queue `learning-service.atom-address-changed`, prefetch 1,
+`processed_events`) moves cards and `atom_flags` to the new key; a merge sets the loser `SUSPENDED` with `merged_into` and `state_before_pause`
+(unlink restores that state). Rules shared with analytics: `packages/contracts/src/utils/grammar-atom-address.ts`. A failed event is retried every
+5 s, never dropped. Writes that name an old id resolve it on entry, before the observation is merged.
 Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRated` + `aiSuggestion` is rated by `clampByEvidence(rating,
 ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
 and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
@@ -646,6 +662,12 @@ DB failure → one requeue. Sources: `auth.events`, `subscription.events` and (p
 Weak grammar rules (plan 85): consumes `exercise.feedback.atoms_flagged` into `weak_rules_daily` (facts keyed by
 day, learner, exercise, atom, source). `GET analytics/groups/:groupId/weak-rules?window=7|30|course` and
 `GET analytics/students/:studentId/weak-rules?window=&courseId=`; learners selected by group membership + course, not by `group_id`.
+Catalogue address changes (plan 101, G5): `AtomAddressBook` moves `atom_evidence` and `weak_rules_daily` (unique keys respected); the old id
+goes to `atom_evidence.course_atom_id`; queue `analytics-service.grammar-atoms.address-changed`, table `atom_aliases` (same shape as learning's).
+Visibility of a grammar fact to a teacher (plan 101, G8, OQ-180/185/188): `StudentAccessService.visibleCourses` — the learner sees all; a teacher
+sees courses the learner is enrolled in through the teacher's school, plus the course of a group of that school (`group_membership` +
+`group_directory`); extra materials of the group are asked from organization. Used by «knows one way only», «what's next» and weak rules.
+Catalogue names: `?locale=` on `modality-gap` and `weak-rules` gives `title` from the catalogue and `courseTitle` when a course is selected.
 Admin journal also reads `organization.events` (queue `analytics-service.admin-audit.organization`, `service: 'organization'`);
 rows from the timer or the owner carry `actorLevel: null`.
 Admin journal also reads `media.events` (phase 8, step 5; queue `analytics-service.admin-audit.media`, `service: 'media'`,

@@ -80,7 +80,8 @@ Read `references/formats.md` before touching course files and
    write `grammatikk_ryggrad.md` with markers, validate markers with
    `--hits`, run `grammar_audit.py`. Fix weak introductions first (the own
    unit must show the structure in meaning), then consolidation and
-   maintenance gaps — same batch discipline.
+   maintenance gaps — same batch discipline. Each spine topic is matched to a
+   catalogue key (Mode B, step 2); a topic with no key is reported, not renamed.
 7. **Exercises.** Run `task_audit.py`, compare each unit with the coverage
    norm (exercises.md §2). Per unit, in this order: graded speaking
    (`read_aloud` in the unit's spoken situation + one `read`), the essay
@@ -108,6 +109,15 @@ about 250 edits.
    one grammar topic with its prerequisites. Write the grammar spine and
    create the empty word lists with statuses now. Show the user the
    syllabus before writing texts.
+   **Grammar atoms come from the platform catalogue** (plan 101). Every grammar
+   topic of the spine takes its atoms from the language's catalogue — keys
+   `<lang>:<topic>.<atom>`, e.g. `nb:passive.s-form`, listed in
+   `services/content-service/prisma/data/grammar-atoms/<lang>.ts`. Read that
+   file; do not invent keys. A rule the course needs and the catalogue lacks is
+   written as a list of proposed atoms (topic, slug, level, one-line rule with an
+   example) for the owner to approve; the course waits for the approval before
+   it uses them. A seeded course links its atoms with the `catalog` field in
+   `grammar-atoms.json` (see `norsk_it`).
 3. **Write unit by unit with a budget.** Before each text, list (a) its own
    new words, (b) A-words due for return by the schedule, (c) grammar
    topics in introduction / consolidation / maintenance phase. Write the
