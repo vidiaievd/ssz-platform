@@ -378,27 +378,12 @@
         ]
       },
       {
-        "exerciseIds": ["136ed70c-a53b-57b3-b325-5ff2e1f2f067"],
-        "about": "Hun spurte [om] jeg hadde bil.",
-        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
-      },
-      {
         "exerciseIds": ["37e29b16-233e-5991-aa41-59c32c21a88d"],
         "about": "Bartek sa at han jobbet som elektriker.",
         "targets": [
           { "atom": "backshift", "role": "focus" },
           { "atom": "person-shift", "role": "context" }
         ]
-      },
-      {
-        "exerciseIds": ["55eaac4b-7800-5186-8bae-430f881e1cbc"],
-        "about": "De lurte på [hvor] jeg bodde.",
-        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
-      },
-      {
-        "exerciseIds": ["3fdd4781-1e47-5960-8d80-dc11d3ec420a"],
-        "about": "Jeg vet ikke [når] toget går.",
-        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
       },
       {
         "exerciseIds": ["26de3413-67f6-5bbd-a9af-8888ab3a4a2f"],
@@ -458,11 +443,6 @@
         "targets": [{ "atom": "backshift", "role": "focus" }]
       },
       {
-        "exerciseIds": ["1f947b3e-813e-5f83-a34e-b02a8350e31b"],
-        "about": "Jeg er usikker på [om] hun kommer i kveld.",
-        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
-      },
-      {
         "exerciseIds": ["9cb1f95f-b0d5-5222-9484-13504435bb80"],
         "about": "five questions: er / var, har / hadde …",
         "targets": [
@@ -495,11 +475,6 @@
         "exerciseIds": ["2ef8c8f8-eba8-525a-84ea-3999cce1afc9"],
         "about": "Bartek sa at han [skulle] reise.",
         "targets": [{ "atom": "backshift", "role": "focus" }]
-      },
-      {
-        "exerciseIds": ["e20bd289-ef5a-5ea9-9216-d0e372c93010"],
-        "about": "Hun fortalte [at] hun hadde fått jobben.",
-        "targets": [{ "atom": "at-om-hv", "role": "focus" }]
       },
       {
         "exerciseIds": ["243f1b4a-3a11-5e83-b14c-e4876a3f0bb5"],
