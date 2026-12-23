@@ -1,6 +1,10 @@
 import {
+  BadRequestException,
+  Body,
   Controller,
   Get,
+  HttpCode,
+  Post,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -10,6 +14,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Inject } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
+import { isUUID } from 'class-validator';
 import { Public } from '../../../../common/decorators/public.decorator.js';
 import { InternalAuthGuard } from '../../../../common/guards/internal-auth.guard.js';
 import { GetSchoolQuery } from '../../application/queries/get-school/get-school.query.js';
@@ -98,6 +103,26 @@ export class InternalController {
     const status = await this.schoolRepository.findStatus(schoolId);
     if (status === null) throw new NotFoundException(`School ${schoolId} not found`);
     return { schoolId, status };
+  }
+
+  /**
+   * The courses this school's groups teach each of the asked learners; a learner in no group is
+   * absent. analytics-service decides with it what a teacher may see of a learner (plan 101, OQ-188).
+   */
+  @Post(':schoolId/group-courses')
+  @HttpCode(200)
+  async getGroupCourses(
+    @Param('schoolId', ParseUUIDPipe) schoolId: string,
+    @Body() dto: { userIds?: string[] },
+  ): Promise<{ learners: Array<{ userId: string; courseIds: string[] }> }> {
+    const userIds = dto.userIds ?? [];
+    if (userIds.length > 500 || !userIds.every((id) => isUUID(id))) {
+      throw new BadRequestException('At most 500 user ids per request');
+    }
+    if (userIds.length === 0) return { learners: [] };
+
+    const taught = await this.groupRepository.findTaughtCourses(schoolId, userIds);
+    return { learners: [...taught].map(([userId, courseIds]) => ({ userId, courseIds })) };
   }
 
   /**

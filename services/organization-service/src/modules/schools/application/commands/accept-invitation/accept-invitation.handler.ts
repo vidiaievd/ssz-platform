@@ -31,6 +31,7 @@ import { SchoolTeacherAcceptedEvent } from '../../../domain/events/school-teache
 import { EnrollmentApprovedEvent } from '../../../domain/events/enrollment-approved.event.js';
 import { GroupAssignedEvent } from '../../../domain/events/group-assigned.event.js';
 import { GroupMemberAddedEvent } from '../../../domain/events/group-member-added.event.js';
+import { announceGroupMaterials } from '../../services/announce-group-materials.js';
 import { InvitationTokenService } from '../../../infrastructure/invitation-token.service.js';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
 import { SchoolGroup } from '../../../domain/entities/school-group.entity.js';
@@ -205,6 +206,7 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
             new Date().toISOString(),
           ),
         );
+        await announceGroupMaterials(this.eventPublisher, group, command.actorId);
 
         if (membership.canTransitionTo('placement-review')) {
           membership.transitionTo('placement-review');

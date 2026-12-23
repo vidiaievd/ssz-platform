@@ -19,9 +19,12 @@ const explanation = (explanationLanguage: string, displayTitle: string) => ({
   displayTitle,
 });
 
-function makeHandler(options: { coverage?: unknown; cached?: unknown; atoms?: unknown[] } = {}) {
+function makeHandler(
+  options: { coverage?: unknown; cached?: unknown; atoms?: unknown[]; catalog?: unknown[] } = {},
+) {
   const prisma = {
     grammarRuleAtom: { findMany: jest.fn().mockResolvedValue(options.atoms ?? []) },
+    grammarCatalogAtom: { findMany: jest.fn().mockResolvedValue(options.catalog ?? []) },
   };
   const queryBus = {
     execute: jest.fn().mockResolvedValue(
@@ -128,5 +131,103 @@ describe('GetGrammarAtomCatalogHandler', () => {
       NotFoundException,
     );
     expect(cache.set).not.toHaveBeenCalled();
+  });
+
+  describe('linked atoms (plan 101, step 12)', () => {
+    const KEY = 'nb:passive.s-form';
+    const covered = (
+      atomId: string,
+      introducedBy: string[],
+      catalogAtomId: string | null = KEY,
+      parentId: string | null = 'rule',
+      occursIn: string[] = [],
+    ) => ({
+      atomType: 'grammar_rule_atom',
+      atomId,
+      introducedBy,
+      occursIn,
+      catalogAtomId,
+      parentId,
+    });
+    const atom = (id: string) => ({
+      id,
+      grammarRuleId: `rule-of-${id}`,
+      title: `title ${id}`,
+      description: null,
+      grammarRule: { title: `Rule of ${id}`, explanations: [] },
+    });
+    const catalogOf = async (rows: Array<ReturnType<typeof covered>>, ids: string[]) => {
+      const { handler, prisma } = makeHandler({
+        coverage: Result.ok({ available: true, atoms: rows }),
+        atoms: ids.map(atom),
+      });
+      const { atoms } = await handler.execute(new GetGrammarAtomCatalogQuery(COURSE, 'ru'));
+      return { atoms, prisma };
+    };
+
+    it('names a linked atom by its living key and leaves another as it is', async () => {
+      const { atoms } = await catalogOf(
+        [covered('a', ['relation']), covered('b', ['relation'], null)],
+        ['a', 'b'],
+      );
+      expect(atoms.map((a) => [a.atomId, a.ruleId])).toEqual([
+        [KEY, 'rule-of-a'],
+        ['b', 'rule-of-b'],
+      ]);
+    });
+
+    it.each([
+      ['drills over one it never mentions', covered('a', []), covered('b', [], KEY, 'rule', ['exercise_pool'])],
+      ['teaches over one it only drills', covered('a', [], KEY, 'rule', ['exercise_pool']), covered('b', ['placed'])],
+    ])('shows one fact once, by the rule the course %s', async (_name, weak, strong) => {
+      const { atoms } = await catalogOf([weak, strong], ['a', 'b']);
+      expect(atoms.map((a) => [a.atomId, a.ruleId])).toEqual([[KEY, 'rule-of-b']]);
+    });
+
+    const named = {
+      id: KEY,
+      texts: [
+        { locale: 'en', title: 'The s-passive', summary: 'Rules and routines.' },
+        { locale: 'ru', title: 'S-пассив', summary: 'Правила и распорядок: Døren åpnes.' },
+      ],
+      topic: { texts: [{ locale: 'en', title: 'Passive' }] },
+    };
+
+    it('takes the name of a linked atom from the catalogue, in the asked language', async () => {
+      const { handler } = makeHandler({
+        coverage: Result.ok({ available: true, atoms: [covered('a', ['placed'])] }),
+        atoms: [atom('a')],
+        catalog: [named],
+      });
+      const { atoms } = await handler.execute(new GetGrammarAtomCatalogQuery(COURSE, 'ru'));
+      expect(atoms).toEqual([
+        {
+          atomId: KEY,
+          ruleId: 'rule-of-a',
+          ruleTitle: 'Rule of a',
+          title: 'S-пассив',
+          description: null,
+        },
+      ]);
+    });
+
+    it('names an atom practised without a rule of the course by its catalogue topic', async () => {
+      const { handler, prisma } = makeHandler({
+        coverage: Result.ok({ available: true, atoms: [covered(KEY, [], KEY, null)] }),
+        catalog: [named],
+      });
+      const { atoms } = await handler.execute(new GetGrammarAtomCatalogQuery(COURSE, 'ru'));
+      expect(atoms).toEqual([
+        {
+          atomId: KEY,
+          ruleId: null,
+          // No Russian topic title in this fixture: English stands in.
+          ruleTitle: 'Passive',
+          title: 'S-пассив',
+          description: 'Правила и распорядок: Døren åpnes.',
+        },
+      ]);
+      expect(prisma.grammarRuleAtom.findMany).not.toHaveBeenCalled();
+    });
   });
 });

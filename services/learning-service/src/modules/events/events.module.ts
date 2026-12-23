@@ -15,6 +15,7 @@ import { AtomsFlaggedConsumer } from './consumers/atoms-flagged.consumer.js';
 import { SchoolPurgedConsumer } from './consumers/school-purged.consumer.js';
 import { SchoolStudyRetiredConsumer } from './consumers/school-study-retired.consumer.js';
 import { SchoolStudyPausedConsumer } from './consumers/school-study-paused.consumer.js';
+import { AtomAddressChangedConsumer } from './consumers/atom-address-changed.consumer.js';
 import { SrsModule } from '../srs/srs.module.js';
 import { UserErasureModule } from '../user-erasure/user-erasure.module.js';
 
@@ -40,6 +41,7 @@ import { UserErasureModule } from '../user-erasure/user-erasure.module.js';
     SchoolPurgedConsumer,
     SchoolStudyRetiredConsumer,
     SchoolStudyPausedConsumer,
+    AtomAddressChangedConsumer,
   ],
 })
 export class EventsModule {}

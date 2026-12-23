@@ -54,6 +54,7 @@ import type { CourseNarrationReport } from '../../application/narration/course-n
 import { GetMediaInUseQuery } from '../../application/queries/get-media-in-use/get-media-in-use.query.js';
 import type { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
 import type { ExerciseTemplateDomainError } from '../../../exercise-template/domain/exceptions/exercise-template-domain.exceptions.js';
+import { publicAddress } from '../../../../shared/grammar-atoms/atom-address.js';
 import { DescribeAtomsQuery } from '../../../exercise/application/queries/describe-atoms/describe-atoms.query.js';
 import { GetAtomCoverageQuery } from '../../../container/application/queries/get-atom-coverage/get-atom-coverage.query.js';
 import { GetGrammarAtomCatalogQuery } from '../../application/queries/grammar-atom-catalog/grammar-atom-catalog.query.js';
@@ -464,16 +465,17 @@ export class InternalController {
   // travels through the event stream as two strings and nothing more. Without this it
   // would either draw uuids on a teacher's screen or keep a copy of the catalogue.
   // Addresses that resolve to nothing are absent from the answer, not an error — a
-  // retired atom is an ordinary thing for an old record to point at.
+  // retired atom is an ordinary thing for an old record to point at. A grammar atom may be asked
+  // about by a course uuid (its author's title) or a catalogue key (the title in `locale`).
   @Post('atoms/describe')
   @HttpCode(200)
   async describeAtoms(
-    @Body() dto: { refs?: Array<{ atomType: string; atomId: string }> },
+    @Body() dto: { refs?: Array<{ atomType: string; atomId: string }>; locale?: string },
   ): Promise<AtomDescriptor[]> {
     const refs = dto.refs ?? [];
     if (refs.length > 500) throw new BadRequestException('At most 500 atoms per request');
     return this.queryBus.execute<DescribeAtomsQuery, AtomDescriptor[]>(
-      new DescribeAtomsQuery(refs),
+      new DescribeAtomsQuery(refs, typeof dto.locale === 'string' ? dto.locale : 'en'),
     );
   }
 
@@ -582,6 +584,8 @@ export class InternalController {
   // The public route beside this one is guarded by visibility, which service-to-service
   // traffic cannot satisfy; the answer here is trimmed to the atoms themselves, since a
   // caller planning fifteen minutes has no use for the report's issues.
+  // One row per course atom, under the address answers are kept by (plan 101, step 12): two atoms
+  // linked to one catalogue atom are two rows with one `atomId` and their own `parentId`.
   @Get('containers/:id/atom-coverage')
   async getContainerAtomCoverage(@Param('id') id: string): Promise<{
     containerId: string;
@@ -589,6 +593,7 @@ export class InternalController {
     atoms: Array<{
       atomType: string;
       atomId: string;
+      courseAtomId?: string;
       title: string;
       track: string;
       parentId: string | null;
@@ -610,7 +615,7 @@ export class InternalController {
       available: result.value.available,
       atoms: result.value.atoms.map((atom) => ({
         atomType: atom.atomType,
-        atomId: atom.atomId,
+        ...publicAddress(atom.atomId, atom.catalogAtomId),
         title: atom.title,
         track: atom.track,
         parentId: atom.parentId,

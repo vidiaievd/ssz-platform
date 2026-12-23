@@ -5,6 +5,7 @@ export class GetGroupWeakRulesQuery {
     public readonly groupId: string,
     public readonly viewerUserId: string,
     public readonly window: WeakRulesWindow,
+    public readonly locale: string = 'en',
   ) {}
 }
 
@@ -14,5 +15,6 @@ export class GetStudentWeakRulesQuery {
     public readonly viewerUserId: string,
     public readonly window: WeakRulesWindow,
     public readonly courseId: string | null,
+    public readonly locale: string = 'en',
   ) {}
 }

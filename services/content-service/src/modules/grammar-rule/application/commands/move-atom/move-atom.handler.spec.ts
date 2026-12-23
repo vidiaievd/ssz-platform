@@ -17,9 +17,9 @@ const USER_ID = 'user-1';
 const SOURCE_RULE_ID = 'rule-source';
 const TARGET_RULE_ID = 'rule-target';
 
-function makeRule(): GrammarRuleEntity {
+function makeRule(targetLanguage = 'no'): GrammarRuleEntity {
   const result = GrammarRuleEntity.create({
-    targetLanguage: 'no',
+    targetLanguage,
     difficultyLevel: DifficultyLevel.A2,
     topic: GrammarTopic.NOUNS,
     title: 'Target rule',
@@ -187,5 +187,32 @@ describe('MoveAtomHandler', () => {
     );
 
     expect(result.error).toBe(GrammarRuleDomainError.ATOM_NOT_FOUND);
+  });
+
+  it('keeps the catalogue link inside a language, and refuses to carry it into another', async () => {
+    const linked = () =>
+      GrammarRuleAtom.reconstitute('atom-1', {
+        grammarRuleId: SOURCE_RULE_ID,
+        key: 's-passiv',
+        title: 's-passiv',
+        description: null,
+        track: AtomTrack.GRAMMAR,
+        position: 0,
+        catalogAtomId: 'nb:passive.s-form',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        createdByUserId: USER_ID,
+        deletedAt: null,
+      });
+    const move = new MoveAtomCommand(USER_ID, false, SOURCE_RULE_ID, 'atom-1', TARGET_RULE_ID);
+
+    const atom = linked();
+    const same = await makeHandler({ atom, targetRule: makeRule('nb') }).handler.execute(move);
+    expect(same.isOk).toBe(true);
+    expect(atom.catalogAtomId).toBe('nb:passive.s-form');
+
+    const { handler, save } = makeHandler({ atom: linked(), targetRule: makeRule('en') });
+    expect((await handler.execute(move)).error).toBe(GrammarRuleDomainError.ATOM_LINKED_TO_CATALOG);
+    expect(save).not.toHaveBeenCalled();
   });
 });

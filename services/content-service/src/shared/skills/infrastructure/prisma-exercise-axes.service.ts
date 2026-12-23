@@ -169,7 +169,8 @@ export class PrismaExerciseAxesService implements IExerciseAxes {
    * grammar ones is three-eighths vocabulary, not "both subjects, equally" (plan 64,
    * decision H). `ContentRelation` cannot say that — its edges hang off the exercise as
    * a whole — so it stays as the fallback for exercises nobody has addressed yet, which
-   * is most of the catalogue.
+   * is most of the catalogue. For a rule the fallback is its exercise pool as well: that is
+   * what the editor writes when an exercise is attached to a rule (plan 101, step 36a).
    *
    * Per exercise rather than globally: an exercise with one target and four untargeted
    * relations is an exercise that has been addressed, and mixing the two graphs would
@@ -205,23 +206,41 @@ export class PrismaExerciseAxesService implements IExerciseAxes {
     const unaddressed = ids.filter((id) => !out.has(id));
     if (unaddressed.length === 0) return out;
 
-    const relations = await this.prisma.contentRelation.findMany({
-      where: {
-        targetType: 'EXERCISE',
-        targetId: { in: unaddressed },
-        relationKind: 'PRACTICED_BY',
-      },
-      select: { sourceType: true, sourceId: true, targetId: true },
-    });
+    const [relations, pool] = await Promise.all([
+      this.prisma.contentRelation.findMany({
+        where: {
+          targetType: 'EXERCISE',
+          targetId: { in: unaddressed },
+          relationKind: 'PRACTICED_BY',
+          // A text is a source too (plan 101, step 36), and it says where the exercise stands,
+          // not what it is about.
+          sourceType: { in: ['VOCABULARY_ITEM', 'GRAMMAR_RULE'] },
+        },
+        select: { sourceType: true, sourceId: true, targetId: true },
+      }),
+      this.prisma.grammarRuleExercisePool.findMany({
+        where: { exerciseId: { in: unaddressed }, grammarRule: { deletedAt: null } },
+        select: { grammarRuleId: true, exerciseId: true },
+      }),
+    ]);
 
-    for (const relation of relations) {
-      const list = out.get(relation.targetId) ?? [];
-      // Lowered for the same reason as the enums above: the kernel reads `atomType` as
-      // the mapped value (`grammar_rule`, `vocabulary_item`). No element key — the older
-      // graph speaks about the exercise, and saying otherwise would invent elements.
-      list.push({ atomType: relation.sourceType.toLowerCase(), atomId: relation.sourceId });
-      out.set(relation.targetId, list);
-    }
+    // One entry per atom: a seeded rule stands in both tables, and counting it twice would
+    // weigh the grammar of the exercise double.
+    const seen = new Set<string>();
+    const add = (exerciseId: string, atomType: string, atomId: string): void => {
+      const key = `${exerciseId}|${atomType}|${atomId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const list = out.get(exerciseId) ?? [];
+      // No element key — both tables speak about the exercise, and saying otherwise would
+      // invent elements.
+      list.push({ atomType, atomId });
+      out.set(exerciseId, list);
+    };
+    // Lowered for the same reason as the enums above: the kernel reads `atomType` as the
+    // mapped value (`grammar_rule`, `vocabulary_item`).
+    for (const row of relations) add(row.targetId, row.sourceType.toLowerCase(), row.sourceId);
+    for (const row of pool) add(row.exerciseId, 'grammar_rule', row.grammarRuleId);
     return out;
   }
 }

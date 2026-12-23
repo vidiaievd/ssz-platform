@@ -27,7 +27,10 @@
  * atoms it trains (FOCUS on the whole exercise, or on a gap of word_bank_gap_fill; CONTEXT
  * on free tasks of the text sub-lessons). Both are written by norsk_it_units.py; the seed
  * upserts the atoms by (rule, key), soft-deletes a rule's atoms the data no longer lists, and
- * rebuilds every seeded exercise's targets.
+ * rebuilds every seeded exercise's targets. An atom with `catalog` is linked to the
+ * platform's grammar catalogue (plan 101) through the same writer as the API, so learners'
+ * memory follows. On a stand with learners, learning and analytics must already be up:
+ * they own the queues of the event.
  *
  * Every unit carries graded speaking (read_aloud) and an essay (writing_task,
  * mode essay), reviewed by a teacher through the review queue; the author
@@ -43,7 +46,8 @@
  *   npx tsx prisma/seed-norsk-it.ts
  *   NORSK_IT_EDITION=publisher npx tsx prisma/seed-norsk-it.ts
  *
- * Requires the exercise templates from prisma/seed.ts.
+ * Requires the exercise templates from prisma/seed.ts and the grammar catalogue from
+ * prisma/seed-grammar-catalog.ts.
  */
 import 'dotenv/config';
 import { existsSync, readFileSync } from 'node:fs';
@@ -59,6 +63,8 @@ import {
   type CandidateWord,
   type ExerciseCandidates,
 } from './atom-links.js';
+import { linkExercisesToTexts } from './text-links.js';
+import { writeCatalogLink } from '../src/modules/grammar-rule/infrastructure/persistence/catalog-link.writer.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: `${process.env.DATABASE_URL}` }),
@@ -180,6 +186,8 @@ interface GrammarAtomDef {
   title: string;
   track: 'GRAMMAR' | 'LEXIS';
   description: string;
+  /** Catalogue key the atom counts for (plan 101). Absent on `LEXIS`. */
+  catalog?: string;
 }
 
 const readJson = <T>(file: string): T => {
@@ -521,6 +529,12 @@ async function main(): Promise<void> {
       `(${atoms.unlinked} of ${candidates.length} exercises matched nothing)`,
   );
 
+  await linkExercisesToTexts(
+    prisma,
+    modules.map((mod) => id('module-container', mod.key)),
+    TEACHER_ID,
+  );
+
   const links: ModuleLink[] = modules.map((mod) => ({
     containerId: id('module-container', mod.key),
     title: mod.title,
@@ -797,6 +811,12 @@ async function seedGrammarAtoms(): Promise<Map<string, string>> {
   for (const rule of seededRules) {
     const grammarRuleId = id('grammar', rule);
     const atoms = grammarAtoms[rule] ?? [];
+    // Positions are unique among a rule's live atoms, so the old ones are moved out of the
+    // way first: an atom inserted in the middle of the list would otherwise collide.
+    await prisma.grammarRuleAtom.updateMany({
+      where: { grammarRuleId, deletedAt: null },
+      data: { position: { increment: 10_000 } },
+    });
     for (const [position, atom] of atoms.entries()) {
       const data = { title: atom.title, description: atom.description, track: atom.track, position };
       const live = await prisma.grammarRuleAtom.findFirst({
@@ -810,6 +830,7 @@ async function seedGrammarAtoms(): Promise<Map<string, string>> {
         create: { id: atomId, grammarRuleId, key: atom.key, createdByUserId: TEACHER_ID, ...data },
       });
       byRef.set(`${rule}:${atom.key}`, atomId);
+      if (atom.catalog !== undefined) await linkToCatalog(atomId, `${rule}:${atom.key}`, atom.catalog);
     }
     await prisma.grammarRuleAtom.updateMany({
       where: { grammarRuleId, deletedAt: null, key: { notIn: atoms.map((a) => a.key) } },
@@ -819,6 +840,18 @@ async function seedGrammarAtoms(): Promise<Map<string, string>> {
   return byRef;
 }
 
+/** Links a course atom to its catalogue atom; does nothing when it already is. */
+async function linkToCatalog(courseAtomId: string, ref: string, catalogAtomId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const linked = await writeCatalogLink(tx, { courseAtomId, catalogAtomId });
+    if (linked.isFail) {
+      throw new Error(
+        `${ref} → ${catalogAtomId}: ${linked.error}. Is the catalogue seeded (prisma/seed-grammar-catalog.ts)?`,
+      );
+    }
+  });
+}
+
 /**
  * The exercise's targets as the data names them; any other target of the exercise is
  * removed, so a target dropped from the data leaves the exercise too. Same shape as
@@ -826,8 +859,7 @@ async function seedGrammarAtoms(): Promise<Map<string, string>> {
  */
 async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, string>): Promise<number> {
   const exerciseId = id('exercise', ex.key);
-  const kept: string[] = [];
-  for (const target of ex.targets ?? []) {
+  const rows = (ex.targets ?? []).map((target) => {
     const atomId = atomIdByRef.get(target.atom);
     if (atomId === undefined) {
       throw new Error(`${ex.key}: target names atom ${target.atom}, which grammar-atoms.json does not list`);
@@ -835,7 +867,14 @@ async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, str
     const itemKey = target.item ?? null;
     const role = target.role === 'focus' ? 'FOCUS' : 'CONTEXT';
     const targetId = id('exercise-target', `${ex.key}:${itemKey ?? ''}:${target.atom}`);
-    kept.push(targetId);
+    return { targetId, itemKey, atomId, role: role as 'FOCUS' | 'CONTEXT' };
+  });
+  // Removed first: the editor and scripts write rows under ids of their own, and one left
+  // in place would collide with the seed's row for the same item and atom.
+  await prisma.exerciseItemTarget.deleteMany({
+    where: { exerciseId, id: { notIn: rows.map((row) => row.targetId) } },
+  });
+  for (const { targetId, itemKey, atomId, role } of rows) {
     await prisma.exerciseItemTarget.upsert({
       where: { id: targetId },
       update: { itemKey, atomType: 'GRAMMAR_RULE_ATOM', atomId, role },
@@ -850,8 +889,7 @@ async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, str
       },
     });
   }
-  await prisma.exerciseItemTarget.deleteMany({ where: { exerciseId, id: { notIn: kept } } });
-  return kept.length;
+  return rows.length;
 }
 
 async function seedVocab(key: string): Promise<void> {

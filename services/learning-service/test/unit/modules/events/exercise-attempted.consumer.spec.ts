@@ -21,6 +21,7 @@ function makeChannel(): jest.Mocked<Pick<ConfirmChannel, 'ack' | 'nack'>> {
 function makeConsumer(overrides: {
   processedEvent?: { findUnique: any; create: any };
   commandBusExecute?: (cmd: unknown) => Promise<unknown>;
+  aliases?: Array<[string, string | null]>;
 } = {}) {
   const defaultExecute = (cmd: unknown) => {
     if (cmd instanceof UpsertProgressCommand) {
@@ -62,8 +63,22 @@ function makeConsumer(overrides: {
     evaluateForAtoms: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
   } as any;
 
+  const stored = new Map(overrides.aliases ?? []);
+  const addresses = {
+    aliasesOf: jest.fn(async (ids: readonly string[]) =>
+      new Map([...stored].filter(([from]) => ids.includes(from))),
+    ),
+  } as any;
+
   return {
-    consumer: new ExerciseAttemptedConsumer(commandBus, prisma, config, canDoEvaluator, publisher),
+    consumer: new ExerciseAttemptedConsumer(
+      commandBus,
+      prisma,
+      config,
+      canDoEvaluator,
+      publisher,
+      addresses,
+    ),
     commandBus,
     prisma,
     publisher,
@@ -1535,6 +1550,113 @@ describe('ExerciseAttemptedConsumer — grammar atom cards, in shadow', () => {
     expect(grammarIntroductions).toHaveLength(1);
     expect(commandsOf<any>(commandBus, ReviewCardCommand).at(-1)).toMatchObject({
       rating: 'AGAIN',
+    });
+  });
+
+  it('rates the card of a catalogue key and keeps the course atom beside it (plan 101)', async () => {
+    const { consumer, commandBus, publisher } = makeConsumer();
+    const target = {
+      atomType: 'grammar_rule_atom',
+      atomId: 'nb:passive.s-form',
+      role: 'focus',
+      courseAtomId: 'atom-1',
+    };
+
+    await (consumer as any).handleMessage(
+      makeChannel(),
+      makeMsg(
+        envelope({
+          userId: USER_ID,
+          exerciseId: EXERCISE_ID,
+          score: 100,
+          timeSpentSeconds: 30,
+          completed: true,
+          targets: [target],
+        }),
+      ),
+    );
+
+    const introduced = commandBus.execute.mock.calls
+      .map((c: unknown[]) => c[0])
+      .filter((c: unknown) => c instanceof IntroduceCardCommand) as IntroduceCardCommand[];
+    expect(introduced.map((c) => c.contentId)).toContain('nb:passive.s-form');
+    const atomRating = publisher.publish.mock.calls
+      .filter((c: unknown[]) => c[0] === 'learning.attempt.rated')
+      .map((c: unknown[]) => c[1] as { contentType: string; targets: unknown })
+      .find((p: { contentType: string }) => p.contentType === 'GRAMMAR_ATOM');
+    expect(atomRating?.targets).toEqual([target]);
+  });
+
+  describe('an attempt opened before its atom changed address (plan 101, step 15)', () => {
+    const OLD_1 = '11111111-1111-4111-8111-111111111111';
+    const OLD_2 = '22222222-2222-4222-8222-222222222222';
+    const KEY = 'nb:passive.s-form';
+    const rule = (atomId: string, extra = {}) => ({
+      atomType: 'grammar_rule_atom',
+      atomId,
+      role: 'focus',
+      ...extra,
+    });
+
+    it('rates the card of the key, and says which course atom it was', async () => {
+      const { consumer, commandBus, publisher } = makeConsumer({ aliases: [[OLD_1, KEY]] });
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(envelope(attempt({ targets: [rule(OLD_1)] }))),
+      );
+
+      const cards = commandsOf<any>(commandBus, IntroduceCardCommand)
+        .filter((c) => c.contentType === 'GRAMMAR_ATOM')
+        .map((c) => c.contentId);
+      expect(cards).toEqual([KEY]);
+      expect(
+        allRated(publisher).find((p: any) => p.contentType === 'GRAMMAR_ATOM')?.targets,
+      ).toEqual([rule(KEY, { courseAtomId: OLD_1 })]);
+    });
+
+    it('rates one card once when two old ids are one fact, keeping the lapse', async () => {
+      const { consumer, commandBus } = makeConsumer({
+        aliases: [
+          [OLD_1, KEY],
+          [OLD_2, KEY],
+        ],
+      });
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(
+          envelope(
+            attempt({
+              modality: 'recognition',
+              gapResults: [
+                { gapKey: 's1#5', correct: true, targets: [rule(OLD_1)] },
+                { gapKey: 's2#3', correct: false, targets: [rule(OLD_2)] },
+              ],
+            }),
+          ),
+        ),
+      );
+
+      const cards = commandsOf<any>(commandBus, IntroduceCardCommand).filter(
+        (c) => c.contentType === 'GRAMMAR_ATOM',
+      );
+      expect(cards.map((c) => c.contentId)).toEqual([KEY]);
+      expect(commandsOf<any>(commandBus, ReviewCardCommand).at(-1)).toMatchObject({
+        rating: 'AGAIN',
+      });
+    });
+
+    it('goes back to the course atom once it was unlinked', async () => {
+      const { consumer, commandBus } = makeConsumer({ aliases: [[OLD_1, null]] });
+      await (consumer as any).handleMessage(
+        makeChannel(),
+        makeMsg(envelope(attempt({ targets: [rule(KEY, { courseAtomId: OLD_1 })] }))),
+      );
+
+      expect(
+        commandsOf<any>(commandBus, IntroduceCardCommand)
+          .filter((c) => c.contentType === 'GRAMMAR_ATOM')
+          .map((c) => c.contentId),
+      ).toEqual([OLD_1]);
     });
   });
 

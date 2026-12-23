@@ -18,7 +18,7 @@ export class WeakRuleSourcesDto {
 }
 
 export class WeakRuleDto {
-  @ApiProperty({ format: 'uuid', description: 'Grammar rule atom id' })
+  @ApiProperty({ example: 'nb:passive.s-form', description: 'Catalogue key, or the uuid of a course atom' })
   atomId!: string;
 
   @ApiPropertyOptional({
@@ -27,6 +27,12 @@ export class WeakRuleDto {
     description: 'Atom title as content-service names it; null when it could not be asked or is retired',
   })
   title!: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'For a catalogue atom in a chosen course: how that course words it',
+  })
+  courseTitle!: string | null;
 
   @ApiPropertyOptional({ nullable: true, format: 'uuid', description: 'The grammar rule the atom belongs to' })
   ruleId!: string | null;

@@ -12,7 +12,8 @@ export interface ILearnerGrammarAtomsReader {
 /** One atom of a course, as content-service names it for a prompt (plan 85, step 2). */
 export interface CourseAtom {
   atomId: string;
-  ruleId: string;
+  /** Null for a catalogue atom the course has no rule for; `ruleTitle` is then its topic. */
+  ruleId: string | null;
   ruleTitle: string;
   title: string;
   description: string | null;

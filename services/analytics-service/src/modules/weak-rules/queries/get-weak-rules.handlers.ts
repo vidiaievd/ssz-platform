@@ -9,8 +9,9 @@ import type { WeakRulesResponseDto } from '../dto/weak-rules-response.dto.js';
 /**
  * Weak rules of a group — the rules its learners' work was flagged on (plan 85, step 10).
  * Access is membership of the group's school and no finer, as on the group's other routes.
- * A group with no course reads across the learners' flagged work of any course: the signal
- * exists without a course, and hiding it would say the group has no weak rules.
+ * A group with no course reads across the learners' flagged work of every course the school
+ * teaches each of them: the signal exists without a group course, and hiding it would say the
+ * group has no weak rules. Work outside the school's courses stays the learner's (plan 101, OQ-180).
  */
 @QueryHandler(GetGroupWeakRulesQuery)
 @Injectable()
@@ -19,6 +20,7 @@ export class GetGroupWeakRulesHandler
 {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly access: StudentAccessService,
     private readonly reader: WeakRulesReader,
   ) {}
 
@@ -36,10 +38,14 @@ export class GetGroupWeakRulesHandler
       select: { userId: true },
     });
 
+    const userIds = roster.map((row) => row.userId);
+    const courses = await this.access.coursesThrough([group.schoolId], userIds);
+
     return this.reader.read({
-      userIds: roster.map((row) => row.userId),
+      learners: userIds.map((userId) => ({ userId, courseIds: courses.get(userId) ?? [] })),
       courseId: group.courseId,
       window: query.window,
+      locale: query.locale,
     });
   }
 }
@@ -56,11 +62,12 @@ export class GetStudentWeakRulesHandler
   ) {}
 
   async execute(query: GetStudentWeakRulesQuery): Promise<WeakRulesResponseDto> {
-    await this.access.assertMayRead(query.studentId, query.viewerUserId);
+    const courseIds = await this.access.visibleCourses(query.studentId, query.viewerUserId);
     return this.reader.read({
-      userIds: [query.studentId],
+      learners: [{ userId: query.studentId, courseIds }],
       courseId: query.courseId,
       window: query.window,
+      locale: query.locale,
     });
   }
 }

@@ -22,6 +22,7 @@ import { ForbiddenOperationException } from '../../../domain/exceptions/forbidde
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { GroupMaterialRemovedEvent } from '../../../domain/events/group-material-removed.event.js';
 import { randomUUID } from 'crypto';
+import { coursesStillTaught } from '../../services/announce-group-departure.js';
 
 @CommandHandler(RemoveGroupMaterialCommand)
 export class RemoveGroupMaterialHandler implements ICommandHandler<RemoveGroupMaterialCommand> {
@@ -56,6 +57,8 @@ export class RemoveGroupMaterialHandler implements ICommandHandler<RemoveGroupMa
     await this.materialRepository.remove(command.groupId, command.materialId);
 
     for (const userId of group.memberUserIds) {
+      // Another group, or this one's main course, may still teach it.
+      if ((await coursesStillTaught(this.groupRepository, userId)).has(existing.courseId)) continue;
       await this.eventPublisher.publish(
         new GroupMaterialRemovedEvent(
           randomUUID(),

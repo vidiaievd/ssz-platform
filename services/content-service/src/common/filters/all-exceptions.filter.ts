@@ -17,6 +17,15 @@ const STANDARD_FIELDS = new Set([
   'correlationId',
 ]);
 
+// Matched by name and text: importing the Prisma namespace here breaks jest.
+function isMalformedUuid(exception: unknown): boolean {
+  return (
+    exception instanceof Error &&
+    exception.name === 'PrismaClientKnownRequestError' &&
+    exception.message.includes('invalid input syntax for type uuid')
+  );
+}
+
 // Global exception filter — catches everything and returns a consistent RFC 7807-style body.
 // HttpException: status and message are passed through as-is, and so are any other fields a
 // handler put in the body on purpose (`currentUpdatedAt` of a 409, `issues` of a refused
@@ -58,6 +67,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       } else {
         message = exception.message;
       }
+    } else if (isMalformedUuid(exception)) {
+      statusCode = HttpStatus.BAD_REQUEST;
+      error = 'Bad Request';
+      message = 'An id in the request is not a valid UUID';
+
+      this.logger.warn({ correlationId, path }, 'Malformed id in request');
     } else {
       statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
       error = 'Internal Server Error';

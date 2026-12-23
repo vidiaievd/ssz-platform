@@ -77,6 +77,7 @@ export interface IContainerItemDuplicator {
    *
    * Not copied: the rule exercise pools (a rule author's curated list, not a property
    * of the exercise) and content shares (grants made to one entity, not to its copies).
+   * The pools' rules become relations of the copy, so it is still about the same rules.
    *
    * Returns null when the row or the exercise it places is gone.
    */
@@ -85,8 +86,8 @@ export interface IContainerItemDuplicator {
   /**
    * Copies the lesson a row places — its metadata (without the slug, which is unique
    * and handed out on publish) and every live variant with its status, media refs,
-   * video cues, paragraph translations, glossary marks and text spans — and places the
-   * copy right after the row.
+   * video cues, paragraph translations, glossary marks and text spans — and the grammar it
+   * shows, and places the copy right after the row.
    *
    * The exercises behind listening stages and the video question are copied as well,
    * the way an exercise row would be: a stage is part of the lesson, and a copy whose
@@ -106,7 +107,8 @@ export interface IContainerItemDuplicator {
    * shows (the draft, else the published one): its sections, and its rows with the
    * exercises and lessons deep-copied as their own rows would be. One copy per material:
    * an exercise placed twice, or used both as a row and as a lesson stage, stays one
-   * exercise in the copy, as it is one in the original.
+   * exercise in the copy, as it is one in the original. A copied exercise is about the
+   * copied text; about a text outside the module it stays about that text.
    *
    * Vocabulary lists and grammar rules are placed again, not copied: they cannot be
    * duplicated on their own either, and refusing them would refuse nearly every module.

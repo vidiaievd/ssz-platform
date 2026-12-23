@@ -59,6 +59,37 @@ export class SchoolGroupPrismaRepository implements ISchoolGroupRepository {
     return rows.map(SchoolGroupMapper.toDomain);
   }
 
+  async findTaughtCourses(schoolId: string | null, userIds: string[]): Promise<Map<string, string[]>> {
+    const groups: Array<{
+      courseId: string | null;
+      materials: Array<{ courseId: string }>;
+      members: Array<{ userId: string }>;
+    }> = await (this.prisma as any).schoolGroup.findMany({
+      where: {
+        ...(schoolId === null ? {} : { schoolId }),
+        deletedAt: null,
+        status: { not: 'draft' },
+        members: { some: { userId: { in: userIds }, status: 'active' } },
+      },
+      select: {
+        courseId: true,
+        materials: { select: { courseId: true } },
+        members: { where: { userId: { in: userIds }, status: 'active' }, select: { userId: true } },
+      },
+    });
+
+    const taught = new Map<string, Set<string>>();
+    for (const group of groups) {
+      const courseIds = [group.courseId, ...group.materials.map((material) => material.courseId)];
+      for (const { userId } of group.members) {
+        const courses = taught.get(userId) ?? new Set<string>();
+        for (const courseId of courseIds) if (courseId) courses.add(courseId);
+        taught.set(userId, courses);
+      }
+    }
+    return new Map([...taught].map(([userId, courses]) => [userId, [...courses]]));
+  }
+
   async save(group: SchoolGroup): Promise<void> {
     await (this.prisma as any).schoolGroup.upsert({
       where: { id: group.id },

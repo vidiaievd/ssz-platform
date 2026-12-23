@@ -95,11 +95,21 @@ function handlerFor(options: {
   unitAtoms?: ReturnType<typeof unitAtom>[] | null;
   outline?: Array<{ unitId: string; unitTitle: string | null; itemId: string }>;
   completedItemIds?: string[];
+  /** The courses the viewer may see; null — the learner's own reading. */
+  visible?: string[] | null;
+  /** Atoms proved in those courses. */
+  confirmed?: string[];
 }) {
   const outline = options.outline ?? [];
   const completed = new Set(options.completedItemIds ?? []);
 
   const prisma = {
+    atomEvidence: {
+      findMany: () =>
+        Promise.resolve(
+          (options.confirmed ?? []).map((atomId) => ({ atomType: 'vocabulary_item', atomId })),
+        ),
+    },
     courseOutlineItem: { findMany: () => Promise.resolve(outline) },
     itemProgress: {
       findMany: () =>
@@ -143,7 +153,7 @@ function handlerFor(options: {
     execute: () => Promise.resolve({ gaps: options.gaps ?? [] }),
   };
 
-  const access = { assertMayRead: () => Promise.resolve() };
+  const access = { visibleCourses: () => Promise.resolve(options.visible ?? null) };
 
   const handler = new (GetNextPracticeHandler as never as new (
     access: unknown,
@@ -375,5 +385,43 @@ describe('GetNextPracticeHandler (plan 63 phase 8)', () => {
 
     expect(result.sources.unavailable).toEqual(['schedule']);
     expect(result.candidates).toHaveLength(1);
+  });
+});
+
+describe('what a teacher is proposed (plan 101, OQ-180)', () => {
+  const cards = [card({ atomId: 'school-word' }), card({ atomId: 'own-word' })];
+
+  it('drops the schedule of facts never shown in the school’s courses', async () => {
+    const { handler } = handlerFor({ cards, visible: ['course-1'], confirmed: ['school-word'] });
+    const result = await handler.execute(query());
+    expect(result.candidates.map((candidate) => candidate.atomId)).toEqual(['school-word']);
+  });
+
+  it('gives the learner their whole schedule', async () => {
+    const { handler } = handlerFor({ cards });
+    const result = await handler.execute(query());
+    expect(result.candidates).toHaveLength(2);
+  });
+
+  it('proposes a fact learnt elsewhere as upcoming, without saying it is known', async () => {
+    const { handler } = handlerFor({
+      cards,
+      visible: ['course-1'],
+      confirmed: [],
+      outline: [{ unitId: 'unit-2', unitTitle: 'Two', itemId: 'item-1' }],
+      courseAtoms: [unitAtom({ atomId: 'own-word' })],
+      unitAtoms: [unitAtom({ atomId: 'own-word' })],
+    });
+    const result = await handler.execute(query('course-1'));
+    expect(result.candidates).toMatchObject([{ atomId: 'own-word', reason: 'upcoming' }]);
+  });
+
+  it('does not tell where the learner stands in a course outside them', async () => {
+    const { handler } = handlerFor({
+      visible: [],
+      outline: [{ unitId: 'unit-2', unitTitle: 'Two', itemId: 'item-1' }],
+    });
+    const result = await handler.execute(query('own-course'));
+    expect(result.nextUnit).toBeNull();
   });
 });

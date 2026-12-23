@@ -1162,15 +1162,21 @@ def patch_authoring(ex, pend):
 # writes them to grammar_rule_atoms and soft-deletes whatever atom of the rule is not listed.
 GRAMMAR_ATOMS = {
     '1': [
-        ('polite-modal', 'Høflige modalverb: kunne / ville / vil gjerne + infinitiv', 'GRAMMAR',
-         'Kunne/ville i stedet for kan/vil gjør en forespørsel høflig; etter modalverbet står infinitiv '
-         'uten «å» (Kunne du sende …? Ville det være mulig …? Jeg vil gjerne vite …).'),
+        ('polite-modal', 'Høflige modalverb: kunne / ville / vil gjerne', 'GRAMMAR',
+         'Kunne/ville i stedet for kan/vil gjør en forespørsel høflig (Kunne du sende …? Ville det være '
+         'mulig …? Jeg vil gjerne vite …).'),
+        ('modal-infinitive', 'Modalverb + infinitiv uten «å»', 'GRAMMAR',
+         'Etter et modalverb står infinitiv uten «å»: Kan du vise …? — ikke «kan du å vise» eller '
+         '«kan du viser».'),
         ('lurte-pa-om', '«Jeg lurte på om / hv- …»', 'GRAMMAR',
          'Forsiktig spørsmål: «Jeg lurte på om …» (ja/nei) eller «Jeg lurte på hva/hvordan …» — med om, '
          'ikke at/hvis.'),
-        ('indirect-question-order', 'Ordstilling i leddsetning og indirekte spørsmål', 'GRAMMAR',
-         'I leddsetning og indirekte spørsmål står subjektet før verbet, og «ikke» før det finitte '
-         'verbet (… om han ikke hadde fått …, … hvordan dere praktiserer …).'),
+        ('indirect-question-order', 'Ordstilling i indirekte spørsmål', 'GRAMMAR',
+         'I et indirekte spørsmål står subjektet før verbet (… hvordan dere praktiserer …, ikke «hvordan '
+         'praktiserer dere»).'),
+        ('subordinate-adverb', '«ikke» foran verbet i leddsetning', 'GRAMMAR',
+         'I leddsetning står «ikke» og andre setningsadverb før det finitte verbet (… om han ikke hadde '
+         'fått …).'),
         ('softening-phrases', 'Å myke opp et krav eller en uenighet', 'LEXIS',
          'Myke innledninger: «Jeg håpet på …», «Det er dessverre litt vanskelig, men …», '
          '«Jeg ser det litt annerledes», «Kan du si litt om …?»'),
@@ -1182,9 +1188,10 @@ GRAMMAR_ATOMS = {
         ('perfect-form', 'Perfektum: har + partisipp', 'GRAMMAR',
          'har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; '
          'hjelpeverbet er har, ikke er.'),
-        ('perfect-word-order', 'Ordstilling med perfektum', 'GRAMMAR',
-         'Adverbet står mellom har og partisippet (har allerede lært); står «Så langt» først, kommer '
-         'verbet før subjektet (Så langt har vi …).'),
+        ('perfect-word-order', 'Plass for adverbet: har allerede lært', 'GRAMMAR',
+         'Adverbet står mellom har og partisippet: har allerede lært, har ikke sett.'),
+        ('inversion', 'Inversjon etter «Så langt»', 'GRAMMAR',
+         'Står «Så langt» eller et annet ledd først, kommer verbet før subjektet: Så langt har vi …'),
     ],
     '3': [
         ('s-passive', 's-passiv om rutiner og regler', 'GRAMMAR',
@@ -1199,6 +1206,25 @@ GRAMMAR_ATOMS = {
     ],
 }
 
+# The atom of the platform's grammar catalogue each atom counts for (plan 101, step 19). The same
+# table as prisma/data/grammar-atoms/nb-course-links.ts, which a test holds them to. A `LEXIS`
+# atom stays in the course.
+CATALOG = {
+    '1:polite-modal': 'nb:modal.polite',
+    '1:modal-infinitive': 'nb:modal.bare-infinitive',
+    '1:lurte-pa-om': 'nb:reported.at-om-hv',
+    '1:indirect-question-order': 'nb:word-order.indirect-question',
+    '1:subordinate-adverb': 'nb:word-order.subordinate-adverb',
+    '2:perfect-vs-preterite': 'nb:tense.perfect-or-preterite',
+    '2:perfect-form': 'nb:tense.perfect-form',
+    '2:perfect-word-order': 'nb:word-order.main-adverb',
+    '2:inversion': 'nb:word-order.inversion',
+    '3:s-passive': 'nb:passive.s-form',
+    '3:bli-passive': 'nb:passive.bli-form',
+    '3:modal-s-passive': 'nb:passive.modal-s-form',
+    '3:passive-agent-av': 'nb:passive.agent-av',
+}
+
 # Which atoms an exercise trains, written to exercise_item_targets by the seed. An atom is
 # `<rule>:<key>`. Most templates are scored as a whole, so their atoms are targets of the whole
 # exercise (FOCUS) and share its score; `word_bank_gap_fill` is scored gap by gap, so its atoms
@@ -1206,19 +1232,21 @@ GRAMMAR_ATOMS = {
 # for the rule in their instruction name it as CONTEXT: free speech or writing is too noisy to
 # be the main evidence for an atom.
 FOCUS = {
-    'it-g1-mc': ['1:polite-modal', '1:lurte-pa-om', '1:indirect-question-order', '1:softening-phrases'],
+    'it-g1-mc': ['1:modal-infinitive', '1:lurte-pa-om', '1:indirect-question-order',
+                 '1:subordinate-adverb', '1:softening-phrases'],
     'it-g1-match': ['1:polite-modal', '1:softening-phrases'],
-    'it-g1-mc2': ['1:polite-modal', '1:softening-phrases', '1:indirect-question-order'],
-    'it-g1-ss': ['1:lurte-pa-om', '1:indirect-question-order'],
-    'it-g1-err': ['1:indirect-question-order', '1:polite-modal', '1:softening-phrases'],
+    'it-g1-mc2': ['1:polite-modal', '1:softening-phrases'],
+    'it-g1-ss': ['1:lurte-pa-om', '1:indirect-question-order', '1:subordinate-adverb'],
+    'it-g1-err': ['1:indirect-question-order', '1:subordinate-adverb', '1:modal-infinitive',
+                  '1:softening-phrases'],
     'it-g1-essay': ['1:polite-modal', '1:lurte-pa-om', '1:softening-phrases'],
     'it-g2-mc': ['2:perfect-vs-preterite', '2:perfect-form', '2:perfect-word-order'],
     'it-g2-err': ['2:perfect-vs-preterite', '2:perfect-form'],
-    'it-g2-rep': ['1:lurte-pa-om', '1:polite-modal', '1:indirect-question-order', '1:softening-phrases'],
+    'it-g2-rep': ['1:lurte-pa-om', '1:modal-infinitive', '1:subordinate-adverb', '1:softening-phrases'],
     'it-g2-essay': ['2:perfect-vs-preterite'],
     'it-g3-mc': ['3:s-passive', '3:bli-passive', '3:modal-s-passive', '3:passive-agent-av'],
     'it-g3-err': ['3:bli-passive', '3:modal-s-passive', '3:passive-agent-av', '3:s-passive'],
-    'it-g3-rep': ['2:perfect-vs-preterite', '2:perfect-word-order', '1:lurte-pa-om', '1:polite-modal'],
+    'it-g3-rep': ['2:perfect-vs-preterite', '2:inversion', '1:lurte-pa-om', '1:modal-infinitive'],
     'it-g3-essay': ['3:s-passive', '3:bli-passive'],
 }
 GAP_TARGETS = {
@@ -1262,7 +1290,15 @@ def grammar_atoms():
         for key in keys:
             if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', key) or len(key) > 60:
                 raise SystemExit(f'grammar rule {rule}: atom key «{key}» is not lowercase kebab ≤ 60')
-        out[rule] = [{'key': k, 'title': t, 'track': tr, 'description': d} for k, t, tr, d in atoms]
+        out[rule] = []
+        for key, title, track, description in atoms:
+            atom = {'key': key, 'title': title, 'track': track, 'description': description}
+            catalog = CATALOG.get(f'{rule}:{key}')
+            if (catalog is None) != (track == 'LEXIS'):
+                raise SystemExit(f'grammar rule {rule}: «{key}» — every GRAMMAR atom and no other is in CATALOG')
+            if catalog is not None:
+                atom['catalog'] = catalog
+            out[rule].append(atom)
     return out
 
 

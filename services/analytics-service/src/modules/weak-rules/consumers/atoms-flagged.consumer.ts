@@ -2,10 +2,17 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import amqp from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { EXCHANGES, EXERCISE_ENGINE_EVENT_TYPES, settleMessage } from '@ssz/contracts';
+import {
+  aliasIdsOf,
+  currentFlags,
+  EXCHANGES,
+  EXERCISE_ENGINE_EVENT_TYPES,
+  settleMessage,
+} from '@ssz/contracts';
 import type { BaseEvent, ExerciseFeedbackAtomsFlaggedPayload } from '@ssz/contracts';
 import type { AppConfig } from '../../../config/configuration.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { AtomAddressBook } from '../../grammar-atoms/atom-address.book.js';
 import { flagRowsOf } from '../domain/weak-rules.js';
 import type { FlagRow } from '../domain/weak-rules.js';
 
@@ -32,6 +39,7 @@ export class AtomsFlaggedConsumer implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly config: ConfigService<AppConfig>,
     private readonly prisma: PrismaService,
+    private readonly addresses: AtomAddressBook,
   ) {}
 
   onModuleInit(): void {
@@ -84,7 +92,10 @@ export class AtomsFlaggedConsumer implements OnModuleInit, OnModuleDestroy {
     }
 
     try {
-      const folded = await this.fold(eventId, eventType, rows);
+      // The letter comes straight from the engine and may name an id its atom has left since
+      // (plan 101, step 16).
+      const current = currentFlags(rows, await this.addresses.aliasesOf(aliasIdsOf(rows)));
+      const folded = await this.fold(eventId, eventType, current);
       settleMessage(channel, msg, 'ack', this.logger);
       this.logger.debug(`AtomsFlaggedConsumer: ${folded ? 'folded' : 'already folded'} [${eventId}]`);
     } catch (err) {

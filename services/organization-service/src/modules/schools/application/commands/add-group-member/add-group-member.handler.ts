@@ -18,6 +18,7 @@ import { SchoolNotFoundException } from '../../../domain/exceptions/school-not-f
 import { ForbiddenOperationException } from '../../../domain/exceptions/forbidden-operation.exception.js';
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { GroupMemberAddedEvent } from '../../../domain/events/group-member-added.event.js';
+import { announceGroupMaterials } from '../../services/announce-group-materials.js';
 import { GroupAssignedEvent } from '../../../domain/events/group-assigned.event.js';
 import {
   SCHOOL_MEMBERSHIP_REPOSITORY,
@@ -73,6 +74,7 @@ export class AddGroupMemberHandler implements ICommandHandler<AddGroupMemberComm
         new Date().toISOString(),
       ),
     );
+    await announceGroupMaterials(this.eventPublisher, group, command.userId);
 
     // A tutor putting a learner into one of their groups is the learner's news (plan 91,
     // 1.8-49) — a school says it through placement (assign-membership-group), a SOLO

@@ -15,6 +15,7 @@ const NOT_FOUND = new Set<GrammarRuleDomainError>([
   GrammarRuleDomainError.EXERCISE_NOT_FOUND_FOR_POOL,
   GrammarRuleDomainError.NO_EXERCISES_AVAILABLE,
   GrammarRuleDomainError.ATOM_NOT_FOUND,
+  GrammarRuleDomainError.CATALOG_ATOM_NOT_FOUND,
 ]);
 
 const GONE = new Set<GrammarRuleDomainError>([
@@ -29,6 +30,8 @@ const CONFLICT = new Set<GrammarRuleDomainError>([
   GrammarRuleDomainError.EXPLANATION_ALREADY_PUBLISHED,
   GrammarRuleDomainError.DUPLICATE_COMPARE_EXAMPLE_POSITION,
   GrammarRuleDomainError.ATOM_KEY_ALREADY_EXISTS,
+  GrammarRuleDomainError.CATALOG_ATOM_REPLACED,
+  GrammarRuleDomainError.ATOM_LINKED_TO_CATALOG,
 ]);
 
 const UNPROCESSABLE = new Set<GrammarRuleDomainError>([
@@ -44,6 +47,8 @@ const UNPROCESSABLE = new Set<GrammarRuleDomainError>([
   GrammarRuleDomainError.INVALID_QUICK_CHECK_DATA,
   GrammarRuleDomainError.INVALID_ATOM_KEY,
   GrammarRuleDomainError.INVALID_ATOM_DATA,
+  GrammarRuleDomainError.CATALOG_ATOM_OF_ANOTHER_LANGUAGE,
+  GrammarRuleDomainError.ATOM_TRACK_NOT_LINKABLE,
 ]);
 
 export function throwHttpException(error: GrammarRuleDomainError | string): never {

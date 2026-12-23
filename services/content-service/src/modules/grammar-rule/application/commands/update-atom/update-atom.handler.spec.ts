@@ -23,6 +23,24 @@ function makeAtom(): GrammarRuleAtom {
   return result.value;
 }
 
+/** The same atom, linked to the platform catalogue (plan 101). */
+function makeLinkedAtom(): GrammarRuleAtom {
+  const atom = makeAtom();
+  return GrammarRuleAtom.reconstitute(atom.id, {
+    grammarRuleId: RULE_ID,
+    key: atom.key,
+    title: atom.title,
+    description: null,
+    track: AtomTrack.GRAMMAR,
+    position: 0,
+    catalogAtomId: 'nb:noun.definite-plural',
+    createdAt: atom.createdAt,
+    updatedAt: atom.updatedAt,
+    createdByUserId: USER_ID,
+    deletedAt: null,
+  });
+}
+
 function makeRepo(atom: GrammarRuleAtom | null, clash: GrammarRuleAtom | null = null) {
   const save = jest.fn().mockImplementation((a: GrammarRuleAtom) => Promise.resolve(a));
   const findByKey = jest.fn().mockResolvedValue(clash);
@@ -111,6 +129,46 @@ describe('UpdateAtomHandler', () => {
     );
 
     expect(result.error).toBe(GrammarRuleDomainError.ATOM_NOT_FOUND);
+  });
+});
+
+describe('UpdateAtomHandler on an atom linked to the catalogue', () => {
+  it('refuses the lexis track until the link is taken off', async () => {
+    const atom = makeLinkedAtom();
+    const { repo, save } = makeRepo(atom);
+
+    const result = await new UpdateAtomHandler(repo).execute(
+      new UpdateAtomCommand(
+        USER_ID,
+        RULE_ID,
+        atom.id,
+        undefined,
+        'New title',
+        undefined,
+        AtomTrack.LEXIS,
+      ),
+    );
+
+    expect(result.error).toBe(GrammarRuleDomainError.ATOM_LINKED_TO_CATALOG);
+    expect(atom.title).toBe('Definite plural');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('takes any other edit', async () => {
+    const atom = makeLinkedAtom();
+    const result = await new UpdateAtomHandler(makeRepo(atom).repo).execute(
+      new UpdateAtomCommand(
+        USER_ID,
+        RULE_ID,
+        atom.id,
+        undefined,
+        'New title',
+        undefined,
+        AtomTrack.GRAMMAR,
+      ),
+    );
+    expect(result.isOk).toBe(true);
+    expect(atom.catalogAtomId).toBe('nb:noun.definite-plural');
   });
 });
 

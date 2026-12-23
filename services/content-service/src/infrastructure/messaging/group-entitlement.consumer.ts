@@ -166,7 +166,7 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
       case 'school.group.member.removed': {
         const p = payload as unknown as GroupMemberRemovedPayload;
         if (!p.courseId) return;
-        await this.revokeIfOrphaned(p.userId, p.courseId, p.groupId);
+        await this.revokeGroupGrant(p.userId, p.courseId, p.groupId);
         break;
       }
 
@@ -179,7 +179,7 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
 
       case 'school.group.material.removed': {
         const p = payload as unknown as GroupMaterialRemovedPayload;
-        await this.revokeIfOrphaned(p.userId, p.courseId, p.groupId);
+        await this.revokeGroupGrant(p.userId, p.courseId, p.groupId);
         break;
       }
 
@@ -213,25 +213,18 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
     this.logger.log(`GroupEntitlementConsumer: granted ${userId} → ${containerId} (group ${sourceGroupId})`);
   }
 
-  private async revokeIfOrphaned(
+  /**
+   * organization-service announces a removal only for a course none of the learner's groups teaches
+   * any more (plan 91, 1.8-195), so whichever group the one grant was written by, it ends here.
+   * Grants from elsewhere are not a group's and stay.
+   */
+  private async revokeGroupGrant(
     userId: string,
     containerId: string,
     removedGroupId: string,
   ): Promise<void> {
-    // Only revoke if there's no other group still granting this course
-    // We check via sourceReference — if another group:* grant exists, keep active
-    const otherGrant = await this.prisma.contentEntitlement.findFirst({
-      where: {
-        userId,
-        containerId,
-        revokedAt: null,
-        sourceReference: { startsWith: 'group:', not: `group:${removedGroupId}` },
-      },
-    });
-    if (otherGrant) return;
-
     const activeGrant = await this.prisma.contentEntitlement.findFirst({
-      where: { userId, containerId, revokedAt: null, sourceReference: `group:${removedGroupId}` },
+      where: { userId, containerId, revokedAt: null, sourceReference: { startsWith: 'group:' } },
     });
     if (!activeGrant) return;
 
@@ -239,7 +232,7 @@ export class GroupEntitlementConsumer implements OnModuleInit, OnModuleDestroy {
       where: { id: activeGrant.id },
       data: { revokedAt: new Date() },
     });
-    this.logger.log(`GroupEntitlementConsumer: revoked ${userId} → ${containerId} (group ${removedGroupId})`);
+    this.logger.log(`GroupEntitlementConsumer: revoked ${userId} → ${containerId} (left group ${removedGroupId})`);
   }
 
   async onModuleDestroy(): Promise<void> {

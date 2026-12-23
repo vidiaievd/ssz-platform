@@ -27,6 +27,13 @@ export class ResolvedTargetResponseDto {
 
   @ApiPropertyOptional({
     nullable: true,
+    example: 'nb:passive.s-form',
+    description: 'The catalogue atom a course atom is linked to; null for any other target.',
+  })
+  catalogAtomId!: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
     enum: ['atom_missing', 'item_missing'],
     description:
       '`item_missing`: the gap this addressed has been edited away — a gap key holds a ' +

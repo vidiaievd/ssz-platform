@@ -29,6 +29,8 @@ export class GetModalityGapQuery {
     public readonly viewerUserId: string,
     public readonly courseId: string | null,
     public readonly limit: number,
+    /** The reader's interface language: the platform's grammar atoms are named in it. */
+    public readonly locale: string = 'en',
   ) {}
 }
 

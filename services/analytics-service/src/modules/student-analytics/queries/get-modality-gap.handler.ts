@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { MODALITIES } from '@ssz/shared-kernel/skills';
 import type { Modality } from '@ssz/shared-kernel/skills';
+import { isCatalogAtomKey } from '@ssz/contracts';
 import { StudentAccessService } from '../student-access.service.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { ContentClient } from '../../../infrastructure/http/content.client.js';
@@ -102,13 +103,16 @@ export class GetModalityGapHandler
   ) {}
 
   async execute(query: GetModalityGapQuery): Promise<ModalityGapResponseDto> {
-    const { studentId, viewerUserId, courseId, limit } = query;
-    await this.access.assertMayRead(studentId, viewerUserId);
+    const { studentId, viewerUserId, courseId, limit, locale } = query;
+    const visible = await this.access.visibleCourses(studentId, viewerUserId);
 
     const rows = await this.prisma.atomEvidence.findMany({
       where: {
         userId: studentId,
-        ...(courseId === null ? {} : { containerId: courseId }),
+        AND: [
+          ...(courseId === null ? [] : [{ containerId: courseId }]),
+          ...(visible === null ? [] : [{ containerId: { in: visible } }]),
+        ],
       },
       select: {
         atomType: true,
@@ -236,12 +240,19 @@ export class GetModalityGapHandler
     findings.sort(worstFirst);
     const shown = findings.slice(0, limit);
 
-    const named = await this.content.describeAtoms(
-      shown.map((finding) => ({
-        atomType: finding.rollup.atomType,
-        atomId: finding.rollup.atomId,
-      })),
-    );
+    const [named, courseTitles] = await Promise.all([
+      this.content.describeAtoms(
+        shown.map((finding) => ({
+          atomType: finding.rollup.atomType,
+          atomId: finding.rollup.atomId,
+        })),
+        locale,
+      ),
+      // Only when something shown is a catalogue atom: nothing else has two names.
+      shown.some((finding) => isCatalogAtomKey(finding.rollup.atomId))
+        ? this.content.getCourseAtomTitles(courseId)
+        : Promise.resolve(new Map<string, string>()),
+    ]);
 
     return {
       studentId,
@@ -258,6 +269,7 @@ export class GetModalityGapHandler
           atomType: finding.rollup.atomType,
           atomId: finding.rollup.atomId,
           title: descriptor?.title ?? null,
+          courseTitle: courseTitles.get(finding.rollup.atomId) ?? null,
           track: descriptor?.track ?? null,
           parentId: descriptor?.parentId ?? null,
           verdict: finding.verdict,

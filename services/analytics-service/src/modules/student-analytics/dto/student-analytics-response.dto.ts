@@ -146,6 +146,13 @@ export class ModalityGapDto {
   })
   title!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'For a catalogue atom in a chosen course: how that course words it',
+  })
+  courseTitle!: string | null;
+
   @ApiProperty({ type: String, nullable: true, enum: ['lexis', 'grammar', null] })
   track!: string | null;
 
@@ -321,8 +328,8 @@ export class NextPracticeEvidenceDto {
     type: [String],
     nullable: true,
     description:
-      'How the upcoming unit introduces it — a glossary mark, a text span, an author’s ' +
-      'relation, or only a rule pool',
+      'How the upcoming unit introduces it — its rule stands there, an author’s relation, or for ' +
+      'a word a glossary mark or a text span',
   })
   introducedBy!: string[] | null;
 }

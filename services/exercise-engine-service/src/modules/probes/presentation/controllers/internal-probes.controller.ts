@@ -69,6 +69,7 @@ export class InternalProbesController {
           atomType: t.atomType,
           atomId: t.atomId,
           role: t.role,
+          ...(t.courseAtomId ? { courseAtomId: t.courseAtomId } : {}),
         })) ?? null,
         dto.ttlSeconds ?? null,
         // A service calling in is the generator unless it says otherwise. The caller is

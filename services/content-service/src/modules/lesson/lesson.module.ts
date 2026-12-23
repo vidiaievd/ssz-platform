@@ -14,6 +14,7 @@ import { PrismaLessonListeningStageRepository } from './infrastructure/persisten
 import { PrismaLessonParagraphTranslationRepository } from './infrastructure/persistence/prisma-lesson-paragraph-translation.repository.js';
 import { PrismaLessonGlossaryMarkRepository } from './infrastructure/persistence/prisma-lesson-glossary-mark.repository.js';
 import { PrismaLessonTextSpanRepository } from './infrastructure/persistence/prisma-lesson-text-span.repository.js';
+import { PrismaLessonGrammarExampleRepository } from './infrastructure/persistence/prisma-lesson-grammar-example.repository.js';
 import { PrismaExerciseRepository } from '../exercise/infrastructure/persistence/prisma-exercise.repository.js';
 import { PrismaVocabularyItemRepository } from '../vocabulary/infrastructure/persistence/prisma-vocabulary-item.repository.js';
 import { PrismaContentRelationRepository } from '../content-relation/infrastructure/persistence/prisma-content-relation.repository.js';
@@ -29,6 +30,7 @@ import { LESSON_LISTENING_STAGE_REPOSITORY } from './domain/repositories/lesson-
 import { LESSON_PARAGRAPH_TRANSLATION_REPOSITORY } from './domain/repositories/lesson-paragraph-translation.repository.interface.js';
 import { LESSON_GLOSSARY_MARK_REPOSITORY } from './domain/repositories/lesson-glossary-mark.repository.interface.js';
 import { LESSON_TEXT_SPAN_REPOSITORY } from './domain/repositories/lesson-text-span.repository.interface.js';
+import { LESSON_GRAMMAR_EXAMPLE_REPOSITORY } from './domain/repositories/lesson-grammar-example.repository.interface.js';
 import { EXERCISE_REPOSITORY } from '../exercise/domain/repositories/exercise.repository.interface.js';
 import { VOCABULARY_ITEM_REPOSITORY } from '../vocabulary/domain/repositories/vocabulary-item.repository.interface.js';
 import { CONTENT_RELATION_REPOSITORY } from '../content-relation/domain/repositories/content-relation.repository.interface.js';
@@ -52,6 +54,9 @@ import { UnmarkGlossaryWordHandler } from './application/commands/unmark-glossar
 import { CreateTextSpanHandler } from './application/commands/create-text-span/create-text-span.handler.js';
 import { UpdateTextSpanHandler } from './application/commands/update-text-span/update-text-span.handler.js';
 import { DeleteTextSpanHandler } from './application/commands/delete-text-span/delete-text-span.handler.js';
+import { SetGrammarExamplesHandler } from './application/commands/set-grammar-examples/set-grammar-examples.handler.js';
+import { LinkLessonExerciseHandler } from './application/commands/link-lesson-exercise/link-lesson-exercise.handler.js';
+import { UnlinkLessonExerciseHandler } from './application/commands/unlink-lesson-exercise/unlink-lesson-exercise.handler.js';
 
 // Query handlers
 import { GetLessonHandler } from './application/queries/get-lesson/get-lesson.handler.js';
@@ -67,6 +72,8 @@ import { GetTextParagraphsHandler } from './application/queries/get-text-paragra
 import { GetGlossaryMarksHandler } from './application/queries/get-glossary-marks/get-glossary-marks.handler.js';
 import { GetTextSpansHandler } from './application/queries/get-text-spans/get-text-spans.handler.js';
 import { GetLessonReaderContentHandler } from './application/queries/get-lesson-reader-content/get-lesson-reader-content.handler.js';
+import { GetGrammarExamplesHandler } from './application/queries/get-grammar-examples/get-grammar-examples.handler.js';
+import { GetLessonExercisesHandler } from './application/queries/get-lesson-exercises/get-lesson-exercises.handler.js';
 
 // Controller
 import { LessonController } from './presentation/controllers/lesson.controller.js';
@@ -89,6 +96,9 @@ const CommandHandlers = [
   CreateTextSpanHandler,
   UpdateTextSpanHandler,
   DeleteTextSpanHandler,
+  SetGrammarExamplesHandler,
+  LinkLessonExerciseHandler,
+  UnlinkLessonExerciseHandler,
 ];
 
 const QueryHandlers = [
@@ -105,6 +115,8 @@ const QueryHandlers = [
   GetGlossaryMarksHandler,
   GetTextSpansHandler,
   GetLessonReaderContentHandler,
+  GetGrammarExamplesHandler,
+  GetLessonExercisesHandler,
 ];
 
 @Module({
@@ -127,6 +139,10 @@ const QueryHandlers = [
     },
     { provide: LESSON_GLOSSARY_MARK_REPOSITORY, useClass: PrismaLessonGlossaryMarkRepository },
     { provide: LESSON_TEXT_SPAN_REPOSITORY, useClass: PrismaLessonTextSpanRepository },
+    {
+      provide: LESSON_GRAMMAR_EXAMPLE_REPOSITORY,
+      useClass: PrismaLessonGrammarExampleRepository,
+    },
     { provide: EXERCISE_REPOSITORY, useClass: PrismaExerciseRepository },
     { provide: VOCABULARY_ITEM_REPOSITORY, useClass: PrismaVocabularyItemRepository },
     { provide: CONTENT_RELATION_REPOSITORY, useClass: PrismaContentRelationRepository },

@@ -2,21 +2,38 @@
   "1": [
     {
       "key": "polite-modal",
-      "title": "Høflige modalverb: kunne / ville / vil gjerne + infinitiv",
+      "title": "Høflige modalverb: kunne / ville / vil gjerne",
       "track": "GRAMMAR",
-      "description": "Kunne/ville i stedet for kan/vil gjør en forespørsel høflig; etter modalverbet står infinitiv uten «å» (Kunne du sende …? Ville det være mulig …? Jeg vil gjerne vite …)."
+      "description": "Kunne/ville i stedet for kan/vil gjør en forespørsel høflig (Kunne du sende …? Ville det være mulig …? Jeg vil gjerne vite …).",
+      "catalog": "nb:modal.polite"
+    },
+    {
+      "key": "modal-infinitive",
+      "title": "Modalverb + infinitiv uten «å»",
+      "track": "GRAMMAR",
+      "description": "Etter et modalverb står infinitiv uten «å»: Kan du vise …? — ikke «kan du å vise» eller «kan du viser».",
+      "catalog": "nb:modal.bare-infinitive"
     },
     {
       "key": "lurte-pa-om",
       "title": "«Jeg lurte på om / hv- …»",
       "track": "GRAMMAR",
-      "description": "Forsiktig spørsmål: «Jeg lurte på om …» (ja/nei) eller «Jeg lurte på hva/hvordan …» — med om, ikke at/hvis."
+      "description": "Forsiktig spørsmål: «Jeg lurte på om …» (ja/nei) eller «Jeg lurte på hva/hvordan …» — med om, ikke at/hvis.",
+      "catalog": "nb:reported.at-om-hv"
     },
     {
       "key": "indirect-question-order",
-      "title": "Ordstilling i leddsetning og indirekte spørsmål",
+      "title": "Ordstilling i indirekte spørsmål",
       "track": "GRAMMAR",
-      "description": "I leddsetning og indirekte spørsmål står subjektet før verbet, og «ikke» før det finitte verbet (… om han ikke hadde fått …, … hvordan dere praktiserer …)."
+      "description": "I et indirekte spørsmål står subjektet før verbet (… hvordan dere praktiserer …, ikke «hvordan praktiserer dere»).",
+      "catalog": "nb:word-order.indirect-question"
+    },
+    {
+      "key": "subordinate-adverb",
+      "title": "«ikke» foran verbet i leddsetning",
+      "track": "GRAMMAR",
+      "description": "I leddsetning står «ikke» og andre setningsadverb før det finitte verbet (… om han ikke hadde fått …).",
+      "catalog": "nb:word-order.subordinate-adverb"
     },
     {
       "key": "softening-phrases",
@@ -30,19 +47,29 @@
       "key": "perfect-vs-preterite",
       "title": "Perfektum eller preteritum: tidsmarkører",
       "track": "GRAMMAR",
-      "description": "Perfektum for erfaring og resultat så langt (så langt, til nå, allerede, fra før); preteritum for et bestemt tidspunkt (i går, på mandag, klokka tre, for … siden)."
+      "description": "Perfektum for erfaring og resultat så langt (så langt, til nå, allerede, fra før); preteritum for et bestemt tidspunkt (i går, på mandag, klokka tre, for … siden).",
+      "catalog": "nb:tense.perfect-or-preterite"
     },
     {
       "key": "perfect-form",
       "title": "Perfektum: har + partisipp",
       "track": "GRAMMAR",
-      "description": "har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; hjelpeverbet er har, ikke er."
+      "description": "har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; hjelpeverbet er har, ikke er.",
+      "catalog": "nb:tense.perfect-form"
     },
     {
       "key": "perfect-word-order",
-      "title": "Ordstilling med perfektum",
+      "title": "Plass for adverbet: har allerede lært",
       "track": "GRAMMAR",
-      "description": "Adverbet står mellom har og partisippet (har allerede lært); står «Så langt» først, kommer verbet før subjektet (Så langt har vi …)."
+      "description": "Adverbet står mellom har og partisippet: har allerede lært, har ikke sett.",
+      "catalog": "nb:word-order.main-adverb"
+    },
+    {
+      "key": "inversion",
+      "title": "Inversjon etter «Så langt»",
+      "track": "GRAMMAR",
+      "description": "Står «Så langt» eller et annet ledd først, kommer verbet før subjektet: Så langt har vi …",
+      "catalog": "nb:word-order.inversion"
     }
   ],
   "3": [
@@ -50,25 +77,29 @@
       "key": "s-passive",
       "title": "s-passiv om rutiner og regler",
       "track": "GRAMMAR",
-      "description": "Verb + -s om rutiner, regler og prosesser: Oppgavene estimeres i story points."
+      "description": "Verb + -s om rutiner, regler og prosesser: Oppgavene estimeres i story points.",
+      "catalog": "nb:passive.s-form"
     },
     {
       "key": "bli-passive",
       "title": "bli-passiv om en konkret hendelse",
       "track": "GRAMMAR",
-      "description": "ble + partisipp om en konkret, avsluttet hendelse: Sprinten ble planlagt på mandag."
+      "description": "ble + partisipp om en konkret, avsluttet hendelse: Sprinten ble planlagt på mandag.",
+      "catalog": "nb:passive.bli-form"
     },
     {
       "key": "modal-s-passive",
       "title": "Modalverb + s-passiv",
       "track": "GRAMMAR",
-      "description": "Modalverb + infinitiv med -s i regler og instrukser: Feilen må rettes. Kode skal leses gjennom."
+      "description": "Modalverb + infinitiv med -s i regler og instrukser: Feilen må rettes. Kode skal leses gjennom.",
+      "catalog": "nb:passive.modal-s-form"
     },
     {
       "key": "passive-agent-av",
       "title": "Agent med «av»",
       "track": "GRAMMAR",
-      "description": "Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av produkteieren."
+      "description": "Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av produkteieren.",
+      "catalog": "nb:passive.agent-av"
     }
   ]
 }

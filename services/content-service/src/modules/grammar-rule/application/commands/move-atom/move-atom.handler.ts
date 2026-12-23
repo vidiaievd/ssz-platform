@@ -3,6 +3,7 @@ import { Inject } from '@nestjs/common';
 import { MoveAtomCommand } from './move-atom.command.js';
 import { Result } from '../../../../../shared/kernel/result.js';
 import { GrammarRuleDomainError } from '../../../domain/exceptions/grammar-rule-domain.exceptions.js';
+import { catalogAtomFitsLanguage } from '../../../domain/services/catalog-link.js';
 import { GRAMMAR_RULE_REPOSITORY } from '../../../domain/repositories/grammar-rule.repository.interface.js';
 import type { IGrammarRuleRepository } from '../../../domain/repositories/grammar-rule.repository.interface.js';
 import { GRAMMAR_RULE_ATOM_REPOSITORY } from '../../../domain/repositories/grammar-rule-atom.repository.interface.js';
@@ -65,6 +66,14 @@ export class MoveAtomHandler implements ICommandHandler<
     );
     if (!decision.allowed) {
       return Result.fail(GrammarRuleDomainError.INSUFFICIENT_PERMISSIONS);
+    }
+
+    // A move keeps the catalogue link, and the catalogue is per language (plan 101, step 10).
+    if (
+      atom.catalogAtomId !== null &&
+      !catalogAtomFitsLanguage(atom.catalogAtomId, targetRule.targetLanguage)
+    ) {
+      return Result.fail(GrammarRuleDomainError.ATOM_LINKED_TO_CATALOG);
     }
 
     // A merge routinely brings two atoms named `gender` into one rule. The caller has to say

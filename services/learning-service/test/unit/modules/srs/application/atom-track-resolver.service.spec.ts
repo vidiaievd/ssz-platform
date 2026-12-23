@@ -32,6 +32,13 @@ function make(overrides: {
 }
 
 describe('AtomTrackResolverService', () => {
+  it('puts a catalogue key on the grammar track without asking (plan 101)', async () => {
+    const { service, describeAtoms } = make();
+
+    expect(await service.resolve('GRAMMAR_ATOM', 'nb:passive.s-form')).toBe('grammar');
+    expect(describeAtoms).not.toHaveBeenCalled();
+  });
+
   it('answers for a word without asking Content Service at all', async () => {
     const { service, describeAtoms } = make();
 

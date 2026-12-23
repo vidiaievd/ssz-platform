@@ -82,7 +82,7 @@ export class GetNextPracticeHandler
 
   async execute(query: GetNextPracticeQuery): Promise<NextPracticeResponseDto> {
     const { studentId, viewerUserId, courseId } = query;
-    await this.access.assertMayRead(studentId, viewerUserId);
+    const visible = await this.access.visibleCourses(studentId, viewerUserId);
 
     const budgetMinutes = Math.min(
       Math.max(query.budgetMinutes, MIN_BUDGET_MINUTES),
@@ -90,10 +90,13 @@ export class GetNextPracticeHandler
     );
     const capacity = Math.max(1, Math.floor((budgetMinutes * 60) / SECONDS_PER_ITEM));
 
-    const nextUnit = courseId === null ? null : await this.findNextUnit(studentId, courseId);
+    // Where the learner stands in a course the viewer may not see is not theirs to be told.
+    const mayFollow = courseId !== null && (visible === null || visible.includes(courseId));
+    const nextUnit = mayFollow ? await this.findNextUnit(studentId, courseId) : null;
 
-    const [cards, gap, courseAtoms, unitAtoms] = await Promise.all([
+    const [allCards, confirmed, gap, courseAtoms, unitAtoms] = await Promise.all([
       this.learning.getAtomCards(studentId),
+      visible === null ? Promise.resolve(null) : this.confirmedAtoms(studentId, visible),
       this.queryBus.execute<GetModalityGapQuery, ModalityGapResponseDto>(
         new GetModalityGapQuery(studentId, viewerUserId, courseId, GAP_LOOKAHEAD),
       ),
@@ -102,6 +105,11 @@ export class GetNextPracticeHandler
       courseId === null ? Promise.resolve(null) : this.content.getUnitAtoms(courseId),
       nextUnit === null ? Promise.resolve(null) : this.content.getUnitAtoms(nextUnit.unitId),
     ]);
+
+    // A card knows nothing about courses, so a teacher gets the cards of the atoms the learner
+    // was examined on in a course of the school (plan 101, step 24).
+    const cards =
+      confirmed === null ? allCards : (allCards?.filter((card) => confirmed.has(keyOf(card))) ?? null);
 
     const unavailable: string[] = [];
     if (cards === null) unavailable.push('schedule');
@@ -244,6 +252,15 @@ export class GetNextPracticeHandler
         };
       }),
     };
+  }
+
+  private async confirmedAtoms(studentId: string, courseIds: string[]): Promise<Set<string>> {
+    const rows = await this.prisma.atomEvidence.findMany({
+      where: { userId: studentId, containerId: { in: courseIds } },
+      select: { atomType: true, atomId: true },
+      distinct: ['atomType', 'atomId'],
+    });
+    return new Set(rows.map(keyOf));
   }
 
   /**

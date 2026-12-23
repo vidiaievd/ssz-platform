@@ -27,14 +27,24 @@ interface Row {
   containerId?: string | null;
 }
 
-function handlerFor(rows: Row[], names: Record<string, string> = {}, reachable = true) {
+function handlerFor(
+  rows: Row[],
+  names: Record<string, string> = {},
+  reachable = true,
+  visible: string[] | null = null,
+  courseTitles: Record<string, string> = {},
+) {
   const prisma = {
     atomEvidence: {
-      findMany: ({ where }: { where: { containerId?: string } }) =>
+      findMany: ({ where }: { where: { AND: Array<{ containerId: string | { in: string[] } }> } }) =>
         Promise.resolve(
           rows
-            .filter(
-              (row) => where.containerId === undefined || row.containerId === where.containerId,
+            .filter((row) =>
+              where.AND.every(({ containerId }) =>
+                typeof containerId === 'string'
+                  ? row.containerId === containerId
+                  : containerId.in.includes(row.containerId ?? ''),
+              ),
             )
             .map((row) => ({
               atomType: row.atomType ?? 'vocabulary_item',
@@ -52,6 +62,8 @@ function handlerFor(rows: Row[], names: Record<string, string> = {}, reachable =
   };
 
   const content = {
+    getCourseAtomTitles: (courseId: string | null) =>
+      Promise.resolve(new Map(courseId === null ? [] : Object.entries(courseTitles))),
     describeAtoms: (refs: ReadonlyArray<{ atomType: string; atomId: string }>) =>
       Promise.resolve(
         reachable
@@ -73,7 +85,7 @@ function handlerFor(rows: Row[], names: Record<string, string> = {}, reachable =
       ),
   };
 
-  const access = { assertMayRead: () => Promise.resolve() };
+  const access = { visibleCourses: () => Promise.resolve(visible) };
 
   return new (GetModalityGapHandler as never as new (
     access: unknown,
@@ -301,5 +313,43 @@ describe('GetModalityGapHandler (plan 63 §4.1)', () => {
 
     expect(result.minAttempts).toBe(3);
     expect(result.thresholds).toEqual({ strong: 0.8, failing: 0.6 });
+  });
+});
+
+describe('what the teacher is shown (plan 101, steps 24–25)', () => {
+  const picked = (atomId: string, containerId: string | null) =>
+    [1, 2, 3].map(() => ({
+      atomType: 'grammar_rule_atom',
+      atomId,
+      modality: 'recognition',
+      passed: true,
+      containerId,
+    }));
+  const rows = [...picked('nb:passive.s-form', 'course-school'), ...picked('nb:passive.agent', 'own')];
+
+  it('leaves out what was shown outside the school’s courses', async () => {
+    const report = await handlerFor(rows, {}, true, ['course-school']).execute(
+      new GetModalityGapQuery(STUDENT, VIEWER, null, 25),
+    );
+    expect(report.gaps.map((gap) => gap['atomId'])).toEqual(['nb:passive.s-form']);
+  });
+
+  it('keeps a course outside them empty even when asked for by name', async () => {
+    const report = await handlerFor(rows, {}, true, ['course-school']).execute(
+      new GetModalityGapQuery(STUDENT, VIEWER, 'own', 25),
+    );
+    expect(report.gaps).toEqual([]);
+  });
+
+  it('puts the course’s wording beside the catalogue name, only with a course chosen', async () => {
+    const handler = handlerFor(rows, { 'nb:passive.s-form': 'S-passiv' }, true, null, {
+      'nb:passive.s-form': 's-passiv om rutiner',
+    });
+    const scoped = await handler.execute(
+      new GetModalityGapQuery(STUDENT, VIEWER, 'course-school', 25),
+    );
+    expect(scoped.gaps[0]).toMatchObject({ title: 'S-passiv', courseTitle: 's-passiv om rutiner' });
+    const all = await handler.execute(new GetModalityGapQuery(STUDENT, VIEWER, null, 25));
+    expect(all.gaps.map((gap) => gap['courseTitle'])).toEqual([null, null]);
   });
 });

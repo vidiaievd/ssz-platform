@@ -391,7 +391,8 @@ model Lesson {
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt           DateTime?       @map("deleted_at") @db.Timestamptz
 
-  variants LessonContentVariant[]
+  variants        LessonContentVariant[]
+  grammarExamples LessonGrammarExample[]
 
   @@index([ownerUserId])
   @@index([ownerSchoolId])
@@ -399,6 +400,26 @@ model Lesson {
   @@index([targetLanguage, difficultyLevel])
   @@index([deletedAt, visibility, targetLanguage])
   @@map("lessons")
+}
+
+// The grammar a text is there to show (plan 101, Р14): up to three atoms, the command's rule. It
+// teaches nothing and proves nothing about a learner. Belongs to the lesson and is not versioned,
+// like its body and spans.
+model LessonGrammarExample {
+  lessonId String @map("lesson_id") @db.Uuid
+  // Written like an exercise's address (ExerciseItemTarget.atomId): a course atom's uuid or a
+  // catalogue key, hence no FK; read through shared/grammar-atoms/atom-address.ts.
+  atomId   String @map("atom_id") @db.VarChar(64)
+  position Int
+
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, atomId])
+  @@index([atomId])
+  @@map("lesson_grammar_examples")
 }
 
 // One variant per (lesson_id, explanation_language, min_level, max_level) combination.
@@ -1297,6 +1318,10 @@ model GrammarRuleAtom {
   track    AtomTrack
   position Int
 
+  // The fact of the platform catalogue this atom is (plan 101, Р3): at most one, optional. While
+  // set, the atom goes out under the catalogue key, so two courses teaching one thing share a card.
+  catalogAtomId String? @map("catalog_atom_id") @db.VarChar(64)
+
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   createdByUserId String    @map("created_by_user_id") @db.Uuid
@@ -1305,14 +1330,86 @@ model GrammarRuleAtom {
   // only way out is to retire one and re-address by hand.
   deletedAt       DateTime? @map("deleted_at") @db.Timestamptz
 
-  grammarRule GrammarRule @relation(fields: [grammarRuleId], references: [id], onDelete: Cascade)
+  grammarRule GrammarRule         @relation(fields: [grammarRuleId], references: [id], onDelete: Cascade)
+  catalogAtom GrammarCatalogAtom? @relation(fields: [catalogAtomId], references: [id], onDelete: Restrict)
 
   // Partial unique on (grammar_rule_id, key) WHERE deleted_at IS NULL is enforced via raw
   // SQL in the migration — Prisma cannot express it. Without the partial form, retiring
   // an atom would permanently reserve its key inside the rule.
   @@index([grammarRuleId])
   @@index([grammarRuleId, deletedAt])
+  @@index([catalogAtomId])
   @@map("grammar_rule_atoms")
+}
+
+// ─── Grammar atom catalogue (plan 101) ────────────────────────────────────────
+
+// The platform's list of the facts of a language's grammar, in two steps: topic → atom (Р2). No
+// school owns it and no screen edits it: prisma/data/grammar-atoms is the source, written by
+// seed-grammar-catalog.ts. An id never changes and a row is never deleted — a retired atom points
+// at its successor through `replacedById` (Р9).
+model GrammarCatalogTopic {
+  // `nb:passive`
+  id       String       @id @db.VarChar(64)
+  language String       @db.VarChar(8)
+  category GrammarTopic
+  position Int
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  texts GrammarCatalogTopicText[]
+  atoms GrammarCatalogAtom[]
+
+  @@index([language, position])
+  @@map("grammar_catalog_topics")
+}
+
+model GrammarCatalogTopicText {
+  topicId String @map("topic_id") @db.VarChar(64)
+  locale  String @db.VarChar(8)
+  title   String @db.VarChar(160)
+
+  topic GrammarCatalogTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, locale])
+  @@map("grammar_catalog_topic_texts")
+}
+
+model GrammarCatalogAtom {
+  // `nb:passive.s-form` — the address a learner's card, evidence and exercise targets are kept under.
+  id      String          @id @db.VarChar(64)
+  topicId String          @map("topic_id") @db.VarChar(64)
+  // "Usually introduced at" — advice to the author, never a gate (Р13).
+  level   DifficultyLevel
+  // Order inside the topic.
+  position     Int
+  replacedById String? @map("replaced_by_id") @db.VarChar(64)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  topic       GrammarCatalogTopic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  replacedBy  GrammarCatalogAtom?  @relation("GrammarCatalogReplacement", fields: [replacedById], references: [id], onDelete: Restrict)
+  replaces    GrammarCatalogAtom[] @relation("GrammarCatalogReplacement")
+  texts       GrammarCatalogText[]
+  courseAtoms GrammarRuleAtom[]
+
+  @@index([topicId, position])
+  @@map("grammar_catalog_atoms")
+}
+
+model GrammarCatalogText {
+  atomId  String @map("atom_id") @db.VarChar(64)
+  locale  String @db.VarChar(8)
+  title   String @db.VarChar(160)
+  // One line: the rule and an example.
+  summary String @db.Text
+
+  atom GrammarCatalogAtom @relation(fields: [atomId], references: [id], onDelete: Cascade)
+
+  @@id([atomId, locale])
+  @@map("grammar_catalog_texts")
 }
 
 // ─── Exercise item targets (plan 63, phase 1) ─────────────────────────────────

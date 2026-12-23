@@ -36,6 +36,8 @@ export const CONTENT_EVENT_TYPES = {
   GRAMMAR_RULE_UPDATED: 'content.grammar_rule.updated',
   GRAMMAR_RULE_DELETED: 'content.grammar_rule.deleted',
   GRAMMAR_RULE_EXERCISE_POOL_CHANGED: 'content.grammar_rule.exercise_pool.changed',
+  // Grammar atom catalogue (plan 101, Р5): the address a course atom goes out under changed
+  GRAMMAR_ATOM_ADDRESS_CHANGED: 'content.grammar_atom.address_changed',
   // Exercise
   EXERCISE_CREATED: 'content.exercise.created',
   EXERCISE_UPDATED: 'content.exercise.updated',
@@ -203,6 +205,25 @@ export interface GrammarRuleExercisePoolChangedPayload {
   removedExerciseIds: string[];
 }
 
+/**
+ * - `linked` — a course atom got a catalogue atom: remember `from → to` and move what is kept.
+ * - `relinked` — it moved to another catalogue atom: replace the alias, move nothing (Р6).
+ * - `unlinked` — the link was taken off (`to: null`): drop the alias, bring back a card the merge hid.
+ * - `replaced` — a catalogue atom was replaced by another (Р9): alias and move, and re-point every
+ *   alias that led to the old key.
+ */
+export type GrammarAtomAddressChangeReason = 'linked' | 'relinked' | 'unlinked' | 'replaced';
+
+export interface GrammarAtomAddressChangedPayload {
+  /** The id whose new answers go elsewhere: a course atom's uuid, or a replaced catalogue key. */
+  from: string;
+  /** The catalogue key they go to; `null` when unlinked — the course atom answers for itself again. */
+  to: string | null;
+  reason: GrammarAtomAddressChangeReason;
+  /** ISO 8601. An event older than the alias it would change is not applied: the outbox keeps no order. */
+  changedAt: string;
+}
+
 export interface ExercisePayload {
   exerciseId: string;
   ownerUserId: string;
@@ -328,3 +349,4 @@ export type ContentSharedEvent = BaseEvent<ContentSharedPayload>;
 export type ContentShareRevokedEvent = BaseEvent<ContentShareRevokedPayload>;
 export type EntitlementGrantedEvent = BaseEvent<EntitlementGrantedPayload>;
 export type EntitlementRevokedEvent = BaseEvent<EntitlementRevokedPayload>;
+export type GrammarAtomAddressChangedEvent = BaseEvent<GrammarAtomAddressChangedPayload>;

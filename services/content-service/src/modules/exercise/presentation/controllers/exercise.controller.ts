@@ -100,6 +100,9 @@ import {
   ExerciseWithAnswersResponseDto,
 } from '../dto/responses/exercise.response.dto.js';
 import { ExerciseInstructionResponseDto } from '../dto/responses/exercise-instruction.response.dto.js';
+import { ExerciseTextLinkResponseDto } from '../dto/responses/exercise-text-link.response.dto.js';
+import { GetExerciseTextsQuery } from '../../application/queries/get-exercise-texts/get-exercise-texts.query.js';
+import type { ExerciseTextLink } from '../../application/queries/get-exercise-texts/get-exercise-texts.handler.js';
 import { ExerciseRuleLinkResponseDto } from '../dto/responses/exercise-rule-link.response.dto.js';
 import { ExerciseAxesResponseDto } from '../dto/responses/exercise-axes.response.dto.js';
 import { PaginatedResponseDto } from '../../../../shared/discovery/presentation/dto/paginated-response.dto.js';
@@ -503,6 +506,22 @@ export class ExerciseController {
     return links.map((link) => ExerciseRuleLinkResponseDto.from(link));
   }
 
+  @Get(':id/texts')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('view', { entityType: TaggableEntityType.EXERCISE })
+  @ApiOperation({
+    summary: 'List the texts this exercise is linked to',
+    description: 'Written from the text: `PUT lessons/:id/exercises/:exerciseId`.',
+  })
+  @ApiOkResponse({ type: ExerciseTextLinkResponseDto, isArray: true })
+  async findTexts(@Param('id') id: string): Promise<ExerciseTextLinkResponseDto[]> {
+    const links = await this.queryBus.execute<GetExerciseTextsQuery, ExerciseTextLink[]>(
+      new GetExerciseTextsQuery(id),
+    );
+
+    return links.map((link) => ExerciseTextLinkResponseDto.from(link));
+  }
+
   // ── Item targets (plan 63, phase 1) ────────────────────────────────────────
   //
   // What each piece of the exercise is about. Nothing consumes these yet: the engine starts
@@ -519,12 +538,21 @@ export class ExerciseController {
       'Broken targets are reported rather than hidden: a gap key holds a token index, so ' +
       'editing a sentence moves it.',
   })
+  @ApiQuery({
+    name: 'locale',
+    required: false,
+    example: 'uk',
+    description: 'Language of the names of catalogue atoms; English when absent.',
+  })
   @ApiOkResponse({ type: ExerciseTargetsResponseDto })
-  async getTargets(@Param('id') exerciseId: string): Promise<ExerciseTargetsResponseDto> {
+  async getTargets(
+    @Param('id') exerciseId: string,
+    @Query('locale') locale?: string,
+  ): Promise<ExerciseTargetsResponseDto> {
     const result = await this.queryBus.execute<
       GetItemTargetsQuery,
       Result<ExerciseTargetsView, ExerciseDomainError>
-    >(new GetItemTargetsQuery(exerciseId));
+    >(new GetItemTargetsQuery(exerciseId, typeof locale === 'string' ? locale : 'en'));
 
     if (result.isFail) throwHttpException(result.error);
     return ExerciseTargetsResponseDto.from(result.value);

@@ -2,6 +2,10 @@ import { CommandBus, CommandHandler, QueryBus, type ICommandHandler } from '@nes
 import { Inject } from '@nestjs/common';
 import { SRS_REPOSITORY, type ISrsRepository } from '../../domain/repositories/srs-repository.interface.js';
 import {
+  ATOM_ADDRESS_BOOK,
+  type IAtomAddressBook,
+} from '../../domain/repositories/atom-address-book.interface.js';
+import {
   SrsAtomCoverageUnavailableError,
   SrsAtomNotReachedError,
   type SrsApplicationError,
@@ -38,24 +42,27 @@ export class AddReachedAtomHandler
     @Inject(SRS_REPOSITORY) private readonly repo: ISrsRepository,
     private readonly queryBus: QueryBus,
     private readonly commandBus: CommandBus,
+    @Inject(ATOM_ADDRESS_BOOK) private readonly addresses: IAtomAddressBook,
   ) {}
 
   async execute(cmd: AddReachedAtomCommand): Promise<Result<ReviewCardDto, SrsApplicationError>> {
-    const existing = await this.repo.findByUserAndContent(cmd.userId, 'GRAMMAR_ATOM', cmd.atomId);
+    // A screen opened before the atom was linked still holds the old id (plan 101, step 15).
+    const atomId = (await this.addresses.aliasesOf([cmd.atomId])).get(cmd.atomId) ?? cmd.atomId;
+    const existing = await this.repo.findByUserAndContent(cmd.userId, 'GRAMMAR_ATOM', atomId);
     if (existing) return Result.ok(toReviewCardDto(existing));
 
     const reached: LearnerGrammarAtomsResult = await this.queryBus.execute(
       new GetLearnerGrammarAtomsQuery(cmd.userId, cmd.courseId),
     );
-    if (!reached.atoms.some((atom) => atom.atomId === cmd.atomId)) {
+    if (!reached.atoms.some((atom) => atom.atomId === atomId)) {
       // With part of the course unanswered, "not reached" is a guess, not a fact.
       return Result.fail(
-        reached.partial ? new SrsAtomCoverageUnavailableError() : new SrsAtomNotReachedError(cmd.atomId),
+        reached.partial ? new SrsAtomCoverageUnavailableError() : new SrsAtomNotReachedError(atomId),
       );
     }
 
     return this.commandBus.execute(
-      new IntroduceCardCommand(cmd.userId, 'GRAMMAR_ATOM', cmd.atomId, undefined, true),
+      new IntroduceCardCommand(cmd.userId, 'GRAMMAR_ATOM', atomId, undefined, true),
     );
   }
 }

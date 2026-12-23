@@ -25,6 +25,8 @@ interface GrammarRuleAtomProps {
   description: string | null;
   track: AtomTrack;
   position: number;
+  /** The fact of the platform catalogue this atom is (plan 101). Written by the link command only. */
+  catalogAtomId: string | null;
   createdAt: Date;
   updatedAt: Date;
   createdByUserId: string;
@@ -80,6 +82,9 @@ export class GrammarRuleAtom extends Entity<string> {
   get position(): number {
     return this.props.position;
   }
+  get catalogAtomId(): string | null {
+    return this.props.catalogAtomId;
+  }
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -118,6 +123,7 @@ export class GrammarRuleAtom extends Entity<string> {
         description: GrammarRuleAtom.normaliseDescription(p.description),
         track: p.track,
         position: p.position,
+        catalogAtomId: null,
         createdAt: now,
         updatedAt: now,
         createdByUserId: p.createdByUserId,
@@ -137,6 +143,12 @@ export class GrammarRuleAtom extends Entity<string> {
    * cannot see its siblings. See `UpdateAtomHandler`.
    */
   update(p: UpdateGrammarRuleAtomProps): Result<void, GrammarRuleDomainError> {
+    // A LEXIS atom is never in the catalogue (plan 101, Р12): the link comes off first, and with
+    // it goes the event that tells learning-service.
+    if (p.track === AtomTrack.LEXIS && this.props.catalogAtomId !== null) {
+      return Result.fail(GrammarRuleDomainError.ATOM_LINKED_TO_CATALOG);
+    }
+
     if (p.key !== undefined) {
       const key = p.key.trim().toLowerCase();
       const keyError = GrammarRuleAtom.validateKey(key);

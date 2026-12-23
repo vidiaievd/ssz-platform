@@ -57,6 +57,8 @@ export interface ExerciseDefinition {
     atomType: string;
     atomId: string;
     role: string;
+    /** The course's own atom, when `atomId` is its catalogue key (plan 101, Р4). */
+    courseAtomId?: string;
   }>;
   /**
    * This definition came from a disposable task rather than from the catalogue —

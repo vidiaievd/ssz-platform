@@ -108,6 +108,21 @@ describe('StartAttemptHandler — the address travels with the attempt', () => {
     expect(saved[0]?.practicedAtoms).toEqual([{ atomType: 'vocabulary_item', atomId: 'word-1' }]);
   });
 
+  it('snapshots the course atom behind a catalogue key and hands it on (plan 101)', async () => {
+    const target = {
+      itemKey: 's1#5',
+      atomType: 'grammar_rule_atom',
+      atomId: 'nb:passive.s-form',
+      role: 'focus',
+      courseAtomId: 'atom-1',
+    };
+    const { handler, saved } = makeHandler([target], []);
+
+    await handler.execute(command);
+
+    expect(saved[0]?.itemTargets).toEqual([target]);
+  });
+
   it('starts the attempt for an exercise nobody has addressed', async () => {
     const { handler, saved } = makeHandler([], [{ atomType: 'vocabulary_item', atomId: 'word-9' }]);
 

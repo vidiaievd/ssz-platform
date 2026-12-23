@@ -44,11 +44,12 @@ function fakePrisma() {
 
 const mastery = { apply: async () => undefined };
 
-function consumerOn(prisma: unknown) {
+function consumerOn(prisma: unknown, aliases: Array<[string, string | null]> = []) {
   return new (AttemptEvidenceConsumer as any)(
     { get: () => undefined },
     prisma,
     mastery,
+    { aliasesOf: async () => new Map(aliases) },
   );
 }
 
@@ -199,11 +200,16 @@ describe("AttemptEvidenceConsumer — an attempt worked offline (VoxOrd offline 
   it("files the rows under the day the work was done, and marks the attempt offline", async () => {
     const fake = fakePrisma();
     const applied: string[] = [];
-    const consumer = new (AttemptEvidenceConsumer as any)({ get: () => undefined }, fake.prisma, {
-      apply: async (_p: unknown, at: string) => {
-        applied.push(at);
+    const consumer = new (AttemptEvidenceConsumer as any)(
+      { get: () => undefined },
+      fake.prisma,
+      {
+        apply: async (_p: unknown, at: string) => {
+          applied.push(at);
+        },
       },
-    });
+      { aliasesOf: async () => new Map() },
+    );
 
     await consumer.handleMessage(
       channel,
@@ -226,5 +232,48 @@ describe("AttemptEvidenceConsumer — an attempt worked offline (VoxOrd offline 
       occurredAt: new Date("2026-09-13T10:00:00.000Z"),
       recordedOffline: false,
     });
+  });
+});
+
+describe("AttemptEvidenceConsumer — an atom of the grammar catalogue (plan 101, step 16)", () => {
+  const OLD = "11111111-1111-4111-8111-111111111111";
+  const KEY = "nb:passive.s-form";
+  const rule = (over: Record<string, unknown>) => ({
+    atomType: "grammar_rule_atom",
+    role: "focus",
+    ...over,
+  });
+
+  it("keeps the course atom beside the key", async () => {
+    const fake = fakePrisma();
+    await (consumerOn(fake.prisma) as any).handleMessage(
+      channel,
+      message(rated({ targets: [rule({ atomId: KEY, courseAtomId: OLD })] })),
+    );
+    expect(fake.atoms).toEqual([expect.objectContaining({ atomId: KEY, courseAtomId: OLD })]);
+  });
+
+  it("writes a rating that names the old id under the key", async () => {
+    const fake = fakePrisma();
+    await (consumerOn(fake.prisma, [[OLD, KEY]]) as any).handleMessage(
+      channel,
+      message(rated({ targets: [rule({ atomId: OLD })] })),
+    );
+    expect(fake.atoms).toEqual([expect.objectContaining({ atomId: KEY, courseAtomId: OLD })]);
+  });
+
+  it("writes one row when the rating names both ids of one fact, as focus", async () => {
+    const fake = fakePrisma();
+    await (consumerOn(fake.prisma, [[OLD, KEY]]) as any).handleMessage(
+      channel,
+      message(rated({ targets: [rule({ atomId: KEY, role: "context" }), rule({ atomId: OLD })] })),
+    );
+    expect(fake.atoms).toEqual([expect.objectContaining({ atomId: KEY, role: "focus" })]);
+  });
+
+  it("leaves the course atom empty for an atom without a key", async () => {
+    const fake = fakePrisma();
+    await (consumerOn(fake.prisma) as any).handleMessage(channel, message(rated()));
+    expect(fake.atoms[0]).toMatchObject({ atomId: "atom-1", courseAtomId: null });
   });
 });

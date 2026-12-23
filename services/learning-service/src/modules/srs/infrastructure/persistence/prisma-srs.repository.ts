@@ -102,10 +102,13 @@ export class PrismaSrsRepository implements ISrsRepository {
 
   async save(card: ReviewCard): Promise<void> {
     const data = SrsCardMapper.toPersistence(card);
+    // Only a change of address moves a card (`PrismaAtomAddressBook`). One loaded before the move
+    // and saved after it must not carry the old id back.
+    const { contentId: _contentId, track: _track, ...reviewed } = data;
     await this.prisma.srsReviewCard.upsert({
       where: { id: data.id },
       create: data,
-      update: data,
+      update: reviewed,
     });
   }
 

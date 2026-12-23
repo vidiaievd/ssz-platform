@@ -23,6 +23,6 @@ export class DescribeAtomsHandler implements IQueryHandler<DescribeAtomsQuery, A
 
   async execute(query: DescribeAtomsQuery): Promise<AtomDescriptor[]> {
     if (query.refs.length === 0) return [];
-    return this.targetRepo.describeAtoms([...query.refs]);
+    return this.targetRepo.describeAtoms([...query.refs], query.locale);
   }
 }

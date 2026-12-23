@@ -13,12 +13,21 @@ import { Result } from '../../../../../src/shared/kernel/result.js';
 
 const NOW = new Date('2026-11-01T15:00:00Z');
 
-function setup(existing: ReviewCard | null, reached: LearnerGrammarAtomsResult) {
+function setup(
+  existing: ReviewCard | null,
+  reached: LearnerGrammarAtomsResult,
+  aliases: Array<[string, string | null]> = [],
+) {
   const repo = { findByUserAndContent: jest.fn(() => Promise.resolve(existing)) };
   const queryBus = { execute: jest.fn(() => Promise.resolve(reached)) };
   const introduced = { id: 'card-new' };
   const commandBus = { execute: jest.fn(() => Promise.resolve(Result.ok(introduced))) };
-  const handler = new AddReachedAtomHandler(repo as never, queryBus as never, commandBus as never);
+  const handler = new AddReachedAtomHandler(
+    repo as never,
+    queryBus as never,
+    commandBus as never,
+    { aliasesOf: () => Promise.resolve(new Map(aliases)) } as never,
+  );
   const run = (atomId = 'atom-1') => handler.execute(new AddReachedAtomCommand('user-1', atomId, 'course-1'));
   return { run, repo, queryBus, commandBus, introduced };
 }
@@ -37,6 +46,21 @@ describe('AddReachedAtomHandler (plan 85, step 6)', () => {
     expect(queryBus.execute).toHaveBeenCalledWith(new GetLearnerGrammarAtomsQuery('user-1', 'course-1'));
     expect(commandBus.execute).toHaveBeenCalledWith(
       new IntroduceCardCommand('user-1', 'GRAMMAR_ATOM', 'atom-1', undefined, true),
+    );
+  });
+
+  it('adds the key when the screen still holds the old id (plan 101, step 15)', async () => {
+    const KEY = 'nb:passive.s-form';
+    const { run, repo, commandBus } = setup(
+      null,
+      { atoms: [{ atomId: KEY, status: 'covered' }], partial: false },
+      [['atom-1', KEY]],
+    );
+
+    expect((await run()).isOk).toBe(true);
+    expect(repo.findByUserAndContent).toHaveBeenCalledWith('user-1', 'GRAMMAR_ATOM', KEY);
+    expect(commandBus.execute).toHaveBeenCalledWith(
+      new IntroduceCardCommand('user-1', 'GRAMMAR_ATOM', KEY, undefined, true),
     );
   });
 

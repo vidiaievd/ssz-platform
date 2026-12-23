@@ -30,8 +30,22 @@ import {
   LEARNING_EVENT_PUBLISHER,
   type IEventPublisher,
 } from '../../../shared/application/ports/event-publisher.port.js';
-import type { AttemptRatedPayload, ExerciseAttemptCompletedPayload } from '@ssz/contracts';
-import { EXCHANGES, LEARNING_EVENT_TYPES, settleMessage } from '@ssz/contracts';
+import type {
+  AttemptRatedPayload,
+  ExerciseAttemptCompletedPayload,
+  RatedTarget,
+} from '@ssz/contracts';
+import {
+  aliasIdsOf,
+  currentTargets,
+  EXCHANGES,
+  LEARNING_EVENT_TYPES,
+  settleMessage,
+} from '@ssz/contracts';
+import {
+  ATOM_ADDRESS_BOOK,
+  type IAtomAddressBook,
+} from '../../srs/domain/repositories/atom-address-book.interface.js';
 
 interface EventEnvelope {
   eventId: string;
@@ -235,6 +249,8 @@ function gapScore(gap: { correct: boolean; score?: number }): number {
 interface AtomObservation {
   atomType: string;
   atomId: string;
+  /** The course's own atom behind a catalogue key in `atomId` (plan 101, Р4). */
+  courseAtomId?: string;
   role: 'focus' | 'context';
   rating: ReviewRatingValue;
   /** The piece of the exercise this verdict came from; null for the exercise as a whole. */
@@ -271,6 +287,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
       add({
         atomType: target.atomType,
         atomId: target.atomId,
+        courseAtomId: target.courseAtomId,
         role: target.role,
         rating: ratingForAtom(p, gapScore(gap), target.role, position),
         itemKey: gap.gapKey,
@@ -284,6 +301,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
     add({
       atomType: target.atomType,
       atomId: target.atomId,
+      courseAtomId: target.courseAtomId,
       role: target.role,
       rating: ratingForAtom(p, p.score as number, target.role, null),
       itemKey: null,
@@ -358,7 +376,7 @@ function daysSince(lastReviewedAt: string | null | undefined, now: Date): number
 interface RatingAddress {
   contentType: string;
   itemKey: string | null;
-  targets: Array<{ atomType: string; atomId: string; role: 'focus' | 'context' | null }> | null;
+  targets: RatedTarget[] | null;
 }
 
 @Injectable()
@@ -373,6 +391,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
     private readonly config: ConfigService<AppConfig>,
     private readonly canDoEvaluator: CanDoEvaluatorService,
     @Inject(LEARNING_EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
+    @Inject(ATOM_ADDRESS_BOOK) private readonly addresses: IAtomAddressBook,
   ) {}
 
   onModuleInit(): void {
@@ -429,7 +448,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         return;
       }
 
-      const p = payload as ExerciseAttemptCompletedPayload;
+      const p = await this.underCurrentAddresses(payload as ExerciseAttemptCompletedPayload);
 
       // Work a teacher sent back (plan 63 §4). It moves memory and not the mark: the
       // submission was already recorded as an attempt when it was routed for review, and
@@ -694,6 +713,33 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
   }
 
   /**
+   * The attempt with its grammar atoms under the ids they have today (plan 101, step 15): one
+   * opened before its atom was linked carries the old id. Done before anything reads a target, so
+   * that two old ids of one fact are one observation and rate its card once.
+   */
+  private async underCurrentAddresses(
+    p: ExerciseAttemptCompletedPayload,
+  ): Promise<ExerciseAttemptCompletedPayload> {
+    const ids = aliasIdsOf([
+      ...(p.targets ?? []),
+      ...(p.gapResults ?? []).flatMap((gap) => gap.targets ?? []),
+    ]);
+    const aliases = await this.addresses.aliasesOf(ids);
+    if (aliases.size === 0) return p;
+    return {
+      ...p,
+      ...(p.targets ? { targets: currentTargets(p.targets, aliases) } : {}),
+      ...(p.gapResults
+        ? {
+            gapResults: p.gapResults.map((gap) =>
+              gap.targets ? { ...gap, targets: currentTargets(gap.targets, aliases) } : gap,
+            ),
+          }
+        : {}),
+    };
+  }
+
+  /**
    * The one card standing for the whole exercise — how every template that is not
    * graded gap by gap has always been scheduled.
    */
@@ -802,6 +848,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
               atomType: observation.atomType,
               atomId: observation.atomId,
               role: observation.role,
+              ...(observation.courseAtomId ? { courseAtomId: observation.courseAtomId } : {}),
             },
           ],
         },

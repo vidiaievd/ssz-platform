@@ -110,6 +110,9 @@ marker matches any whitespace (texts wrap lines).
 - Маркеры: `\b(?:sa|mente|spurte|forklarte|foreslo)\s+(?:\w+\s+){0,3}?(?:at|om)\b`
 ```
 
+- A topic that maps to the platform catalogue carries its key too:
+  `- Атом справочника: nb:passive.s-form` (one per atom; keys never change, see
+  SKILL.md Mode B step 2).
 - Markers catch the typical surface form, not the whole topic — a count is a
   signal. Topics without a reliable surface form (word formation) get
   `Маркеры: —` and are checked by reading.

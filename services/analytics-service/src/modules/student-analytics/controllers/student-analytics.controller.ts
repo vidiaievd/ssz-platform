@@ -97,6 +97,7 @@ export class StudentAnalyticsController {
   @ApiParam({ name: 'studentId', format: 'uuid' })
   @ApiQuery({ name: 'courseId', required: false, description: 'Narrow to one course' })
   @ApiQuery({ name: 'limit', required: false, description: 'How many findings to return (default 25)' })
+  @ApiQuery({ name: 'locale', required: false, description: 'Language of catalogue atom names' })
   @ApiOkResponse({ type: ModalityGapResponseDto })
   @ApiNotFoundResponse({ description: 'No student the viewer shares a school with' })
   async modalityGap(
@@ -104,6 +105,7 @@ export class StudentAnalyticsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query('courseId') courseId?: string,
     @Query('limit') limit?: string,
+    @Query('locale') locale?: string,
   ): Promise<ModalityGapResponseDto> {
     // Clamped rather than rejected: a page size is never worth a 400, and a screen asking
     // for a thousand findings is asking for a list nobody reads.
@@ -111,7 +113,7 @@ export class StudentAnalyticsController {
     const size = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), 100) : 25;
 
     return this.queryBus.execute(
-      new GetModalityGapQuery(studentId, user.userId, courseId ?? null, size),
+      new GetModalityGapQuery(studentId, user.userId, courseId ?? null, size, locale),
     );
   }
 

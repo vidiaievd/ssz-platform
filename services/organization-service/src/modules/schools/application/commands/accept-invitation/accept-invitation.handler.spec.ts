@@ -45,6 +45,7 @@ function makeGroup(
     schoolId: overrides.schoolId ?? 's-1',
     isDeleted: overrides.isDeleted ?? false,
     isDefault: overrides.isDefault ?? false,
+    materials: [],
   } as unknown as SchoolGroup;
 }
 

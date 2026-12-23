@@ -20,7 +20,8 @@ import { ForbiddenOperationException } from '../../../domain/exceptions/forbidde
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
 import { GroupMemberAddedEvent } from '../../../domain/events/group-member-added.event.js';
-import { GroupMemberRemovedEvent } from '../../../domain/events/group-member-removed.event.js';
+import { announceGroupMaterials } from '../../services/announce-group-materials.js';
+import { announceGroupDeparture } from '../../services/announce-group-departure.js';
 
 @CommandHandler(TransferStudentCommand)
 export class TransferStudentHandler implements ICommandHandler<TransferStudentCommand> {
@@ -87,9 +88,7 @@ export class TransferStudentHandler implements ICommandHandler<TransferStudentCo
       }),
     ] as any);
 
-    await this.eventPublisher.publish(
-      new GroupMemberRemovedEvent(randomUUID(), schoolId, fromGroupId, studentUserId, fromGroup.courseId ?? null),
-    );
+    await announceGroupDeparture(this.eventPublisher, this.groupRepository, fromGroup, studentUserId);
     await this.eventPublisher.publish(
       new GroupMemberAddedEvent(
         randomUUID(),
@@ -101,5 +100,6 @@ export class TransferStudentHandler implements ICommandHandler<TransferStudentCo
         now.toISOString(),
       ),
     );
+    await announceGroupMaterials(this.eventPublisher, toGroup, studentUserId);
   }
 }

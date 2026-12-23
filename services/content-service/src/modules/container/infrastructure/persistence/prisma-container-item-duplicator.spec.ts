@@ -77,6 +77,7 @@ const LESSON = {
   liveDurationMinutes: null,
   liveJoinUrl: null,
   liveCapacity: null,
+  grammarExamples: [{ lessonId: 'lesson-1', atomId: 'nb:passive.s-form', position: 0 }],
   variants: [
     {
       id: 'variant-1',
@@ -183,6 +184,8 @@ function makeDuplicator(opts?: {
   lesson?: unknown;
   module?: unknown;
   moduleVersion?: unknown;
+  textLinks?: Array<{ sourceId: string; targetId: string }>;
+  pool?: string[];
 }) {
   const calls: string[] = [];
   const tx = {
@@ -243,21 +246,33 @@ function makeDuplicator(opts?: {
     lessonParagraphTranslation: { createMany: jest.fn() },
     lessonVariantGlossaryMark: { createMany: jest.fn() },
     lessonTextSpan: { createMany: jest.fn() },
+    lessonGrammarExample: { createMany: jest.fn() },
+    grammarRuleExercisePool: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue((opts?.pool ?? []).map((grammarRuleId) => ({ grammarRuleId }))),
+    },
     lessonListeningStage: { createMany: jest.fn() },
     lessonVideoQuestion: { create: jest.fn() },
     exerciseInstruction: { createMany: jest.fn() },
     exerciseItemTarget: { createMany: jest.fn() },
     contentRelation: {
-      findMany: jest.fn().mockResolvedValue([
-        {
-          sourceType: 'VOCABULARY_ITEM',
-          sourceId: 'word-1',
-          targetType: 'EXERCISE',
-          targetId: 'exercise-1',
-          relationKind: 'PRACTICED_BY',
-          ownerSchoolId: null,
-        },
-      ]),
+      findMany: jest.fn(({ where }: { where: { sourceType?: string } }) =>
+        Promise.resolve(
+          where.sourceType === 'LESSON'
+            ? (opts?.textLinks ?? []).map((link) => ({ ...link, ownerSchoolId: 'school-1' }))
+            : [
+                {
+                  sourceType: 'VOCABULARY_ITEM',
+                  sourceId: 'word-1',
+                  targetType: 'EXERCISE',
+                  targetId: 'exercise-1',
+                  relationKind: 'PRACTICED_BY',
+                  ownerSchoolId: null,
+                },
+              ],
+        ),
+      ),
       createMany: jest.fn(),
     },
     $executeRaw: jest.fn((strings: TemplateStringsArray) => {
@@ -282,6 +297,20 @@ const INPUT = {
   ownerSchoolId: 'school-1',
   visibility: Visibility.SCHOOL_PRIVATE,
 };
+
+type Created = { sourceType: string; sourceId: string; targetId: string };
+
+function created(tx: ReturnType<typeof makeDuplicator>['tx']): Created[] {
+  return tx.contentRelation.createMany.mock.calls.flatMap(
+    ([args]: [{ data: Created[] }]) => args.data,
+  );
+}
+
+function textLinks(tx: ReturnType<typeof makeDuplicator>['tx']): string[][] {
+  return created(tx)
+    .filter((row) => row.sourceType === 'LESSON')
+    .map((row) => [row.sourceId, row.targetId]);
+}
 
 describe('PrismaContainerItemDuplicator', () => {
   it('copies both documents and the override, under the new owner pair', async () => {
@@ -321,6 +350,31 @@ describe('PrismaContainerItemDuplicator', () => {
     expect(tx.contentRelation.createMany.mock.calls[0][0].data).toEqual([
       expect.objectContaining({ sourceId: 'word-1', targetId: id, relationKind: 'PRACTICED_BY' }),
     ]);
+  });
+
+  it("names the rules of the source's pools without putting the copy into the pools", async () => {
+    const { duplicator, tx } = makeDuplicator({ pool: ['rule-1'] });
+
+    const copy = await duplicator.duplicateExerciseRow(INPUT);
+
+    expect(created(tx)).toContainEqual(
+      expect.objectContaining({
+        sourceType: 'GRAMMAR_RULE',
+        sourceId: 'rule-1',
+        targetId: copy?.exerciseId,
+        relationKind: 'PRACTICED_BY',
+      }),
+    );
+  });
+
+  it('leaves a copied exercise with the text it was about', async () => {
+    const { duplicator, tx } = makeDuplicator({
+      textLinks: [{ sourceId: 'lesson-1', targetId: 'exercise-1' }],
+    });
+
+    const copy = await duplicator.duplicateExerciseRow(INPUT);
+
+    expect(textLinks(tx)).toEqual([['lesson-1', copy?.exerciseId]]);
   });
 
   it('places the copy right after the row, after moving the tail in two passes', async () => {
@@ -409,6 +463,21 @@ describe('PrismaContainerItemDuplicator', () => {
       ]);
       expect(tx.lessonVideoCue.createMany).not.toHaveBeenCalled();
       expect(tx.lessonVideoQuestion.create).not.toHaveBeenCalled();
+    });
+
+    it('copies the grammar the text shows', async () => {
+      const { duplicator, tx } = makeDuplicator({ row: LESSON_ROW });
+
+      const copy = await duplicator.duplicateLessonRow(INPUT);
+
+      expect(tx.lessonGrammarExample.createMany.mock.calls[0][0].data).toEqual([
+        {
+          lessonId: copy?.lessonId,
+          atomId: 'nb:passive.s-form',
+          position: 0,
+          createdByUserId: 'duplicating-teacher',
+        },
+      ]);
     });
 
     it('copies a stage exercise once, and drops the stage of a deleted one', async () => {
@@ -562,8 +631,39 @@ describe('PrismaContainerItemDuplicator', () => {
             { sourceType: 'CONTAINER', sourceId: 'module-1' },
             { targetType: 'CONTAINER', targetId: 'module-1' },
           ],
+          NOT: { sourceType: 'LESSON', targetType: 'EXERCISE', relationKind: 'PRACTICED_BY' },
         },
       });
+    });
+
+    it('links a copied exercise to the copied text, and to a text outside the module as before', async () => {
+      const { duplicator, tx } = makeDuplicator({
+        row: MODULE_ROW,
+        textLinks: [
+          { sourceId: 'lesson-1', targetId: 'exercise-1' },
+          { sourceId: 'lesson-elsewhere', targetId: 'exercise-1' },
+        ],
+      });
+
+      const copy = await duplicator.duplicateModuleRow(INPUT);
+      const exerciseCopy = copy?.exercises[0].exerciseId;
+
+      expect(textLinks(tx)).toEqual([
+        [copy?.lessons[0].lessonId, exerciseCopy],
+        ['lesson-elsewhere', exerciseCopy],
+      ]);
+    });
+
+    it('links a copied exercise to no text deleted since', async () => {
+      const { duplicator, tx } = makeDuplicator({
+        row: MODULE_ROW,
+        lesson: null,
+        textLinks: [{ sourceId: 'lesson-1', targetId: 'exercise-1' }],
+      });
+
+      await duplicator.duplicateModuleRow(INPUT);
+
+      expect(textLinks(tx)).toEqual([]);
     });
 
     it('places the copy right after the row in the course, as a container row', async () => {

@@ -13,3 +13,4 @@ export * from './exercise-template-code.js';
 export * from './admin-level.js';
 export * from './learner-intake.js';
 export * from './explanation-language.js';
+export * from './grammar-atom.js';

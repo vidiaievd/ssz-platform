@@ -1,3 +1,5 @@
+import type { Result } from '../../../../shared/kernel/result.js';
+import type { GrammarRuleDomainError } from '../exceptions/grammar-rule-domain.exceptions.js';
 import { GrammarRuleAtom } from '../entities/grammar-rule-atom.entity.js';
 
 export const GRAMMAR_RULE_ATOM_REPOSITORY = Symbol('GRAMMAR_RULE_ATOM_REPOSITORY');
@@ -12,7 +14,18 @@ export interface IGrammarRuleAtomRepository {
   /** The living atom holding this key inside the rule, if any. */
   findByKey(ruleId: string, key: string): Promise<GrammarRuleAtom | null>;
 
+  /** Everything but the catalogue link, which only `setCatalogLink` writes. */
   save(atom: GrammarRuleAtom): Promise<GrammarRuleAtom>;
+
+  /**
+   * Links a living atom to the catalogue, or takes the link off (`null`), and announces the new
+   * address in the same transaction.
+   */
+  setCatalogLink(
+    ruleId: string,
+    atomId: string,
+    catalogAtomId: string | null,
+  ): Promise<Result<void, GrammarRuleDomainError>>;
 
   /**
    * Retires every living atom of a rule, for when the rule itself is retired. Mirrors

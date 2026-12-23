@@ -32,4 +32,12 @@ export enum GrammarRuleDomainError {
   ATOM_ALREADY_DELETED = 'ATOM_ALREADY_DELETED',
   INVALID_ATOM_KEY = 'INVALID_ATOM_KEY',
   INVALID_ATOM_DATA = 'INVALID_ATOM_DATA',
+  // Plan 101, step 10 — the link to the platform catalogue.
+  CATALOG_ATOM_NOT_FOUND = 'CATALOG_ATOM_NOT_FOUND',
+  CATALOG_ATOM_REPLACED = 'CATALOG_ATOM_REPLACED',
+  CATALOG_ATOM_OF_ANOTHER_LANGUAGE = 'CATALOG_ATOM_OF_ANOTHER_LANGUAGE',
+  // A LEXIS atom is learnt word by word and stays in the course (Р12).
+  ATOM_TRACK_NOT_LINKABLE = 'ATOM_TRACK_NOT_LINKABLE',
+  // The change needs the link taken off first.
+  ATOM_LINKED_TO_CATALOG = 'ATOM_LINKED_TO_CATALOG',
 }

@@ -65,10 +65,15 @@ q learning_db learning_service "
 
 # 3. The addresses as they stand today. An author may re-anchor or retire one, and then
 #    yesterday's rows have to be read against yesterday's map.
+#    Since plan 101 cards and evidence of a linked atom are kept under its catalogue key, so
+#    each address carries that key: it is what joins them to the rows of the other files.
+#    An address written as a key has no course atom behind it.
 q content_db content_service "
-  SELECT t.exercise_id, t.item_key, t.atom_id, t.role, a.key, a.track
+  SELECT t.exercise_id, t.item_key, t.atom_id, t.role, a.key, a.track,
+         COALESCE(a.catalog_atom_id, c.id) AS catalog_key
     FROM exercise_item_targets t
-    JOIN grammar_rule_atoms a ON a.id = t.atom_id
+    LEFT JOIN grammar_rule_atoms a ON a.id::text = t.atom_id
+    LEFT JOIN grammar_catalog_atoms c ON c.id = t.atom_id
    WHERE t.atom_type = 'grammar_rule_atom'
    ORDER BY t.exercise_id, t.item_key;
 " > "$DIR/grammar-targets.tsv"
@@ -76,7 +81,7 @@ q content_db content_service "
 # 4. What the day actually produced, from the side that records every rating.
 q analytics_db analytics_service "
   SELECT user_id, atom_id, content_type, modality, role, rating_applied,
-         passed, score, stability_after, occurred_at
+         passed, score, stability_after, occurred_at, course_atom_id
     FROM atom_evidence
    WHERE atom_type = 'grammar_rule_atom'
    ORDER BY occurred_at;

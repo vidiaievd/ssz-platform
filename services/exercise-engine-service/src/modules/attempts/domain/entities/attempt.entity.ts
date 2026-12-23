@@ -154,6 +154,13 @@ export interface AttemptItemTarget {
   atomType: string;
   atomId: string;
   role: 'focus' | 'context';
+  /** The course's own atom behind a catalogue key in `atomId` (plan 101, Р4). */
+  courseAtomId?: string;
+}
+
+/** A snapshotted address as an event carries it: without the item key. */
+function toEventTarget({ atomType, atomId, role, courseAtomId }: AttemptItemTarget): AttemptTarget {
+  return { atomType, atomId, role, ...(courseAtomId ? { courseAtomId } : {}) };
 }
 
 export interface CreateAttemptProps {
@@ -2093,7 +2100,7 @@ export class Attempt extends AggregateRoot {
     if (this._templateCode === SOUND_SESSION_TEMPLATE) return [];
     return this._itemTargets
       .filter((target) => target.itemKey === null)
-      .map(({ atomType, atomId, role }) => ({ atomType, atomId, role }));
+      .map(toEventTarget);
   }
 
   /**
@@ -2113,7 +2120,7 @@ export class Attempt extends AggregateRoot {
       if (result.targets !== undefined) return result;
       const targets = this._itemTargets
         .filter((target) => target.itemKey === result.gapKey)
-        .map(({ atomType, atomId, role }) => ({ atomType, atomId, role }));
+        .map(toEventTarget);
       // Absent, not empty: "nobody addressed this gap" and "this gap is about nothing"
       // are different statements, and only the first is true of the catalogue today.
       return targets.length === 0 ? result : { ...result, targets };

@@ -1,3 +1,4 @@
+import type { AtomAddresses } from '../../../../shared/grammar-atoms/atom-address.js';
 import { ExerciseItemTarget } from '../entities/exercise-item-target.entity.js';
 
 export const EXERCISE_ITEM_TARGET_REPOSITORY = Symbol('EXERCISE_ITEM_TARGET_REPOSITORY');
@@ -9,8 +10,10 @@ export interface AtomDescriptor {
   title: string;
   /** Which SRS track it is scored on; only grammar atoms carry one today. */
   track: string | null;
-  /** The rule an atom belongs to, for grouping in the editor. Null for a word. */
+  /** The rule an atom belongs to, for grouping in the editor. Null for a word and a catalogue atom. */
   parentId: string | null;
+  /** Set on a course grammar atom: the catalogue atom it is linked to, or null. */
+  catalogAtomId?: string | null;
 }
 
 /** Words and grammar atoms an exercise is already linked to, before anything is addressed. */
@@ -51,6 +54,15 @@ export interface IExerciseItemTargetRepository {
   /**
    * Resolves the atoms named by a set of targets, skipping the ones that no longer exist.
    * A target whose atom is missing from the answer is broken — retired, or never there.
+   *
+   * Each atom comes back under the id it was asked by: a course atom in its author's words whether
+   * or not it is linked, a catalogue key in `locale` (English when it has no such text).
    */
-  describeAtoms(refs: Array<{ atomType: string; atomId: string }>): Promise<AtomDescriptor[]>;
+  describeAtoms(
+    refs: Array<{ atomType: string; atomId: string }>,
+    locale?: string,
+  ): Promise<AtomDescriptor[]>;
+
+  /** Where the answers about these grammar atoms go (plan 101, step 11). */
+  addressesOf(grammarAtomIds: readonly string[]): Promise<AtomAddresses>;
 }

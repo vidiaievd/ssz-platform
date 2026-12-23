@@ -43,6 +43,7 @@ import { GetItemTargetsHandler } from './application/queries/get-item-targets/ge
 import { DescribeAtomsHandler } from './application/queries/describe-atoms/describe-atoms.handler.js';
 import { GetTargetSuggestionsHandler } from './application/queries/get-target-suggestions/get-target-suggestions.handler.js';
 import { GetCourseDictionaryHandler } from './application/queries/get-course-dictionary/get-course-dictionary.handler.js';
+import { GetExerciseTextsHandler } from './application/queries/get-exercise-texts/get-exercise-texts.handler.js';
 
 const CommandHandlers = [
   CreateExerciseHandler,
@@ -55,6 +56,7 @@ const CommandHandlers = [
 ];
 
 const QueryHandlers = [
+  GetExerciseTextsHandler,
   GetExercisesHandler,
   GetExerciseHandler,
   GetExerciseForDisplayHandler,
