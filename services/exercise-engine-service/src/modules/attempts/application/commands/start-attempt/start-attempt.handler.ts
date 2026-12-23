@@ -354,11 +354,18 @@ function withheldWhereNeeded(
     before a learner sees it. Without this the transcript of a listening exercise would
     reach the browser on every practice attempt, having been withheld everywhere else.
 
+    A `graded` envelope that is handed on — the one with no key — is the exception: it has
+    been through this step, and the items' timecodes cannot be read off a projection a second
+    time. A dictation came out with nothing to play sentence by sentence (plan 91, 1.8-199).
+
     A document that carries no audio comes back untouched, object identity and all.
   */
   const content = projected.exerciseContent;
+  const layered =
+    checkMode === 'GRADED' &&
+    (exercise.expectedAnswers === null || exercise.expectedAnswers === undefined);
   const withAudio =
-    typeof content !== 'object' || content === null || Array.isArray(content)
+    layered || typeof content !== 'object' || content === null || Array.isArray(content)
       ? projected
       : {
           ...projected,
@@ -418,6 +425,13 @@ function projectByTemplate(
   attemptId: string,
 ): { exerciseContent: unknown; expectedAnswers: unknown } {
   if (templateCode === WORD_BANK_GAP_FILL) {
+    // Already projected, and `documentToDealFrom` could not fetch the document behind it. Told
+    // by its shape and not by the absent key, as the templates below do: this content column
+    // holds the answers itself, so a raw one must never be handed on.
+    if ('bank' in asObject(exercise.content)) {
+      return { exerciseContent: exercise.content, expectedAnswers: null };
+    }
+
     return {
       exerciseContent: toStudentProjection(readContent(exercise.content), { shuffle: shuffled }),
       expectedAnswers: null,
@@ -446,6 +460,11 @@ function projectByTemplate(
   }
 
   if (templateCode === MATCH_PAIRS) {
+    // Already projected — told by its shape, for `word_bank_gap_fill`'s reason above.
+    if ('slots' in asObject(exercise.content)) {
+      return { exerciseContent: exercise.content, expectedAnswers: null };
+    }
+
     return {
       // Both columns, deliberately: a document still in the pre-plan-49 shape kept its
       // pairing in `expected_answers`, and reading the content alone would fall back to
@@ -726,6 +745,10 @@ function projectByTemplate(
   }
 
   return { exerciseContent: exercise.content, expectedAnswers: exercise.expectedAnswers };
+}
+
+function asObject(value: unknown): object {
+  return typeof value === 'object' && value !== null ? value : {};
 }
 
 /**
@@ -1135,6 +1158,12 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
    * snapshot what its answers may move — the author's memory setting and the type of each
    * field — and a projected envelope carries neither.
    *
+   * `word_bank_gap_fill` and `match_pairs` join because their answers are inside the content
+   * column: the engine's projection needs the document, and a second pass over a projection
+   * handed the student sentences with no words and no pairs at all (plan 91, 1.8-199).
+   * `error_correction` joins because its mistakes are counted from the key, which a `graded`
+   * envelope has not got: every sentence came out as having none.
+   *
    * So for these templates, and only where the envelope has already been projected, the
    * document is fetched a second time as `PRACTICE` and dealt here, seeded by the attempt.
    * The key that arrives with it is read by the projection and does not leave: the
@@ -1155,6 +1184,9 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
     const exercise = definition.exercise;
     if (checkMode === 'PRACTICE') return exercise;
     if (
+      exercise.templateCode !== WORD_BANK_GAP_FILL &&
+      exercise.templateCode !== MATCH_PAIRS &&
+      exercise.templateCode !== ERROR_CORRECTION &&
       exercise.templateCode !== MULTIPLE_CHOICE &&
       exercise.templateCode !== MULTIPLE_CHOICE_GROUP &&
       exercise.templateCode !== SORT_INTO_BUCKETS &&
