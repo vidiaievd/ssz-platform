@@ -321,8 +321,8 @@ export class NextPracticeEvidenceDto {
     type: [String],
     nullable: true,
     description:
-      'How the upcoming unit introduces it — a glossary mark, a text span, an author’s ' +
-      'relation, or only a rule pool',
+      'How the upcoming unit introduces it — its rule stands there, an author’s relation, or for ' +
+      'a word a glossary mark or a text span',
   })
   introducedBy!: string[] | null;
 }

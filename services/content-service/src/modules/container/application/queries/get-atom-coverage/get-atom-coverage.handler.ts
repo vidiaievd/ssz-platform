@@ -1,3 +1,4 @@
+import { isCatalogAtomKey } from '@ssz/contracts';
 import { isUUID } from 'class-validator';
 import { QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
@@ -18,14 +19,20 @@ import { AtomType, TargetRole } from '../../../../exercise/domain/value-objects/
 import { AtomTrack } from '../../../../grammar-rule/domain/value-objects/atom-track.vo.js';
 
 /**
- * Where the scope says a learner meets this fact for the first time.
+ * Where the scope says it teaches this fact.
  *
- * Four sources, kept apart rather than folded into a boolean, because they are four
- * different strengths of claim. A glossary mark or a text span is the lesson itself
- * saying "this word is in this text"; a relation is an author's statement about the
- * unit; a pool entry only says the unit drills the rule somewhere.
+ * A rule is taught where it is explained: `placed` — the rule itself stands in the scope — or an
+ * author's `relation` (plan 101, Р14). A word is taught by the text that marks it: `glossary`,
+ * `text_span`.
  */
-export type AtomIntroductionSource = 'relation' | 'glossary' | 'text_span' | 'exercise_pool';
+export type AtomIntroductionSource = 'placed' | 'relation' | 'glossary' | 'text_span';
+
+/**
+ * Where the scope only touches a rule without teaching it: marked in a text, named among the
+ * grammar a text shows, or drilled by an exercise attached to it. A field of its own and not a
+ * value of `introducedBy`, because learning-service reads any introduction as "reached".
+ */
+export type AtomOccurrence = 'text_span' | 'text_example' | 'exercise_pool';
 
 /** One count per modality, every key present — a zero here is the report's main product. */
 export type ModalityTally = Record<Modality, number>;
@@ -50,6 +57,8 @@ export interface AtomCoverageEntry {
    * "untested" count below for exactly that reason.
    */
   introducedBy: AtomIntroductionSource[];
+  /** Always empty for a word, whose every mention in a text introduces it. */
+  occursIn: AtomOccurrence[];
   /** Exercises of this scope naming the atom, in either role. */
   exercises: number;
   /** Items naming it as what they test. The number that decides `untested`. */
@@ -72,7 +81,7 @@ export type AtomIssueCode =
   | 'atom_single_modality'
   /** Tested only by exercises whose modality nothing has judged — the report cannot say. */
   | 'atom_unknown_modality'
-  /** A rule this scope introduces or drills that nobody has cut into atoms. */
+  /** A rule this scope introduces, drills or marks in a text that nobody has cut into atoms. */
   | 'rule_without_atoms'
   /** Not one item in the whole scope asks the learner to produce language. */
   | 'scope_no_production'
@@ -142,6 +151,7 @@ interface Composition {
   containerIds: Set<string>;
   lessonIds: Set<string>;
   exerciseIds: Set<string>;
+  ruleIds: Set<string>;
 }
 
 const EMPTY_TALLY = (): ModalityTally =>
@@ -256,10 +266,14 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       containerIds: new Set(),
       lessonIds: new Set(),
       exerciseIds: new Set(),
+      ruleIds: new Set(),
     };
     await this.collectContainer(containerId, version, composition, new Set());
 
-    const { wordIds, ruleIds, sources } = await this.introduced(composition, version);
+    const { wordIds, ruleIds, sources, exampleAtomIds } = await this.introduced(
+      composition,
+      version,
+    );
     const targets = await this.targets(composition);
 
     // Atoms arrive from two directions and the union is the list: what the scope says it
@@ -271,9 +285,9 @@ export class GetAtomCoverageHandler implements IQueryHandler<
 
     const [words, grammar] = await Promise.all([
       this.words(wordIds),
-      this.grammar(ruleIds, targets),
+      this.grammar(ruleIds, targets, exampleAtomIds),
     ]);
-    const { rules, addresses } = grammar;
+    const { rules, addresses, examples } = grammar;
 
     const entries: AtomCoverageEntry[] = [];
     for (const word of words) {
@@ -313,6 +327,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
             sources,
             grammar.targets,
             rule.id,
+            examples.has(atom.id) || examples.has(addresses.catalogKeyOf(atom.id) ?? ''),
           ),
         );
       }
@@ -331,6 +346,8 @@ export class GetAtomCoverageHandler implements IQueryHandler<
           },
           sources,
           grammar.targets,
+          undefined,
+          examples.has(atom.id),
         ),
       );
     }
@@ -353,10 +370,11 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       parentId: string | null;
       parentTitle: string | null;
     },
-    sources: Map<string, Set<AtomIntroductionSource>>,
+    sources: Sources,
     targets: ResolvedTarget[],
     /** Grammar atoms are introduced through their rule, so that is the key to look up. */
     sourceKey?: string,
+    isExample = false,
   ): AtomCoverageEntry {
     const mine = onePerItem(
       targets.filter(
@@ -389,7 +407,11 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       track: atom.track,
       parentId: atom.parentId,
       parentTitle: atom.parentTitle,
-      introducedBy: [...(sources.get(sourceKey ?? atom.atomId) ?? [])],
+      introducedBy: [...(sources.introduced.get(sourceKey ?? atom.atomId) ?? [])],
+      occursIn: [
+        ...(sources.occurs.get(sourceKey ?? atom.atomId) ?? []),
+        ...(isExample ? (['text_example'] as const) : []),
+      ],
       exercises: exercises.size,
       focusItems,
       contextItems,
@@ -446,6 +468,8 @@ export class GetAtomCoverageHandler implements IQueryHandler<
         into.exerciseIds.add(item.itemId);
       } else if (item.itemType === 'LESSON') {
         into.lessonIds.add(item.itemId);
+      } else if (item.itemType === 'GRAMMAR_RULE') {
+        into.ruleIds.add(item.itemId);
       }
     }
   }
@@ -464,16 +488,20 @@ export class GetAtomCoverageHandler implements IQueryHandler<
   ): Promise<{
     wordIds: Set<string>;
     ruleIds: Set<string>;
-    sources: Map<string, Set<AtomIntroductionSource>>;
+    sources: Sources;
+    /** Atoms the scope's texts show, as written: a course atom's uuid or a catalogue key. */
+    exampleAtomIds: string[];
   }> {
     const wordIds = new Set<string>();
     const ruleIds = new Set<string>();
-    const sources = new Map<string, Set<AtomIntroductionSource>>();
-    const note = (id: string, source: AtomIntroductionSource): void => {
-      const set = sources.get(id) ?? new Set<AtomIntroductionSource>();
-      set.add(source);
-      sources.set(id, set);
-    };
+    const sources: Sources = { introduced: new Map(), occurs: new Map() };
+    const note = (id: string, source: AtomIntroductionSource): void =>
+      addTo(sources.introduced, id, source);
+
+    for (const ruleId of composition.ruleIds) {
+      ruleIds.add(ruleId);
+      note(ruleId, 'placed');
+    }
 
     const lessonIds = [...composition.lessonIds];
     const variants =
@@ -507,8 +535,9 @@ export class GetAtomCoverageHandler implements IQueryHandler<
           wordIds.add(span.refId);
           note(span.refId, 'text_span');
         } else if (span.kind === 'GRAMMAR') {
+          // An example of the rule, not its explanation.
           ruleIds.add(span.refId);
-          note(span.refId, 'text_span');
+          addTo(sources.occurs, span.refId, 'text_span');
         }
       }
     }
@@ -535,10 +564,8 @@ export class GetAtomCoverageHandler implements IQueryHandler<
       note(relation.targetId, 'relation');
     }
 
-    // The weakest of the four, and worth having: a rule whose drills sit in this unit is
-    // taught here even when nobody wrote the relation down. It is also the case where the
-    // report earns its keep — the rule is practised, and which atom each drill is about
-    // is exactly what nobody has said.
+    // A rule whose drills sit here is listed even when it is taught elsewhere: which atom each
+    // drill is about is exactly what nobody may have said.
     const exerciseIds = [...composition.exerciseIds];
     const pool =
       exerciseIds.length === 0
@@ -549,10 +576,23 @@ export class GetAtomCoverageHandler implements IQueryHandler<
           });
     for (const entry of pool) {
       ruleIds.add(entry.grammarRuleId);
-      note(entry.grammarRuleId, 'exercise_pool');
+      addTo(sources.occurs, entry.grammarRuleId, 'exercise_pool');
     }
 
-    return { wordIds, ruleIds, sources };
+    const examples =
+      lessonIds.length === 0
+        ? []
+        : await this.prisma.lessonGrammarExample.findMany({
+            where: { lessonId: { in: lessonIds } },
+            select: { atomId: true },
+          });
+
+    return {
+      wordIds,
+      ruleIds,
+      sources,
+      exampleAtomIds: [...new Set(examples.map((example) => example.atomId))],
+    };
   }
 
   /** Targets of the scope's exercises, each carrying the modality of the exercise it sits in. */
@@ -602,19 +642,27 @@ export class GetAtomCoverageHandler implements IQueryHandler<
   private async grammar(
     ruleIds: Set<string>,
     targets: ResolvedTarget[],
+    exampleAtomIds: readonly string[],
   ): Promise<{
     rules: Awaited<ReturnType<GetAtomCoverageHandler['rules']>>;
     addresses: AtomAddresses;
     targets: ResolvedTarget[];
-    /** Catalogue atoms the scope practises and no rule of it is linked to. */
+    /** Catalogue atoms the scope practises or shows and no rule of it is linked to. */
     catalogOnly: Array<{ id: string; title: string }>;
+    /** What the texts show: living course atoms by uuid, the rest by catalogue key. */
+    examples: Set<string>;
   }> {
-    const rules = await this.rules(ruleIds, targets);
+    const rules = await this.rules(ruleIds, [
+      ...targets.filter((t) => t.atomType === AtomType.GRAMMAR_RULE_ATOM).map((t) => t.atomId),
+      ...exampleAtomIds,
+    ]);
     const living = new Set(rules.withAtoms.flatMap((rule) => rule.atoms.map((atom) => atom.id)));
     const addresses = await loadAtomAddresses(this.prisma, [
       ...living,
       ...targets.filter((t) => t.atomType === AtomType.GRAMMAR_RULE_ATOM).map((t) => t.atomId),
+      ...exampleAtomIds,
     ]);
+    const examples = new Set(exampleAtomIds.map((id) => addresses.catalogKeyOf(id) ?? id));
 
     const resolved = targets.map((target) => {
       if (target.atomType !== AtomType.GRAMMAR_RULE_ATOM || living.has(target.atomId)) return target;
@@ -624,11 +672,18 @@ export class GetAtomCoverageHandler implements IQueryHandler<
 
     const linked = new Set([...living].map((id) => addresses.catalogKeyOf(id)));
     const unclaimed = new Set(
-      resolved.flatMap((t) =>
-        t.catalogKey !== undefined && !linked.has(t.catalogKey) ? [t.catalogKey] : [],
-      ),
+      [
+        ...resolved.flatMap((t) => (t.catalogKey === undefined ? [] : [t.catalogKey])),
+        ...[...examples].filter(isCatalogAtomKey),
+      ].filter((key) => !linked.has(key)),
     );
-    return { rules, addresses, targets: resolved, catalogOnly: await this.catalogAtoms(unclaimed) };
+    return {
+      rules,
+      addresses,
+      targets: resolved,
+      catalogOnly: await this.catalogAtoms(unclaimed),
+      examples,
+    };
   }
 
   /** Catalogue atoms named in their own language, as an author's atoms usually are. */
@@ -651,12 +706,12 @@ export class GetAtomCoverageHandler implements IQueryHandler<
   /**
    * The rules of the scope with their living atoms, plus the rules nobody has cut.
    *
-   * Rules named by a target are read too: an item can address an atom of a rule this scope
-   * never mentions, and leaving the rule unread would leave the atom nameless.
+   * Rules behind a named atom are read too: an item or a text can name an atom of a rule this
+   * scope never mentions, and leaving the rule unread would leave the atom nameless.
    */
   private async rules(
     ids: Set<string>,
-    targets: ResolvedTarget[],
+    namedAtomIds: readonly string[],
   ): Promise<{
     withAtoms: Array<{
       id: string;
@@ -666,11 +721,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     withoutAtoms: Array<{ ruleId: string; title: string }>;
   }> {
     // An address may name a catalogue key (plan 101): only a course atom's uuid can be looked up.
-    const addressedAtomIds = targets
-      .filter(
-        (target) => target.atomType === AtomType.GRAMMAR_RULE_ATOM && isUUID(target.atomId),
-      )
-      .map((target) => target.atomId);
+    const addressedAtomIds = [...new Set(namedAtomIds)].filter((id) => isUUID(id));
 
     const extraRuleIds =
       addressedAtomIds.length === 0
@@ -720,6 +771,17 @@ const ATOM_TYPE_OF_ROW: Record<string, AtomType> = {
   GRAMMAR_RULE_ATOM: AtomType.GRAMMAR_RULE_ATOM,
   SOUND: AtomType.SOUND,
 };
+
+interface Sources {
+  introduced: Map<string, Set<AtomIntroductionSource>>;
+  occurs: Map<string, Set<AtomOccurrence>>;
+}
+
+function addTo<T>(map: Map<string, Set<T>>, id: string, value: T): void {
+  const set = map.get(id) ?? new Set<T>();
+  set.add(value);
+  map.set(id, set);
+}
 
 interface ResolvedTarget {
   exerciseId: string;
@@ -803,7 +865,12 @@ function summarise(
     for (const modality of MODALITIES) summary.byModality[modality] += entry.byModality[modality];
 
     if (entry.introducedBy.length === 0) {
-      summary.practisedElsewhere += 1;
+      // Seen in a text and asked by nothing: read, not practised.
+      const onlyRead =
+        entry.exercises === 0 &&
+        entry.occursIn.length > 0 &&
+        !entry.occursIn.includes('exercise_pool');
+      if (!onlyRead) summary.practisedElsewhere += 1;
       continue;
     }
 

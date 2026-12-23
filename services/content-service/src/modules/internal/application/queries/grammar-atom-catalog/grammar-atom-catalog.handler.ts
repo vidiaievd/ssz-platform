@@ -45,11 +45,11 @@ const CATALOG_TTL_SECONDS = 10 * 60;
 const cacheKey = (courseId: string, language: string) =>
   `content:grammar-atom-catalog:${courseId}:${language}`;
 
-/** How plainly the course says it teaches the atom: outright, only by drilling its rule, not at all. */
+/** How plainly the course presents the atom: teaches it, only drills or shows its rule, neither. */
 function introduction(row: AtomCoverageEntry | undefined): number {
-  const sources = row?.introducedBy ?? [];
-  if (sources.some((source) => source !== 'exercise_pool')) return 2;
-  return sources.length > 0 ? 1 : 0;
+  if (row === undefined) return 0;
+  if (row.introducedBy.length > 0) return 2;
+  return row.occursIn.length > 0 ? 1 : 0;
 }
 
 /**
@@ -61,8 +61,8 @@ function introduction(row: AtomCoverageEntry | undefined): number {
  * course and language for that reason — one catalogue serves every learner.
  *
  * Built from the atom coverage report rather than from the rule leaves, so that it names
- * exactly the atoms learning-service can call reached; a rule reaches a unit through
- * relations, texts and pools far more often than as an item of its own.
+ * every atom learning-service can call reached, and the ones the course drills or shows without
+ * teaching.
  */
 @QueryHandler(GetGrammarAtomCatalogQuery)
 export class GetGrammarAtomCatalogHandler implements IQueryHandler<GetGrammarAtomCatalogQuery, GrammarAtomCatalog> {

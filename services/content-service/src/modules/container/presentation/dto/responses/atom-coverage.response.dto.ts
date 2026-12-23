@@ -111,10 +111,21 @@ class AtomCoverageEntryDto {
   @ApiProperty({
     example: ['glossary'],
     description:
-      'Where the scope says it teaches this: `relation`, `glossary`, `text_span`, ' +
-      '`exercise_pool`. Empty means the scope only practises it.',
+      'Where the scope says it teaches this: `placed` (the rule stands in it) or `relation` for ' +
+      'a grammar atom, `glossary` / `text_span` / `relation` for a word. Empty means the scope ' +
+      'does not teach it.',
   })
   introducedBy!: string[];
+
+  @ApiProperty({
+    example: ['text_example'],
+    enum: ['text_span', 'text_example', 'exercise_pool'],
+    isArray: true,
+    description:
+      'Where the scope only touches a grammar atom: marked in a text, named among the grammar a ' +
+      'text shows, or its rule has an exercise here. Never counts as teaching it.',
+  })
+  occursIn!: string[];
 
   @ApiProperty({ example: 3 })
   exercises!: number;

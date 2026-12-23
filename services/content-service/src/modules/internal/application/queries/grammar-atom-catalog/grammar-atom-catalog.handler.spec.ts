@@ -137,7 +137,15 @@ describe('GetGrammarAtomCatalogHandler', () => {
       introducedBy: string[],
       catalogAtomId: string | null = KEY,
       parentId: string | null = 'rule',
-    ) => ({ atomType: 'grammar_rule_atom', atomId, introducedBy, catalogAtomId, parentId });
+      occursIn: string[] = [],
+    ) => ({
+      atomType: 'grammar_rule_atom',
+      atomId,
+      introducedBy,
+      occursIn,
+      catalogAtomId,
+      parentId,
+    });
     const atom = (id: string) => ({
       id,
       grammarRuleId: `rule-of-${id}`,
@@ -166,10 +174,10 @@ describe('GetGrammarAtomCatalogHandler', () => {
     });
 
     it.each([
-      ['over a rule it only practises', [], ['exercise_pool']],
-      ['over a rule it only drills', ['exercise_pool'], ['relation']],
-    ])('shows one fact once, by the rule the course teaches %s', async (_name, weak, strong) => {
-      const { atoms } = await catalogOf([covered('a', weak), covered('b', strong)], ['a', 'b']);
+      ['drills over one it never mentions', covered('a', []), covered('b', [], KEY, 'rule', ['exercise_pool'])],
+      ['teaches over one it only drills', covered('a', [], KEY, 'rule', ['exercise_pool']), covered('b', ['placed'])],
+    ])('shows one fact once, by the rule the course %s', async (_name, weak, strong) => {
+      const { atoms } = await catalogOf([weak, strong], ['a', 'b']);
       expect(atoms.map((a) => [a.atomId, a.ruleId])).toEqual([[KEY, 'rule-of-b']]);
     });
 

@@ -43,10 +43,10 @@ const GRAMMAR_RULE_ATOM = 'grammar_rule_atom';
  * has not met yet, and an error there is the course's business, not the schedule's.
  *
  * "Reached" is per unit: an atom introduced in a unit where the learner opened or
- * finished anything, in a course they hold (active or completed). The unit as a whole
- * rather than the rule leaf, because a rule reaches a unit through relations, texts and
- * exercise pools far more often than as an item of its own. The rule leaves of that unit
- * are added on top, for a rule the coverage report counts only as practised. A leaf
+ * finished anything, in a course they hold (active or completed). A unit introduces a rule
+ * that stands in it or that an author's relation names; a mark in a text or an exercise on
+ * the rule does not (plan 101, step 38). The rule leaves of that unit are added on top, should
+ * the coverage report and the course tree disagree. A leaf
  * directly under the course (a flat course) has no unit to stand for: there only its
  * own GRAMMAR_RULE leaves count.
  *

@@ -43,6 +43,8 @@ interface Fixture {
   catalog?: Record<string, { replacedById: string | null; texts: Record<string, string> }>;
   relations?: Array<{ sourceType: string; sourceId: string; targetType: string; targetId: string }>;
   pool?: Array<{ exerciseId: string; grammarRuleId: string }>;
+  /** The grammar a text shows, as written: a course atom's uuid or a catalogue key. */
+  examples?: Array<{ lessonId: string; atomId: string }>;
   targets?: Array<{
     exerciseId: string;
     itemKey: string | null;
@@ -119,6 +121,12 @@ function prismaFrom(fixture: Fixture): PrismaService {
       findMany: ({ where }: { where: { exerciseId: { in: string[] } } }) =>
         Promise.resolve(
           (fixture.pool ?? []).filter((entry) => where.exerciseId.in.includes(entry.exerciseId)),
+        ),
+    },
+    lessonGrammarExample: {
+      findMany: ({ where }: { where: { lessonId: { in: string[] } } }) =>
+        Promise.resolve(
+          (fixture.examples ?? []).filter((example) => where.lessonId.in.includes(example.lessonId)),
         ),
     },
     exercise: {
@@ -417,6 +425,7 @@ describe('GetAtomCoverageHandler (plan 63 §4.2)', () => {
         containers: { 'unit-1': UNIT },
         items: {
           'v-draft': [
+            { itemType: 'GRAMMAR_RULE', itemId: 'rule-1' },
             { itemType: 'EXERCISE', itemId: 'ex-1' },
             { itemType: 'EXERCISE', itemId: 'ex-2' },
           ],
@@ -456,7 +465,8 @@ describe('GetAtomCoverageHandler (plan 63 §4.2)', () => {
     expect(value.summary.introduced).toBe(2);
     expect(value.summary.introducedByTrack).toEqual({ lexis: 1, grammar: 1 });
     const definite = value.atoms.find((atom) => atom.atomId === 'a-1');
-    expect(definite?.introducedBy).toEqual(['exercise_pool']);
+    expect(definite?.introducedBy).toEqual(['placed']);
+    expect(definite?.occursIn).toEqual(['exercise_pool']);
     expect(definite?.exercises).toBe(2);
     expect(definite?.byModality.recognition).toBe(2);
     expect(value.issues).toContainEqual(
@@ -659,7 +669,12 @@ describe('GetAtomCoverageHandler and the grammar catalogue (plan 101, step 12)',
     const handler = new GetAtomCoverageHandler(
       prismaFrom({
         containers: { 'unit-1': UNIT },
-        items: { 'v-draft': exercises.map((itemId) => ({ itemType: 'EXERCISE', itemId })) },
+        items: {
+          'v-draft': [
+            { itemType: 'GRAMMAR_RULE', itemId: 'rule-1' },
+            ...exercises.map((itemId) => ({ itemType: 'EXERCISE', itemId })),
+          ],
+        },
         pool: exercises.map((exerciseId) => ({ exerciseId, grammarRuleId: 'rule-1' })),
         catalog,
         ...fixture,
@@ -727,5 +742,109 @@ describe('GetAtomCoverageHandler and the grammar catalogue (plan 101, step 12)',
       focusItems: 1,
     });
     expect(value.summary.practisedElsewhere).toBe(1);
+  });
+});
+
+describe('GetAtomCoverageHandler: taught or only met (plan 101, step 38)', () => {
+  const ATOM = 'a1000000-0000-5000-8000-000000000001';
+  const KEY = 'nb:passive.s-form';
+  const FREE_KEY = 'nb:tense.perfect-form';
+  const rules = {
+    'rule-1': {
+      title: 'Passiv',
+      atoms: [{ id: ATOM, title: 's-passiv', track: 'GRAMMAR', catalogAtomId: KEY }],
+    },
+  };
+  const LESSON_ITEM = { itemType: 'LESSON', itemId: 'lesson-1' };
+  const report = async (fixture: Partial<Fixture>) => {
+    const handler = new GetAtomCoverageHandler(
+      prismaFrom({
+        containers: { 'unit-1': UNIT },
+        items: { 'v-draft': [LESSON_ITEM] },
+        rules,
+        catalog: {
+          [KEY]: { replacedById: null, texts: { nb: 'S-passiv' } },
+          [FREE_KEY]: { replacedById: null, texts: { nb: 'Perfektum' } },
+        },
+        ...fixture,
+      }),
+      axesFrom({ 'ex-1': 'recall' }),
+    );
+    return (await handler.execute(new GetAtomCoverageQuery('unit-1'))).value;
+  };
+
+  it('introduces a rule that stands in the unit, drilled or not', async () => {
+    const value = await report({
+      items: { 'v-draft': [{ itemType: 'GRAMMAR_RULE', itemId: 'rule-1' }] },
+    });
+    expect(value.atoms).toEqual([
+      expect.objectContaining({ atomId: ATOM, introducedBy: ['placed'], occursIn: [] }),
+    ]);
+    expect(value.summary.introduced).toBe(1);
+  });
+
+  it('introduces a rule an author relates to the unit', async () => {
+    const value = await report({
+      relations: [
+        {
+          sourceType: 'CONTAINER',
+          sourceId: 'unit-1',
+          targetType: 'GRAMMAR_RULE',
+          targetId: 'rule-1',
+        },
+      ],
+    });
+    expect(value.atoms[0]).toMatchObject({ introducedBy: ['relation'], occursIn: [] });
+  });
+
+  it('only meets a rule marked in a text: neither introduced nor practised', async () => {
+    const value = await report({
+      variants: [
+        { lessonId: 'lesson-1', status: 'DRAFT', spans: [{ kind: 'GRAMMAR', refId: 'rule-1' }] },
+      ],
+    });
+    expect(value.atoms).toEqual([
+      expect.objectContaining({ atomId: ATOM, introducedBy: [], occursIn: ['text_span'] }),
+    ]);
+    expect(value.summary).toMatchObject({ introduced: 0, untested: 0, practisedElsewhere: 0 });
+  });
+
+  it('only practises a rule whose drills sit in the unit', async () => {
+    const value = await report({
+      items: { 'v-draft': [{ itemType: 'EXERCISE', itemId: 'ex-1' }] },
+      pool: [{ exerciseId: 'ex-1', grammarRuleId: 'rule-1' }],
+    });
+    expect(value.atoms[0]).toMatchObject({ introducedBy: [], occursIn: ['exercise_pool'] });
+    expect(value.summary).toMatchObject({ introduced: 0, practisedElsewhere: 1 });
+  });
+
+  it.each([
+    ['a course atom', ATOM],
+    ['the catalogue key it is linked to', KEY],
+  ])('names what a text shows, written as %s', async (_name, atomId) => {
+    const value = await report({
+      items: { 'v-draft': [LESSON_ITEM, { itemType: 'GRAMMAR_RULE', itemId: 'rule-1' }] },
+      examples: [{ lessonId: 'lesson-1', atomId }],
+    });
+    expect(value.atoms).toEqual([
+      expect.objectContaining({
+        atomId: ATOM,
+        introducedBy: ['placed'],
+        occursIn: ['text_example'],
+      }),
+    ]);
+  });
+
+  it('gives a shown catalogue atom no rule here teaches a row of its own', async () => {
+    const value = await report({ examples: [{ lessonId: 'lesson-1', atomId: FREE_KEY }] });
+    expect(value.atoms).toEqual([
+      expect.objectContaining({
+        atomId: FREE_KEY,
+        title: 'Perfektum',
+        introducedBy: [],
+        occursIn: ['text_example'],
+      }),
+    ]);
+    expect(value.summary).toMatchObject({ introduced: 0, practisedElsewhere: 0 });
   });
 });
