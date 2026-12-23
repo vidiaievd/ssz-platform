@@ -20,6 +20,7 @@ import { ForbiddenOperationException } from '../../../domain/exceptions/forbidde
 import { MemberRole } from '../../../domain/value-objects/member-role.vo.js';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service.js';
 import { GroupMemberAddedEvent } from '../../../domain/events/group-member-added.event.js';
+import { announceGroupMaterials } from '../../services/announce-group-materials.js';
 import { GroupMemberRemovedEvent } from '../../../domain/events/group-member-removed.event.js';
 
 @CommandHandler(TransferStudentCommand)
@@ -101,5 +102,6 @@ export class TransferStudentHandler implements ICommandHandler<TransferStudentCo
         now.toISOString(),
       ),
     );
+    await announceGroupMaterials(this.eventPublisher, toGroup, studentUserId);
   }
 }

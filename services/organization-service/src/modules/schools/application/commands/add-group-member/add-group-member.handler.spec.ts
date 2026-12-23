@@ -20,7 +20,9 @@ function makeWorkspace(kind: SchoolKind, role: MemberRole = MemberRole.STUDENT):
   return school;
 }
 
-function makeGroup(overrides: { isDefault?: boolean } = {}): SchoolGroup {
+function makeGroup(
+  overrides: { isDefault?: boolean; materials?: Array<{ courseId: string }> } = {},
+): SchoolGroup {
   return {
     id: 'g-1',
     name: 'Probe 91',
@@ -28,6 +30,7 @@ function makeGroup(overrides: { isDefault?: boolean } = {}): SchoolGroup {
     isDeleted: false,
     isDefault: overrides.isDefault ?? false,
     courseId: 'c-1',
+    materials: overrides.materials ?? [],
     status: 'active',
   } as unknown as SchoolGroup;
 }
@@ -124,5 +127,30 @@ describe('AddGroupMemberHandler — the learner hears about the group', () => {
     await add();
 
     expect(assigned()).toEqual([]);
+  });
+});
+
+/** Plan 91, 1.8-194: a material attached before the learner joined is said to them too. */
+describe('AddGroupMemberHandler — the group’s additional materials', () => {
+  it('announces each to the new member after the group itself', async () => {
+    const publish = jest.fn<(e: unknown) => Promise<void>>();
+    const handler = new AddGroupMemberHandler(
+      { findById: async () => makeWorkspace(SchoolKind.SCHOOL) } as never,
+      {
+        findById: async () => makeGroup({ materials: [{ courseId: 'c-2' }, { courseId: 'c-3' }] }),
+        saveWithMember: async () => undefined,
+      } as never,
+      { publish } as never,
+      {} as never,
+      {} as never,
+    );
+
+    await handler.execute(new AddGroupMemberCommand('owner-1', 's-1', 'g-1', 'student-1'));
+
+    expect(publish.mock.calls.map(([e]) => e)).toMatchObject([
+      { eventType: 'school.group.member.added', courseId: 'c-1' },
+      { eventType: 'school.group.material.added', userId: 'student-1', courseId: 'c-2', groupStatus: 'active' },
+      { eventType: 'school.group.material.added', userId: 'student-1', courseId: 'c-3' },
+    ]);
   });
 });
