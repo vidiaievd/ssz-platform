@@ -103,6 +103,25 @@ describe('HttpContentClient', () => {
     expect((result.error as ContentClientError).statusCode).toBe(500);
   });
 
+  it('takes words and rules for practised atoms, never the text of the exercise (plan 101, step 36)', async () => {
+    mockHttpService.get.mockReturnValue(
+      of({
+        data: [
+          { sourceType: 'vocabulary_item', sourceId: 'word-1' },
+          { sourceType: 'lesson', sourceId: 'lesson-1' },
+          { sourceType: 'grammar_rule', sourceId: 'rule-1' },
+        ],
+      }),
+    );
+
+    const result = await makeClient().getPracticedAtoms('ex-1');
+
+    expect(result.value).toEqual([
+      { atomType: 'vocabulary_item', atomId: 'word-1' },
+      { atomType: 'grammar_rule', atomId: 'rule-1' },
+    ]);
+  });
+
   it('returns Result.fail with status 500 on unexpected non-axios error', async () => {
     mockHttpService.get.mockReturnValue(throwError(() => new Error('unexpected')));
     const client = makeClient();

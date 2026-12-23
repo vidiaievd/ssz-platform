@@ -16,6 +16,8 @@ import type {
 import { ContentClientError } from '../../shared/application/ports/content-client.port.js';
 import { Result } from '../../shared/kernel/result.js';
 
+const PRACTICED_ATOM_TYPES: ReadonlySet<string> = new Set(['vocabulary_item', 'grammar_rule']);
+
 @Injectable()
 export class HttpContentClient implements IContentClient {
   private readonly logger = new Logger(HttpContentClient.name);
@@ -73,7 +75,12 @@ export class HttpContentClient implements IContentClient {
           },
         ),
       );
-      return Result.ok(data.map((r) => ({ atomType: r.sourceType, atomId: r.sourceId })));
+      return Result.ok(
+        data
+          // A text is a source of the same relation (plan 101, step 36), but not an atom.
+          .filter((r) => PRACTICED_ATOM_TYPES.has(r.sourceType))
+          .map((r) => ({ atomType: r.sourceType, atomId: r.sourceId })),
+      );
     } catch (err) {
       return this.mapError(err, `getPracticedAtoms(${exerciseId})`);
     }
