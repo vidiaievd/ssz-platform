@@ -268,11 +268,11 @@ SPEECH_TASKS = {
          'Svarer og legger til noe kollegaen kan spørre videre om, eller svarer og spør tilbake.',
          'Svarer på spørsmålet, men så kort at praten stopper.'),
         ('kontakt.samtale', 'p2',
-         'Sier hva som er annerledes, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.',
-         'Sier bare at det er bra, vanskelig eller annerledes, uten å si hvordan.'),
+         'Sier hva som er annerledes eller likt, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.',
+         'Sier bare at det er bra, vanskelig, annerledes eller likt, uten å si hvordan.'),
         ('kontakt.samtale', 'p3',
          'Forteller om minst to ting fra helgen eller om én ting med en detalj, eller svarer og spør kollegaen tilbake.',
-         'Gir bare én kort opplysning, så kollegaen må dra praten videre alene.'),
+         'Gir bare én kort opplysning, så kollegaen må holde praten i gang alene.'),
         ('kontakt.samtale', 'p4',
          'Svarer og legger til noe mer: når det var, hvordan det var, eller om det frister å prøve. Et spørsmål tilbake teller '
          'også.',
@@ -280,22 +280,19 @@ SPEECH_TASKS = {
     ],
     'it-2c-raad': [
         ('be.raad', 'p1',
-         'Sier at det ikke går, og forklarer problemet så konkret at Ingrid forstår hva som skjer.',
+         'Sier at det ikke går, og hva som er galt: hva som skjer, eller hva som ikke virker.',
          'Sier at det ikke går bra, men ikke hva problemet er.'),
         ('be.raad', 'p2',
          'Forteller om minst to ting som er prøvd, eller om én ting og hvordan det gikk.',
          'Sier at noe er prøvd, men ikke hva, eller nevner én ting uten å si hvordan det gikk.'),
         ('be.raad', 'p3',
-         'Ber tydelig om det som trengs: et råd om hva som kan prøves nå, eller en prat på et annet tidspunkt.',
-         'Gjentar problemet eller ber om hjelp helt generelt, uten å si hva Ingrid kan gjøre.'),
-        ('be.raad', 'p4',
-         'Gir minst ett råd som er så konkret at den nyansatte vet hva neste steg er.',
-         'Vil hjelpe, men rådet er for generelt til å følge.'),
+         'Ber tydelig om et råd eller om en prat på et annet tidspunkt. Et kort spørsmål om tips er nok.',
+         'Gjentar problemet eller sier bare at hjelp trengs.'),
     ],
     'it-2d-talk': [
         ('fortelle.erfaringer', 'p1',
          'Gir et bilde av de første ukene: hva som er lært eller gjort, én konkret hendelse og hvordan det har vært.',
-         'Nevner hva som er lært eller gjort, men uten en konkret hendelse, eller uten å si hvordan det har vært.'),
+         'Noe av dette er med, men ikke alle de tre delene.'),
     ],
     'it-2d-write': [
         ('be.raad', None,
@@ -309,7 +306,9 @@ SPEECH_TASKS = {
          'Episoden er bare antydet, eller teksten sier ikke hva erfaringen førte til.'),
     ],
 }
-NO_SPEECH_TASK = {}
+NO_SPEECH_TASK = {
+    'it-2c-raad p4': 'her gir eleven et råd; talehandlingen i oppgaven er å be om råd',
+}
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────
 GRAMMAR_ATOMS = {

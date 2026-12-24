@@ -624,7 +624,7 @@ SPEECH_TASKS = {
          'Sier med egne ord hva kunden ønsker, slik at kunden kan si om det er riktig forstått.',
          'Viser til ønsket, men så generelt at kunden ikke vet om det er forstått, eller gjentar bare kundens egne ord.'),
         ('forstaa.bekrefte', 'p4',
-         'Oppsummerer det de to er enige om, og sier hva som skjer videre.',
+         'Oppsummerer hva de to er enige om å gjøre videre. Avtalen og neste steg kan være det samme.',
          'Sier hva som skjer videre, men ikke at det er noe de er enige om, eller sier at de er enige, uten å si om hva.'),
     ],
     'it-g4-essay': [

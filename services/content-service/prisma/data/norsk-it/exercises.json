@@ -1717,7 +1717,7 @@
         {
           "task": "fortelle.kompetanse",
           "yes": "Leseren får vite hva søkeren kan: rolle eller bakgrunn og minst to konkrete ferdigheter, oppgaver eller resultater.",
-          "partly": "Rolle eller bakgrunn er med, men det søkeren kan, er bare nevnt i generelle ord, uten noe konkret."
+          "partly": "Noe av dette er med, men rollen eller bakgrunnen mangler, eller det er færre enn to konkrete ting."
         }
       ]
     }
@@ -2489,8 +2489,8 @@
         {
           "task": "fortelle.kompetanse",
           "item": "p1",
-          "yes": "Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen passer.",
-          "partly": "Forteller om egen bakgrunn, men bare i generelle ord, eller sier ikke hvorfor stillingen passer."
+          "yes": "Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen er interessant eller passer.",
+          "partly": "Bare én av delene er med, eller alt er sagt i generelle ord."
         },
         {
           "task": "fortelle.kompetanse",
@@ -2501,14 +2501,14 @@
         {
           "task": "fortelle.kompetanse",
           "item": "p3",
-          "yes": "Nevner minst én sterk side og sier hva den betyr i arbeidet: et eksempel, eller hva teamet får igjen for den.",
+          "yes": "Nevner minst én sterk side, så konkret at Silje forstår hva den betyr i arbeidet: en oppgave, et eksempel eller nytten for teamet.",
           "partly": "Nevner sterke sider, men bare som generelle egenskaper, uten å si hva de betyr i arbeidet."
         },
         {
           "task": "be.hoflig",
           "item": "p4",
           "yes": "Stiller minst ett konkret spørsmål om jobben, teamet eller firmaet, og formulerer det høflig.",
-          "partly": "Spør om noe, men så generelt at Silje ikke vet hva hun skal svare på, eller formulerer det som et krav."
+          "partly": "Spør om noe, men så generelt at Silje ikke vet hva hun skal svare, eller formulerer det som et krav."
         }
       ]
     }
@@ -3371,8 +3371,8 @@
         {
           "task": "be.hoflig",
           "item": "p1",
-          "yes": "Ber på en høflig måte om at lønnen blir vurdert på nytt eller blir høyere.",
-          "partly": "Viser at lønnen ikke er høy nok, men ber ikke om noe, eller stiller et direkte krav."
+          "yes": "Ber høflig om høyere lønn eller om at tilbudet blir vurdert på nytt. Å si hvilken lønn man håpet på, teller også.",
+          "partly": "Viser at lønnen ikke er høy nok, men sier ikke hva som er ønsket, eller stiller et direkte krav."
         },
         {
           "task": "avtale.sporre",
@@ -6744,14 +6744,14 @@
         {
           "task": "kontakt.samtale",
           "item": "p2",
-          "yes": "Sier hva som er annerledes, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.",
-          "partly": "Sier bare at det er bra, vanskelig eller annerledes, uten å si hvordan."
+          "yes": "Sier hva som er annerledes eller likt, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.",
+          "partly": "Sier bare at det er bra, vanskelig, annerledes eller likt, uten å si hvordan."
         },
         {
           "task": "kontakt.samtale",
           "item": "p3",
           "yes": "Forteller om minst to ting fra helgen eller om én ting med en detalj, eller svarer og spør kollegaen tilbake.",
-          "partly": "Gir bare én kort opplysning, så kollegaen må dra praten videre alene."
+          "partly": "Gir bare én kort opplysning, så kollegaen må holde praten i gang alene."
         },
         {
           "task": "kontakt.samtale",
@@ -7675,7 +7675,7 @@
         {
           "task": "be.raad",
           "item": "p1",
-          "yes": "Sier at det ikke går, og forklarer problemet så konkret at Ingrid forstår hva som skjer.",
+          "yes": "Sier at det ikke går, og hva som er galt: hva som skjer, eller hva som ikke virker.",
           "partly": "Sier at det ikke går bra, men ikke hva problemet er."
         },
         {
@@ -7687,14 +7687,8 @@
         {
           "task": "be.raad",
           "item": "p3",
-          "yes": "Ber tydelig om det som trengs: et råd om hva som kan prøves nå, eller en prat på et annet tidspunkt.",
-          "partly": "Gjentar problemet eller ber om hjelp helt generelt, uten å si hva Ingrid kan gjøre."
-        },
-        {
-          "task": "be.raad",
-          "item": "p4",
-          "yes": "Gir minst ett råd som er så konkret at den nyansatte vet hva neste steg er.",
-          "partly": "Vil hjelpe, men rådet er for generelt til å følge."
+          "yes": "Ber tydelig om et råd eller om en prat på et annet tidspunkt. Et kort spørsmål om tips er nok.",
+          "partly": "Gjentar problemet eller sier bare at hjelp trengs."
         }
       ]
     }
@@ -8703,7 +8697,7 @@
           "task": "fortelle.erfaringer",
           "item": "p1",
           "yes": "Gir et bilde av de første ukene: hva som er lært eller gjort, én konkret hendelse og hvordan det har vært.",
-          "partly": "Nevner hva som er lært eller gjort, men uten en konkret hendelse, eller uten å si hvordan det har vært."
+          "partly": "Noe av dette er med, men ikke alle de tre delene."
         }
       ]
     },
@@ -14135,7 +14129,7 @@
         {
           "task": "begrunne.handling",
           "item": "p2",
-          "yes": "Forklarer hva som er annerledes med arbeidet i support, og at det er grunnen til at de ikke har sprinter.",
+          "yes": "Gir en forståelig grunn til at support ikke har sprinter, for eksempel at arbeidet ikke kan planlegges på forhånd.",
           "partly": "Sier bare at support jobber på en annen måte, uten å forklare hvorfor."
         },
         {
@@ -14147,7 +14141,7 @@
         {
           "task": "begrunne.handling",
           "item": "p4",
-          "yes": "Sier hvordan noe stort planlegges, og gir en egen grunn til å gjøre det slik.",
+          "yes": "Sier hvordan egne store oppgaver planlegges, eller at de ikke planlegges, og begrunner det.",
           "partly": "Sier bare ja, nei eller at det varierer, eller forteller hva som gjøres, uten å begrunne det."
         }
       ]
@@ -19258,7 +19252,7 @@
         {
           "task": "forstaa.bekrefte",
           "item": "p4",
-          "yes": "Oppsummerer det de to er enige om, og sier hva som skjer videre.",
+          "yes": "Oppsummerer hva de to er enige om å gjøre videre. Avtalen og neste steg kan være det samme.",
           "partly": "Sier hva som skjer videre, men ikke at det er noe de er enige om, eller sier at de er enige, uten å si om hva."
         }
       ]

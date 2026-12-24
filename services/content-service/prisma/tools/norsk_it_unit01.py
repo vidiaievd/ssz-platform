@@ -187,27 +187,29 @@ SPEECH_TASKS = {
     'it-1b-write': [
         ('fortelle.kompetanse', None,
          'Leseren får vite hva søkeren kan: rolle eller bakgrunn og minst to konkrete ferdigheter, oppgaver eller resultater.',
-         'Rolle eller bakgrunn er med, men det søkeren kan, er bare nevnt i generelle ord, uten noe konkret.'),
+         'Noe av dette er med, men rollen eller bakgrunnen mangler, eller det er færre enn to konkrete ting.'),
     ],
     'it-1c-interview': [
         ('fortelle.kompetanse', 'p1',
-         'Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen passer.',
-         'Forteller om egen bakgrunn, men bare i generelle ord, eller sier ikke hvorfor stillingen passer.'),
+         'Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen er interessant '
+         'eller passer.',
+         'Bare én av delene er med, eller alt er sagt i generelle ord.'),
         ('fortelle.kompetanse', 'p2',
          'Viser vilje til å lære og støtter det med noe konkret fra egen erfaring: noe som er kjent fra før, eller noe som er '
          'lært tidligere.',
          'Sier at det er greit eller interessant å lære nytt, men ikke noe konkret om seg selv.'),
         ('fortelle.kompetanse', 'p3',
-         'Nevner minst én sterk side og sier hva den betyr i arbeidet: et eksempel, eller hva teamet får igjen for den.',
+         'Nevner minst én sterk side, så konkret at Silje forstår hva den betyr i arbeidet: en oppgave, et eksempel eller '
+         'nytten for teamet.',
          'Nevner sterke sider, men bare som generelle egenskaper, uten å si hva de betyr i arbeidet.'),
         ('be.hoflig', 'p4',
          'Stiller minst ett konkret spørsmål om jobben, teamet eller firmaet, og formulerer det høflig.',
-         'Spør om noe, men så generelt at Silje ikke vet hva hun skal svare på, eller formulerer det som et krav.'),
+         'Spør om noe, men så generelt at Silje ikke vet hva hun skal svare, eller formulerer det som et krav.'),
     ],
     'it-1d-call': [
         ('be.hoflig', 'p1',
-         'Ber på en høflig måte om at lønnen blir vurdert på nytt eller blir høyere.',
-         'Viser at lønnen ikke er høy nok, men ber ikke om noe, eller stiller et direkte krav.'),
+         'Ber høflig om høyere lønn eller om at tilbudet blir vurdert på nytt. Å si hvilken lønn man håpet på, teller også.',
+         'Viser at lønnen ikke er høy nok, men sier ikke hva som er ønsket, eller stiller et direkte krav.'),
         ('avtale.sporre', 'p3',
          'Gjør det klart at datoen ikke passer, og foreslår selv et annet tidspunkt som Silje kan ta stilling til.',
          'Sier nei eller forklarer hvorfor det er vanskelig, men kommer ikke med noe eget forslag.'),
