@@ -360,5 +360,114 @@
         "orphans": []
       }
     }
+  ],
+  "4D": [
+    {
+      "key": "it-4d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 4: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 4"
+        },
+        "title": "Diktat — leksjon 4",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Alt startet med en henvendelse fra en kunde.",
+            "why": "henvendelse — i ett ord, med «nv».",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Løsningen har fire akseptansekriterier.",
+            "why": "akseptansekriterier — i ett ord, uten -s-.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Siden var så treg at mange avbrøt kjøpet.",
+            "why": "avbrøt — preteritum av å avbryte.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Kunden kan endre leveringsadressen selv.",
+            "why": "leveringsadressen — i ett ord, med -s-.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Teamet ruller ut endringen på fredag.",
+            "why": "ruller — dobbel l; «rulle ut» i to ord.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

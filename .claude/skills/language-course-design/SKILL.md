@@ -1,9 +1,9 @@
 ---
 name: language-course-design
-description: Create, review or extend foreign-language courses written as Markdown (texts, word lists, grammar, exercises per unit — e.g. docs/courses/norsk_it, norsk_drift, norsk_bygg, future English courses) so that new vocabulary and grammar are systematically recycled in later texts with a planned rhythm and match the CEFR level (A1–C1). Use this skill whenever the user asks to write a new course or unit, review/audit a course, check whether words or grammar "repeat", decide what is new vs already known, split or level a course, add or audit exercises (coverage per unit, graded speaking via read_aloud, a unit essay, AI-ready answer keys), or build a parallel course in another language — even if they don't say "recycling" or "audit".
+description: Create, review or extend foreign-language courses written as Markdown (texts, word lists, grammar, exercises per unit — e.g. docs/courses/norsk_it, norsk_drift, norsk_bygg, future English courses) so that new vocabulary and grammar are systematically recycled in later texts with a planned rhythm and match the CEFR level (A1–C1). Use this skill whenever the user asks to write a new course or unit, review/audit a course, check whether words or grammar "repeat", decide what is new vs already known, plan expressions and turns of speech in texts, split or level a course, add or audit exercises (coverage per unit, graded speaking via read_aloud, a unit essay, AI-ready answer keys), or build a parallel course in another language — even if they don't say "recycling" or "audit".
 ---
 
-# Language course design: recycling vocabulary and grammar
+# Language course design: recycling vocabulary, expressions and grammar
 
 A course works when what was taught keeps coming back: new words reappear in
 later texts at growing intervals, a grammar topic floods its own unit and
@@ -18,7 +18,9 @@ that is actually right.
 
 Read `references/formats.md` before touching course files and
 `references/norms.md` before judging numbers; read
-`references/exercises.md` before writing or auditing exercises. Scripts are in `scripts/`
+`references/exercises.md` before writing or auditing exercises and
+`references/texts.md` before writing or reviewing texts (the whole guide, in Russian:
+levels, course, unit, words, expressions, genres, checklist, sources), with `references/speech_map.md` for the functions of a level. Scripts are in `scripts/`
 (standard-library Python, nothing to install):
 
 | Script | What it does |
@@ -28,6 +30,10 @@ Read `references/formats.md` before touching course files and
 | `make_report.py <course> <out.json> <summary.txt>` | regenerates `AUDIT_recycling.md` below its hand-written header |
 | `base_overlap.py <course> <base…>` | entries already present in lower-level courses (seed vocab JSON or MD course dirs) |
 | `task_audit.py <course> [--unit N]` | the whole coverage norm per unit (exercises.md §2): meaning tasks, listening, dictation, recall, grammar stages, earlier units, speaking, essay, free-form load, key fields, bank integrity |
+| `catalog_coverage.py <course> [--level B1]` | the platform's grammar catalogue against the course's map (`grammatikk_atomer.md`): atoms of the level explained / to add per unit, how often each occurs in the texts (markers in `nb_atom_markers.py`, Norwegian only) |
+| `expression_audit.py <course> [--unit N]` | the course's map of expressions (`uttrykk_kart.md`) against its texts and exercises. Fails only when the map contradicts the texts; numbers, a document in the unit, practice and functions of the level are advice |
+| `speech_map.py scan <level> <course> [--hits]` | which speech functions of a level already have a model phrase in the course's texts; `render` rewrites the tables of `speech_map.md` from `speech_map_data.py` |
+| `phrase_freq.py "phrase" "rival" …` | how often a Norwegian phrase of up to three words occurs in the National Library's books; asks a public web service |
 | `seed_to_md.py <data_dir> <course> [--unit N]` | renders a converted unit's `04_oppgaver.md` from the seed data (`exercises.json` + `exercises.pending.json`) — the seed data is the source, see exercises.md §10 |
 
 ## Working agreements with this user
@@ -46,12 +52,16 @@ Read `references/formats.md` before touching course files and
   to a teacher and to the AI reviewers of ai-service; write keys (model
   answers, points with keywords, concrete rubric levels) for a model that
   reads them today.
+- **Functions, expressions and genres are recommendations** (OQ-194): the author may
+  leave them, a deviation is not a defect. Say where a recommendation comes from —
+  the source, or "our estimate" (texts.md §14).
 
 ## Mode A — review an existing course
 
 1. **Read the course.** Plan file, one full unit, the grammar files'
-   headings. Measure the texts (length, sentence length, subordination) and
-   compare with the declared level (norms.md §4). A flat curve means the
+   headings. Measure the texts (length, sentence length, subordination, how many
+   are a real document) and compare with the declared level
+   (texts.md §3). A flat curve means the
    level claim is wrong — raise it with the user before anything else; the
    fix may be repositioning or a sequel course, not edits.
 2. **Statuses.** Add the `Статус` column to every word list and classify
@@ -82,6 +92,13 @@ Read `references/formats.md` before touching course files and
    unit must show the structure in meaning), then consolidation and
    maintenance gaps — same batch discipline. Each spine topic is matched to a
    catalogue key (Mode B, step 2); a topic with no key is reported, not renamed.
+   An "OK" here says the course's own topics return, not that the level is
+   covered. For that write the map `grammatikk_atomer.md` (formats.md §4), run
+   `catalog_coverage.py`, show the owner the map, then add the three strands
+   (norms.md §3) unit by unit.
+   **Expressions** (texts.md): list the functions and phrases the
+   texts already have (`speech_map.py scan`, then read the texts), write `uttrykk_kart.md`, fill the gaps with single
+   lines of dialogue and run `expression_audit.py`.
 7. **Exercises.** Run `task_audit.py`, compare each unit with the coverage
    norm (exercises.md §2). Per unit, in this order: graded speaking
    (`read_aloud` in the unit's spoken situation + one `read`), the essay
@@ -105,8 +122,11 @@ about 250 edits.
    lower courses on the platform, plus a CEFR profile when the language has
    one (English: English Vocabulary Profile / English Grammar Profile).
 2. **Syllabus with explicit cores.** For every sub-lesson: topic, text
-   genre, the A/R list (respect norms.md §4–5 counts), and for every unit
-   one grammar topic with its prerequisites. Write the grammar spine and
+   genre, the A/R list (respect the counts of texts.md §3–4), and for every unit
+   one grammar topic with its prerequisites, the atoms of the level it explains,
+   the atoms it repeats, and one function with its expressions (texts.md §5 and §7, chosen
+   from speech_map.md or the author's own).
+   Write the grammar spine, both maps and
    create the empty word lists with statuses now. Show the user the
    syllabus before writing texts.
    **Grammar atoms come from the platform catalogue** (plan 101). Every grammar
@@ -119,10 +139,11 @@ about 250 edits.
    it uses them. A seeded course links its atoms with the `catalog` field in
    `grammar-atoms.json` (see `norsk_it`).
 3. **Write unit by unit with a budget.** Before each text, list (a) its own
-   new words, (b) A-words due for return by the schedule, (c) grammar
-   topics in introduction / consolidation / maintenance phase. Write the
-   text to carry them naturally — inside the story, not as a word list.
-4. **Audit after every unit** with all three scripts; fix before moving on.
+   new words and expressions, (b) A-words and expressions due for return by the
+   schedule, (c) grammar topics in introduction / consolidation / maintenance
+   phase, (d) its genre. Write the text to carry them naturally — inside the
+   story, not as a word list — and read it against texts.md §11.
+4. **Audit after every unit** with all the audit scripts; fix before moving on.
    Write the exercises in the same pass: own-sub-lesson item for every
    A-word, the coverage norm of exercises.md §2 (speaking + essay
    included), keys in the field format of §6/§8.

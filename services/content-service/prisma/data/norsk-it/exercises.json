@@ -12936,5 +12936,5146 @@
         }
       ]
     }
+  ],
+  "4A": [
+    {
+      "key": "it-4a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 4A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — idé og behovsanalyse",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva slags firma er Fjordhandel?",
+            "options": [
+              {
+                "id": "a",
+                "text": "En kjede med nettbutikker for interiør",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Et firma som lager betalingsløsninger",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Et transportfirma",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva vil Silje gjøre før teamet foreslår en løsning?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Forstå problemet skikkelig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Lage en enkel testversjon",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Avtale en pris med kunden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem skal se på analysedataene?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Taras og Ingrid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje og Kristian",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Bare Kristian",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "4A",
+          "title": "Lytt — idé og behovsanalyse",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«… Fjordhandel AS, en kjede med nettbutikker for interiør.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Før vi foreslår en løsning, bør vi forstå problemet skikkelig.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Taras og Ingrid setter av tid til å se på analysedataene når de kommer.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4a-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 4A своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 4A",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva slags problem har Fjordhandel?",
+            "passage": "**Kristian:** Fjordhandel opplever at mange kunder legger varer i handlekurven,\nmen avbryter kjøpet før de betaler. De vil ha hjelp til å forstå hvorfor, og\nkanskje en løsning som reduserer dette."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva vil Silje be kunden om?",
+            "passage": "**Silje:** Før vi foreslår en løsning, bør vi forstå problemet skikkelig.\nKunne vi be om tilgang til analysedataene deres og gjennomføre noen\nbrukerintervjuer?"
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hvor lang er analysefasen?",
+            "passage": "Teamet blir enige om en tilnærming i to steg: først en kort analysefase på to uker,\nder de kartlegger problemet sammen med kunden, før de bestemmer seg for en\nkonkret løsning. Kristian avtaler et møte med Fjordhandel for å diskutere\nhvilke data som finnes, og for å forstå hvem som faktisk bruker nettbutikken\n— unge, eldre, mobil eller PC. Etterpå skriver han en kort e-post til teamet,\nfor at alle skal forstå problemet på samme måte. Taras og Ingrid setter av tid\ntil å se på analysedataene når de kommer."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hvorfor skriver Kristian en e-post til teamet?",
+            "passage": "Teamet blir enige om en tilnærming i to steg: først en kort analysefase på to uker,\nder de kartlegger problemet sammen med kunden, før de bestemmer seg for en\nkonkret løsning. Kristian avtaler et møte med Fjordhandel for å diskutere\nhvilke data som finnes, og for å forstå hvem som faktisk bruker nettbutikken\n— unge, eldre, mobil eller PC. Etterpå skriver han en kort e-post til teamet,\nfor at alle skal forstå problemet på samme måte. Taras og Ingrid setter av tid\ntil å se på analysedataene når de kommer."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hva finner Kristian ut etter en uke?",
+            "passage": "En uke senere har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Avbryter",
+                "anchors": [
+                  "avbryter",
+                  "avbryte",
+                  "avbrutt",
+                  "fullfører ikke",
+                  "betaler ikke",
+                  "uten å betale",
+                  "før de betaler"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Mange kunder legger varer i handlekurven, men avbryter kjøpet før de betaler.",
+            "why": "«… mange kunder legger varer i handlekurven, men avbryter kjøpet før de betaler.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Analysedataene",
+                "anchors": [
+                  "analysedataene",
+                  "analysedata",
+                  "dataene",
+                  "data",
+                  "tilgang"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Hun vil be om tilgang til analysedataene.",
+            "why": "«Kunne vi be om tilgang til analysedataene deres …?»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "To uker",
+                "anchors": [
+                  "to uker",
+                  "2 uker"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den er på to uker.",
+            "why": "«… først en kort analysefase på to uker.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Forstå",
+                "anchors": [
+                  "forstå",
+                  "forstår",
+                  "forståelse"
+                ],
+                "required": true
+              }
+            ],
+            "model": "For at alle skal forstå problemet på samme måte.",
+            "why": "«… for at alle skal forstå problemet på samme måte.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Fraktkostnaden",
+                "anchors": [
+                  "fraktkostnaden",
+                  "fraktkostnadene",
+                  "fraktprisen",
+                  "frakten",
+                  "frakt"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Sent",
+                "anchors": [
+                  "sent",
+                  "overrasket",
+                  "overraskelse",
+                  "til slutt",
+                  "slutten"
+                ],
+                "required": true
+              }
+            ],
+            "model": "At fraktkostnaden vises så sent at mange kunder blir overrasket.",
+            "why": "«Fraktkostnaden vises så sent i prosessen at mange kunder blir overrasket …»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4a-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 4A.",
+      "content": {
+        "title": "Riktig eller galt — tekst 4A",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 4A — Idé og behovsanalyse",
+          "text": "Alt starter med en henvendelse fra en ny kunde: Fjordhandel AS, en kjede med\nnettbutikker for interiør. Kristian har hatt et innledende møte med dem og\nsamler nå teamet for å diskutere ideen.\n\n**Kristian:** Fjordhandel opplever at mange kunder legger varer i handlekurven,\nmen avbryter kjøpet før de betaler. De vil ha hjelp til å forstå hvorfor, og\nkanskje en løsning som reduserer dette.\n\n**Taras:** Har de noen data på hvor i prosessen kundene forsvinner?\n\n**Kristian:** Ikke ennå — det er nettopp det vi må finne ut i\nbehovsanalysen. Vi må snakke med dem om hvilke data de har tilgjengelig, og\nkanskje foreslå at de begynner å måle mer.\n\n**Taras:** Hvis jeg har forstått deg riktig, vet ingen ennå hvorfor kundene\navbryter kjøpet?\n\n**Kristian:** Nei, og derfor må vi spørre dem.\n\n**Silje:** Før vi foreslår en løsning, bør vi forstå problemet skikkelig.\nKunne vi be om tilgang til analysedataene deres og gjennomføre noen\nbrukerintervjuer?\n\nTeamet blir enige om en tilnærming i to steg: først en kort analysefase på to uker,\nder de kartlegger problemet sammen med kunden, før de bestemmer seg for en\nkonkret løsning. Kristian avtaler et møte med Fjordhandel for å diskutere\nhvilke data som finnes, og for å forstå hvem som faktisk bruker nettbutikken\n— unge, eldre, mobil eller PC. Etterpå skriver han en kort e-post til teamet,\nfor at alle skal forstå problemet på samme måte. Taras og Ingrid setter av tid\ntil å se på analysedataene når de kommer.\n\n**Kristian:** Målet med denne fasen er ikke å bygge noe ennå. Målet er å\nvære helt sikre på at vi løser det riktige problemet. En misforståelse i\nstarten blir dyr senere.\n\nEn uke senere har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Fjordhandel vet allerede hvor i prosessen kundene forsvinner."
+          },
+          {
+            "id": "2",
+            "text": "Silje vil forstå problemet før teamet foreslår en løsning."
+          },
+          {
+            "id": "3",
+            "text": "Teamet begynner å bygge en løsning med en gang."
+          },
+          {
+            "id": "4",
+            "text": "Kristian vil vite hvem som bruker nettbutikken."
+          },
+          {
+            "id": "5",
+            "text": "En misforståelse i starten er lett og billig å rette senere."
+          },
+          {
+            "id": "6",
+            "text": "Kundene blir overrasket over fraktkostnaden."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-galt",
+            "why": "Det må teamet finne ut i behovsanalysen.",
+            "quote": "det er nettopp det vi må finne ut i behovsanalysen"
+          },
+          "2": {
+            "answer": "c-riktig",
+            "why": "Det sier hun selv.",
+            "quote": "bør vi forstå problemet skikkelig"
+          },
+          "3": {
+            "answer": "c-galt",
+            "why": "Først kommer analysefasen; den handler ikke om å bygge noe.",
+            "quote": "Målet med denne fasen er ikke å bygge noe ennå"
+          },
+          "4": {
+            "answer": "c-riktig",
+            "why": "Unge, eldre, mobil eller PC.",
+            "quote": "for å forstå hvem som faktisk bruker nettbutikken"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Den blir dyr senere.",
+            "quote": "En misforståelse i starten blir dyr senere"
+          },
+          "6": {
+            "answer": "c-riktig",
+            "why": "Den vises for sent.",
+            "quote": "mange kunder blir overrasket"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4a-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 4A.",
+      "content": {
+        "title": "Hva betyr ordet? — 4A",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "en henvendelse fra en ny kunde",
+            "stem": "en henvendelse",
+            "options": [
+              {
+                "id": "a",
+                "text": "en melding fra noen som vil ha hjelp",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en faktura som sendes til kunden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en klage på en kollega i teamet",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "de kartlegger problemet sammen med kunden",
+            "stem": "å kartlegge",
+            "options": [
+              {
+                "id": "a",
+                "text": "å undersøke og få oversikt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å løse noe så raskt som mulig",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å skjule noe for andre",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "nettopp det vi må finne ut i behovsanalysen",
+            "stem": "en behovsanalyse",
+            "options": [
+              {
+                "id": "a",
+                "text": "en liste over feil i systemet",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en undersøkelse av hva kunden trenger",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en plan for lanseringen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "Kristian avtaler et møte med Fjordhandel",
+            "stem": "å avtale et møte",
+            "options": [
+              {
+                "id": "a",
+                "text": "å bestemme tid og sted sammen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å flytte møtet til en annen dag",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å si nei til et møte",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "gjennomføre noen brukerintervjuer",
+            "stem": "et brukerintervju",
+            "options": [
+              {
+                "id": "a",
+                "text": "et jobbintervju med en utvikler",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en samtale med en som bruker produktet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "et møte i teamet",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "En henvendelse = noen tar kontakt og spør om noe.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Å kartlegge = å undersøke grundig og få oversikt.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "Behov + analyse: hva trenger kunden, og hvorfor?",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Å avtale et møte = begge sier ja til når og hvor man møtes.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "Bruker + intervju: man spør brukeren om erfaringer og behov.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4a-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Prosjektet starter med en henvendelse fra en ny kunde.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Mange legger varer i handlekurven uten å kjøpe dem.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Først kartlegger teamet problemet sammen med kunden.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Teamet trenger tilgang til analysedataene.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Silje foreslår noen brukerintervjuer for å forstå kundene bedre.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Mange kunder avbryter kjøpet når de ser prisen på frakt.",
+            "gaps": [
+              2
+            ]
+          }
+        ],
+        "distractors": [
+          "arbeidsflyt",
+          "ferdigstiller"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 4A"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Нужно слово «обращение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Нужно слово «корзина» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#1": {
+            "fallback": "Нужен глагол «изучать, картировать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Слово из урока 2: «доступ».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Нужно слово «интервью с пользователями» (мн. число).",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#2": {
+            "fallback": "Нужен глагол «прерывать».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      }
+    }
+  ],
+  "4B": [
+    {
+      "key": "it-4b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 4B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — kravspesifikasjonen",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva foreslår Kristian?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Å vise fraktkostnaden tidligere",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Å gjøre frakten gratis",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Å lage en ny nettbutikk",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva synes Ingrid om forslaget?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Det er mulig å gjennomføre",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Det er altfor dyrt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Det er umulig teknisk",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skjer med kravspesifikasjonen til slutt?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Den blir lagt inn i backloggen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Den blir sendt tilbake til kunden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Den blir slettet",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "4B",
+          "title": "Lytt — kravspesifikasjonen",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«Jeg foreslår at vi viser fraktkostnaden tidligere i kjøpsprosessen.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Det høres håndterbart ut.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Kravspesifikasjonen blir lagt inn i backloggen …»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4b-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 4B своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 4B",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Når i prosessen skal kunden se fraktkostnaden, ifølge Kristian?",
+            "passage": "**Kristian:** Jeg foreslår at vi viser fraktkostnaden tidligere i\nkjøpsprosessen, ikke bare helt til slutt. Hva tenker dere teknisk?"
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Må teamet lage et helt nytt API?",
+            "passage": "**Kristian:** Ifølge Fjordhandel finnes API-et allerede — vi må bare kalle\ndet riktige endepunktet på et tidligere tidspunkt i brukerreisen."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hvorfor bruker Kristian enkle ord i brukerhistoriene?",
+            "passage": "Kristian skriver kravene som konkrete brukerhistorier, i et format teamet\nkjenner godt. Han bruker enkle ord for at også kunden skal forstå dem:"
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva skjer med prisen hvis kunden endrer leveringsadresse?",
+            "passage": "> **Brukerhistorie:** Som kunde vil jeg se fraktkostnaden allerede når jeg\n> legger en vare i handlekurven, slik at jeg ikke blir overrasket senere i\n> prosessen.\n>\n> **Akseptansekriterier:**\n> - Fraktkostnaden er med i visningen av handlekurven, ikke bare i kassen.\n> - Prisen oppdateres automatisk hvis kunden endrer leveringsadresse.\n> - Løsningen fungerer på både mobil og PC."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvorfor er akseptansekriterier nyttige, ifølge Silje?",
+            "passage": "**Silje:** Nettopp derfor bruker vi akseptansekriterier — de gjør det\nlettere å vite når noe faktisk er ferdig, og færre ting blir uklare\nunderveis."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tidligere",
+                "anchors": [
+                  "tidligere",
+                  "tidlig",
+                  "før"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Tidligere i kjøpsprosessen, ikke bare helt til slutt.",
+            "why": "«… viser fraktkostnaden tidligere i kjøpsprosessen.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Nei",
+                "anchors": [
+                  "nei",
+                  "ikke",
+                  "allerede"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Nei, API-et finnes allerede.",
+            "why": "«Ifølge Fjordhandel finnes API-et allerede.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Forstå",
+                "anchors": [
+                  "forstå",
+                  "forstår",
+                  "forståelig",
+                  "lett å lese"
+                ],
+                "required": true
+              }
+            ],
+            "model": "For at også kunden skal forstå dem.",
+            "why": "«Han bruker enkle ord for at også kunden skal forstå dem.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Oppdateres",
+                "anchors": [
+                  "oppdateres",
+                  "oppdatert",
+                  "endres",
+                  "endrer seg"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Prisen oppdateres automatisk.",
+            "why": "«Prisen oppdateres automatisk hvis kunden endrer leveringsadresse.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Ferdig",
+                "anchors": [
+                  "ferdig",
+                  "uklart",
+                  "uklare",
+                  "tydelig"
+                ],
+                "required": true
+              }
+            ],
+            "model": "De gjør det lettere å vite når noe faktisk er ferdig.",
+            "why": "«… de gjør det lettere å vite når noe faktisk er ferdig.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4b-match",
+      "template": "match_pairs",
+      "instruction": "Соедините начало и конец предложения по тексту 4B.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Kravspesifikasjonen er",
+            "right": "dokumentet som beskriver løsningen.",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Fraktprisen hentes basert på",
+            "right": "adressen og innholdet i handlekurven.",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "En brukerhistorie begynner med",
+            "right": "«Som kunde vil jeg …».",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Akseptansekriteriene gjør det lettere å vite",
+            "right": "når noe faktisk er ferdig.",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Løsningen skal fungere",
+            "right": "på både mobil og PC.",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Til slutt legges kravspesifikasjonen",
+            "right": "inn i backloggen.",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "halves",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Det er dokumentet Kristian skriver."
+          },
+          "p2": {
+            "def": "Ingrid forklarer hva som trengs for å finne prisen."
+          },
+          "p3": {
+            "def": "Slik er formatet teamet kjenner."
+          },
+          "p4": {
+            "def": "Det sier Silje."
+          },
+          "p5": {
+            "def": "Det er ett av akseptansekriteriene."
+          },
+          "p6": {
+            "def": "«Kravspesifikasjonen blir lagt inn i backloggen …»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4b-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 4B.",
+      "content": {
+        "title": "Hva betyr ordet? — 4B",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "Det høres håndterbart ut",
+            "stem": "håndterbar",
+            "options": [
+              {
+                "id": "a",
+                "text": "mulig å klare",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "laget for hånd",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "veldig dyr",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "kravene som konkrete brukerhistorier",
+            "stem": "en brukerhistorie",
+            "options": [
+              {
+                "id": "a",
+                "text": "en fortelling om firmaets fortid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "et krav skrevet fra brukerens side",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en liste over alle brukerne",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "derfor bruker vi akseptansekriterier",
+            "stem": "et akseptansekriterium",
+            "options": [
+              {
+                "id": "a",
+                "text": "et krav som må oppfylles før noe er ferdig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en pris som kunden allerede har sagt ja til",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en feil som teamet velger å akseptere",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "på et tidligere tidspunkt i brukerreisen",
+            "stem": "en brukerreise",
+            "options": [
+              {
+                "id": "a",
+                "text": "en tur firmaet betaler",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "alle stegene en bruker går gjennom",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en opplæring for nye brukere",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "kalle det riktige endepunktet",
+            "stem": "et endepunkt",
+            "options": [
+              {
+                "id": "a",
+                "text": "adressen et program bruker for å nå API-et",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "slutten på et prosjekt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "den siste siden i en rapport",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Håndterbar = ikke for vanskelig eller for stort.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Bruker + historie: hva brukeren vil gjøre, og hvorfor.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Alle akseptansekriteriene må være oppfylt før oppgaven er ferdig.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "Brukerreisen går fra første besøk til ferdig kjøp.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "Et endepunkt i et API = et fast sted der programmet henter eller sender data.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4b-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Kristian skriver en brukerhistorie for hvert behov kunden har.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Mohammed tester løsningen mot alle akseptansekriteriene.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Oppgaven er ikke stor, og teamet synes den høres håndterbar ut.",
+            "gaps": [
+              9
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Systemet henter prisen fra et endepunkt i API-et.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Dataene finnes allerede i API-et, ifølge kunden.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Si ifra hvis noe i kravene er uklart.",
+            "gaps": [
+              7
+            ]
+          }
+        ],
+        "distractors": [
+          "blokkering",
+          "tilnærming"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 4B"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#3": {
+            "fallback": "Нужно слово «пользовательская история».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#5": {
+            "fallback": "Нужно слово «критерии приёмки» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#9": {
+            "fallback": "Нужно прилагательное «посильный».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#5": {
+            "fallback": "Нужно слово «эндпоинт».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Нужно слово «по словам».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#7": {
+            "fallback": "Слово из урока 3: «неясный» в среднем роде.",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "4B:ifølge",
+          "role": "focus",
+          "item": "s5#5"
+        }
+      ]
+    },
+    {
+      "key": "it-4b-write",
+      "template": "writing_task",
+      "instruction": "Напишите свою пользовательскую историю с критериями приёмки (50–80 слов) по образцу «Som … vil jeg …, slik at …».",
+      "content": {
+        "mode": "free",
+        "instruction": "Skriv en brukerhistorie med akseptansekriterier (50–80 ord).",
+        "prompt": "Velg en funksjon du savner i en app eller nettbutikk du bruker. Skriv først en brukerhistorie etter mønsteret «Som … vil jeg …, slik at …». Skriv så minst tre akseptansekriterier. Til slutt skriver du én setning om hvorfor funksjonen er viktig. Bruk «for å» eller «for at».",
+        "source": "",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "En brukerhistorie: hvem, hva og hvorfor",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Minst tre akseptansekriterier",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Hvorfor funksjonen er viktig",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "Som … vil jeg …, slik at …",
+          "Akseptansekriterier: …",
+          "… vises …",
+          "… oppdateres automatisk hvis …",
+          "Funksjonen er viktig for at …"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Brukerhistorie, tre akseptansekriterier og en begrunnelse.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Fast format: historie, kriterier, begrunnelse.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "«slik at» i brukerhistorien og «for å» / «for at» i begrunnelsen, med riktig ordstilling.",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Ord fra leksjonen, sammensatte ord i ett ord.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 50,
+          "maxWords": 80,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 9,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "som",
+              "vil jeg",
+              "slik at"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "vises",
+              "oppdateres",
+              "fungerer",
+              "kan",
+              "skal"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "for å",
+              "for at",
+              "viktig"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Ikke en brukerhistorie.",
+              "Bare brukerhistorien, eller bare kriteriene.",
+              "Brukerhistorie og ett–to kriterier.",
+              "Brukerhistorie, minst tre konkrete kriterier og en begrunnelse."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen struktur.",
+              "Løse setninger uten sammenheng.",
+              "Forståelig rekkefølge, få bindeord.",
+              "Tydelig struktur og gode bindeord."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Verken «slik at» eller «for å / for at»; mange feil.",
+              "Én av dem, men med feil form eller ordstilling.",
+              "Begge er med, med én feil.",
+              "Begge er riktig brukt; nesten ingen andre feil."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Svært begrenset ordforråd, mange skrivefeil.",
+              "Enkelt ordforråd, flere skrivefeil.",
+              "Passende ordforråd, enkelte skrivefeil.",
+              "Presist ordforråd fra leksjonen, nesten ingen skrivefeil."
+            ]
+          }
+        },
+        "model": "Brukerhistorie: Som kunde vil jeg lagre varer i en ønskeliste, slik at jeg kan kjøpe dem senere.\n\nAkseptansekriterier:\n- En vare kan lagres både fra produktsiden og fra handlekurven.\n- Listen vises på både mobil og PC.\n- Prisen i listen oppdateres automatisk.\n\nFunksjonen er viktig for at kunden ikke skal glemme varene. I dag må jeg skrive dem ned for å huske dem."
+      },
+      "authoring": {
+        "words": [
+          "brukerhistorie",
+          "akseptansekriterium",
+          "krav",
+          "handlekurv",
+          "visning",
+          "oppdatere"
+        ],
+        "grammar": "G15 — «slik at» в истории, «for å» / «for at» в обосновании"
+      },
+      "targets": [
+        {
+          "atom": "4b:result-sa-at",
+          "role": "context"
+        },
+        {
+          "atom": "4b:purpose-for-a",
+          "role": "context"
+        },
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "context"
+        }
+      ]
+    }
+  ],
+  "4C": [
+    {
+      "key": "it-4c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 4C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — utvikling og testing",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem jobber med frontend-visningen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor måtte Taras optimalisere en spørring?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Den var veldig treg",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Den viste feil pris",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Kunden ba om det",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når retter Taras feilen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Samme dag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Neste morgen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Etter lanseringen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "4C",
+          "title": "Lytt — utvikling og testing",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«… mens Ingrid jobber med frontend-visningen.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Den var så treg at kunden måtte vente i flere sekunder.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Taras retter feilen samme dag …»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4c-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 4C своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 4C",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva har Taras endret i API-et?",
+            "passage": "**Taras:** Jeg har endret API-et slik at det returnerer fraktkostnaden med\nen gang, ikke bare ved betaling. Jeg måtte også optimalisere en spørring mot\nprisdatabasen. Den var så treg at kunden måtte vente i flere sekunder."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hvor i handlekurven plasserer Ingrid den nye informasjonen?",
+            "passage": "**Ingrid:** Bra, da kan jeg koble frontend-visningen til det oppdaterte endepunktet.\nJeg legger til fraktkostnaden rett under totalsummen i handlekurven."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva sjekker de automatiske testene?",
+            "passage": "Mens de utvikler, skriver de også automatiske tester som sjekker at\nfunksjonen virker som forventet — blant annet at prisen oppdateres riktig\nnår adressen endres."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Når viser siden en feilmelding?",
+            "passage": "**Mohammed:** Jeg har testet med flere ulike adresser, mot alle\nakseptansekriteriene i brukerhistorien, og fraktprisen\noppdateres riktig i de fleste tilfeller. Men jeg fant ett unntak, som jeg har logget: hvis\nkunden ikke har lagt inn adresse i det hele tatt, viser siden en feilmelding\ni stedet for en standardpris."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvordan løser Taras problemet?",
+            "passage": "**Taras:** Godt funnet. Det har vi ikke tenkt på. Jeg legger til en\nstandard fraktpris som vises før adressen er kjent."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Fraktkostnaden",
+                "anchors": [
+                  "fraktkostnaden",
+                  "fraktkostnad",
+                  "fraktprisen",
+                  "prisen",
+                  "frakten"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Med en gang",
+                "anchors": [
+                  "med en gang",
+                  "tidligere",
+                  "tidlig",
+                  "før betaling",
+                  "ikke bare ved betaling"
+                ],
+                "required": true
+              }
+            ],
+            "model": "API-et returnerer nå fraktkostnaden med en gang, ikke bare ved betaling.",
+            "why": "«… slik at det returnerer fraktkostnaden med en gang.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Totalsummen",
+                "anchors": [
+                  "totalsummen",
+                  "summen",
+                  "totalsum",
+                  "totalen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Rett under totalsummen.",
+            "why": "«Jeg legger til fraktkostnaden rett under totalsummen.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Prisen",
+                "anchors": [
+                  "prisen",
+                  "pris",
+                  "funksjonen",
+                  "funksjon",
+                  "adressen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "At funksjonen virker, blant annet at prisen oppdateres når adressen endres.",
+            "why": "«… blant annet at prisen oppdateres riktig når adressen endres.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Adresse",
+                "anchors": [
+                  "adresse",
+                  "adressen",
+                  "adresser"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Når kunden ikke har lagt inn adresse.",
+            "why": "«… hvis kunden ikke har lagt inn adresse i det hele tatt.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Standard",
+                "anchors": [
+                  "standard",
+                  "standardpris",
+                  "standardprisen",
+                  "fast pris"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Adressen",
+                "anchors": [
+                  "adressen",
+                  "adresse",
+                  "fraktpris",
+                  "pris",
+                  "standardpris",
+                  "standardprisen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han legger til en standard fraktpris som vises før adressen er kjent.",
+            "why": "«Jeg legger til en standard fraktpris …»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4c-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 4C.",
+      "content": {
+        "title": "Riktig eller galt — tekst 4C",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 4C — Utvikling og testing",
+          "text": "Oppgaven blir tatt inn i neste sprint. Taras får ansvar for\nbackend-endringene, mens Ingrid jobber med frontend-visningen.\n\n**Taras:** Jeg har endret API-et slik at det returnerer fraktkostnaden med\nen gang, ikke bare ved betaling. Jeg måtte også optimalisere en spørring mot\nprisdatabasen. Den var så treg at kunden måtte vente i flere sekunder.\n\n**Ingrid:** Bra, da kan jeg koble frontend-visningen til det oppdaterte endepunktet.\nJeg legger til fraktkostnaden rett under totalsummen i handlekurven.\n\nMens de utvikler, skriver de også automatiske tester som sjekker at\nfunksjonen virker som forventet — blant annet at prisen oppdateres riktig\nnår adressen endres.\n\nEtter to dager, og en code review fra Ingrid, er funksjonen klar for\ntesting. Mohammed går gjennom den\nsystematisk.\n\n**Mohammed:** Jeg har testet med flere ulike adresser, mot alle\nakseptansekriteriene i brukerhistorien, og fraktprisen\noppdateres riktig i de fleste tilfeller. Men jeg fant ett unntak, som jeg har logget: hvis\nkunden ikke har lagt inn adresse i det hele tatt, viser siden en feilmelding\ni stedet for en standardpris.\n\n**Taras:** Så du mener at kunden får en feilmelding når adressen mangler?\n\n**Mohammed:** Ja, hver gang.\n\n**Taras:** Godt funnet. Det har vi ikke tenkt på. Jeg legger til en\nstandard fraktpris som vises før adressen er kjent.\n\nTaras retter feilen samme dag for at Mohammed skal rekke å teste på nytt før\nneste standup. Denne gangen fungerer alt som forventet, også for kunder uten\nregistrert adresse, og neste morgen har teamet ingen blokkeringer igjen.\n\n**Mohammed:** Nå ser det bra ut. Jeg godkjenner funksjonen for utrulling.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Taras har ansvar for backend-endringene."
+          },
+          {
+            "id": "2",
+            "text": "Mohammed tester bare med én adresse."
+          },
+          {
+            "id": "3",
+            "text": "Fraktprisen er riktig i de fleste tilfeller."
+          },
+          {
+            "id": "4",
+            "text": "Mohammed logger feilen han finner."
+          },
+          {
+            "id": "5",
+            "text": "Teamet visste om feilen fra før."
+          },
+          {
+            "id": "6",
+            "text": "Neste morgen er det fortsatt en blokkering igjen."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-riktig",
+            "why": "Ingrid jobber med frontend.",
+            "quote": "Taras får ansvar for backend-endringene"
+          },
+          "2": {
+            "answer": "c-galt",
+            "why": "Han tester med flere ulike adresser.",
+            "quote": "testet med flere ulike adresser"
+          },
+          "3": {
+            "answer": "c-riktig",
+            "why": "Mohammed fant ett unntak.",
+            "quote": "oppdateres riktig i de fleste tilfeller"
+          },
+          "4": {
+            "answer": "c-riktig",
+            "why": "Han har logget unntaket.",
+            "quote": "ett unntak, som jeg har logget"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Taras sier at de ikke har tenkt på det.",
+            "quote": "Det har vi ikke tenkt på"
+          },
+          "6": {
+            "answer": "c-galt",
+            "why": "Teamet har ingen blokkeringer igjen.",
+            "quote": "neste morgen har teamet ingen blokkeringer igjen"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4c-uttrykk",
+      "template": "match_pairs",
+      "instruction": "Что вы скажете? Соедините реплику или ситуацию с подходящим ответом.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Kunden: «Vi rekker ikke å svare før i mai.»",
+            "right": "«Hvis jeg har forstått deg riktig, trenger dere mer tid?»",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Kollegaen: «Siden er helt tom på telefonen min.»",
+            "right": "«Mener du at løsningen ikke virker på mobil?»",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Kollegaen: «Kunden svarer aldri på e-post.»",
+            "right": "«Så du mener at vi heller bør ringe?»",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Alle har sagt ja til torsdag, og møtet er slutt.",
+            "right": "«Da er vi enige om at vi lanserer på torsdag.»",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Kunden vil gjerne møte oss og snakke om kravene.",
+            "right": "«Kunne vi avtale et møte neste uke?»",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Sjefen: «Hvordan gikk testene i natt?»",
+            "right": "«Bra, alt fungerte som forventet.»",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Du gjentar med egne ord det kunden har sagt om tiden."
+          },
+          "p2": {
+            "def": "Du spør hva kollegaen mener, før du leter etter feilen."
+          },
+          "p3": {
+            "def": "Du trekker en slutning og sjekker om den er riktig."
+          },
+          "p4": {
+            "def": "Du oppsummerer avtalen før alle går."
+          },
+          "p5": {
+            "def": "Å avtale et møte = å bestemme tid og sted sammen."
+          },
+          "p6": {
+            "def": "Som forventet = slik vi trodde det skulle gå."
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4c-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Ingrid kobler den nye siden til API-et.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Teamet skriver automatiske tester som kjøres hver natt.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "I dette prosjektet får Mohammed ansvar for all testing.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Alt fungerte, med ett unntak.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Brukeren forsto ikke hva feilmeldingen betydde.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Taras måtte optimalisere en treg spørring.",
+            "gaps": [
+              2
+            ]
+          }
+        ],
+        "distractors": [
+          "tilnærming",
+          "estimerer"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 4C"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#1": {
+            "fallback": "Нужен глагол «подключать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Нужно прилагательное «автоматические».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#5": {
+            "fallback": "Нужно слово «ответственность».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#4": {
+            "fallback": "Нужно слово «исключение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#4": {
+            "fallback": "Нужно слово «сообщение об ошибке» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#2": {
+            "fallback": "Глагол из урока 1: «оптимизировать».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "4C:få ansvar for",
+          "role": "focus",
+          "item": "s3#5"
+        }
+      ]
+    },
+    {
+      "key": "it-4c-read",
+      "template": "read_aloud",
+      "instruction": "Прочитайте вслух два отрывка из текста 4C. Можно записать до трёх дублей.",
+      "content": {
+        "title": "Les høyt — etter testingen",
+        "instruction": "Les teksten høyt og tydelig. Du kan ta opp inntil tre ganger.",
+        "language": "nb",
+        "mode": "read",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Taras om endringen",
+            "text": "Jeg har endret API-et slik at det returnerer fraktkostnaden med en gang, ikke bare ved betaling. Jeg måtte også optimalisere en spørring mot prisdatabasen. Den var så treg at kunden måtte vente i flere sekunder.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 12,
+            "maxSeconds": 50,
+            "prepSeconds": 20
+          },
+          {
+            "id": "p2",
+            "label": "Mohammed om testingen",
+            "text": "Jeg har testet med flere ulike adresser, mot alle akseptansekriteriene i brukerhistorien, og fraktprisen oppdateres riktig i de fleste tilfeller. Men jeg fant ett unntak, som jeg har logget.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 12,
+            "maxSeconds": 50,
+            "prepSeconds": 20
+          }
+        ],
+        "rubric": [
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "acc",
+            "name": "Nøyaktighet",
+            "desc": "Leser det som står: ingen ord hoppet over, lagt til eller byttet.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 7,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Teksten er modellsvaret. Lytt etter at «så treg at» leses som én enhet, uten pause før «at».",
+            "focus": [
+              {
+                "id": "p1-f1",
+                "word": "fraktkostnaden",
+                "note": "Hovedtrykk på første del: FRAKT-kostnaden."
+              },
+              {
+                "id": "p1-f2",
+                "word": "spørring",
+                "note": "Kort ø og dobbel r."
+              },
+              {
+                "id": "p1-f3",
+                "word": "sekunder",
+                "note": "Trykk på andre staving: se-KUN-der."
+              }
+            ]
+          },
+          "p2": {
+            "note": "Teksten er modellsvaret. Lytt etter at de lange sammensatte ordene leses i ett, uten pause mellom delene.",
+            "focus": [
+              {
+                "id": "p2-f1",
+                "word": "brukerhistorien",
+                "note": "Hovedtrykk på første del: BRU-kerhistorien. Les ordet uten pause i midten."
+              },
+              {
+                "id": "p2-f2",
+                "word": "tilfeller",
+                "note": "Trykk på første staving: TIL-feller."
+              },
+              {
+                "id": "p2-f3",
+                "word": "unntak",
+                "note": "Trykk på første staving: UNN-tak."
+              }
+            ]
+          }
+        },
+        "rubric": {
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          },
+          "acc": {
+            "levels": [
+              "Mange ord mangler eller er byttet ut.",
+              "Flere feil som endrer meningen.",
+              "Én-to små feil som ikke endrer meningen.",
+              "Leser teksten nøyaktig som den står."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "4D": [
+    {
+      "key": "it-4d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 4D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — lansering og drift",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når er funksjonen klar til lansering?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Fredag ettermiddag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Mandag morgen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Midt i helgen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem får endringen først?",
+            "options": [
+              {
+                "id": "a",
+                "text": "En liten andel av brukerne",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Alle brukerne samtidig",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Bare de ansatte i Fjordhandel",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge skal teamet følge med på tallene?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To uker til",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Én dag til",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ut året",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "4D",
+          "title": "Lytt — lansering og drift",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«Fredag ettermiddag er funksjonen klar til lansering.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Da lanserer vi til en liten andel av brukerne først …»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… følge med på tallene i to uker til før de konkluderer.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4d-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 4D своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 4D",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva bruker Silje før teamet ruller ut endringen?",
+            "passage": "Fredag ettermiddag er funksjonen klar til lansering. Silje går gjennom en\nkort sjekkliste sammen med teamet før de ruller ut endringen."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva gjør loggingen som Taras har lagt til?",
+            "passage": "**Taras:** Ja, jeg har lagt til logging som varsler oss hvis\nfraktberegningen feiler, og dokumentasjonen er oppdatert."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hvorfor lanserer de til få brukere først?",
+            "passage": "**Silje:** Bra. Da lanserer vi til en liten andel av brukerne først, for at en\neventuell feil ikke skal treffe alle. Så utvider vi gradvis i løpet av helgen\nhvis alt ser bra ut. Og hvis det kommer\nhenvendelser fra kunder om fraktprisen, sender support dem rett til oss."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva viser tallene mandag morgen?",
+            "passage": "**Kristian:** Vi ser allerede en liten nedgang i antall avbrutte kjøp. Det er\net godt tegn, men det er så tidlig at vi ikke kan konkludere ennå."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvilken idé har Kristian til en senere sprint?",
+            "passage": "Teamet bestemmer seg for å følge med på tallene i to uker til før de\nkonkluderer, og Kristian skal følge opp saken med Fjordhandel. Samtidig noterer Kristian\nen idé til videreutvikling: kanskje man også bør vise en estimert\nleveringsdato sammen med fraktprisen, ikke bare kostnaden."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Sjekkliste",
+                "anchors": [
+                  "sjekkliste",
+                  "sjekklisten",
+                  "liste"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Hun går gjennom en kort sjekkliste sammen med teamet.",
+            "why": "«Silje går gjennom en kort sjekkliste sammen med teamet …»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Varsler",
+                "anchors": [
+                  "varsler",
+                  "varsle",
+                  "varsel",
+                  "beskjed",
+                  "sier ifra",
+                  "sier fra"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den varsler teamet hvis fraktberegningen feiler.",
+            "why": "«… logging som varsler oss hvis fraktberegningen feiler.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Feil",
+                "anchors": [
+                  "feil",
+                  "feilen",
+                  "problemer",
+                  "problem"
+                ],
+                "required": true
+              }
+            ],
+            "model": "For at en eventuell feil ikke skal treffe alle.",
+            "why": "«… for at en eventuell feil ikke skal treffe alle.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Nedgang",
+                "anchors": [
+                  "nedgang",
+                  "færre",
+                  "gått ned",
+                  "mindre"
+                ],
+                "required": true
+              }
+            ],
+            "model": "En liten nedgang i antall avbrutte kjøp.",
+            "why": "«Vi ser allerede en liten nedgang …»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Leveringsdato",
+                "anchors": [
+                  "leveringsdato",
+                  "leveringsdatoen",
+                  "dato",
+                  "datoen",
+                  "leveringstid",
+                  "leveringstiden"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Å vise en estimert leveringsdato sammen med fraktprisen.",
+            "why": "«… en estimert leveringsdato sammen med fraktprisen.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4d-match",
+      "template": "match_pairs",
+      "instruction": "Кто что делает в тексте 4D? Соедините начало и конец предложения.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Før utrullingen går Silje",
+            "right": "gjennom en kort sjekkliste.",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Taras har lagt til",
+            "right": "logging som varsler teamet.",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Først får bare",
+            "right": "en liten andel av brukerne endringen.",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Support sender",
+            "right": "spørsmål om fraktprisen rett til teamet.",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Mandag morgen ser Kristian",
+            "right": "på tallene sammen med teamet.",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Ideen om leveringsdato legges",
+            "right": "i backloggen til senere.",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "halves",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Hun gjør det sammen med teamet fredag."
+          },
+          "p2": {
+            "def": "Slik ser de med en gang hvis noe feiler."
+          },
+          "p3": {
+            "def": "«Da lanserer vi til en liten andel av brukerne først …»"
+          },
+          "p4": {
+            "def": "«… sender support dem rett til oss.»"
+          },
+          "p5": {
+            "def": "De ser en liten nedgang i avbrutte kjøp."
+          },
+          "p6": {
+            "def": "«Vi tar det ikke nå, men det er verdt å huske på.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-4d-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Med automatisk overvåkning oppdager teamet feil før kundene gjør det.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Systemet varsler teamet når noe går galt.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Først får bare en liten andel av kundene den nye versjonen.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Hvis alt går bra, kan teamet utvide til alle kundene.",
+            "gaps": [
+              6
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Etter lanseringen er løsningen i drift.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Tallene ser bra ut, men teamet venter likevel med å konkludere.",
+            "gaps": [
+              7
+            ]
+          }
+        ],
+        "distractors": [
+          "begrunnelse",
+          "unntak"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 4D"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#2": {
+            "fallback": "Нужно слово «мониторинг».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#1": {
+            "fallback": "Нужен глагол «оповещать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#5": {
+            "fallback": "Нужно слово «доля».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#6": {
+            "fallback": "Нужен глагол «расширить».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Нужно слово «эксплуатация».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#7": {
+            "fallback": "Нужно слово «всё же».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "4D:likevel",
+          "role": "focus",
+          "item": "s6#7"
+        }
+      ]
+    },
+    {
+      "key": "it-4d-recall",
+      "template": "word_bank_gap_fill",
+      "instruction": "Впишите слово сами — банка слов нет. Подсказка — перевод под предложением.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Alt startet med en henvendelse fra en kunde.",
+            "gaps": [
+              4
+            ],
+            "hint": "обращение"
+          },
+          {
+            "id": "s2",
+            "text": "Teamet må kartlegge problemet før de velger en løsning.",
+            "gaps": [
+              2
+            ],
+            "hint": "картировать (проблему)"
+          },
+          {
+            "id": "s3",
+            "text": "Bare for å være sikker: Har alle fått den nye versjonen?",
+            "gaps": [
+              4
+            ],
+            "hint": "просто чтобы убедиться"
+          },
+          {
+            "id": "s4",
+            "text": "Hvis jeg har forstått deg riktig, starter vi på mandag.",
+            "gaps": [
+              3
+            ],
+            "hint": "если я правильно понял"
+          },
+          {
+            "id": "s5",
+            "text": "Da er vi enige om at vi venter til fredag.",
+            "gaps": [
+              3
+            ],
+            "hint": "значит, мы договорились"
+          },
+          {
+            "id": "s6",
+            "text": "Fredag ruller teamet ut den nye versjonen.",
+            "gaps": [
+              1
+            ],
+            "hint": "выкатывает (… ut)"
+          },
+          {
+            "id": "s7",
+            "text": "Vi må følge med på tallene i to uker.",
+            "gaps": [
+              2
+            ],
+            "hint": "следить (… med på)"
+          },
+          {
+            "id": "s8",
+            "text": "Før vi lanserer, må overvåkningen være på plass.",
+            "gaps": [
+              7
+            ],
+            "hint": "на месте, готово"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Ord og uttrykk fra leksjon 4 — skriv selv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Слово из 4A: «обращение».",
+            "why": "Også riktig: en forespørsel.",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Глагол из 4A.",
+            "why": "å kartlegge — kartla — har kartlagt.",
+            "pairs": {}
+          },
+          "s3#4": {
+            "fallback": "Реплика из 4D.",
+            "why": "Bare for å være sikker … — en høflig måte å spørre en gang til på.",
+            "pairs": {}
+          },
+          "s4#3": {
+            "fallback": "Реплика из 4A.",
+            "why": "Hvis jeg har forstått deg riktig, … — så sjekker du at du har rett.",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Реплика из 4B.",
+            "why": "vi er enige, med -e. Med denne setningen oppsummerer du avtalen.",
+            "pairs": {}
+          },
+          "s6#1": {
+            "fallback": "Глагол из 4D: «… ut» — выкатить.",
+            "why": "å rulle ut — rullet ut.",
+            "pairs": {}
+          },
+          "s7#2": {
+            "fallback": "Глагол из 4D: «… med på» — следить за.",
+            "why": "å følge med på — fulgte med på.",
+            "pairs": {}
+          },
+          "s8#7": {
+            "fallback": "Оборот из 4D.",
+            "why": "å ha noe på plass = det er klart og virker.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#4": [
+            "forespørsel"
+          ],
+          "s4#3": [
+            "skjønt",
+            "oppfattet"
+          ]
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "4D:bare for å være sikker",
+          "role": "focus",
+          "item": "s3#4"
+        },
+        {
+          "word": "4A:hvis jeg har forstått … riktig",
+          "role": "focus",
+          "item": "s4#3"
+        },
+        {
+          "word": "4B:da er vi enige om at …",
+          "role": "focus",
+          "item": "s5#3"
+        },
+        {
+          "word": "4D:ha … på plass",
+          "role": "focus",
+          "item": "s8#7"
+        }
+      ]
+    },
+    {
+      "key": "it-4d-rep",
+      "template": "word_bank_gap_fill",
+      "instruction": "Повторение слов уроков 1–3: вставьте слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Oppgaven må ferdigstilles før sprinten er over.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Teamet estimerte oppgaven til tre dager.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Taras er ikke nyansatt lenger, han har jobbet her i flere måneder.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "All koden ligger i samme kodebase.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Det tar mye tid å vedlikeholde gammel kode.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "En tydelig arbeidsflyt gjør at alle vet hva som skal gjøres først.",
+            "gaps": [
+              2
+            ]
+          }
+        ],
+        "distractors": [
+          "prøvetid",
+          "blokkering"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Repetisjon — ord fra leksjon 1–3"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#2": {
+            "fallback": "Глагол из урока 3: «завершить» в s-пассиве.",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#1": {
+            "fallback": "Глагол из урока 3: «оценили».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#3": {
+            "fallback": "Слово из урока 2: «новый сотрудник».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#5": {
+            "fallback": "Слово из урока 2: «кодовая база».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Глагол из урока 1: «поддерживать (код)».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#2": {
+            "fallback": "Слово из урока 1: «рабочий процесс».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "лексика leksjon 1–3"
+      }
+    },
+    {
+      "key": "it-4d-status",
+      "template": "read_aloud",
+      "instruction": "Вы — Kristian и звоните клиенту после запуска. Ответьте на четыре реплики (8–40 секунд каждая). Прежде чем отвечать, переспросите: «Mener du at …?», «Hvis jeg har forstått deg riktig, …». В конце подтвердите договорённость: «Da er vi enige om at …».",
+      "content": {
+        "title": "Ring kunden — etter lanseringen",
+        "instruction": "Du er Kristian og snakker med Fjordhandel på telefonen. Svar kunden.",
+        "language": "nb",
+        "mode": "dialogue",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Hvem fikk endringen?",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Mandag etter lanseringen. Forklar hva dere gjorde, og hvorfor.",
+              "partner": "Hei, Kristian! Fikk alle kundene våre den nye visningen på fredag?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 10
+          },
+          {
+            "id": "p2",
+            "label": "Er vi ferdige?",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Kunden har sett på tallene. Spør hva kunden mener, før du svarer.",
+              "partner": "Færre avbryter kjøpet nå. Da trenger vi vel ikke å gjøre noe mer?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 10
+          },
+          {
+            "id": "p3",
+            "label": "Et nytt ønske",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Kunden har et ønske. Gjenta med egne ord det du har forstått.",
+              "partner": "Mange spør support om når varen kommer. Det burde de kunne se selv."
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 10
+          },
+          {
+            "id": "p4",
+            "label": "Avslutt samtalen",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Samtalen er snart slutt. Oppsummer det dere er enige om.",
+              "partner": "Greit. Hva gjør vi videre?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 10
+          }
+        ],
+        "rubric": [
+          {
+            "id": "content",
+            "name": "Innhold",
+            "desc": "Svarer på det kunden sier, med fakta fra leksjonen.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "lang",
+            "name": "Språk",
+            "desc": "Sjekker og bekrefter med faste uttrykk («Mener du at …?», «Da er vi enige om at …») og forklarer med «for at», «slik at» eller «så … at».",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 11,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Modell: «Nei, ikke med en gang. På fredag rullet vi den ut til en liten andel av kundene, for at en eventuell feil ikke skulle treffe alle. Så utvidet vi i løpet av helgen.» Lytt etter: verb + «ut», «for at» med eget subjekt, preteritum.",
+            "model": "Nei, ikke med en gang. På fredag rullet vi den ut til en liten andel av kundene, for at en eventuell feil ikke skulle treffe alle. Så utvidet vi i løpet av helgen.",
+            "focus": []
+          },
+          "p2": {
+            "note": "Modell: «Mener du at prosjektet er ferdig? Det er så tidlig at vi ikke kan konkludere ennå. Vi bør følge med på tallene i to uker til.» Lytt etter: et spørsmål som sjekker meningen, «så … at», «ikke» foran verbet.",
+            "model": "Mener du at prosjektet er ferdig? Det er så tidlig at vi ikke kan konkludere ennå. Vi bør følge med på tallene i to uker til.",
+            "focus": []
+          },
+          "p3": {
+            "note": "Modell: «Hvis jeg har forstått deg riktig, vil dere vise leveringsdatoen sammen med prisen? Det er en god idé. Vi har den allerede i backloggen.» Lytt etter: «hvis jeg har forstått …» eller et annet uttrykk som sjekker forståelsen, og inversjon etter leddsetningen (vil dere).",
+            "model": "Hvis jeg har forstått deg riktig, vil dere vise leveringsdatoen sammen med prisen? Det er en god idé. Vi har den allerede i backloggen.",
+            "focus": []
+          },
+          "p4": {
+            "note": "Modell: «Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.» Lytt etter: «da er vi enige om at», «slik at».",
+            "model": "Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "content": {
+            "levels": [
+              "Svarer ikke på det kunden sier.",
+              "Svarer på én eller to replikker, eller bare med stikkord.",
+              "Svarer på alle replikkene, men kort eller med en feil i fakta.",
+              "Svarer fullt på alle replikkene, med riktige fakta."
+            ]
+          },
+          "lang": {
+            "levels": [
+              "Språket gjør det vanskelig å forstå hva Kristian mener.",
+              "Svarer uten å sjekke eller bekrefte noe, i korte setninger.",
+              "Ett fast uttrykk og én setning med «for at», «slik at» eller «så … at», med enkelte feil.",
+              "To eller flere faste uttrykk og to slike setninger, riktig bygget."
+            ]
+          },
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          }
+        }
+      },
+      "authoring": {
+        "words": [
+          "mener du at …?",
+          "hvis jeg har forstått … riktig",
+          "da er vi enige om at …",
+          "rulle ut",
+          "følge med på"
+        ],
+        "grammar": "G15 — for å / for at / slik at / så … at; глаголы rulle ut, følge med på"
+      },
+      "targets": [
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "context"
+        },
+        {
+          "atom": "4b:result-sa-at",
+          "role": "context"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "context"
+        }
+      ]
+    }
+  ],
+  "4": [
+    {
+      "key": "it-g4-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верную форму причастия. Остальные варианты — ошибки.",
+      "content": {
+        "title": "Partisipp som adjektiv",
+        "instruction": "Velg formen som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "et-ord",
+            "stem": "Kristian har et ___ møte med kunden i morgen.",
+            "options": [
+              {
+                "id": "a",
+                "text": "planlagt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "planlagte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "planlegging",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "flertall",
+            "stem": "Vi vil redusere antall ___ kjøp.",
+            "options": [
+              {
+                "id": "a",
+                "text": "avbrutte",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "avbrutt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "avbryte",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "bestemt form",
+            "stem": "Den ___ leveringsdatoen er torsdag.",
+            "options": [
+              {
+                "id": "a",
+                "text": "estimerte",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "estimert",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "estimere",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "etter «er»",
+            "stem": "Dokumentasjonen er ikke ___ ennå.",
+            "options": [
+              {
+                "id": "a",
+                "text": "oppdatert",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "oppdatere",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "oppdatering",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "bestemt form, -et",
+            "stem": "Det ___ problemet tok hele dagen.",
+            "options": [
+              {
+                "id": "a",
+                "text": "uventede",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "uventet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "uvente",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "en-ord",
+            "stem": "Teamet trenger en ___ liste over feil.",
+            "options": [
+              {
+                "id": "a",
+                "text": "oppdatert",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "oppdaterte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "oppdaterer",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Et møte → planlagt.",
+            "options": {
+              "b": "«Planlagte» står i flertall eller bestemt form.",
+              "c": "«Planlegging» er et substantiv."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Flere kjøp → partisippet får -e: avbrutte.",
+            "options": {
+              "b": "«Avbrutt» brukes om ett kjøp."
+            }
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Bestemt form (den … datoen) → -e: estimerte.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Etter «er» beskriver partisippet dokumentasjonen: oppdatert.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "Partisipp på -et får -ede i bestemt form: det uventede problemet.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "a",
+            "why": "En liste → oppdatert, uten -e.",
+            "options": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4:participle-adjective",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4-form",
+      "template": "word_bank_gap_fill",
+      "instruction": "Образуйте от глагола в подсказке существительное: действие (-ing / -ning) или человека (-er).",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Nordly Tech jobber med utvikling av programvare.",
+            "gaps": [
+              4
+            ],
+            "hint": "å utvikle"
+          },
+          {
+            "id": "s2",
+            "text": "Taras jobber som utvikler hos Nordly Tech.",
+            "gaps": [
+              3
+            ],
+            "hint": "å utvikle"
+          },
+          {
+            "id": "s3",
+            "text": "Rett etter lanseringen ser teamet på tallene.",
+            "gaps": [
+              2
+            ],
+            "hint": "å lansere"
+          },
+          {
+            "id": "s4",
+            "text": "Vi trenger en tester som kan gå gjennom funksjonen.",
+            "gaps": [
+              3
+            ],
+            "hint": "å teste"
+          },
+          {
+            "id": "s5",
+            "text": "Teamet fant en god løsning på problemet.",
+            "gaps": [
+              4
+            ],
+            "hint": "å løse"
+          },
+          {
+            "id": "s6",
+            "text": "Før hver sprint har teamet et møte om planlegging.",
+            "gaps": [
+              8
+            ],
+            "hint": "å planlegge"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Fra verb til substantiv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Действие от «å utvikle».",
+            "why": "å utvikle → utvikling.",
+            "pairs": {}
+          },
+          "s2#3": {
+            "fallback": "Человек от «å utvikle».",
+            "why": "å utvikle → en utvikler.",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "Действие от «å lansere».",
+            "why": "å lansere → en lansering, lanseringen.",
+            "pairs": {}
+          },
+          "s4#3": {
+            "fallback": "Человек от «å teste».",
+            "why": "å teste → en tester.",
+            "pairs": {}
+          },
+          "s5#4": {
+            "fallback": "Действие / результат от «å løse»: здесь -ning.",
+            "why": "å løse → en løsning.",
+            "pairs": {}
+          },
+          "s6#8": {
+            "fallback": "Действие от «å planlegge».",
+            "why": "å planlegge → planlegging.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#4": [
+            "utviklingen",
+            "utviklinga"
+          ],
+          "s3#2": [
+            "lansering",
+            "lanseringa"
+          ],
+          "s6#8": [
+            "planleggingen",
+            "planlegginga"
+          ]
+        }
+      },
+      "hint": "Действие → -ing (у некоторых глаголов -ning). Человек → -er.",
+      "targets": [
+        {
+          "atom": "4:noun-from-verb",
+          "role": "focus",
+          "item": "s1#4"
+        },
+        {
+          "atom": "4:person-from-verb",
+          "role": "focus",
+          "item": "s2#3"
+        },
+        {
+          "atom": "4:noun-from-verb",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "4:person-from-verb",
+          "role": "focus",
+          "item": "s4#3"
+        },
+        {
+          "atom": "4:noun-from-verb",
+          "role": "focus",
+          "item": "s5#4"
+        },
+        {
+          "atom": "4:noun-from-verb",
+          "role": "focus",
+          "item": "s6#8"
+        }
+      ]
+    }
+  ],
+  "4b": [
+    {
+      "key": "it-g4b-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верный вариант: цель или следствие.",
+      "content": {
+        "title": "for å, for at, slik at, så … at",
+        "instruction": "Velg det som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Samme person",
+            "stem": "Kristian ringer Fjordhandel ___ avtale et møte.",
+            "options": [
+              {
+                "id": "a",
+                "text": "for å",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for at",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "slik at",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "To ulike subjekter",
+            "stem": "Vi viser fraktprisen tidlig ___ kunden skal slippe overraskelser.",
+            "options": [
+              {
+                "id": "a",
+                "text": "for at",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for å",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "for det",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Hvor treg?",
+            "stem": "Siden var ___ treg at mange ga opp.",
+            "options": [
+              {
+                "id": "a",
+                "text": "så",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "veldig",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Resultat",
+            "stem": "Ingrid har endret visningen ___ prisen står rett under totalsummen.",
+            "options": [
+              {
+                "id": "a",
+                "text": "slik at",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for å",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "slik",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Ordstilling",
+            "stem": "Vi tester grundig for at det ___ nye feil.",
+            "options": [
+              {
+                "id": "a",
+                "text": "ikke skal dukke opp",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "skal ikke dukke opp",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ikke å dukke opp",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "Samme person",
+            "stem": "Taras skriver ned alt ___ detaljene.",
+            "options": [
+              {
+                "id": "a",
+                "text": "for å huske",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å huske",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "for at huske",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Kristian ringer, og Kristian avtaler: samme person → for å + infinitiv.",
+            "options": {
+              "b": "Etter «for at» må det stå et subjekt: for at de skal …"
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Vi viser, men kunden slipper: nytt subjekt → for at + setning.",
+            "options": {
+              "b": "«For å» kan ikke ha et eget subjekt (kunden)."
+            }
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "så + adjektiv + at = så mye at noe skjer.",
+            "options": {
+              "b": "«For treg» kan ikke følges av «at».",
+              "c": "«Veldig treg» kan ikke følges av «at»."
+            }
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "slik at + setning = resultatet av endringen.",
+            "options": {
+              "c": "«Slik» alene er ikke nok: det mangler «at»."
+            }
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "Leddsetning etter «for at»: «ikke» står foran verbet.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "a",
+            "why": "Samme person og et formål → for å + infinitiv.",
+            "options": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4b:purpose-for-a",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:result-sa-at",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4b-ss",
+      "template": "sentence_schema",
+      "instruction": "Соберите придаточное предложение цели или следствия: союз, подлежащее, ikke / alltid / ofte, глагол, остальное.",
+      "hint": "После for at, slik at и så … at — порядок придаточного: ikke, alltid, ofte стоят перед глаголом.",
+      "content": {
+        "title": "Formål og følge — bygg leddsetningen",
+        "instruction": "Bygg leddsetningen av bitene. Én bit passer ikke.",
+        "presetId": "blank",
+        "clauses": [
+          "sub"
+        ],
+        "schema": {
+          "sub": [
+            {
+              "id": "subjunksjon",
+              "short": "sub",
+              "label": "Subjunksjon",
+              "hint": "for at, slik at eller at",
+              "optional": false
+            },
+            {
+              "id": "subjekt",
+              "short": "n",
+              "label": "Subjekt",
+              "hint": "",
+              "optional": false
+            },
+            {
+              "id": "adverbial",
+              "short": "a",
+              "label": "Adverbial",
+              "hint": "ikke, alltid, ofte — foran verbet",
+              "optional": true
+            },
+            {
+              "id": "verbal",
+              "short": "v",
+              "label": "Verbal",
+              "hint": "Finitt verb først, så infinitiv eller partisipp",
+              "optional": false
+            },
+            {
+              "id": "sluttfelt",
+              "short": "N",
+              "label": "Sluttfelt",
+              "hint": "Objekt og andre utfyllinger",
+              "optional": true
+            }
+          ]
+        },
+        "rows": [
+          {
+            "id": "r1",
+            "clause": "sub",
+            "source": "Vi lanserer til få brukere først. En eventuell feil skal ikke treffe alle.",
+            "chunks": [
+              {
+                "id": "r1c1",
+                "text": "for at"
+              },
+              {
+                "id": "r1c2",
+                "text": "en eventuell feil"
+              },
+              {
+                "id": "r1c3",
+                "text": "ikke"
+              },
+              {
+                "id": "r1c4",
+                "text": "skal treffe"
+              },
+              {
+                "id": "r1c5",
+                "text": "alle"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r1x1",
+                "text": "for å"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "clause": "sub",
+            "source": "Taras retter feilen i dag. Mohammed skal rekke testingen.",
+            "chunks": [
+              {
+                "id": "r2c1",
+                "text": "for at"
+              },
+              {
+                "id": "r2c2",
+                "text": "Mohammed"
+              },
+              {
+                "id": "r2c3",
+                "text": "skal rekke"
+              },
+              {
+                "id": "r2c4",
+                "text": "testingen"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r2x1",
+                "text": "for å"
+              }
+            ]
+          },
+          {
+            "id": "r3",
+            "clause": "sub",
+            "source": "Ingrid har endret siden. Prisen vises alltid øverst.",
+            "chunks": [
+              {
+                "id": "r3c1",
+                "text": "slik at"
+              },
+              {
+                "id": "r3c2",
+                "text": "prisen"
+              },
+              {
+                "id": "r3c3",
+                "text": "alltid"
+              },
+              {
+                "id": "r3c4",
+                "text": "vises"
+              },
+              {
+                "id": "r3c5",
+                "text": "øverst"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r3x1",
+                "text": "som"
+              }
+            ]
+          },
+          {
+            "id": "r4",
+            "clause": "sub",
+            "source": "Spørringen var så treg … Kunden måtte ofte vente.",
+            "chunks": [
+              {
+                "id": "r4c1",
+                "text": "at"
+              },
+              {
+                "id": "r4c2",
+                "text": "kunden"
+              },
+              {
+                "id": "r4c3",
+                "text": "ofte"
+              },
+              {
+                "id": "r4c4",
+                "text": "måtte vente"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r4x1",
+                "text": "som"
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "labels": true,
+          "hints": true,
+          "counts": false,
+          "prefill": "none",
+          "markEmpty": false,
+          "perField": true,
+          "hintAfterMistake": true,
+          "shuffle": true,
+          "extras": true,
+          "order": "strict"
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "r1": {
+            "text": "for at en eventuell feil ikke skal treffe alle",
+            "why": "«Feilen» er et nytt subjekt → for at. «Ikke» står foran «skal».",
+            "fields": {
+              "r1c1": "subjunksjon",
+              "r1c2": "subjekt",
+              "r1c3": "adverbial",
+              "r1c4": "verbal",
+              "r1c5": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r1c2": "I leddsetning står «ikke» foran verbet."
+            }
+          },
+          "r2": {
+            "text": "for at Mohammed skal rekke testingen",
+            "why": "Taras retter, Mohammed tester: to personer → for at.",
+            "fields": {
+              "r2c1": "subjunksjon",
+              "r2c2": "subjekt",
+              "r2c3": "verbal",
+              "r2c4": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r2c0": "Nytt subjekt → for at, ikke for å."
+            }
+          },
+          "r3": {
+            "text": "slik at prisen alltid vises øverst",
+            "why": "Resultatet av endringen → slik at. «Alltid» står foran verbet.",
+            "fields": {
+              "r3c1": "subjunksjon",
+              "r3c2": "subjekt",
+              "r3c3": "adverbial",
+              "r3c4": "verbal",
+              "r3c5": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r3c2": "I leddsetning står «alltid» foran verbet."
+            }
+          },
+          "r4": {
+            "text": "at kunden ofte måtte vente",
+            "why": "så treg + at. «Ofte» står foran verbet.",
+            "fields": {
+              "r4c1": "subjunksjon",
+              "r4c2": "subjekt",
+              "r4c3": "adverbial",
+              "r4c4": "verbal"
+            },
+            "alt": {},
+            "fb": {
+              "r4c0": "Etter «så treg» kommer «at», ikke «som»."
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:result-sa-at",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4b-err",
+      "template": "error_correction",
+      "instruction": "В каждом предложении одна ошибка: союз цели или следствия либо порядок слов. Найдите и исправьте её.",
+      "hint": "То же лицо → for å; другое подлежащее → for at; после så + прилагательное — at; ikke стоит перед глаголом.",
+      "content": {
+        "mode": "sentences",
+        "note": "Formål og følge — finn feilen.",
+        "items": [
+          {
+            "id": "s-0",
+            "wrong": "Silje ringer for avtale et nytt møte."
+          },
+          {
+            "id": "s-1",
+            "wrong": "Vi skriver enkelt for å alle skal forstå kravene."
+          },
+          {
+            "id": "s-2",
+            "wrong": "Testen var så lang som vi måtte ta en pause."
+          },
+          {
+            "id": "s-3",
+            "wrong": "Vi varsler kunden for at han skal ikke bli overrasket."
+          },
+          {
+            "id": "s-4",
+            "wrong": "Taras har endret koden slik siden lastes raskere."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "items": {
+          "s-0": {
+            "ref": "Silje ringer for å avtale et nytt møte.",
+            "meta": {
+              "3:3:å": {
+                "note": "Samme person: for å + infinitiv."
+              }
+            }
+          },
+          "s-1": {
+            "ref": "Vi skriver enkelt for at alle skal forstå kravene.",
+            "meta": {
+              "4:5:at": {
+                "note": "Nytt subjekt (alle) → for at."
+              }
+            },
+            "alts": [
+              "Vi skriver enkelt slik at alle skal forstå kravene.",
+              "Vi skriver enkelt så alle skal forstå kravene."
+            ]
+          },
+          "s-2": {
+            "ref": "Testen var så lang at vi måtte ta en pause.",
+            "meta": {
+              "4:5:at": {
+                "note": "så + adjektiv + at."
+              }
+            }
+          },
+          "s-3": {
+            "ref": "Vi varsler kunden for at han ikke skal bli overrasket.",
+            "meta": {
+              "6:8:ikke skal": {
+                "note": "Leddsetning: «ikke» foran verbet."
+              }
+            }
+          },
+          "s-4": {
+            "ref": "Taras har endret koden slik at siden lastes raskere.",
+            "meta": {
+              "5:5:at": {
+                "note": "slik at + setning."
+              }
+            },
+            "alts": [
+              "Taras har endret koden så siden lastes raskere.",
+              "Taras har endret koden så at siden lastes raskere."
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4b:purpose-for-a",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:result-sa-at",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    }
+  ],
+  "4c": [
+    {
+      "key": "it-g4c-sort",
+      "template": "sort_into_buckets",
+      "instruction": "Как соединяются части слова — с -s- или без? Разложите слова по двум группам.",
+      "content": {
+        "title": "Med eller uten -s-?",
+        "instruction": "Settes ordene sammen med eller uten -s-?",
+        "buckets": [
+          {
+            "id": "med",
+            "label": "med -s-",
+            "rule": "Første del slutter på -ing, eller du må lære ordet. Behov, kjøp og levering får -s-."
+          },
+          {
+            "id": "uten",
+            "label": "uten -s-",
+            "rule": "Første del slutter på -e eller -er, eller du må lære ordet. Krav, feil og bruker får ikke -s-."
+          }
+        ],
+        "useNone": false,
+        "noneLabel": "",
+        "items": [
+          {
+            "id": "i1",
+            "text": "utvikling + miljø"
+          },
+          {
+            "id": "i2",
+            "text": "levering + adresse"
+          },
+          {
+            "id": "i3",
+            "text": "betaling + modul"
+          },
+          {
+            "id": "i4",
+            "text": "behov + analyse"
+          },
+          {
+            "id": "i5",
+            "text": "kjøp + prosess"
+          },
+          {
+            "id": "i6",
+            "text": "bruker + historie"
+          },
+          {
+            "id": "i7",
+            "text": "akseptanse + kriterium"
+          },
+          {
+            "id": "i8",
+            "text": "krav + spesifikasjon"
+          },
+          {
+            "id": "i9",
+            "text": "feil + melding"
+          },
+          {
+            "id": "i10",
+            "text": "prosjekt + leder"
+          }
+        ],
+        "settings": {
+          "shuffle": true,
+          "showRemaining": false,
+          "hints": true,
+          "revealKey": true,
+          "attempts": 0,
+          "threshold": 70
+        }
+      },
+      "expectedAnswers": {
+        "items": {
+          "i1": {
+            "bucketId": "med",
+            "also": [],
+            "why": "Utvikling slutter på -ing → utviklingsmiljø.",
+            "fb": {
+              "def": "Utvikling slutter på -ing → utviklingsmiljø.",
+              "ov": {}
+            }
+          },
+          "i2": {
+            "bucketId": "med",
+            "also": [],
+            "why": "Levering slutter på -ing → leveringsadresse.",
+            "fb": {
+              "def": "Levering slutter på -ing → leveringsadresse.",
+              "ov": {}
+            }
+          },
+          "i3": {
+            "bucketId": "med",
+            "also": [],
+            "why": "Betaling slutter på -ing → betalingsmodul.",
+            "fb": {
+              "def": "Betaling slutter på -ing → betalingsmodul.",
+              "ov": {}
+            }
+          },
+          "i4": {
+            "bucketId": "med",
+            "also": [],
+            "why": "Et ord du må lære: behovsanalyse.",
+            "fb": {
+              "def": "Et ord du må lære: behovsanalyse.",
+              "ov": {}
+            }
+          },
+          "i5": {
+            "bucketId": "med",
+            "also": [],
+            "why": "Et ord du må lære: kjøpsprosess.",
+            "fb": {
+              "def": "Et ord du må lære: kjøpsprosess.",
+              "ov": {}
+            }
+          },
+          "i6": {
+            "bucketId": "uten",
+            "also": [],
+            "why": "Bruker slutter på -er → brukerhistorie.",
+            "fb": {
+              "def": "Bruker slutter på -er → brukerhistorie.",
+              "ov": {}
+            }
+          },
+          "i7": {
+            "bucketId": "uten",
+            "also": [],
+            "why": "Akseptanse slutter på -e → akseptansekriterium.",
+            "fb": {
+              "def": "Akseptanse slutter på -e → akseptansekriterium.",
+              "ov": {}
+            }
+          },
+          "i8": {
+            "bucketId": "uten",
+            "also": [],
+            "why": "Et ord du må lære: kravspesifikasjon.",
+            "fb": {
+              "def": "Et ord du må lære: kravspesifikasjon.",
+              "ov": {}
+            }
+          },
+          "i9": {
+            "bucketId": "uten",
+            "also": [],
+            "why": "Et ord du må lære: feilmelding.",
+            "fb": {
+              "def": "Et ord du må lære: feilmelding.",
+              "ov": {}
+            }
+          },
+          "i10": {
+            "bucketId": "uten",
+            "also": [],
+            "why": "Et ord du må lære: prosjektleder.",
+            "fb": {
+              "def": "Et ord du må lære: prosjektleder.",
+              "ov": {}
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i1"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i2"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i3"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i4"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i5"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i6"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i7"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i8"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i9"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "i10"
+        }
+      ]
+    },
+    {
+      "key": "it-g4c-build",
+      "template": "word_bank_gap_fill",
+      "instruction": "Составьте из двух слов одно и впишите его в нужной форме. Пишите слитно.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Kunden kan endre leveringsadressen før han betaler.",
+            "gaps": [
+              3
+            ],
+            "hint": "levering + adresse"
+          },
+          {
+            "id": "s2",
+            "text": "Alle utviklerne har samme utviklingsmiljø.",
+            "gaps": [
+              4
+            ],
+            "hint": "utvikling + miljø"
+          },
+          {
+            "id": "s3",
+            "text": "En god behovsanalyse tar tid.",
+            "gaps": [
+              2
+            ],
+            "hint": "behov + analyse"
+          },
+          {
+            "id": "s4",
+            "text": "Kunden må godkjenne kravspesifikasjonen før vi begynner.",
+            "gaps": [
+              3
+            ],
+            "hint": "krav + spesifikasjon"
+          },
+          {
+            "id": "s5",
+            "text": "Oppgaven har fire akseptansekriterier.",
+            "gaps": [
+              3
+            ],
+            "hint": "akseptanse + kriterier"
+          },
+          {
+            "id": "s6",
+            "text": "Silje er en erfaren prosjektleder.",
+            "gaps": [
+              4
+            ],
+            "hint": "prosjekt + leder"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Skriv det sammensatte ordet"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#3": {
+            "fallback": "Одно слово, после -ing нужна -s-.",
+            "why": "levering + s + adresse, i ett ord.",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Одно слово, после -ing нужна -s-.",
+            "why": "utvikling + s + miljø, i ett ord.",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "Одно слово; behov соединяется через -s-.",
+            "why": "behov + s + analyse, i ett ord.",
+            "pairs": {}
+          },
+          "s4#3": {
+            "fallback": "Одно слово, без -s-.",
+            "why": "krav + spesifikasjon, i ett ord, i bestemt form.",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Одно слово, без -s-, мн. число.",
+            "why": "akseptanse + kriterier, i ett ord.",
+            "pairs": {}
+          },
+          "s6#4": {
+            "fallback": "Одно слово, без -s-.",
+            "why": "prosjekt + leder, i ett ord.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#3": [
+            "leveringsadresse"
+          ]
+        }
+      },
+      "hint": "После -ing почти всегда -s-. Всё слово пишется слитно, без дефиса.",
+      "targets": [
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "s1#3"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s1#3"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "s2#4"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s2#4"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s4#3"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s5#3"
+        },
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus",
+          "item": "s6#4"
+        }
+      ]
+    },
+    {
+      "key": "it-g4c-err",
+      "template": "error_correction",
+      "instruction": "В каждом предложении одна ошибка: раздельное написание, пропущенная -s- или неверный род. Найдите и исправьте её.",
+      "hint": "Сложное слово пишется слитно; после -ing нужна -s-; слова на -ing не бывают среднего рода.",
+      "content": {
+        "mode": "sentences",
+        "note": "Sammensatte ord og kjønn — finn feilen.",
+        "items": [
+          {
+            "id": "s-0",
+            "wrong": "Kristian har skrevet en ny krav spesifikasjon."
+          },
+          {
+            "id": "s-1",
+            "wrong": "Pakken ble sendt til feil leveringadresse."
+          },
+          {
+            "id": "s-2",
+            "wrong": "Teamet har et lansering hver fredag."
+          },
+          {
+            "id": "s-3",
+            "wrong": "Vi mangler to bruker historier til neste sprint."
+          },
+          {
+            "id": "s-4",
+            "wrong": "Prosjektet startet med en kort behovanalyse."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "items": {
+          "s-0": {
+            "ref": "Kristian har skrevet en ny kravspesifikasjon.",
+            "meta": {
+              "5:7:kravspesifikasjon.": {
+                "note": "Sammensatte ord skrives i ett ord."
+              }
+            }
+          },
+          "s-1": {
+            "ref": "Pakken ble sendt til feil leveringsadresse.",
+            "meta": {
+              "5:6:leveringsadresse.": {
+                "note": "Etter -ing: -s-."
+              }
+            }
+          },
+          "s-2": {
+            "ref": "Teamet har en lansering hver fredag.",
+            "meta": {
+              "2:3:en": {
+                "note": "Ord på -ing er aldri intetkjønn."
+              }
+            },
+            "alts": [
+              "Teamet har én lansering hver fredag."
+            ]
+          },
+          "s-3": {
+            "ref": "Vi mangler to brukerhistorier til neste sprint.",
+            "meta": {
+              "3:5:brukerhistorier": {
+                "note": "Sammensatte ord skrives i ett ord."
+              }
+            }
+          },
+          "s-4": {
+            "ref": "Prosjektet startet med en kort behovsanalyse.",
+            "meta": {
+              "5:6:behovsanalyse.": {
+                "note": "Behov får -s-: behovsanalyse."
+              }
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4c:compound-one-word",
+          "role": "focus"
+        },
+        {
+          "atom": "4c:linking-s",
+          "role": "focus"
+        },
+        {
+          "atom": "4c:gender-by-ending",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4c-verbs",
+      "template": "match_pairs",
+      "instruction": "Соедините глагол с его значением.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "å rulle ut",
+            "right": "å gjøre noe tilgjengelig for brukerne",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "å legge til",
+            "right": "å sette inn noe nytt i tillegg",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "å koble til",
+            "right": "å lage en forbindelse mellom to ting",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "å finne ut",
+            "right": "å få vite noe ved å undersøke",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "å følge med på",
+            "right": "å se jevnlig hvordan noe går",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "å følge opp",
+            "right": "å gjøre mer med en sak til den er ferdig",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Teamet ruller ut en ny versjon."
+          },
+          "p2": {
+            "def": "Taras legger til en standard fraktpris."
+          },
+          "p3": {
+            "def": "Ingrid kobler visningen til endepunktet."
+          },
+          "p4": {
+            "def": "Teamet må finne ut hvor kundene forsvinner."
+          },
+          "p5": {
+            "def": "Man ser på tallene, men gjør ikke noe med dem ennå."
+          },
+          "p6": {
+            "def": "Kristian tar kontakt med kunden igjen."
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4c-verbgap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте глагол из банка. Маленькое слово после него уже стоит в предложении.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "På torsdag skal vi rulle ut en ny versjon av appen.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Ingrid legger til en kommentar i koden.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Mohammed skal finne ut hvorfor testen feiler.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Silje følger med på hvor mange feil som blir logget.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Hva gjør vi hvis det dukker opp et nytt problem?",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Taras setter av tid til å skrive dokumentasjon.",
+            "gaps": [
+              1
+            ]
+          }
+        ],
+        "distractors": [
+          "kobler",
+          "tar"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Verb med ut, til, med og opp"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Нужен глагол «… ut» — выкатить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#1": {
+            "fallback": "Нужен глагол «… til» — добавить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "Нужен глагол «… ut» — выяснить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#1": {
+            "fallback": "Нужен глагол «… med på» — следить за.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Глагол из урока 3: «… opp» — возникнуть.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#1": {
+            "fallback": "Глагол из урока 3: «… av tid» — выделить время.",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s1#4"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s2#1"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s4#1"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s5#5"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s6#1"
+        }
+      ]
+    }
+  ],
+  "4r": [
+    {
+      "key": "it-g4-rep",
+      "template": "multiple_choice",
+      "instruction": "Повторение грамматики уроков 1–3: пассив, perfektum, косвенный вопрос, порядок слов. Выберите единственно верную форму.",
+      "content": {
+        "title": "Repetisjon — leksjon 1–3",
+        "instruction": "Velg formen som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Modalverb + passiv",
+            "stem": "Dokumentasjonen skal ___ før hver lansering.",
+            "options": [
+              {
+                "id": "a",
+                "text": "oppdateres",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "oppdatert",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "blir oppdatert",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "Konkret hendelse",
+            "stem": "Den nye versjonen ___ i går kveld.",
+            "options": [
+              {
+                "id": "a",
+                "text": "ble lansert",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "lanseres",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ble lansere",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "«Så langt»",
+            "stem": "Så langt ___ to feil.",
+            "options": [
+              {
+                "id": "a",
+                "text": "har vi funnet",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "vi har funnet",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "har vi finne",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Indirekte spørsmål",
+            "stem": "Taras lurer på ___ dataene finnes allerede.",
+            "options": [
+              {
+                "id": "a",
+                "text": "om",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "at",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hvis",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Leddsetning med «hvis»",
+            "stem": "Hvis kunden ___ inn adressen, vises en standardpris.",
+            "options": [
+              {
+                "id": "a",
+                "text": "ikke har lagt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "har ikke lagt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ikke har legge",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Regel med modalverb → s-passiv: skal oppdateres.",
+            "options": {
+              "c": "Etter «skal» kan det ikke stå et finitt verb («blir»)."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«I går kveld» er en konkret hendelse → ble + partisipp.",
+            "options": {
+              "b": "S-passiv i presens passer ikke med «i går kveld»."
+            }
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«Så langt» → perfektum, og verbet står på plass nummer to.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Ja/nei-spørsmål i leddsetning → om.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "I leddsetning står «ikke» foran verbet.",
+            "options": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "грамматика leksjon 1–3 (G1 — косвенный вопрос, G2 — perfektum, G3 — пассив)"
+      },
+      "targets": [
+        {
+          "atom": "3:modal-s-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "3:bli-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "2:inversion",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g4-essay",
+      "template": "writing_task",
+      "instruction": "Эссе по теме урока (120–180 слов): проект от идеи до результата, в котором вы участвовали.",
+      "content": {
+        "mode": "essay",
+        "instruction": "Skriv en kort tekst (120–180 ord) i tre avsnitt.",
+        "prompt": "Fortell om et prosjekt du har vært med på, fra idé til ferdig resultat — på jobb, på studiet eller hjemme. Hvorfor startet dere, hvilke steg gikk dere gjennom, og hva ville du gjort annerledes? Bruk minst seks ord fra leksjonen (for eksempel henvendelse, kartlegge, brukerhistorie, unntak, feilmelding, godkjenne, rulle ut, varsle, utvide, følge med på, drift) og forklar formål eller resultat minst tre ganger med «for å», «for at», «slik at» eller «så … at». Bind teksten sammen med minst to bindeord, for eksempel likevel, derfor, i tillegg eller samtidig.",
+        "source": "",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "Ideen: hvorfor prosjektet startet",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Stegene: hva dere gjorde, i rekkefølge",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Resultatet",
+            "required": true
+          },
+          {
+            "id": "p4",
+            "text": "Hva du ville gjort annerledes",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "Prosjektet startet fordi …",
+          "Først kartla vi …",
+          "… for at alle skulle …",
+          "… så … at vi måtte …",
+          "Resultatet ble …",
+          "Neste gang vil jeg …"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Alle fire punktene: idé, steg, resultat, hva du ville gjort annerledes.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Tre avsnitt (idé, steg, vurdering), tydelig rekkefølge, minst to bindeord som likevel, derfor, i tillegg.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "Formål og følge: for å, for at, slik at, så … at — med riktig ordstilling.",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Minst seks ord fra leksjonen; sammensatte ord i ett ord.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 120,
+          "maxWords": 180,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 10,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "idé",
+              "behov",
+              "problem",
+              "startet",
+              "ønsket"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "først",
+              "så",
+              "deretter",
+              "etterpå",
+              "til slutt"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "resultat",
+              "resultatet",
+              "ferdig",
+              "lansert",
+              "fungerte",
+              "virker",
+              "i drift"
+            ]
+          },
+          "p4": {
+            "keywords": [
+              "neste gang",
+              "annerledes",
+              "bedre",
+              "ville"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Svarer ikke på oppgaven.",
+              "Ett–to punkter.",
+              "Tre punkter, eller fire svært kort.",
+              "Alle fire punktene, konkret og med eksempler."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen avsnitt; setningene henger ikke sammen.",
+              "Ett–to avsnitt; bare «og», «men», «så» mellom setningene.",
+              "Tre avsnitt og ett bindeord til, riktig brukt.",
+              "Tre tydelige avsnitt og minst to slike bindeord, med riktig ordstilling etter dem."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Ingen setning med formål eller følge; mange feil.",
+              "Én slik setning, eller flere med feil konjunksjon.",
+              "To slike setninger, riktig bygget; enkelte andre feil.",
+              "Tre eller flere, riktig valgt og riktig bygget; få andre feil."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Under tre ord fra leksjonen; mange skrivefeil.",
+              "Tre–fire ord fra leksjonen; flere sammensatte ord er delt.",
+              "Fem–seks ord fra leksjonen; enkelte skrivefeil.",
+              "Seks eller flere ord fra leksjonen, presist brukt; sammensatte ord skrevet riktig."
+            ]
+          }
+        },
+        "model": "I fjor laget vi et bookingsystem for et lite treningssenter. Alt startet med en henvendelse fra eieren: Mange ringte for å bestille time, og telefonen var så opptatt at noen ga opp.\n\nFørst kartla vi problemet sammen med eieren. Så skrev vi noen enkle brukerhistorier for at alle skulle forstå hva systemet skulle gjøre. Etter tre uker var den første versjonen klar til testing. Vi fant ett unntak: Systemet viste en feilmelding hvis to kunder valgte samme time. Vi rettet feilen, og eieren godkjente løsningen. Likevel rullet vi den først ut til en liten andel av kundene. Senere utvidet vi til alle.\n\nNå er systemet i drift, og resultatet er tydelig: Ifølge eieren ringer telefonen mye mindre. Neste gang vil jeg snakke mer med kundene i starten, slik at vi forstår behovene deres bedre. Jeg vil også sette opp overvåkning med en gang, for at systemet skal varsle oss før kundene oppdager feilen."
+      },
+      "authoring": {
+        "words": [
+          "≥ 6 из: henvendelse",
+          "kartlegge",
+          "brukerhistorie",
+          "unntak",
+          "feilmelding",
+          "godkjenne",
+          "rulle ut",
+          "varsle",
+          "utvide",
+          "følge med på",
+          "drift"
+        ],
+        "grammar": "G15 — минимум три предложения с for å / for at / slik at / så … at; G4 — сложные слова слитно"
+      },
+      "targets": [
+        {
+          "atom": "4b:purpose-for-a",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:result-sa-at",
+          "role": "focus"
+        }
+      ]
+    }
   ]
 }

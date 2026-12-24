@@ -1,0 +1,86 @@
+"""Surface markers of the Norwegian catalogue atoms (level B1), for catalog_coverage.py.
+
+A marker catches the typical written form, not the whole rule: a count is a signal, the final
+word is a person reading the hits (`--hits <key>`). `None` = the rule has no reliable surface
+form or is in every text (commas, linking letters, shared subject); it is judged by reading.
+Patterns are case-insensitive except the keys in CASED. A literal space matches any whitespace.
+"""
+
+PART = r"(?:vært|gjort|sett|fått|skrevet|funnet|tatt|hatt|gått|kommet|sagt|blitt|gitt|visst|\w{3,}(?:et|dd|kt|lt|nt|rt))"
+SUBJ = r"(?:jeg|du|han|hun|vi|dere|de|det|den|man)"
+OBJ = r"(?:det|den|dem|deg|meg|ham|henne|oss|dere)"
+
+CASED = {"infinitive.as-subject", "sentence.cleft", "sentence.exclamation", "conditional.verb-first", "conditional.wish"}
+
+MARKERS = {
+    "noun.generic-definite": None,
+    "noun.definite-for-own": r"\b(?:i|på) (?:hodet|hendene|hånda|magen|ryggen)\b|\bhev\w+ stemmen\b",
+    "possessive.sin-genitive": r"\b[\w]+ (?:sin|si|sitt|sine) (?:jobb|grensesnitt|bil|pc|kode)\b|\bhvem sin\b",
+    "determiner.both": r"\bbegge\b",
+    "determiner.same-or-such": r"\b(?:samme|slikt|slike)\b|\b(?:en|et) slik\b",
+    "determiner.own": r"\b(?:egen|eget|egne)\b",
+    "determiner.som-helst": r"\bsom helst\b",
+    "pronoun.seg-selv": r"\b(?:seg|meg|deg|oss) selv\b",
+    "pronoun.self-emphasis": r"(?<!seg )(?<!meg )(?<!deg )(?<!oss )\bselv\b(?! (?:om|når|til)\b)",
+    "pronoun.ingen-or-ikke-noen": r"\bingen(?:ting)?\b|\bikke (?:\w+ )?(?:noen|noe)\b",
+    "adjective.participle": None,
+    "adjective.as-noun": r"\bdet (?:viktigste|farligste|eneste|beste|mest fleksible)\b|\bde ansatte\b|\bde (?:unge|eldre|syke)\b",
+    "adverb.degree-with-comparative": r"\b(?:mye|litt|enda|betydelig|langt) (?:mer|bedre|mindre|raskere|enklere|lettere|billigere|høyere|løsere|større|lenger|flere|tettere|bredere)\b",
+    "numeral.fraction": r"\b(?:halvannen|halvparten|halvtime|et halvt|en halv)\b|\b\w+(?:edel|deler) av\b",
+    "preposition.time-pa": r"\bpå (?:\w+ )?(?:minutter|timer|dager|uker|måneder|år)\b|\bpå én dag\b",
+    "preposition.before-at": r"\b(?:for|på|om|med|til|av|i) at\b",
+    "tense.perfect-er": r"\b(?:er|var) (?:kommet|reist|gått)\b",
+    "tense.preterite-reaction": r"\b[Dd]ette var (?:mye|godt|fint|bra|akkurat|interessant)\b|\bså \w+ det var\b",
+    "tense.pluperfect": r"\bhadde (?:(?:ikke|aldri|allerede|også|vi|jeg|de|han) ){0,3}(?!vært rart)" + PART + r"\b",
+    "verb.reciprocal-s": r"\b(?:møtes|møttes|ses|sees|snakkes|slåss)\b",
+    "verb.object-infinitive": r"\b(?:la|lar|lot|hører|hørte|så) (?:oss|meg|deg|ham|henne|dem|andre|kunder|klienter|den andre|`?category`?-parameteren) \w+",
+    "verb.make-someone": r"\b(?:få|får|fikk|fått) \w+ til å\b",
+    "verb.object-complement": r"\b(?:gjør|gjorde|gjøre|gjort) (?:det|den|koden|tallet|opplevelsen|søket|arbeidet|systemet)(?: \w+){0,3}? (?:\w+ere|bedre|tydelig|lettere|mer)\b",
+    "verb.fa-participle": r"\b(?:få|får|fikk|fått) (?:ikke )?(?:gjort|sagt|sendt|skrevet|løst|testet|svart|rettet)\b",
+    "infinitive.as-subject": r"(?:^|[.!?:»] )Å \w+",
+    "infinitive.enough-to": r"\b(?:for (?!deg|meg|oss|brukeren)\w+|nok) til å\b",
+    "infinitive.after-preposition": r"\b(?:uten|for|om|med|av|til|på|i|etter|ved|mot|fra) å\b",
+    "infinitive.negation": r"\bå ikke \w+|\bfor ikke å\b",
+    "infinitive.no-question-word": r"\b(?:hva|hvor|hvordan|når) " + SUBJ + r" (?:skal|bør|kan|skulle)\b",
+    "modal.regret": r"\b(?:burde|skulle) (?:\w+ ){0,2}ha " + PART + r"\b",
+    "passive.s-form": None,
+    "passive.bli-form": None,
+    "passive.s-or-bli": None,
+    "passive.state-vaere": r"\b(?:er|var) (?:(?:ikke|allerede|alltid|godt|ferdig|endelig) ){0,2}(?:lagt|løst|gjort|skrevet|notert|rettet|beskrevet|organisert|oppdatert|gjennomført|redusert|laget|utviklet|godkjent|bestemt|satt|testet|avtalt|rullet)\b",
+    "passive.modal-s-form": r"\b(?:må|skal|bør|kan|skulle) (?:ikke |også |alltid )?(?!trives|føles|finnes)\w{4,}(?:es|s)\b(?<!Taras)",
+    "passive.agent-av": r"\bav (?:begge parter|support|et menneske|arbeidsgiveren|flere|KI|alle|teamet|produkteieren)\b",
+    "sentence.cleft": r"\b(?:[Dd]et er|er det) (?:fortsatt |alltid |ofte |ikke )?(?:et menneske|utvikleren|[A-ZÆØÅ][a-zæøå]+) som\b",
+    "sentence.exclamation": r"\bFor (?:en|et) \w+[^.?]{0,30}!|\bSå \w+!",
+    "sentence.shared-part": None,
+    "word-order.pronoun-before-ikke": r"\b(?:tar|ser|kjenner|forstår|husker|trenger|gjør|bruker) (?:det|den|dem|ham|henne|deg|meg|oss) ikke\b",
+    "word-order.subject-and-ikke": r"\b(?:er|har|hadde|kan|må|skal|vil|bør|trenger|snakker|kjenner|forstår|kommer|blir|får|visste|ble|var|fungerer|vet) " + SUBJ + r" ikke\b",
+    "word-order.sa-after-clause": r"\b(?:hvis|når|dersom)\b[^.?!]{3,80}, så \w+",
+    "word-order.particle-verb-object": r"\b(?:lær|følg|del|send|splitt|legg|la|ta|tar|tok|bring|sett|lim|skru|slå|kobl|rull|start|fang|skriv)\w* " + OBJ + r" (?:gjerne |ikke )?(?:opp|inn|ut|av|ned|sammen|over)\b",
+    "negation.one-part": r"\bikke (?:alle|alt|bare|helt|én|nødvendigvis|alltid)\b",
+    "conjunction.pairs": r"\bbåde\b|\benten\b|\bverken\b",
+    "conjunction.fordi-or-for": r", for " + SUBJ + r"\b",
+    "conjunction.known-cause": r"\b(?:siden|ettersom) (?:" + SUBJ[3:-1] + r"|dette|flere|teamet|ingen)\b",
+    "conjunction.preposition-or-conjunction": r"\b(?:på grunn av|til tross for)\b",
+    "conjunction.for-at": r"\bfor at \w+ (?:ikke )?(?:skal|skulle|kan)\b",
+    "conjunction.sa-at": r"\bslik at\b|\bså \w+ at\b",
+    "conjunction.jo-desto": r"\bjo (?:mer|mindre|\w+ere)\b[^.]*\b(?:jo|desto)\b",
+    "reported.at-omission": r"\b(?:tror|synes|tenker|mener|vet|håper|husker|antar) (?:jeg|vi|du|det|den|samarbeidet|live-søk) \w+",
+    "reported.hv-som": r"\b(?:hvem|hva|hvilke[nt]? \w+|hvilke \w+) som\b",
+    "reported.backshift": r"\b(?:sa|mente|spurte|foreslo|svarte|nevnte|påpekte|lovet|trodde|antok|tenkte)\b[^.?!]{0,40}?\b(?:at|om)?\b[^.?!]{0,40}?\b(?:hadde|var|skulle|kunne|måtte|ville|startet|skjønte|ga|gikk)\b",
+    "reported.person-and-time": r"\b(?:sa|spurte|lovet)\b[^.?!]{0,60}\b(?:dagen etter|dagen før|uka etter|samme dag)\b",
+    "reported.command": r"\b(?:ber|ba|bedt) (?:\w+ ){1,2}(?:om å|løse)\b",
+    "conditional.unless-or-in-case": r"\b(?:med mindre|i tilfelle|så lenge)\b",
+    "conditional.hypothetical": r"\bhvis " + SUBJ + r" (?:var|hadde|kunne|fikk|gjorde|visste)\b",
+    "conditional.counterfactual": r"\bhvis (?:\w+ ){1,3}?hadde (?:\w+ )?" + PART + r"\b",
+    "conditional.verb-first": r"(?:^|[.!:»] )(?:Er|Har|Blir|Skjer|Får|Kommer|Feiler|Trenger|Hadde) \w+ [^?.!]{3,70}, (?:så |må|kan|bør|skal|blir|er|får|ville)",
+    "conditional.wish": r"\b[Ss]kulle (?:jeg )?ønske\b|\bBare (?:det|vi|jeg) (?:var|hadde|kunne)\b",
+    "relative.som-omission": None,
+    "relative.preposition": r"\bsom (?:\w+ ){1,4}(?:om|med|på|til|for|av|i|etter)[.,;!?]",
+    "relative.der-hvor": r"\b(?:møte|møte,|rutine|samarbeid|steder?|miljø|\w+et,|\w+en,|hans,|året) der (?:alle|de|utviklerne|hun|den|dataene|sykefravær|vi|man|jeg|han)\b",
+    "relative.det-som": r"\b(?:det|alt|noe) som\b(?! (?:en|et) \w)",
+    "relative.den-som": r"\bden som (?!et |en )|\bde som\b",
+    "word-formation.linking-letter": None,
+    "writing.comma-main-clauses": None,
+    "writing.comma-after-clause": None,
+    "writing.no-comma": None,
+}

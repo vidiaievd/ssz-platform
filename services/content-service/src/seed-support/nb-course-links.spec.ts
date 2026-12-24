@@ -5,6 +5,8 @@ import {
   NB_COURSE_ATOM_SPLITS,
   NB_COURSE_ONLY_ATOMS,
 } from '../../prisma/data/grammar-atoms/nb-course-links.js';
+import { NB_GRAMMAR_CATALOG } from '../../prisma/data/grammar-atoms/nb.js';
+import { planGrammarCatalog } from '../../prisma/grammar-catalog-plan.js';
 
 interface Atom {
   key: string;
@@ -25,24 +27,35 @@ const rows = [...NB_COURSE_ATOM_LINKS, ...NB_COURSE_ATOM_SPLITS].filter(
   (row) => row.course === 'norsk_it',
 );
 
+const inData = Object.values(atoms).flat();
+const catalogKeys = new Set(
+  planGrammarCatalog([NB_GRAMMAR_CATALOG], { topicIds: [], atoms: [] })
+    .atoms.filter((atom) => !atom.replacedById)
+    .map((atom) => atom.id),
+);
+
+// The table is the record of the links made to the courses as they were (leksjon 1–3). Units
+// written later name the catalogue atom in the data itself, so the table is a subset of it.
 describe('norsk_it data and the table of catalogue links (plan 101, step 19)', () => {
-  it('links exactly the atoms the table links, to the same keys', () => {
-    const fromData = Object.values(atoms)
-      .flat()
-      .filter((atom) => atom.catalog !== undefined)
-      .map((atom) => `${atom.key} ${atom.catalog}`);
-    expect(fromData.sort()).toEqual(rows.map((row) => `${row.atom} ${row.catalogKey}`).sort());
+  it('holds every link of the table, to the same key', () => {
+    const fromData = inData.map((atom) => `${atom.key} ${atom.catalog}`);
+    expect(fromData).toEqual(
+      expect.arrayContaining(rows.map((row) => `${row.atom} ${row.catalogKey}`)),
+    );
+  });
+
+  it('links only to live atoms of the catalogue, each catalogue atom once', () => {
+    const linked = inData.flatMap((atom) => atom.catalog ?? []);
+    expect(linked.filter((key) => !catalogKeys.has(key))).toEqual([]);
+    expect(linked.filter((key, i) => linked.indexOf(key) !== i)).toEqual([]);
   });
 
   it('leaves in the course the atoms the table leaves there', () => {
-    const fromData = Object.values(atoms)
-      .flat()
-      .filter((atom) => atom.catalog === undefined)
-      .map((atom) => atom.key);
+    const own = inData.filter((atom) => atom.catalog === undefined).map((atom) => atom.key);
     const expected = NB_COURSE_ONLY_ATOMS.filter((row) => row.course === 'norsk_it').map(
       (row) => row.atom,
     );
-    expect(fromData.sort()).toEqual(expected.sort());
+    expect(own).toEqual(expect.arrayContaining(expected));
   });
 
   it('addresses every split exercise as the split says', () => {

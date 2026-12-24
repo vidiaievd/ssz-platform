@@ -172,6 +172,16 @@ interface ExerciseTargetDef {
   /** The gap (`s1#2`) for a target on one item; absent for the whole exercise. */
   item?: string;
 }
+/**
+ * The same for a word-list entry: an expression the exercise trains without spelling it as the
+ * list does, or one whose gap should be rated on its own rather than by the whole attempt.
+ */
+interface ExerciseWordTargetDef {
+  /** `<vocab key>:<entry>`, e.g. `4B:mener du at …?`. */
+  word: string;
+  role: 'focus' | 'context';
+  item?: string;
+}
 interface ExerciseDef {
   key: string;
   template: string;
@@ -180,6 +190,7 @@ interface ExerciseDef {
   content: Prisma.InputJsonValue;
   expectedAnswers: Prisma.InputJsonValue;
   targets?: ExerciseTargetDef[];
+  wordTargets?: ExerciseWordTargetDef[];
 }
 interface GrammarAtomDef {
   key: string;
@@ -203,7 +214,7 @@ const grammarAtoms = readJson<Record<string, GrammarAtomDef[]>>('grammar-atoms.j
 // can be written as one line even where the body wraps it.
 interface SpanDef {
   kind: 'grammar' | 'chunk';
-  /** Grammar-rule key (`1`…`10`) for kind `grammar`; absent for `chunk`. */
+  /** Grammar-rule key (`1`, `4b`…) for kind `grammar`; absent for `chunk`. */
   grammarKey?: string;
   phrase: string;
   /** 1-based, when the phrase occurs more than once in its paragraph. Default 1. */
@@ -236,6 +247,11 @@ const lessonMeta: Record<string, Meta> = {
   '3B': { title: '3B — Roller i prosjektet', titleEn: '3B — Roles in the project', description: 'Scrum Master, produkteier og utviklingsteam.' },
   '3C': { title: '3C — Den daglige standupen', titleEn: '3C — The daily stand-up', description: 'Dialog: en standup med status og blokkeringer.' },
   '3D': { title: '3D — Sprint-planlegging og retrospektiv', titleEn: '3D — Sprint planning and retrospective', description: 'Planlegging av en sprint og tilbakeblikk etter den.' },
+  // Leksjon 4 — Prosjektets stadier
+  '4A': { title: '4A — Idé og behovsanalyse', titleEn: '4A — Idea and needs analysis', description: 'En ny kunde tar kontakt, og teamet undersøker problemet før de foreslår en løsning.' },
+  '4B': { title: '4B — Kravspesifikasjonen', titleEn: '4B — The requirements specification', description: 'Dialog: brukerhistorier og akseptansekriterier for den nye funksjonen.' },
+  '4C': { title: '4C — Utvikling og testing', titleEn: '4C — Development and testing', description: 'Funksjonen bygges og testes, og testeren finner ett unntak.' },
+  '4D': { title: '4D — Lansering, drift og videreutvikling', titleEn: '4D — Launch, operations and further development', description: 'Utrulling til en liten andel av brukerne, overvåkning og de første tallene.' },
 };
 
 const grammarMeta: Record<
@@ -245,6 +261,9 @@ const grammarMeta: Record<
   '1': { title: 'Formelt og uformelt register. Høflige uttrykk', titleEn: 'Formal and informal register. Polite phrases', topic: 'MOOD', subtopic: 'Høflighet', summary: 'Вежливые формы: kunne/ville вместо kan/vil, «jeg lurte på om», «jeg håpet på», смягчение отказа и несогласия.' },
   '2': { title: 'Perfektum: erfaring og resultat så langt', titleEn: 'Present perfect: experience and results so far', topic: 'TENSES', subtopic: 'Perfektum og preteritum', summary: 'Perfektum для итога «на сегодня» (så langt, til nå, allerede) против preteritum для определённого времени в прошлом.' },
   '3': { title: 'Passiv i prosess- og prosjektspråk', titleEn: 'The passive in process and project language', topic: 'VOICE', subtopic: 'Passiv', summary: 's-пассив для правил и рутины, bli-пассив для конкретного события, деятель с «av», модальный глагол + s-пассив.' },
+  '4': { title: 'Ordbygning: verb → substantiv → adjektiv og person', titleEn: 'Word formation: verb → noun → adjective and person', topic: 'NOUNS', subtopic: 'Ordbygning', summary: 'Существительные от глаголов: -ing / -ning (процесс или результат), -er (человек). Причастие как прилагательное и его согласование.' },
+  '4b': { title: 'Formål og følge: for å, for at, slik at, så … at', titleEn: 'Purpose and result: for å, for at, slik at, så … at', topic: 'CONJUNCTIONS', subtopic: 'Formål og følge', summary: 'Цель: for å + инфинитив (то же лицо), for at + предложение (другое лицо). Следствие: slik at и så + прилагательное + at. Место ikke в этих предложениях.' },
+  '4c': { title: 'Ord og verb: sammensatte ord, og verb med ut, til, med og opp', titleEn: 'Words and verbs: compounds, and verbs with ut, til, med and opp', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Сложные слова пишутся слитно; когда нужна соединительная -s-; глаголы с частицей: rulle ut, legge til, koble til, finne ut, følge med på, følge opp.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -317,20 +336,33 @@ const textModule = (key: string): ModuleDef => {
 };
 
 // The closing "Grammatikk og øvelser" module: Grammatikk → Øvelser (if authored).
-// Grammar exercises are keyed by leksjon number and wired into the grammar rule's
-// practice pool (grammarMeta[num] exists → pool wiring in populateModuleVersion).
+// Grammar exercises are keyed as their rule and wired into its practice pool
+// (grammarMeta[key] exists → pool wiring in populateModuleVersion). From leksjon 4 on the
+// module holds more than the unit's own topic: `4b` — the B1 atoms the course map gives the
+// unit, `4c` — word formation and particle verbs, `4r` — the mixed repetition and the essay,
+// which belong to no single rule.
 const grammarModule = (num: string): ModuleDef => {
   const meta = grammarMeta[num];
+  const keys = [num, `${num}b`, `${num}c`, `${num}r`];
+  const rules = keys.filter((key) => grammarMeta[key] !== undefined);
+  const practice = keys.filter((key) => exercises[key] !== undefined);
   const sections: ModuleSection[] = [
-    { key: 'grammatikk', title: SEC_GRAMMAR, items: [{ kind: 'grammar', key: num }] },
+    { key: 'grammatikk', title: SEC_GRAMMAR, items: rules.map((key) => ({ kind: 'grammar', key })) },
   ];
-  if (exercises[num]) sections.push(practiceSec(num));
+  if (practice.length > 0) {
+    sections.push({
+      key: 'ovelser',
+      title: SEC_PRACTICE,
+      items: practice.map((key) => ({ kind: 'exercises', key })),
+    });
+  }
+  const topics = rules.map((key) => grammarMeta[key].title).join('. ');
   return {
     key: `${num}-gram`,
     leksjon: Number(num),
     title: `${num} — Grammatikk og øvelser`,
     titleEn: `${num} — Grammar and practice`,
-    description: exercises[num] ? `${meta.title}, med øvelser.` : `${meta.title}. Øvelser kommer.`,
+    description: practice.length > 0 ? `${topics}${rules.length > 1 ? '. Med' : ', med'} øvelser.` : `${topics}. Øvelser kommer.`,
     sections,
   };
 };
@@ -355,6 +387,7 @@ const levels: LevelDef[] = [
   leksjon(1, 'Leksjon 1 — Å søke jobb i IT-bransjen'),
   leksjon(2, 'Leksjon 2 — Første uker på jobb'),
   leksjon(3, 'Leksjon 3 — Prosjektledelse og metodikk'),
+  leksjon(4, 'Leksjon 4 — Prosjektets stadier'),
 ];
 
 // Flat list of every sub-lesson module, in course order.
@@ -492,28 +525,42 @@ async function main(): Promise<void> {
       .filter((item) => item.kind === 'vocab')
       .map((item) => item.key);
 
-  const wordsFor = (keys: string[]): CandidateWord[] =>
+  const wordsFor = (keys: string[], only: (w: VocabWord) => boolean = () => true): CandidateWord[] =>
     keys.flatMap((key) =>
-      (vocab[key]?.words ?? []).map((w, i) => ({
-        vocabularyItemId: id('vocab-item', `${key}-${i}`),
-        surfaces: surfacesOf(w.word, w.grammaticalProperties ?? null),
-      })),
+      (vocab[key]?.words ?? []).flatMap((w, i) =>
+        only(w)
+          ? [
+              {
+                vocabularyItemId: id('vocab-item', `${key}-${i}`),
+                surfaces: surfacesOf(w.word, w.grammaticalProperties ?? null),
+                isVerb: w.partOfSpeech === 'VERB',
+              },
+            ]
+          : [],
+      ),
     );
 
   // Which words an exercise may be credited with practising: the ones its own module
   // teaches, or — for the grammar module, which teaches no words of its own — the ones
   // of its Leksjon. Widening it to the whole course would credit an exercise for every
-  // common noun that happens to appear in it.
+  // common noun that happens to appear in it. Expressions are the exception: a unit practises
+  // them across its sub-lessons, and a phrase of several words is not in a text by accident.
   const candidates: ExerciseCandidates[] = [];
   for (const level of levels) {
-    const levelWords = wordsFor(level.subLessons.flatMap(vocabKeysOf));
+    const levelKeys = level.subLessons.flatMap(vocabKeysOf);
+    const levelWords = wordsFor(levelKeys);
+    const levelPhrases = wordsFor(levelKeys, (w) => w.partOfSpeech === 'PHRASE' && /\s/.test(w.word));
     for (const mod of level.subLessons) {
       const own = vocabKeysOf(mod);
-      const words = own.length > 0 ? wordsFor(own) : levelWords;
+      const words = own.length > 0 ? [...wordsFor(own), ...levelPhrases] : levelWords;
       for (const item of mod.sections.flatMap((section) => section.items)) {
         if (item.kind !== 'exercises') continue;
         for (const ex of exercises[item.key] ?? []) {
-          candidates.push({ exerciseId: id('exercise', ex.key), words });
+          candidates.push({
+            exerciseId: id('exercise', ex.key),
+            words,
+            named: (ex.wordTargets ?? []).map((target) => vocabItemIdOf(ex.key, target.word)),
+          });
         }
       }
     }
@@ -859,30 +906,42 @@ async function linkToCatalog(courseAtomId: string, ref: string, catalogAtomId: s
  */
 async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, string>): Promise<number> {
   const exerciseId = id('exercise', ex.key);
+  const row = (
+    ref: string,
+    target: { role: 'focus' | 'context'; item?: string },
+    atomType: 'GRAMMAR_RULE_ATOM' | 'VOCABULARY_ITEM',
+    atomId: string,
+  ) => ({
+    targetId: id('exercise-target', `${ex.key}:${target.item ?? ''}:${ref}`),
+    itemKey: target.item ?? null,
+    atomType,
+    atomId,
+    role: target.role === 'focus' ? ('FOCUS' as const) : ('CONTEXT' as const),
+  });
   const rows = (ex.targets ?? []).map((target) => {
     const atomId = atomIdByRef.get(target.atom);
     if (atomId === undefined) {
       throw new Error(`${ex.key}: target names atom ${target.atom}, which grammar-atoms.json does not list`);
     }
-    const itemKey = target.item ?? null;
-    const role = target.role === 'focus' ? 'FOCUS' : 'CONTEXT';
-    const targetId = id('exercise-target', `${ex.key}:${itemKey ?? ''}:${target.atom}`);
-    return { targetId, itemKey, atomId, role: role as 'FOCUS' | 'CONTEXT' };
+    return row(target.atom, target, 'GRAMMAR_RULE_ATOM', atomId);
   });
+  for (const target of ex.wordTargets ?? []) {
+    rows.push(row(target.word, target, 'VOCABULARY_ITEM', vocabItemIdOf(ex.key, target.word)));
+  }
   // Removed first: the editor and scripts write rows under ids of their own, and one left
   // in place would collide with the seed's row for the same item and atom.
   await prisma.exerciseItemTarget.deleteMany({
     where: { exerciseId, id: { notIn: rows.map((row) => row.targetId) } },
   });
-  for (const { targetId, itemKey, atomId, role } of rows) {
+  for (const { targetId, itemKey, atomType, atomId, role } of rows) {
     await prisma.exerciseItemTarget.upsert({
       where: { id: targetId },
-      update: { itemKey, atomType: 'GRAMMAR_RULE_ATOM', atomId, role },
+      update: { itemKey, atomType, atomId, role },
       create: {
         id: targetId,
         exerciseId,
         itemKey,
-        atomType: 'GRAMMAR_RULE_ATOM',
+        atomType,
         atomId,
         role,
         createdByUserId: TEACHER_ID,
@@ -890,6 +949,15 @@ async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, str
     });
   }
   return rows.length;
+}
+
+/** The item a `<vocab key>:<entry>` reference names. */
+function vocabItemIdOf(exerciseKey: string, ref: string): string {
+  const colon = ref.indexOf(':');
+  const key = ref.slice(0, colon);
+  const index = (vocab[key]?.words ?? []).findIndex((w) => w.word === ref.slice(colon + 1));
+  if (index < 0) throw new Error(`${exerciseKey}: names the word ${ref}, which vocab.json does not list`);
+  return id('vocab-item', `${key}-${index}`);
 }
 
 async function seedVocab(key: string): Promise<void> {

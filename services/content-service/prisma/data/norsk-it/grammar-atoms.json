@@ -101,5 +101,78 @@
       "description": "Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av produkteieren.",
       "catalog": "nb:passive.agent-av"
     }
+  ],
+  "4": [
+    {
+      "key": "noun-from-verb",
+      "title": "Verb → substantiv: -ing / -ning",
+      "track": "LEXIS",
+      "description": "Handlingen eller resultatet: å utvikle → utvikling, å løse → løsning."
+    },
+    {
+      "key": "person-from-verb",
+      "title": "Verb → person: -er",
+      "track": "LEXIS",
+      "description": "Den som gjør handlingen: å utvikle → en utvikler, å lede → en leder."
+    },
+    {
+      "key": "participle-adjective",
+      "title": "Partisipp som adjektiv",
+      "track": "GRAMMAR",
+      "description": "Partisippet bøyes som et adjektiv: et planlagt møte, avbrutte kjøp, den planlagte sprinten, det uventede problemet.",
+      "catalog": "nb:adjective.participle"
+    }
+  ],
+  "4b": [
+    {
+      "key": "purpose-for-a",
+      "title": "Formål: for å + infinitiv",
+      "track": "GRAMMAR",
+      "description": "Samme person gjør begge deler: Kristian ringer for å avtale et møte — ikke bare «å» eller «for».",
+      "catalog": "nb:infinitive.purpose"
+    },
+    {
+      "key": "purpose-for-at",
+      "title": "Formål med nytt subjekt: for at … skal",
+      "track": "GRAMMAR",
+      "description": "En annen person eller ting: Han skriver enkelt for at kunden skal forstå — ikke «for å kunden».",
+      "catalog": "nb:conjunction.for-at"
+    },
+    {
+      "key": "result-sa-at",
+      "title": "Følge: slik at, så … at",
+      "track": "GRAMMAR",
+      "description": "Resultatet: API-et er endret slik at prisen vises tidlig. Grad: så treg at kunden måtte vente — ikke «så treg som».",
+      "catalog": "nb:conjunction.sa-at"
+    }
+  ],
+  "4c": [
+    {
+      "key": "compound-one-word",
+      "title": "Sammensatte ord i ett ord",
+      "track": "GRAMMAR",
+      "description": "krav + spesifikasjon → en kravspesifikasjon: i ett ord, og siste del bestemmer kjønnet.",
+      "catalog": "nb:word-formation.compounds"
+    },
+    {
+      "key": "linking-s",
+      "title": "Binde-s: leveringsadresse",
+      "track": "GRAMMAR",
+      "description": "Etter -ing, -sjon og -het nesten alltid -s-: utviklingsmiljø. Etter -e og -er som regel ikke: brukerhistorie. Korte ord må læres: behovsanalyse, kravspesifikasjon.",
+      "catalog": "nb:word-formation.linking-letter"
+    },
+    {
+      "key": "gender-by-ending",
+      "title": "Ord på -ing er aldri intetkjønn",
+      "track": "GRAMMAR",
+      "description": "en lansering, en løsning, en spesifikasjon — ikke «et lansering».",
+      "catalog": "nb:noun.gender-by-ending"
+    },
+    {
+      "key": "particle-verbs",
+      "title": "Verb med ut, til, med og opp",
+      "track": "LEXIS",
+      "description": "rulle ut, legge til, koble til, finne ut, følge med på, følge opp: det lille ordet er en del av verbet."
+    }
   ]
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """«Norsk på jobb — IT»: the exercises of leksjon 2 and 3, and the edits of leksjon 1.
+From leksjon 4 on a unit has a file of its own (`norsk_it_unitNN.py`), merged in here.
 
     python3 prisma/tools/norsk_it_units.py        # from services/content-service
 
@@ -16,6 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, DATA, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
                              errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
                              sync_lessons, verb, write)
+import norsk_it_unit04
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -1227,10 +1229,11 @@ CATALOG = {
 
 # Which atoms an exercise trains, written to exercise_item_targets by the seed. An atom is
 # `<rule>:<key>`. Most templates are scored as a whole, so their atoms are targets of the whole
-# exercise (FOCUS) and share its score; `word_bank_gap_fill` is scored gap by gap, so its atoms
-# sit on the gaps (`GAP_TARGETS`, by sentence id). Free tasks of the text sub-lessons that ask
-# for the rule in their instruction name it as CONTEXT: free speech or writing is too noisy to
-# be the main evidence for an atom.
+# exercise (FOCUS) and share its score. Templates scored item by item need their atoms on the
+# items (`ITEM_TARGETS`): `word_bank_gap_fill` gap by gap (by sentence id), `sort_into_buckets`
+# card by card (by item id). Free tasks of the text sub-lessons that ask for the rule in their
+# instruction name it as CONTEXT: free speech or writing is too noisy to be the main evidence
+# for an atom.
 FOCUS = {
     'it-g1-mc': ['1:modal-infinitive', '1:lurte-pa-om', '1:indirect-question-order',
                  '1:subordinate-adverb', '1:softening-phrases'],
@@ -1249,7 +1252,7 @@ FOCUS = {
     'it-g3-rep': ['2:perfect-vs-preterite', '2:inversion', '1:lurte-pa-om', '1:modal-infinitive'],
     'it-g3-essay': ['3:s-passive', '3:bli-passive'],
 }
-GAP_TARGETS = {
+ITEM_TARGETS = {
     'it-g2-form': {
         's1': ['2:perfect-vs-preterite', '2:perfect-form'],
         's2': ['2:perfect-vs-preterite'],
@@ -1278,6 +1281,23 @@ CONTEXT = {
     'it-3c-standup': ['1:polite-modal'],
     'it-3d-write': ['3:s-passive', '3:bli-passive'],
 }
+
+# Entries of the word lists whose gap is rated on its own (exercise → sentence id → entry), so that
+# the review card of an expression gets the verdict of its gap and not of the whole attempt. It also
+# links the two where the exercise spells the entry another way («være på plass»). The seed finds
+# the other links by itself.
+WORD_TARGETS = {}
+
+
+# Units with a file of their own bring their part of the tables above.
+UNIT_FILES = {4: norsk_it_unit04}
+for _unit in UNIT_FILES.values():
+    for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS'):
+        _own = getattr(_unit, _table)
+        _twice = set(_own) & set(globals()[_table])
+        if _twice:
+            raise SystemExit(f'{_unit.__name__}: {_table} already has {sorted(_twice)}')
+        globals()[_table].update(_own)
 
 
 def grammar_atoms():
@@ -1313,10 +1333,10 @@ def patch_targets(ex, pend):
         if len(set(atoms)) != len(atoms):
             raise SystemExit(f'{where}: an atom is named twice')
 
-    for key in set(FOCUS) | set(GAP_TARGETS) | set(CONTEXT):
+    for key in set(FOCUS) | set(ITEM_TARGETS) | set(CONTEXT):
         if key not in docs:
             raise SystemExit(f'targets for unknown exercise {key}')
-    both = (set(FOCUS) | set(GAP_TARGETS)) & set(CONTEXT)
+    both = (set(FOCUS) | set(ITEM_TARGETS)) & set(CONTEXT)
     if both:
         raise SystemExit(f'an exercise is both practice and context: {sorted(both)}')
 
@@ -1328,10 +1348,19 @@ def patch_targets(ex, pend):
     for key, atoms in CONTEXT.items():
         check(key, atoms)
         docs[key]['targets'] = [{'atom': a, 'role': 'context'} for a in atoms]
-    for key, by_sentence in GAP_TARGETS.items():
+    for key, by_sentence in ITEM_TARGETS.items():
         doc = docs[key]
+        if doc['template'] == 'sort_into_buckets':
+            if set(by_sentence) != {i['id'] for i in doc['content']['items']}:
+                raise SystemExit(f'{key}: item targets must name every item')
+            for iid, atoms in by_sentence.items():
+                check(f'{key} {iid}', atoms)
+            doc['targets'] = [{'atom': a, 'role': 'focus', 'item': iid}
+                              for iid, atoms in by_sentence.items() for a in atoms]
+            continue
         if doc['template'] != 'word_bank_gap_fill':
-            raise SystemExit(f'{key}: gap targets need word_bank_gap_fill, not {doc["template"]}')
+            raise SystemExit(f'{key}: item targets need word_bank_gap_fill or sort_into_buckets, '
+                             f'not {doc["template"]}')
         sentences = {s['id']: s for s in doc['content']['sentences']}
         if set(by_sentence) != set(sentences):
             raise SystemExit(f'{key}: gap targets must name every sentence {sorted(sentences)}')
@@ -1344,8 +1373,21 @@ def patch_targets(ex, pend):
         doc['targets'] = targets
 
 
+def patch_word_targets(ex, pend):
+    docs = {d['key']: d for v in list(ex.values()) + list(pend.values()) for d in v}
+    for d in docs.values():
+        d.pop('wordTargets', None)
+    for key, by_sentence in WORD_TARGETS.items():
+        if key not in docs or docs[key]['template'] != 'word_bank_gap_fill':
+            raise SystemExit(f'word targets need a word_bank_gap_fill exercise, not {key}')
+        sentences = {s['id']: s for s in docs[key]['content']['sentences']}
+        docs[key]['wordTargets'] = [{'word': word, 'role': 'focus', 'item': f'{sid}#{gap_index}'}
+                                    for sid, word in by_sentence.items() for gap_index in sentences[sid]['gaps']]
+
+
 if __name__ == '__main__':
-    for n in (2, 3):
+    for n in (2, 3, *UNIT_FILES):
         sync_lessons(n)
-    build({2: unit2(), 3: unit3()}, patches=[patch_unit1, patch_authoring, patch_targets])
+    build({2: unit2(), 3: unit3(), **{n: m.unit() for n, m in UNIT_FILES.items()}},
+          patches=[patch_unit1, patch_authoring, patch_targets, patch_word_targets])
     (DATA / 'grammar-atoms.json').write_text(json.dumps(grammar_atoms(), ensure_ascii=False, indent=2) + '\n')
