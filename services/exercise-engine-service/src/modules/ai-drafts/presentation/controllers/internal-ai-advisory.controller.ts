@@ -25,7 +25,7 @@ import { PutAiAdvisoryDto, toAdvisoryMeta, toAdvisoryWrite } from '../dto/put-ai
 const REFUSALS: Record<Exclude<PutAiAdvisoryError['code'], 'ATTEMPT_NOT_FOUND' | 'CONTENT_UNAVAILABLE'>, string> = {
   NO_ADVISORY_REQUESTED: 'No advisory review was asked for this submission',
   ADVISORY_EXISTS: 'The advisory review of this submission is already written',
-  TEMPLATE_NOT_SUPPORTED: 'Advisory mode does not read this template',
+  TEMPLATE_NOT_SUPPORTED: 'The review is not of this template’s kind: `speech` is for a live answer, and only for one',
   VERDICT_INCOMPLETE: 'The verdict leaves items or criteria unruled',
   EXERCISE_GONE: 'The exercise was deleted',
 };

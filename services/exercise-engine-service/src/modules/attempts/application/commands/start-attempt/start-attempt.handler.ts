@@ -106,6 +106,7 @@ import { itemStatesOf, questionStatesOf, segmentStatesOf } from '../../services/
 import { StartAttemptCommand } from './start-attempt.command.js';
 import { Attempt } from '../../../domain/entities/attempt.entity.js';
 import type { DifficultyLevel } from '../../../domain/entities/attempt.entity.js';
+import { readSpeechTasks } from '../../../domain/speech-task.js';
 import { ATTEMPT_REPOSITORY, type IAttemptRepository } from '../../../domain/repositories/attempt.repository.js';
 import {
   CONTENT_CLIENT,
@@ -1071,6 +1072,9 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
         role: target.role === 'context' ? ('context' as const) : ('focus' as const),
         ...(target.courseAtomId ? { courseAtomId: target.courseAtomId } : {}),
       })),
+      // What the learner is asked to do with words, under the criteria as they stand now
+      // (plan 104): the review reads the task from here.
+      speechTasks: readSpeechTasks(def.speechTasks),
       // Where the definition came from, snapshotted for the same reason as everything
       // above it and one more: the probe it came from is meant to be gone by tomorrow
       // (plan 63 phase 9).

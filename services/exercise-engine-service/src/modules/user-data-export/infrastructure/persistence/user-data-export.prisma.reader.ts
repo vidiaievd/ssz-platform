@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { UserDataExportAssetRef, UserDataExportContent } from '@ssz/contracts';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { SUBMISSION_RECORDING } from '../../../attempts/application/services/read-aloud-recordings.js';
+import { readAiAdvisory } from '../../../attempts/domain/ai-advisory.js';
 import type { IUserDataExportReader } from '../../application/ports/user-data-export-reader.port.js';
 
 /**
@@ -84,6 +85,7 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
           recordedOffline: a.recordedOffline,
           selfRating: a.selfRating,
           selfRatedAt: a.selfRatedAt,
+          aiAdvisory: advisoryOf(a.aiAdvisory),
           reviewedAt: a.reviewedAt,
           reviewComment: a.reviewComment,
           reviewDecisions: a.reviewDecisions,
@@ -125,6 +127,14 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
       assets: [...assets.values()],
     };
   }
+}
+
+/** A model's advice on the learner's work, the transcript of their voice included; without the ledger's ids. */
+function advisoryOf(value: unknown) {
+  const advisory = readAiAdvisory(value);
+  if (advisory === null) return null;
+  const { status, requestedAt, settledAt, outcome, score, suggestedRating, summary, items, marks, speech, speechMarks } = advisory;
+  return { status, requestedAt, settledAt, outcome, score, suggestedRating, summary, items, marks, speech, speechMarks };
 }
 
 /** The exercise's title as the attempt snapshotted it (`{ course, module, exercise }`). */

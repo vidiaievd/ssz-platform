@@ -57,7 +57,7 @@ function makeHandler(
     publisher as never,
   );
 
-  return { handler, saved };
+  return { handler, saved, contentClient };
 }
 
 const command = new StartAttemptCommand('user-1', 'ex-1', 'no', null, null, 'PRACTICE');
@@ -75,6 +75,23 @@ describe('StartAttemptHandler — the address travels with the attempt', () => {
       { itemKey: 's1#5', atomType: 'grammar_rule_atom', atomId: 'atom-1', role: 'focus' },
     ]);
     expect(saved[0]?.modality).toBe('recall');
+  });
+
+  it('snapshots the speech tasks with their criteria, and reads an older content-service as none (plan 104)', async () => {
+    const speechTasks = [
+      { itemKey: 'p1', taskKey: 'be.raad', criteria: { yes: 'Ber om råd.', partly: 'Bare forklarer.' } },
+      { itemKey: null, taskKey: 'fortell.oppsummere', criteria: null },
+    ];
+    const { handler, saved, contentClient } = makeHandler([], []);
+    contentClient.getExerciseForAttempt.mockResolvedValueOnce(
+      Result.ok({ ...ENVELOPE, targets: [], speechTasks }) as never,
+    );
+    await handler.execute(command);
+    expect(saved[0]?.speechTasks).toEqual(speechTasks);
+
+    const older = makeHandler([], []);
+    await older.handler.execute(command);
+    expect(older.saved[0]?.speechTasks).toEqual([]);
   });
 
   it('keeps the relation graph beside the addresses rather than replacing it', async () => {

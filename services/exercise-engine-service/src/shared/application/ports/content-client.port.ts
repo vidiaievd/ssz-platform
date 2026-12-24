@@ -61,6 +61,16 @@ export interface ExerciseDefinition {
     courseAtomId?: string;
   }>;
   /**
+   * What the learner is asked to do with words (plan 103, S2), apart from `targets`: those feed
+   * cards. `criteria` is the reviewer's — it never reaches the learner. Absent from a Content
+   * Service that predates speech tasks.
+   */
+  speechTasks?: Array<{
+    itemKey: string | null;
+    taskKey: string;
+    criteria: { yes: string; partly: string } | null;
+  }>;
+  /**
    * This definition came from a disposable task rather than from the catalogue —
    * plan 63 phase 9.
    *

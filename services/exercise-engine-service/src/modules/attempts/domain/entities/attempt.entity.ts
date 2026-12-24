@@ -28,6 +28,7 @@ import { AttemptReviewedEvent } from '../events/attempt-reviewed.event.js';
 import { AttemptReturnedEvent } from '../events/attempt-returned.event.js';
 import { AttemptAdvisoryRequestedEvent } from '../events/attempt-advisory-requested.event.js';
 import type { AiAdvisory, AiAdvisorySettlement } from '../ai-advisory.js';
+import type { AttemptSpeechTask } from '../speech-task.js';
 import { TEMPLATE_CODE as SOUND_SESSION_TEMPLATE } from '../../../sound-sessions/domain/sound-session-template.js';
 
 export type AttemptStatus =
@@ -178,6 +179,8 @@ export interface CreateAttemptProps {
   axes: AttemptAxes;
   /** What each piece of the exercise is about, as Content Service resolved it. */
   itemTargets?: AttemptItemTarget[];
+  /** What the learner is asked to do with words, piece by piece (plan 104). */
+  speechTasks?: AttemptSpeechTask[];
   /**
    * The task was a disposable probe rather than a catalogue exercise (plan 63 phase 9).
    *
@@ -211,6 +214,7 @@ export interface AttemptPersistenceProps {
   skills: Skill[];
   focus: Focus[];
   itemTargets?: AttemptItemTarget[];
+  speechTasks?: AttemptSpeechTask[];
   modality?: Modality;
   ephemeral?: boolean;
   workContext: WorkContext | null;
@@ -528,6 +532,7 @@ export class Attempt extends AggregateRoot {
     private _selfRatedAt: Date | null = null,
     private _aiAdvisory: AiAdvisory | null = null,
     private _assistedChecks: number = 0,
+    private _speechTasks: AttemptSpeechTask[] = [],
   ) {
     super(id);
   }
@@ -564,6 +569,7 @@ export class Attempt extends AggregateRoot {
     attempt._focus = props.axes.focus;
     attempt._modality = props.axes.modality ?? 'unknown';
     attempt._itemTargets = props.itemTargets ?? [];
+    attempt._speechTasks = props.speechTasks ?? [];
     attempt._ephemeral = props.ephemeral ?? false;
     attempt._recordedOffline = props.recordedOffline ?? false;
     attempt._lessonId = props.lessonId ?? null;
@@ -656,6 +662,7 @@ export class Attempt extends AggregateRoot {
       props.selfRatedAt ?? null,
       props.aiAdvisory ?? null,
       props.assistedChecks ?? 0,
+      props.speechTasks ?? [],
     );
   }
 
@@ -1124,6 +1131,9 @@ export class Attempt extends AggregateRoot {
       summary: null,
       items: [],
       marks: null,
+      speech: null,
+      speechMarks: [],
+      availableAt: null,
       errorCode: null,
       aiCallId: null,
       providerId: null,
@@ -2129,6 +2139,8 @@ export class Attempt extends AggregateRoot {
 
   get practicedAtoms(): PracticedAtom[] { return this._practicedAtoms; }
   get itemTargets(): AttemptItemTarget[] { return this._itemTargets; }
+  /** Snapshotted at start (plan 104). Holds the reviewer's criteria: never on a learner's route. */
+  get speechTasks(): AttemptSpeechTask[] { return this._speechTasks; }
   get modality(): Modality { return this._modality; }
   /** This attempt was on a disposable probe — see `ephemeral` on the create props. */
   get ephemeral(): boolean { return this._ephemeral; }

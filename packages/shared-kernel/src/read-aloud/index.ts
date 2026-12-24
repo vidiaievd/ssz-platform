@@ -114,6 +114,9 @@ export {
   snapshotOf,
 } from './rubric.js';
 
+export type { SpeechPromptScore, SpeechReviewScore } from './speech-review.js';
+export { enoughReviewed, isByEar, machineCanReviewSpeech, scoreSpeechReview } from './speech-review.js';
+
 export type {
   Notice,
   Phase,

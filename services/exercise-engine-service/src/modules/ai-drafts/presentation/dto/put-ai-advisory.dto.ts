@@ -2,8 +2,10 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsDefined,
   IsIn,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -15,6 +17,87 @@ import {
 import type { AdvisoryWrite, AdvisoryWriteMeta } from '../../application/commands/put-ai-advisory/put-ai-advisory.command.js';
 import { AiDraftMarkDto, AiDraftRemarkDto } from './put-ai-draft.dto.js';
 import { AiVerdictDto } from './put-ai-review.dto.js';
+import type { SpeechTaskResult } from '../../../attempts/domain/speech-task.js';
+
+/** One word of a live answer, as two recognizers heard it (plan 104, Р5). */
+export class SpeechWordDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  text!: string;
+
+  @IsBoolean()
+  agreed!: boolean;
+
+  /** What the other recognizer heard in its place. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  other?: string | null;
+}
+
+export class SpeechPromptDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  itemId!: string;
+
+  @IsIn(['reviewed', 'unclear'])
+  status!: 'reviewed' | 'unclear';
+
+  /** Three minutes of speech at most (Р6). */
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @ValidateNested({ each: true })
+  @Type(() => SpeechWordDto)
+  words!: SpeechWordDto[];
+
+  /** One per criterion of the subject; absent on an `unclear` prompt. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => AiDraftMarkDto)
+  marks?: AiDraftMarkDto[] | null;
+}
+
+/** A speech task's mark, addressed as the subject's `tasks` addressed it. */
+export class SpeechMarkDto {
+  @ValidateIf((o: SpeechMarkDto) => o.itemKey !== null)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  itemKey!: string | null;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  taskKey!: string;
+
+  @IsIn(['yes', 'partly', 'no'])
+  result!: SpeechTaskResult;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(2000)
+  reason!: string;
+}
+
+/** A live answer (plan 104): every prompt recorded in this try, and the tasks marked. */
+export class SpeechReviewDto {
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => SpeechPromptDto)
+  prompts!: SpeechPromptDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(24)
+  @ValidateNested({ each: true })
+  @Type(() => SpeechMarkDto)
+  speechMarks?: SpeechMarkDto[] | null;
+}
 
 /**
  * ai-service's write onto an attempt's advisory record (plan 91, 1.8-91): `ready` with the
@@ -45,12 +128,22 @@ export class PutAiAdvisoryDto {
   @Type(() => AiDraftMarkDto)
   marks?: AiDraftMarkDto[] | null;
 
-  /** `ready` only. For an essay with a rubric the marks are the ruling and `outcome` is not read. */
-  @ValidateIf((o: PutAiAdvisoryDto) => o.status === 'ready')
+  /**
+   * `ready` only. For an essay with a rubric the marks are the ruling and `outcome` is not read.
+   * A live answer (`speech`) sends `decisions` empty, `outcome: 'returned'` for work not on the
+   * task, and no verdict at all when no prompt could be made out.
+   */
+  @ValidateIf((o: PutAiAdvisoryDto) => o.status === 'ready' && (o.speech == null || o.verdict != null))
   @IsDefined()
   @ValidateNested()
   @Type(() => AiVerdictDto)
   verdict?: AiVerdictDto;
+
+  /** `ready`, a `read_aloud` monologue or dialogue only; its marks travel here, not in `marks`. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SpeechReviewDto)
+  speech?: SpeechReviewDto | null;
 
   /** `failed` only. */
   @ValidateIf((o: PutAiAdvisoryDto) => o.status === 'failed')
@@ -66,6 +159,11 @@ export class PutAiAdvisoryDto {
   @MaxLength(64)
   reason?: string;
 
+  /** `refused` for a spent monthly pool: when it is refilled (the gate's `periodEnd`). */
+  @IsOptional()
+  @IsISO8601()
+  availableAt?: string | null;
+
   @IsOptional() @IsUUID() aiCallId?: string | null;
   @IsOptional() @IsUUID() providerId?: string | null;
   @IsOptional() @IsUUID() modelId?: string | null;
@@ -78,8 +176,14 @@ export class PutAiAdvisoryDto {
 
 export function toAdvisoryWrite(dto: PutAiAdvisoryDto): AdvisoryWrite {
   if (dto.status === 'failed') return { status: 'failed', errorCode: dto.errorCode as string };
-  if (dto.status === 'refused') return { status: 'refused', reason: dto.reason as string };
-  const verdict = dto.verdict as AiVerdictDto;
+  if (dto.status === 'refused') {
+    return {
+      status: 'refused',
+      reason: dto.reason as string,
+      availableAt: dto.availableAt ? new Date(dto.availableAt) : null,
+    };
+  }
+  const { verdict, speech } = dto;
   return {
     status: 'ready',
     items: (dto.items ?? []).map((item) => ({
@@ -92,12 +196,36 @@ export function toAdvisoryWrite(dto: PutAiAdvisoryDto): AdvisoryWrite {
       ...(item.atomRef ? { atomRef: { atomType: item.atomRef.atomType, atomId: item.atomRef.atomId } } : {}),
     })),
     summary: dto.summary ?? null,
-    marks: dto.marks ? dto.marks.map(({ criterionId, mark, reason }) => ({ criterionId, mark, reason })) : null,
-    verdict: {
-      outcome: verdict.outcome,
-      decisions: verdict.decisions.map(({ itemId, approved }) => ({ itemId, approved })),
-    },
+    marks: dto.marks ? toMarks(dto.marks) : null,
+    verdict: verdict
+      ? {
+          outcome: verdict.outcome,
+          decisions: verdict.decisions.map(({ itemId, approved }) => ({ itemId, approved })),
+        }
+      : null,
+    ...(speech
+      ? {
+          speech: {
+            prompts: speech.prompts.map((p) => ({
+              itemId: p.itemId,
+              status: p.status,
+              words: p.words.map(({ text, agreed, other }) => ({ text, agreed, other: other ?? null })),
+              marks: toMarks(p.marks ?? []),
+            })),
+            speechMarks: (speech.speechMarks ?? []).map(({ itemKey, taskKey, result, reason }) => ({
+              itemKey,
+              taskKey,
+              result,
+              reason,
+            })),
+          },
+        }
+      : {}),
   };
+}
+
+function toMarks(marks: AiDraftMarkDto[]) {
+  return marks.map(({ criterionId, mark, reason }) => ({ criterionId, mark, reason }));
 }
 
 export function toAdvisoryMeta(dto: PutAiAdvisoryDto): AdvisoryWriteMeta {

@@ -98,6 +98,41 @@ describe('UserDataExportPrismaReader', () => {
     }
   });
 
+  it('exports AI’s advice with what it heard, without the ledger’s ids (plan 104)', async () => {
+    const speech = {
+      points: 6,
+      max: 6,
+      criteria: [],
+      prompts: [{ itemId: 'p1', status: 'reviewed', words: [{ text: 'hei', agreed: true, other: null }], marks: [], points: 6, max: 6 }],
+    };
+    const { reader } = setup([
+      attempt({
+        aiAdvisory: {
+          status: 'ready',
+          requestedAt: at.toISOString(),
+          summary: 'Bra.',
+          items: [],
+          speech,
+          speechMarks: [{ itemKey: 'p1', taskKey: 'be.raad', result: 'yes', reason: 'Du ba om råd.' }],
+          aiCallId: 'call-9',
+          providerId: 'provider-9',
+          modelId: 'model-9',
+          promptVersion: 'speech_review@1',
+        },
+      }),
+    ]);
+
+    const { sections } = await reader.read('u1');
+
+    expect(sections.attempts).toEqual([
+      expect.objectContaining({
+        aiAdvisory: expect.objectContaining({ summary: 'Bra.', speech, speechMarks: [expect.objectContaining({ result: 'yes' })] }),
+      }),
+    ]);
+    const text = JSON.stringify(sections);
+    for (const hidden of ['call-9', 'provider-9', 'model-9', 'speech_review@1']) expect(text).not.toContain(hidden);
+  });
+
   it('turns every recording in the answers into one asset reference', async () => {
     const { reader } = setup([attempt()]);
 

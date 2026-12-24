@@ -1,5 +1,6 @@
 import type { AiDraftMark, AiDraftRemark } from '../../ai-drafts/domain/entities/attempt-ai-draft.entity.js';
 import type { SelfRating } from './entities/attempt.entity.js';
+import { SPEECH_TASK_RESULTS, type SpeechMark } from './speech-task.js';
 
 /**
  * A model's advisory review of work nobody reviews (plan 91, 1.8-91).
@@ -20,6 +21,38 @@ import type { SelfRating } from './entities/attempt.entity.js';
  */
 export type AiAdvisoryStatus = 'pending' | 'ready' | 'failed' | 'refused';
 
+/** One word of a live answer, as two recognizers heard it (plan 104, Р5). */
+export interface SpeechWord {
+  text: string;
+  /** Both heard it. A word they differ on carries no remark, and the screen marks it unsure. */
+  agreed: boolean;
+  /** What the other recognizer heard in its place; null when they agreed or it heard nothing. */
+  other: string | null;
+}
+
+/** What came of one prompt of a live answer. */
+export interface SpeechPromptReview {
+  itemId: string;
+  /** `unclear` — the speech could not be made out: no marks, no remarks, and not a zero (Р4). */
+  status: 'reviewed' | 'unclear';
+  words: SpeechWord[];
+  marks: AiDraftMark[];
+  /** Rubric points over the criteria the model marks; null when `unclear`. */
+  points: number | null;
+  max: number | null;
+}
+
+/** The part of the review only a live answer has (plan 104). */
+export interface SpeechReview {
+  /** Over the prompts reviewed. */
+  points: number;
+  max: number;
+  /** The rubric as it stood; `marked: false` — judged by ear, so the model leaves it alone (Р8). */
+  criteria: Array<{ id: string; name: string; weight: 1 | 2; studentVisible: boolean; marked: boolean }>;
+  /** Every prompt recorded in this try, in the exercise's order. */
+  prompts: SpeechPromptReview[];
+}
+
 export interface AiAdvisory {
   status: AiAdvisoryStatus;
   requestedAt: Date;
@@ -36,6 +69,12 @@ export interface AiAdvisory {
   items: AiDraftRemark[];
   /** An essay with a rubric: the model's mark per criterion. */
   marks: AiDraftMark[] | null;
+  /** A live answer: what was heard and marked, prompt by prompt; null on a text work. */
+  speech: SpeechReview | null;
+  /** Speech tasks marked «done / half done / not done» (plan 104, Р2), apart from the marks. */
+  speechMarks: SpeechMark[];
+  /** `refused` for a spent monthly pool: when reviews come back; null when unknown or not that. */
+  availableAt: Date | null;
   /** `failed`: the error; `refused`: the gate's reason. */
   errorCode: string | null;
   aiCallId: string | null;
@@ -83,6 +122,31 @@ export interface AdvisoryView {
   comment: string | null;
   remarks: AiDraftRemark[];
   marks: AiDraftMark[] | null;
+  /** A live answer (plan 104); null on a text work and unless ready. */
+  speech: SpeechReviewView | null;
+  speechMarks: SpeechMark[];
+  /** `unavailable` because the month's reviews are spent: ISO 8601, when they come back. */
+  availableAt: string | null;
+}
+
+/** `SpeechReview` for the learner: without the rubric lines the author hid, and their marks. */
+export interface SpeechReviewView {
+  points: number;
+  max: number;
+  criteria: Array<{ id: string; name: string; weight: 1 | 2; marked: boolean }>;
+  prompts: SpeechPromptReview[];
+}
+
+function speechView(speech: SpeechReview | null): SpeechReviewView | null {
+  if (speech === null) return null;
+  const shown = speech.criteria.filter((c) => c.studentVisible);
+  const ids = new Set(shown.map((c) => c.id));
+  return {
+    points: speech.points,
+    max: speech.max,
+    criteria: shown.map(({ id, name, weight, marked }) => ({ id, name, weight, marked })),
+    prompts: speech.prompts.map((p) => ({ ...p, marks: p.marks.filter((m) => ids.has(m.criterionId)) })),
+  };
 }
 
 /** Null when no advisory was asked for the attempt. */
@@ -95,10 +159,22 @@ export function advisoryView(advisory: AiAdvisory | null, now: Date = new Date()
       comment: advisory.summary,
       remarks: advisory.items,
       marks: advisory.marks,
+      speech: speechView(advisory.speech),
+      speechMarks: advisory.speechMarks,
+      availableAt: null,
     };
   }
   const waiting = advisory.status === 'pending' && now.getTime() - advisory.requestedAt.getTime() < ADVISORY_WAIT_MS;
-  return { status: waiting ? 'pending' : 'unavailable', suggestedRating: null, comment: null, remarks: [], marks: null };
+  return {
+    status: waiting ? 'pending' : 'unavailable',
+    suggestedRating: null,
+    comment: null,
+    remarks: [],
+    marks: null,
+    speech: null,
+    speechMarks: [],
+    availableAt: advisory.availableAt?.toISOString() ?? null,
+  };
 }
 
 const STATUSES: readonly AiAdvisoryStatus[] = ['pending', 'ready', 'failed', 'refused'];
@@ -123,12 +199,24 @@ export function readAiAdvisory(value: unknown): AiAdvisory | null {
     summary: typeof v['summary'] === 'string' ? v['summary'] : null,
     items: Array.isArray(v['items']) ? (v['items'] as AiDraftRemark[]) : [],
     marks: Array.isArray(v['marks']) ? (v['marks'] as AiDraftMark[]) : null,
+    speech: readSpeech(v['speech']),
+    speechMarks: Array.isArray(v['speechMarks'])
+      ? (v['speechMarks'] as SpeechMark[]).filter((m) => SPEECH_TASK_RESULTS.includes(m?.result))
+      : [],
+    availableAt: dateOf(v['availableAt']),
     errorCode: stringOrNull(v['errorCode']),
     aiCallId: stringOrNull(v['aiCallId']),
     providerId: stringOrNull(v['providerId']),
     modelId: stringOrNull(v['modelId']),
     promptVersion: stringOrNull(v['promptVersion']),
   };
+}
+
+/** Written whole by the settling write or not at all; a record from before plan 104 has none. */
+function readSpeech(value: unknown): SpeechReview | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { criteria, prompts } = value as Partial<SpeechReview>;
+  return Array.isArray(criteria) && Array.isArray(prompts) ? (value as SpeechReview) : null;
 }
 
 function dateOf(value: unknown): Date | null {

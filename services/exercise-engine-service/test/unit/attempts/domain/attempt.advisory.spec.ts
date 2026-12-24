@@ -38,6 +38,9 @@ const ready = (overrides: Partial<AiAdvisorySettlement> = {}): AiAdvisorySettlem
   summary: 'Godt, men se på ordstillingen.',
   items: [{ itemId: 's1', sentenceIndex: 1, aspect: 'order', fragment: 'bor her', comment: 'V2', suggestion: null }],
   marks: null,
+  speech: null,
+  speechMarks: [],
+  availableAt: null,
   errorCode: null,
   aiCallId: '11111111-1111-4111-8111-111111111111',
   providerId: null,
@@ -203,7 +206,24 @@ describe('advisoryView', () => {
       comment: null,
       remarks: [],
       marks: null,
+      speech: null,
+      speechMarks: [],
+      availableAt: null,
     });
+  });
+
+  it('says when reviews come back after a spent month, dates kept through the column (plan 104, Р6)', () => {
+    const attempt = submitted();
+    attempt.closeForAdvisory();
+    const availableAt = new Date('2027-01-14T00:00:00Z');
+    attempt.settleAdvisory(ready({ status: 'refused', suggestedRating: null, errorCode: 'quota_exhausted', availableAt }));
+    const back = readAiAdvisory(JSON.parse(JSON.stringify(AttemptMapper.advisoryToPersistence(attempt.aiAdvisory!))));
+    expect(advisoryView(back)).toMatchObject({ status: 'unavailable', availableAt: '2027-01-14T00:00:00.000Z' });
+  });
+
+  it('reads a record written before plan 104 as one without speech', () => {
+    const old = readAiAdvisory({ status: 'ready', requestedAt: '2026-12-05T10:00:00Z', suggestedRating: 'HARD', items: [] });
+    expect(old).toMatchObject({ speech: null, speechMarks: [], availableAt: null });
   });
 
   it('ready carries the suggestion, the summary and the remarks', () => {
