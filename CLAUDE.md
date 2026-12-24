@@ -573,6 +573,18 @@ Learner without a school (plan 91, phase 1a):
   modelId, promptVersion }` only when the review was `ready` before the rating, and `advisoryRequested: true`. Reads (submit answer,
   `GET …/attempts/:id`) carry `advisory { status, suggestedRating, comment, remarks, marks }`, «Мои работы» rows `{ status,
   suggestedRating }`; submit answers `reviewer: 'advisory'`. The author's key (1а.3a) opens as before. No appeal.
+- Live speech (plan 104, К1): a `read_aloud` in `monologue` / `dialogue` of a learner without a school → `advisory` on
+  `ai.review_advisory` alone (author's `review.aiStage` + `ai.transcript` on, every prompt has its material; else `none`); `read` and
+  schools route as before. `attempts.speech_tasks` = the envelope's `speechTasks` at start (never on a learner's route). Subject:
+  `ai-review-subject?capability=speech_review` — per prompt situation / partner / plan / example (not a key) / `assetId`, criteria without
+  the ones judged by ear (`isByEar`, kernel `read-aloud/speech-review.ts`: ids `pron` / `flow` or the name), tasks with `yes` / `partly`
+  only; `review_advisory` still answers `TEMPLATE_NOT_SUPPORTED` for `read_aloud`. The same `PUT …/ai-advisory` takes `speech { prompts[]
+  { itemId, status: reviewed | unclear, words[] { text, agreed, other }, marks }, speechMarks[] { itemKey, taskKey, result: yes | partly |
+  no, reason } }` (verdict omitted when nothing was made out; `outcome: 'returned'` = off the task → AGAIN) and, for `refused`,
+  `availableAt`. `ruleOnSpeech` holds the rules whatever is sent: an `unclear` prompt has no marks, remarks or task mark and is out of the
+  points; marks by ear and `pronunciation` remarks are dropped; no suggestion when under half the prompts were made out; task marks and
+  points never move each other. The learner's `advisory` adds `speech` (points, max, criteria with `marked`, prompts; hidden criteria left
+  out), `speechMarks`, `availableAt`; `ready` may carry `suggestedRating: null`.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
