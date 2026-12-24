@@ -12,6 +12,20 @@ import {
 import { AtomType, TargetRole } from '../../../domain/value-objects/atom-type.vo.js';
 import { IsAtomIdOfItsType } from '../../utils/is-atom-id-of-its-type.js';
 
+export class SpeechCriteriaDto {
+  @ApiProperty({ example: 'Asks about one concrete point and waits for the answer.' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  yes!: string;
+
+  @ApiProperty({ example: 'Says it did not understand, without asking about a point.' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  partly!: string;
+}
+
 export class ItemTargetDto {
   @ApiProperty({ enum: AtomType, example: AtomType.GRAMMAR_RULE_ATOM })
   @IsEnum(AtomType)
@@ -34,6 +48,16 @@ export class ItemTargetDto {
   })
   @IsEnum(TargetRole)
   role!: TargetRole;
+
+  @ApiPropertyOptional({
+    type: SpeechCriteriaDto,
+    nullable: true,
+    description: 'Speech tasks only. Absent keeps what is stored, null clears it.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SpeechCriteriaDto)
+  criteria?: SpeechCriteriaDto | null;
 }
 
 export class SetItemTargetsRequestDto {

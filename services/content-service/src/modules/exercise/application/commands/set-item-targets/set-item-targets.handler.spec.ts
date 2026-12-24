@@ -35,6 +35,7 @@ function makeHandler(
   overrides: {
     exercise?: unknown;
     livingAtoms?: Array<{ atomType: string; atomId: string }>;
+    stored?: unknown[];
   } = {},
 ) {
   const exerciseRepo = {
@@ -48,7 +49,7 @@ function makeHandler(
   ];
   const replaceForItem = jest.fn().mockResolvedValue(undefined);
   const targetRepo = {
-    findByExerciseId: jest.fn().mockResolvedValue([]),
+    findByExerciseId: jest.fn().mockResolvedValue(overrides.stored ?? []),
     replaceForItem,
     describeAtoms: jest
       .fn()
@@ -167,5 +168,65 @@ describe('SetItemTargetsHandler', () => {
     );
 
     expect(result.error).toBe(ExerciseDomainError.EXERCISE_NOT_FOUND);
+  });
+});
+
+describe('SetItemTargetsHandler speech tasks (plan 103)', () => {
+  const task = (atomId: string, criteria?: { yes: string; partly: string } | null) => ({
+    atomType: AtomType.SPEECH_TASK,
+    atomId,
+    role: TargetRole.FOCUS,
+    criteria,
+  });
+  const writing = makeExercise({ templateCode: 'writing_task', content: {} });
+  const living = ['be.raad', 'be.hoflig', 'forstaa.bekrefte'].map((atomId) => ({
+    atomType: AtomType.SPEECH_TASK,
+    atomId,
+  }));
+  const save = (targets: ReturnType<typeof task>[], exercise: unknown = writing, stored = []) => {
+    const made = makeHandler({ exercise, livingAtoms: living, stored });
+    return {
+      ...made,
+      result: made.handler.execute(new SetItemTargetsCommand(USER_ID, EXERCISE_ID, null, targets)),
+    };
+  };
+
+  it('writes a task with its criteria', async () => {
+    const { result, replaceForItem } = save([task('be.raad', { yes: 'a', partly: 'b' })]);
+
+    expect((await result).isOk).toBe(true);
+    expect(replaceForItem.mock.calls[0][2][0].criteria).toEqual({ yes: 'a', partly: 'b' });
+  });
+
+  it('refuses reading aloud, whose words are not the learner’s', async () => {
+    const read = makeExercise({ templateCode: 'read_aloud', content: { mode: 'read' } });
+
+    expect((await save([task('be.raad')], read).result).error).toBe(
+      ExerciseDomainError.SPEECH_TASK_NOT_ALLOWED,
+    );
+  });
+
+  it('refuses a third task on one item', async () => {
+    const three = [task('be.raad'), task('be.hoflig'), task('forstaa.bekrefte')];
+
+    expect((await save(three).result).error).toBe(ExerciseDomainError.TOO_MANY_SPEECH_TASKS);
+  });
+
+  it.each([
+    ['keeps the stored criteria when none are sent', undefined, { yes: 'a', partly: 'b' }],
+    ['clears them when null is sent', null, null],
+  ])('%s', async (_name, sent, expected) => {
+    const stored = [
+      {
+        atomType: AtomType.SPEECH_TASK,
+        atomId: 'be.raad',
+        itemKey: null,
+        criteria: { yes: 'a', partly: 'b' },
+      },
+    ];
+    const { result, replaceForItem } = save([task('be.raad', sent)], writing, stored as never[]);
+
+    expect((await result).isOk).toBe(true);
+    expect(replaceForItem.mock.calls[0][2][0].criteria).toEqual(expected);
   });
 });

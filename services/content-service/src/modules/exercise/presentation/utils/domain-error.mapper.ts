@@ -36,6 +36,8 @@ const UNPROCESSABLE: Set<AnyExerciseError> = new Set([
   ExerciseTemplateDomainError.LANGUAGE_NOT_SUPPORTED_BY_TEMPLATE,
   ExerciseDomainError.INVALID_TARGET_ITEM_KEY,
   ExerciseDomainError.TARGET_ITEM_NOT_IN_DOCUMENT,
+  ExerciseDomainError.SPEECH_TASK_NOT_ALLOWED,
+  ExerciseDomainError.TOO_MANY_SPEECH_TASKS,
 ]);
 
 export function throwHttpException(error: AnyExerciseError): never {

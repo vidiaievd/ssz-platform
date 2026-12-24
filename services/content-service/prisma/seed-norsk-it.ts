@@ -64,6 +64,8 @@ import {
   type ExerciseCandidates,
 } from './atom-links.js';
 import { linkExercisesToTexts } from './text-links.js';
+import { planSpeechTargets, type SpeechTaskDef } from './speech-task-targets.js';
+import type { SpeechCriteria } from '../src/modules/exercise/domain/value-objects/atom-type.vo.js';
 import { writeCatalogLink } from '../src/modules/grammar-rule/infrastructure/persistence/catalog-link.writer.js';
 
 const prisma = new PrismaClient({
@@ -191,8 +193,8 @@ interface ExerciseDef {
   expectedAnswers: Prisma.InputJsonValue;
   targets?: ExerciseTargetDef[];
   wordTargets?: ExerciseWordTargetDef[];
-  /** What the learner does with the language in a free task (`fortelle.kompetanse`); read from plan 103 on. */
-  speechTasks?: { task: string; item?: string }[];
+  /** What the learner does with the language in a free task (`fortelle.kompetanse`, plan 103). */
+  speechTasks?: SpeechTaskDef[];
 }
 interface GrammarAtomDef {
   key: string;
@@ -471,10 +473,13 @@ async function main(): Promise<void> {
   // rule its leksjon seeds only in the closing module.
   const atomIdByRef = await seedGrammarAtoms();
   let targetTotal = 0;
+  const speechKeys = await platformSpeechTaskKeys();
   for (const mod of modules) {
     for (const item of mod.sections.flatMap((section) => section.items)) {
       if (item.kind !== 'exercises') continue;
-      for (const ex of exercises[item.key] ?? []) targetTotal += await seedExerciseTargets(ex, atomIdByRef);
+      for (const ex of exercises[item.key] ?? []) {
+        targetTotal += await seedExerciseTargets(ex, atomIdByRef, speechKeys);
+      }
     }
   }
   console.log(`  ✓ Grammar atoms: ${atomIdByRef.size}; exercise targets: ${targetTotal}`);
@@ -920,24 +925,39 @@ async function linkToCatalog(courseAtomId: string, ref: string, catalogAtomId: s
   });
 }
 
+/** The keys a course may name; seed-speech-tasks.ts writes them. */
+async function platformSpeechTaskKeys(): Promise<Set<string>> {
+  const rows = await prisma.canDoDescriptor.findMany({
+    where: { ownerSchoolId: null, key: { not: null }, deletedAt: null },
+    select: { key: true },
+  });
+  return new Set(rows.map((row) => row.key as string));
+}
+
 /**
  * The exercise's targets as the data names them; any other target of the exercise is
  * removed, so a target dropped from the data leaves the exercise too. Same shape as
  * seed-norsk-uttale.ts (`exercise_item_targets`, ids from the seed's namespace).
  */
-async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, string>): Promise<number> {
+async function seedExerciseTargets(
+  ex: ExerciseDef,
+  atomIdByRef: Map<string, string>,
+  speechKeys: ReadonlySet<string>,
+): Promise<number> {
   const exerciseId = id('exercise', ex.key);
   const row = (
     ref: string,
     target: { role: 'focus' | 'context'; item?: string },
-    atomType: 'GRAMMAR_RULE_ATOM' | 'VOCABULARY_ITEM',
+    atomType: 'GRAMMAR_RULE_ATOM' | 'VOCABULARY_ITEM' | 'SPEECH_TASK',
     atomId: string,
+    criteria: SpeechCriteria | null = null,
   ) => ({
     targetId: id('exercise-target', `${ex.key}:${target.item ?? ''}:${ref}`),
     itemKey: target.item ?? null,
     atomType,
     atomId,
     role: target.role === 'focus' ? ('FOCUS' as const) : ('CONTEXT' as const),
+    criteria: criteria === null ? Prisma.DbNull : { ...criteria },
   });
   const rows = (ex.targets ?? []).map((target) => {
     const atomId = atomIdByRef.get(target.atom);
@@ -949,15 +969,20 @@ async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, str
   for (const target of ex.wordTargets ?? []) {
     rows.push(row(target.word, target, 'VOCABULARY_ITEM', vocabItemIdOf(ex.key, target.word)));
   }
+  const speech = planSpeechTargets(ex, speechKeys);
+  for (const task of speech) {
+    const target = { role: 'focus' as const, item: task.item };
+    rows.push(row(task.task, target, 'SPEECH_TASK', task.task, task.criteria));
+  }
   // Removed first: the editor and scripts write rows under ids of their own, and one left
   // in place would collide with the seed's row for the same item and atom.
   await prisma.exerciseItemTarget.deleteMany({
     where: { exerciseId, id: { notIn: rows.map((row) => row.targetId) } },
   });
-  for (const { targetId, itemKey, atomType, atomId, role } of rows) {
+  for (const { targetId, itemKey, atomType, atomId, role, criteria } of rows) {
     await prisma.exerciseItemTarget.upsert({
       where: { id: targetId },
-      update: { itemKey, atomType, atomId, role },
+      update: { itemKey, atomType, atomId, role, criteria },
       create: {
         id: targetId,
         exerciseId,
@@ -965,6 +990,7 @@ async function seedExerciseTargets(ex: ExerciseDef, atomIdByRef: Map<string, str
         atomType,
         atomId,
         role,
+        criteria,
         createdByUserId: TEACHER_ID,
       },
     });

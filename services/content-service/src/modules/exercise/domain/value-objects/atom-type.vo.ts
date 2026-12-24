@@ -3,6 +3,8 @@ export enum AtomType {
   VOCABULARY_ITEM = 'vocabulary_item',
   GRAMMAR_RULE_ATOM = 'grammar_rule_atom',
   SOUND = 'sound',
+  /** `can_do_descriptors.key` (plan 103): what the learner does with words. Never a card. */
+  SPEECH_TASK = 'speech_task',
 }
 
 /**
@@ -22,6 +24,7 @@ export const ATOM_TYPES: readonly AtomType[] = [
   AtomType.VOCABULARY_ITEM,
   AtomType.GRAMMAR_RULE_ATOM,
   AtomType.SOUND,
+  AtomType.SPEECH_TASK,
 ];
 
 /**
@@ -29,5 +32,19 @@ export const ATOM_TYPES: readonly AtomType[] = [
  * and grammar atoms are uuids (of any version: seeded content is uuidv5).
  */
 export const SOUND_ATOM_ID = /^[a-z]{2,3}:[a-z_]{1,32}$/;
+
+/** `forstaa.bekrefte`, or a school's own `egen.<name>`. */
+export const SPEECH_TASK_ID = /^[a-z]+\.[a-z0-9-]+$/;
+
+export const SPEECH_TASK_ID_MAX = 80;
+
+/** At most this many speech tasks on one item or on the whole exercise (plan 103, §4а). */
+export const SPEECH_TASKS_PER_ITEM = 2;
+
+/** What "done" and "half done" look like for one task in one exercise (plan 103, OQ-213). */
+export interface SpeechCriteria {
+  yes: string;
+  partly: string;
+}
 
 export const TARGET_ROLES: readonly TargetRole[] = [TargetRole.FOCUS, TargetRole.CONTEXT];

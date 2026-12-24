@@ -604,7 +604,7 @@ export class GetAtomCoverageHandler implements IQueryHandler<
     // row of an inflection table practises its word whether or not anyone wrote that down.
     const [explicit, derivedRows] = await Promise.all([
       this.prisma.exerciseItemTarget.findMany({
-        where: { exerciseId: { in: exerciseIds } },
+        where: { exerciseId: { in: exerciseIds }, atomType: { not: 'SPEECH_TASK' } },
         select: { exerciseId: true, itemKey: true, atomType: true, atomId: true, role: true },
       }),
       derivedTargetRows(this.prisma, exerciseIds, 'live'),

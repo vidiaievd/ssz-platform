@@ -61,6 +61,8 @@ export interface IExerciseItemTargetRepository {
   describeAtoms(
     refs: Array<{ atomType: string; atomId: string }>,
     locale?: string,
+    /** Whose own speech tasks may be named beside the platform's: the exercise's school. */
+    schoolId?: string | null,
   ): Promise<AtomDescriptor[]>;
 
   /** Where the answers about these grammar atoms go (plan 101, step 11). */

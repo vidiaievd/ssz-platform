@@ -168,6 +168,8 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
     const countOf = (itemType: string) =>
       (byType[itemType] ?? []).length + (moduleTypeCounts.get(itemType) ?? 0);
 
+    await this.checkSpeechTasks(byType['EXERCISE'] ?? [], query.versionId, warnings);
+
     // ITEM_OUTSIDE_MODULE: material on a course itself, which learners never reach (OQ-6).
     blockers.push(...courseStructureViolations(version.container.containerType, items));
 
@@ -618,6 +620,32 @@ export class GetPreflightHandler implements IQueryHandler<GetPreflightQuery, Pre
     const parsed = readAloudFromPersisted(document.content, document.expectedAnswers);
     if (!guideShown(parsed) || !document.language) return undefined;
     return this.readAloudGuide.guideOf(document.id, document.language, parsed.prompts);
+  }
+
+  /**
+   * SPEECH_TASK_NO_CRITERIA (plan 103, OQ-213): one warning for the version, never a blocker.
+   * Without `yes` / `partly` the AI puts no mark; a teacher does not need them.
+   */
+  private async checkSpeechTasks(
+    items: Array<{ itemId: string }>,
+    versionId: string,
+    warnings: RuleViolation[],
+  ): Promise<void> {
+    if (items.length === 0) return;
+    const rows = await this.prisma.exerciseItemTarget.findMany({
+      where: { exerciseId: { in: items.map((i) => i.itemId) }, atomType: 'SPEECH_TASK' },
+      select: { exerciseId: true, atomId: true, criteria: true },
+    });
+    const bare = rows.filter((row) => row.criteria === null);
+    if (bare.length === 0) return;
+    const tasks = [...new Set(bare.map((row) => row.atomId))].sort();
+    warnings.push({
+      ruleCode: 'SPEECH_TASK_NO_CRITERIA',
+      severity: 'warning',
+      itemType: 'VERSION',
+      itemId: versionId,
+      detail: `The AI cannot mark these speech tasks, their "done" and "partly done" are not described: ${tasks.join(', ')}`,
+    });
   }
 
   private async checkExercises(

@@ -1421,6 +1421,8 @@ enum AtomType {
   GRAMMAR_RULE_ATOM @map("grammar_rule_atom")
   // `sound_atoms.id` — a natural key (`nb:kj`), not a uuid (plan 86, step 8.2).
   SOUND             @map("sound")
+  // `can_do_descriptors.key` — a speech task (plan 103). Creates no review card.
+  SPEECH_TASK       @map("speech_task")
 
   @@map("atom_type")
 }
@@ -1477,6 +1479,9 @@ model ExerciseItemTarget {
   // the format per type.
   atomId     String     @map("atom_id") @db.Text
   role       TargetRole
+  // SPEECH_TASK only: `{ yes, partly }`, what a passed and a half-passed task look like (plan 103).
+  // Staff and services read it; the learner never before the hand-in.
+  criteria   Json?
 
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   createdByUserId String   @map("created_by_user_id") @db.Uuid

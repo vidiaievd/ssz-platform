@@ -68,6 +68,15 @@ export interface ExerciseEnvelope {
    * The live document's targets, not the draft's: the learner is answering what was
    * published, and an address is only meaningful against the document it was written for.
    */
+  /**
+   * What the learner is asked to do with words (plan 103). `criteria` is the reviewer's: the
+   * engine never passes it to the learner before the hand-in.
+   */
+  speechTasks: Array<{
+    itemKey: string | null;
+    taskKey: string;
+    criteria: { yes: string; partly: string } | null;
+  }>;
   targets: Array<{
     /** The template's own name for the piece; `null` addresses the exercise as a whole. */
     itemKey: string | null;
@@ -127,7 +136,17 @@ export class GetExerciseEnvelopeHandler implements IQueryHandler<
     // Not resolved against the atoms here: a target whose atom has been retired is the
     // editor's problem to show, and an attempt that refused to start over one would punish
     // the learner for an author's housekeeping. The consumer skips what it cannot place.
-    const rows = await this.itemTargets.findByExerciseId(query.exerciseId);
+    const all = await this.itemTargets.findByExerciseId(query.exerciseId);
+    // Speech tasks go out on their own field: `targets` feed review cards and evidence, and a
+    // speech task has neither (plan 103, §3 rule 5).
+    const rows = all.filter((target) => target.atomType !== AtomType.SPEECH_TASK);
+    const speechTasks = all
+      .filter((target) => target.atomType === AtomType.SPEECH_TASK)
+      .map((target) => ({
+        itemKey: target.itemKey,
+        taskKey: target.atomId,
+        criteria: target.criteria,
+      }));
     const addresses = await this.itemTargets.addressesOf(
       rows
         .filter((target) => target.atomType === AtomType.GRAMMAR_RULE_ATOM)
@@ -187,6 +206,7 @@ export class GetExerciseEnvelopeHandler implements IQueryHandler<
       },
       axes,
       targets,
+      speechTasks,
       instruction: picked
         ? {
             language: picked.instructionLanguage,

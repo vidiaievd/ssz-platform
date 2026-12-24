@@ -505,14 +505,22 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
       });
     }
 
-    if (source.itemTargets.length > 0) {
+    // A school's own speech task (`egen.…`) means nothing outside that school.
+    const targets = source.itemTargets.filter(
+      (target) =>
+        target.atomType !== 'SPEECH_TASK' ||
+        !target.atomId.startsWith('egen.') ||
+        source.ownerSchoolId === input.ownerSchoolId,
+    );
+    if (targets.length > 0) {
       await tx.exerciseItemTarget.createMany({
-        data: source.itemTargets.map((target) => ({
+        data: targets.map((target) => ({
           exerciseId,
           itemKey: target.itemKey,
           atomType: target.atomType,
           atomId: target.atomId,
           role: target.role,
+          criteria: json(target.criteria),
           createdByUserId: input.userId,
         })),
       });

@@ -68,6 +68,7 @@ import { GetCurriculumTreeHandler } from './application/queries/get-curriculum-t
 import { GetCourseOutlineHandler } from './application/queries/get-course-outline/get-course-outline.handler.js';
 import { GetContainerActivityHandler } from './application/queries/get-container-activity/get-container-activity.handler.js';
 import { GetContainerCoverageHandler } from './application/queries/get-container-coverage/get-container-coverage.handler.js';
+import { GetSpeechTaskSummaryHandler } from './application/queries/get-speech-task-summary/get-speech-task-summary.handler.js';
 import { GetAtomCoverageHandler } from './application/queries/get-atom-coverage/get-atom-coverage.handler.js';
 import { GetPublishStatesHandler } from './application/queries/get-publish-states/get-publish-states.handler.js';
 import { GetContainerTagsHandler } from './application/queries/get-container-tags/get-container-tags.handler.js';
@@ -138,6 +139,7 @@ const QueryHandlers = [
   GetContainerActivityHandler,
   GetContainerCoverageHandler,
   GetAtomCoverageHandler,
+  GetSpeechTaskSummaryHandler,
   GetContainerTagsHandler,
   GetFreeLessonCountsHandler,
 ];

@@ -41,7 +41,7 @@ const cacheKey = (language: string, locale: string) =>
 /**
  * The platform's speech task map (plan 103, step 4). The tasks are the same for every language;
  * the phrases are the language's own, and a language without them gets an empty list. A school's
- * own tasks are not here.
+ * own tasks are added when a school is named, and are never cached: its authors edit them.
  */
 @QueryHandler(GetSpeechTasksQuery)
 export class GetSpeechTasksHandler implements IQueryHandler<GetSpeechTasksQuery, SpeechTaskMap> {
@@ -51,6 +51,36 @@ export class GetSpeechTasksHandler implements IQueryHandler<GetSpeechTasksQuery,
   ) {}
 
   async execute(query: GetSpeechTasksQuery): Promise<SpeechTaskMap> {
+    const platform = await this.platformMap(query);
+    if (query.schoolId === null) return platform;
+
+    const own = await this.prisma.canDoDescriptor.findMany({
+      where: { key: { not: null }, ownerSchoolId: query.schoolId, deletedAt: null },
+      orderBy: { position: 'asc' },
+      include: { localizations: true },
+    });
+    const tasks = own.flatMap((row): SpeechTaskEntry[] => {
+      const title =
+        row.localizations.find((l) => l.language === platform.locale) ??
+        row.localizations.find((l) => l.language === 'en') ??
+        row.localizations[0];
+      if (!row.key || !title) return [];
+      return [
+        {
+          key: row.key,
+          line: 'egen',
+          level: row.cefrLevel,
+          title: title.text,
+          spokenOnly: row.spokenOnly,
+          source: null,
+          phrases: [],
+        },
+      ];
+    });
+    return { ...platform, tasks: [...platform.tasks, ...tasks] };
+  }
+
+  private async platformMap(query: GetSpeechTasksQuery): Promise<SpeechTaskMap> {
     const language = query.language.toLowerCase();
     const locale = normaliseCatalogLocale(query.locale);
     const key = cacheKey(language, locale);

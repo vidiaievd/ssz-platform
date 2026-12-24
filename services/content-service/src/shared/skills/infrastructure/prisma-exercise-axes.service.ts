@@ -183,7 +183,8 @@ export class PrismaExerciseAxesService implements IExerciseAxes {
   private async atoms(ids: string[], scope: AxesScope): Promise<Map<string, AtomRef[]>> {
     const [rows, derived] = await Promise.all([
       this.prisma.exerciseItemTarget.findMany({
-        where: { exerciseId: { in: ids } },
+        // A speech task is not an atom: an exercise with only that is still unaddressed.
+        where: { exerciseId: { in: ids }, atomType: { not: 'SPEECH_TASK' } },
         select: { exerciseId: true, itemKey: true, atomType: true, atomId: true },
       }),
       derivedTargetRows(this.prisma, ids, scope),
