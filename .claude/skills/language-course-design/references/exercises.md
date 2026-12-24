@@ -167,6 +167,12 @@ in the exercises file:
 | `Слова:` | focus words (read) / A-words expected | ≥ 6 A-words expected | lexis criterion |
 | `Грамматика:` | spine topic id + expected form | same | language criterion |
 | `Критерии:` | table: name · weight · levels 0–3 | same | rubric draft |
+| `Речевая задача:` | function key per prompt (monologue / dialogue; not `read`) | function key | speech profile (plan 103) |
+
+The speech function is a key of `speech_map.md` (`fortelle.kompetanse`) or the author's own
+`egen.<slug>`: **one, at most two**, per task or prompt — the one the task is about, not every
+one it touches. In the seed data it is `speechTasks: [{ "task", "item"? }]`, written from the
+`SPEECH_TASKS` table of the unit's authoring file, which refuses an unknown key.
 
 Write the descriptors of levels 0–3 concretely ("uses ≥ 2 polite forms
 correctly", not "good grammar") — a vague descriptor cannot be applied by a
@@ -278,8 +284,8 @@ services/content-service/prisma/data/<course>/
 ├── exercises.pending.json   # same format, not seeded (waits for audio)
 ├── lessons/<1A>.md  grammar/<1>.md  vocab.json
 services/content-service/prisma/tools/norsk_it_author.py   # authoring helpers
-services/content-service/prisma/tools/norsk_it_units.py    # units 1–3, checks, writes the JSON files
-services/content-service/prisma/tools/norsk_it_unitNN.py   # one file per unit from unit 4 on, listed in UNIT_FILES
+services/content-service/prisma/tools/norsk_it_units.py    # units 1–3 (and the tables), checks, writes the JSON files
+services/content-service/prisma/tools/norsk_it_unitNN.py   # one file per unit from unit 4 on, and what plan 102 adds to 1–3; listed in UNIT_FILES
 ```
 
 Grammar keys of unit N: `N` (unit topic), `Nb` (atoms of the level), `Nc` (words and
@@ -292,6 +298,7 @@ gets `lessonMeta`, `grammarMeta` and a `leksjon(N, …)` line in the course's se
    Name the atoms each exercise trains (`FOCUS`). `word_bank_gap_fill` and
    `sort_into_buckets` are scored item by item and ignore atoms named on the whole
    exercise: put them on the gaps and cards (`ITEM_TARGETS`).
+   Name the speech function of every free task (`SPEECH_TASKS`, §6).
 2. `python3 scripts/seed_to_md.py <data_dir> <course_dir> [--unit N]`
    regenerates `04_oppgaver.md` in the header format of §8. **Never edit a
    converted unit's `04_oppgaver.md` by hand** — the next render drops the edit.

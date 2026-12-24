@@ -61,7 +61,11 @@ def audio_fields(doc, is_pending):
 
 def authoring_fields(doc):
     a = doc.get("authoring", {})
-    return [f"- Повтор: {a['repeat']}"] if a.get("repeat") else []
+    out = [f"- Повтор: {a['repeat']}"] if a.get("repeat") else []
+    if doc.get("speechTasks"):
+        out.append("- Речевая задача: " + ", ".join(
+            f"`{t['task']}`" + (f" ({t['item']})" if t.get("item") else "") for t in doc["speechTasks"]))
+    return out
 
 
 def r_short_answer(doc):

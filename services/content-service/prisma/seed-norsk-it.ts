@@ -191,6 +191,8 @@ interface ExerciseDef {
   expectedAnswers: Prisma.InputJsonValue;
   targets?: ExerciseTargetDef[];
   wordTargets?: ExerciseWordTargetDef[];
+  /** What the learner does with the language in a free task (`fortelle.kompetanse`); read from plan 103 on. */
+  speechTasks?: { task: string; item?: string }[];
 }
 interface GrammarAtomDef {
   key: string;
@@ -238,15 +240,15 @@ const lessonMeta: Record<string, Meta> = {
   '1C': { title: '1C — Jobbintervjuet', titleEn: '1C — The job interview', description: 'Dialog: et jobbintervju hos Nordly Tech.' },
   '1D': { title: '1D — Tilbudet og lønnsforhandlingen', titleEn: '1D — The offer and the salary negotiation', description: 'Jobbtilbud på e-post og en høflig lønnsforhandling.' },
   // Leksjon 2 — Første uker på jobb
-  '2A': { title: '2A — Onboarding-programmet', titleEn: '2A — The onboarding programme', description: 'Første arbeidsdag: utstyr, tilganger og en buddy.' },
+  '2A': { title: '2A — Onboarding-programmet', titleEn: '2A — The onboarding programme', description: 'E-post med programmet for den første uka, og den første arbeidsdagen.' },
   '2B': { title: '2B — Å bli kjent med teamet', titleEn: '2B — Getting to know the team', description: 'Lunsj med teamet og hvordan det er organisert.' },
-  '2C': { title: '2C — Kontorkultur og forventninger', titleEn: '2C — Office culture and expectations', description: 'Uskrevne regler: klesstil, møter, åpenhet og tillit.' },
+  '2C': { title: '2C — Kontorkultur og forventninger', titleEn: '2C — Office culture and expectations', description: 'Uskrevne regler: klesstil, møter og tillit — og å be om hjelp i tide.' },
   '2D': { title: '2D — Prøvetiden og den første tilbakemeldingen', titleEn: '2D — The trial period and the first feedback', description: 'Dialog: oppfølgingsmøte etter tre uker.' },
   // Leksjon 3 — Prosjektledelse og metodikk
-  '3A': { title: '3A — Smidig eller foss?', titleEn: '3A — Agile or waterfall?', description: 'Scrum, Kanban og fossefallsmetoden — når passer hva.' },
+  '3A': { title: '3A — Smidig eller foss?', titleEn: '3A — Agile or waterfall?', description: 'Scrum, Kanban og fossefallsmetoden — når passer hva, og hvorfor.' },
   '3B': { title: '3B — Roller i prosjektet', titleEn: '3B — Roles in the project', description: 'Scrum Master, produkteier og utviklingsteam.' },
   '3C': { title: '3C — Den daglige standupen', titleEn: '3C — The daily stand-up', description: 'Dialog: en standup med status og blokkeringer.' },
-  '3D': { title: '3D — Sprint-planlegging og retrospektiv', titleEn: '3D — Sprint planning and retrospective', description: 'Planlegging av en sprint og tilbakeblikk etter den.' },
+  '3D': { title: '3D — Sprint-planlegging og retrospektiv', titleEn: '3D — Sprint planning and retrospective', description: 'Planlegging av en sprint, og et notat fra retrospektivet etter den.' },
   // Leksjon 4 — Prosjektets stadier
   '4A': { title: '4A — Idé og behovsanalyse', titleEn: '4A — Idea and needs analysis', description: 'En ny kunde tar kontakt, og teamet undersøker problemet før de foreslår en løsning.' },
   '4B': { title: '4B — Kravspesifikasjonen', titleEn: '4B — The requirements specification', description: 'Dialog: brukerhistorier og akseptansekriterier for den nye funksjonen.' },
@@ -259,8 +261,13 @@ const grammarMeta: Record<
   { title: string; titleEn: string; topic: string; subtopic: string; summary: string }
 > = {
   '1': { title: 'Formelt og uformelt register. Høflige uttrykk', titleEn: 'Formal and informal register. Polite phrases', topic: 'MOOD', subtopic: 'Høflighet', summary: 'Вежливые формы: kunne/ville вместо kan/vil, «jeg lurte på om», «jeg håpet på», смягчение отказа и несогласия.' },
+  '1b': { title: 'Infinitiv og «at»: uten å, å ikke, hva jeg skal, takk for at', titleEn: 'The infinitive and «at»: uten å, å ikke, hva jeg skal, takk for at', topic: 'OTHER', subtopic: 'Infinitiv', summary: 'Предлог + å + инфинитив (то же лицо) или предлог + at + предложение (другое лицо). Å + инфинитив в начале фразы, место ikke при инфинитиве, «hva jeg skal» вместо «hva å».' },
+  '1c': { title: 'Ord og verb: personer på -er, og verb med opp, ned, gjennom og ja', titleEn: 'Words and verbs: people in -er, and verbs with opp, ned, gjennom and ja', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Люди на -er от глаголов: utvikler, søker, leder, arbeidsgiver — и их формы (utviklere, utviklerne). Глаголы с частицей: lære opp, stoppe opp, møte opp, korte ned, lese gjennom, takke ja.' },
   '2': { title: 'Perfektum: erfaring og resultat så langt', titleEn: 'Present perfect: experience and results so far', topic: 'TENSES', subtopic: 'Perfektum og preteritum', summary: 'Perfektum для итога «на сегодня» (så langt, til nå, allerede) против preteritum для определённого времени в прошлом.' },
-  '3': { title: 'Passiv i prosess- og prosjektspråk', titleEn: 'The passive in process and project language', topic: 'VOICE', subtopic: 'Passiv', summary: 's-пассив для правил и рутины, bli-пассив для конкретного события, деятель с «av», модальный глагол + s-пассив.' },
+  '2b': { title: 'Tid: hadde gjort, er kommet, Dette var bra!, på to dager', titleEn: 'Time: hadde gjort, er kommet, Dette var bra!, på to dager', topic: 'TENSES', subtopic: 'Tid', summary: 'Hadde + причастие о том, что было раньше; etter at и før; er kommet наряду с har kommet; preteritum как реакция на впечатление; предлоги времени: i, på (с ikke и «за сколько»), for … siden, om.' },
+  '2c': { title: 'Ord og verb: ord på u-, og verb med opp, ut, av, fast og ifra', titleEn: 'Words and verbs: words with u-, and verbs with opp, ut, av, fast and ifra', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Приставка u- со значением «не»: uformell, uskreven, uenighet — и формы этих слов. Глаголы с частицей: sette opp, si ifra, stå fast, finne ut, ta på seg, slappe av.' },
+  '3': { title: 'Passiv i prosess- og prosjektspråk', titleEn: 'The passive in process and project language', topic: 'VOICE', subtopic: 'Passiv', summary: 's-пассив для правил и рутины, bli-пассив для конкретного события, модальный глагол + s-пассив, деятель с «av». Результат: er planlagt (уже готово) против blir planlagt (делается).' },
+  '3c': { title: 'Ord og verb: planlegging, blokkering, og verb med av, opp, inn og på', titleEn: 'Words and verbs: planlegging, blokkering, and verbs with av, opp, inn and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Существительные на -ing от глаголов: planlegging, endring, testing — и их формы; почему нельзя «jeg er testing». Глаголы с частицей: sette av, sette seg inn i, dukke opp, følge opp, se tilbake på, kjøre på.' },
   '4': { title: 'Ordbygning: verb → substantiv → adjektiv og person', titleEn: 'Word formation: verb → noun → adjective and person', topic: 'NOUNS', subtopic: 'Ordbygning', summary: 'Существительные от глаголов: -ing / -ning (процесс или результат), -er (человек). Причастие как прилагательное и его согласование.' },
   '4b': { title: 'Formål og følge: for å, for at, slik at, så … at', titleEn: 'Purpose and result: for å, for at, slik at, så … at', topic: 'CONJUNCTIONS', subtopic: 'Formål og følge', summary: 'Цель: for å + инфинитив (то же лицо), for at + предложение (другое лицо). Следствие: slik at и så + прилагательное + at. Место ikke в этих предложениях.' },
   '4c': { title: 'Ord og verb: sammensatte ord, og verb med ut, til, med og opp', titleEn: 'Words and verbs: compounds, and verbs with ut, til, med and opp', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Сложные слова пишутся слитно; когда нужна соединительная -s-; глаголы с частицей: rulle ut, legge til, koble til, finne ut, følge med på, følge opp.' },
@@ -337,7 +344,7 @@ const textModule = (key: string): ModuleDef => {
 
 // The closing "Grammatikk og øvelser" module: Grammatikk → Øvelser (if authored).
 // Grammar exercises are keyed as their rule and wired into its practice pool
-// (grammarMeta[key] exists → pool wiring in populateModuleVersion). From leksjon 4 on the
+// (grammarMeta[key] exists → pool wiring in populateModuleVersion). The
 // module holds more than the unit's own topic: `4b` — the B1 atoms the course map gives the
 // unit, `4c` — word formation and particle verbs, `4r` — the mixed repetition and the essay,
 // which belong to no single rule.
@@ -745,6 +752,20 @@ async function populateModuleVersion(
             });
           }
           await upsertItem(versionId, sectionId, itemPosition++, 'EXERCISE', id('exercise', ex.key));
+        }
+        // An exercise that left the rule (moved to another part of the module, or dropped) leaves its
+        // practice pool too. The seed's rows have uuidv5 ids; a row added in the editor has a random
+        // one and is not the seed's to remove.
+        if (hasGrammarRule) {
+          const current = new Set(exercises[item.key].map((ex) => id('grammar-pool', ex.key)));
+          const pool = await prisma.grammarRuleExercisePool.findMany({
+            where: { grammarRuleId: grammarId },
+            select: { id: true },
+          });
+          const stale = pool.filter((row) => row.id[14] === '5' && !current.has(row.id));
+          await prisma.grammarRuleExercisePool.deleteMany({
+            where: { id: { in: stale.map((row) => row.id) } },
+          });
         }
       }
     }

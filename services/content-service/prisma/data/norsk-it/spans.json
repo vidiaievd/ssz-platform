@@ -1,4 +1,193 @@
 {
+  "1A": [
+    {
+      "kind": "chunk",
+      "phrase": "har erfaring med",
+      "note": "Рассказать об опыте: å ha erfaring med + то, с чем вы работали. Предлог всегда med, не «i»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Ta kontakt med",
+      "note": "Предложить связаться: å ta kontakt med + человек. Часто в конце письма или объявления."
+    }
+  ],
+  "1B": [
+    {
+      "kind": "chunk",
+      "phrase": "i stedet for",
+      "note": "Вместо чего-то. Дальше существительное или å + глагол: «i stedet for å skrive»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "jeg er interessert i å",
+      "note": "Вежливо сказать, чего вы хотите на работе. После i å — инфинитив. О предмете — просто i: «interessert i stillingen»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg ser fram til å",
+      "note": "Обычная последняя фраза делового письма: «жду вашего ответа». После til å — инфинитив."
+    }
+  ],
+  "1C": [
+    {
+      "kind": "chunk",
+      "phrase": "Takk for at",
+      "note": "Поблагодарить за то, что кто-то сделал. После at — целое предложение: «Takk for at dere …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "jeg er vant til å",
+      "note": "Сказать, что для вас это привычно. После til å — инфинитив."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg er god til å",
+      "note": "Назвать свою сильную сторону спокойно, без хвастовства. После til å — инфинитив."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "gir beskjed",
+      "note": "Å gi beskjed — сообщить, когда что-то станет известно. Попросить: «Gi beskjed hvis …»."
+    }
+  ],
+  "1D": [
+    {
+      "kind": "chunk",
+      "phrase": "I tillegg",
+      "note": "Добавить ещё один пункт: «кроме того». Глагол стоит сразу после: «I tillegg får du …»."
+    }
+  ],
+  "2A": [
+    {
+      "kind": "chunk",
+      "phrase": "en prat",
+      "note": "Å ta en prat — поговорить о деле коротко и без формальностей: «Kan vi ta en prat?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "kommer i gang med",
+      "note": "Начать и втянуться в работу: å komme i gang med + дело."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "bli kjent med",
+      "note": "О людях и о вещах: познакомиться с командой, освоиться в коде. Предлог всегда med."
+    }
+  ],
+  "2B": [
+    {
+      "kind": "chunk",
+      "phrase": "Har dere noen tips",
+      "note": "Попросить совета легко, без формальностей. Уточнить: «… noen tips til + что»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "etter hvert",
+      "note": "Со временем, не сразу. В начале предложения глагол стоит сразу после: «Etter hvert lærte jeg …»."
+    }
+  ],
+  "2C": [
+    {
+      "kind": "chunk",
+      "phrase": "be om hjelp",
+      "note": "Попросить о помощи: å be om + то, что нужно. Не «å be hjelp»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg får det ikke til",
+      "note": "Сказать, что не получается, хотя вы пробовали. Прошедшее: «Jeg fikk det ikke til»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Problemet er at",
+      "note": "Назвать, в чём именно трудность. После at — целое предложение."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Har du prøvd å",
+      "note": "Предложить решение вопросом, не приказывая. После å — инфинитив."
+    }
+  ],
+  "2D": [
+    {
+      "kind": "chunk",
+      "phrase": "Problemet er at",
+      "note": "Тот же оборот в разговоре с руководителем: сначала трудность, потом просьба о совете."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg anbefaler deg å",
+      "note": "Дать совет: anbefale + кому + å + инфинитив."
+    }
+  ],
+  "3A": [
+    {
+      "kind": "chunk",
+      "phrase": "Grunnen til at",
+      "note": "Назвать причину: Grunnen til at + что происходит, + er at + почему. Перед er — запятая."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "det kommer an på",
+      "note": "Ответить «зависит от …»: после på — существительное или вопрос: «… på hva kunden vil»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Dermed",
+      "note": "Показать следствие. В начале предложения глагол стоит сразу после: «Dermed oppdages feil …»."
+    }
+  ],
+  "3B": [
+    {
+      "kind": "chunk",
+      "phrase": "Det er derfor",
+      "note": "Связать причину с решением: «именно поэтому». Дальше обычный порядок слов: «… derfor vi har …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "tar beslutningene",
+      "note": "Å ta en beslutning — принять решение. Глагол ta, не gjøre."
+    }
+  ],
+  "3C": [
+    {
+      "kind": "chunk",
+      "phrase": "Poenget er at",
+      "note": "Объяснить, зачем это нужно, — самое главное. После at — целое предложение."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "ha oversikt over",
+      "note": "Видеть картину целиком: å ha (god) oversikt over + что."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det er derfor",
+      "note": "Тот же оборот: сначала смысл (poenget), потом что из него следует."
+    }
+  ],
+  "3D": [
+    {
+      "kind": "chunk",
+      "phrase": "blir enige om",
+      "note": "Договориться: å bli enige om + что именно. О двух и более людях, поэтому enige."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Grunnen til at",
+      "note": "Та же схема в рассказе о плане: Grunnen til at …, er at …"
+    },
+    {
+      "kind": "chunk",
+      "phrase": "så snart",
+      "note": "«Как только»: så snart + предложение. О будущем — в настоящем времени."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Vi valgte å",
+      "note": "Объяснить уже принятое решение: Vi valgte å + инфинитив + fordi + причина."
+    }
+  ],
   "4A": [
     {
       "kind": "chunk",

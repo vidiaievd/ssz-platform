@@ -173,6 +173,16 @@
           "past_tense": "lærte opp",
           "perfect_tense": "lært opp"
         }
+      },
+      {
+        "word": "ta kontakt med",
+        "partOfSpeech": "PHRASE",
+        "translation": "связаться с (кем-то)"
+      },
+      {
+        "word": "ha erfaring med",
+        "partOfSpeech": "PHRASE",
+        "translation": "иметь опыт (в чём-то)"
       }
     ]
   },
@@ -332,6 +342,21 @@
           "past_tense": "vedlikeholdt",
           "perfect_tense": "vedlikeholdt"
         }
+      },
+      {
+        "word": "jeg er interessert i å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "мне интересно …, я хотел(а) бы …"
+      },
+      {
+        "word": "se fram til å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "с нетерпением ждать (чего-то)"
+      },
+      {
+        "word": "i stedet for",
+        "partOfSpeech": "PHRASE",
+        "translation": "вместо"
       }
     ]
   },
@@ -476,6 +501,26 @@
         "word": "forsiktig optimist",
         "partOfSpeech": "PHRASE",
         "translation": "осторожный оптимист"
+      },
+      {
+        "word": "jeg er vant til å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я привык(ла) …"
+      },
+      {
+        "word": "jeg er god til å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "у меня хорошо получается …"
+      },
+      {
+        "word": "takk for at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "спасибо, что …"
+      },
+      {
+        "word": "gi beskjed",
+        "partOfSpeech": "PHRASE",
+        "translation": "сообщить, дать знать"
       }
     ]
   },
@@ -522,6 +567,11 @@
           "past_tense": "strakk seg",
           "perfect_tense": "strukket seg"
         }
+      },
+      {
+        "word": "i tillegg",
+        "partOfSpeech": "PHRASE",
+        "translation": "кроме того, вдобавок"
       }
     ]
   },
@@ -617,6 +667,31 @@
         "word": "gradvis",
         "partOfSpeech": "ADVERB",
         "translation": "постепенно"
+      },
+      {
+        "word": "sette opp",
+        "partOfSpeech": "VERB",
+        "translation": "настроить, подготовить к работе",
+        "grammaticalProperties": {
+          "present_tense": "setter opp",
+          "past_tense": "satte opp",
+          "perfect_tense": "satt opp"
+        }
+      },
+      {
+        "word": "bli kjent med",
+        "partOfSpeech": "PHRASE",
+        "translation": "познакомиться с, освоиться в"
+      },
+      {
+        "word": "komme i gang",
+        "partOfSpeech": "PHRASE",
+        "translation": "начать, войти в работу"
+      },
+      {
+        "word": "ta en prat",
+        "partOfSpeech": "PHRASE",
+        "translation": "поговорить, обсудить"
       }
     ]
   },
@@ -638,6 +713,16 @@
         "word": "uskreven regel",
         "partOfSpeech": "PHRASE",
         "translation": "неписаное правило"
+      },
+      {
+        "word": "har du noen tips?",
+        "partOfSpeech": "PHRASE",
+        "translation": "что посоветуешь?"
+      },
+      {
+        "word": "etter hvert",
+        "partOfSpeech": "PHRASE",
+        "translation": "со временем"
       }
     ]
   },
@@ -709,6 +794,36 @@
         "word": "til gjengjeld",
         "partOfSpeech": "PHRASE",
         "translation": "взамен, в свою очередь"
+      },
+      {
+        "word": "si ifra",
+        "partOfSpeech": "VERB",
+        "translation": "сказать вовремя, предупредить",
+        "grammaticalProperties": {
+          "present_tense": "sier ifra",
+          "past_tense": "sa ifra",
+          "perfect_tense": "sagt ifra"
+        }
+      },
+      {
+        "word": "be om hjelp",
+        "partOfSpeech": "PHRASE",
+        "translation": "попросить о помощи"
+      },
+      {
+        "word": "jeg får det ikke til",
+        "partOfSpeech": "PHRASE",
+        "translation": "у меня не получается"
+      },
+      {
+        "word": "problemet er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "проблема в том, что …"
+      },
+      {
+        "word": "har du prøvd å …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "ты пробовал(а) …?"
       }
     ]
   },
@@ -777,6 +892,11 @@
           "gender": "masculine",
           "definite_singular": "dokumentasjonen"
         }
+      },
+      {
+        "word": "jeg anbefaler deg å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "советую тебе …"
       }
     ]
   },
@@ -871,6 +991,21 @@
           "plural_form": "kolonner",
           "definite_plural": "kolonnene"
         }
+      },
+      {
+        "word": "grunnen til at …, er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "причина того, что …, в том, что …"
+      },
+      {
+        "word": "det kommer an på …",
+        "partOfSpeech": "PHRASE",
+        "translation": "это зависит от …"
+      },
+      {
+        "word": "dermed",
+        "partOfSpeech": "ADVERB",
+        "translation": "тем самым, таким образом"
       }
     ]
   },
@@ -956,6 +1091,16 @@
           "plural_form": "forkortelser",
           "definite_plural": "forkortelsene"
         }
+      },
+      {
+        "word": "det er derfor …",
+        "partOfSpeech": "PHRASE",
+        "translation": "именно поэтому …"
+      },
+      {
+        "word": "ta en beslutning",
+        "partOfSpeech": "PHRASE",
+        "translation": "принять решение"
       }
     ]
   },
@@ -1048,6 +1193,26 @@
           "past_tense": "kjørte på",
           "perfect_tense": "kjørt på"
         }
+      },
+      {
+        "word": "sette seg inn i",
+        "partOfSpeech": "VERB",
+        "translation": "разобраться, вникнуть (в тему)",
+        "grammaticalProperties": {
+          "present_tense": "setter seg inn i",
+          "past_tense": "satte seg inn i",
+          "perfect_tense": "satt seg inn i"
+        }
+      },
+      {
+        "word": "poenget er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "суть в том, что …"
+      },
+      {
+        "word": "ha oversikt over",
+        "partOfSpeech": "PHRASE",
+        "translation": "иметь полную картину, быть в курсе"
       }
     ]
   },
@@ -1129,6 +1294,21 @@
           "past_tense": "fulgte opp",
           "perfect_tense": "fulgt opp"
         }
+      },
+      {
+        "word": "vi valgte å … fordi …",
+        "partOfSpeech": "PHRASE",
+        "translation": "мы решили …, потому что …"
+      },
+      {
+        "word": "bli enige om",
+        "partOfSpeech": "PHRASE",
+        "translation": "договориться о"
+      },
+      {
+        "word": "så snart",
+        "partOfSpeech": "PHRASE",
+        "translation": "как только"
       }
     ]
   },

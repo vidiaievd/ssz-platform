@@ -46,7 +46,7 @@ MARKERS = {
     "passive.s-form": None,
     "passive.bli-form": None,
     "passive.s-or-bli": None,
-    "passive.state-vaere": r"\b(?:er|var) (?:(?:ikke|allerede|alltid|godt|ferdig|endelig) ){0,2}(?:lagt|løst|gjort|skrevet|notert|rettet|beskrevet|organisert|oppdatert|gjennomført|redusert|laget|utviklet|godkjent|bestemt|satt|testet|avtalt|rullet)\b",
+    "passive.state-vaere": r"\b(?:er|var) (?:(?:ikke|allerede|alltid|godt|ferdig|endelig) ){0,2}(?:planlagt|ferdigstilt|lagt|løst|gjort|skrevet|notert|rettet|beskrevet|organisert|oppdatert|gjennomført|redusert|laget|utviklet|godkjent|bestemt|satt|testet|avtalt|rullet)\b",
     "passive.modal-s-form": r"\b(?:må|skal|bør|kan|skulle) (?:ikke |også |alltid )?(?!trives|føles|finnes)\w{4,}(?:es|s)\b(?<!Taras)",
     "passive.agent-av": r"\bav (?:begge parter|support|et menneske|arbeidsgiveren|flere|KI|alle|teamet|produkteieren)\b",
     "sentence.cleft": r"\b(?:[Dd]et er|er det) (?:fortsatt |alltid |ofte |ikke )?(?:et menneske|utvikleren|[A-ZÆØÅ][a-zæøå]+) som\b",

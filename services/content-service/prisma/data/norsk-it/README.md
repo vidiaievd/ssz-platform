@@ -6,9 +6,9 @@ Content files consumed by `prisma/seed-norsk-it.ts`.
 Same as `../norsk-b1/`: `lessons/<key>.md`, `grammar/<num>.md`, `vocab.json`
 (per text sub-lesson), `exercises.json` (text keys `1A`… and grammar keys `1`…).
 
-From leksjon 4 on the closing module holds up to three rules: `4` — the unit's own
-topic, `4b` — the B1 atoms the course map gives the unit, `4c` — word formation and
-particle verbs. `4r` in `exercises.json` has no rule: the mixed repetition and the
+The closing module holds up to three rules: `4` — the
+unit's own topic, `4b` — the B1 atoms the course map gives the unit, `4c` — word formation
+and particle verbs (leksjon 3 has no `3b`: its own topic is grammar of B1). `4r` in `exercises.json` has no rule: the mixed repetition and the
 essay, last in the module and in no practice pool.
 
 Listening tasks borrow the narration of their sub-lesson: `content.audio`
@@ -37,6 +37,13 @@ entry matches up to four words, a part in parentheses is optional
 (`prisma/atom-links.ts`, `occursIn`). `wordTargets` (`[{ word: '4B:ifølge', role, item? }]`,
 `WORD_TARGETS` in the unit's authoring file) names a word the text does not show in
 full, or ties it to its own gap.
+Speech tasks (plan 103 §4a): `speechTasks` (`[{ task: 'fortelle.kompetanse', item? }]`) says what
+the learner does with the language in a free task — a function of the level guide
+(`speech_map.md` of the course skill) or `egen.<slug>`; `item` is a prompt of `read_aloud`,
+absent = the whole task. Written from `SPEECH_TASKS` of the unit's authoring file, which
+refuses an unknown key, a closed task and more than two per task or prompt. The seed does
+not read it yet.
+
 The seed soft-deletes a rule's atoms the file no longer lists and rebuilds
 each seeded exercise's targets.
 
@@ -48,7 +55,8 @@ each seeded exercise's targets.
   `prisma/tools/norsk_it_units.py` copies them here.
 - Exercises and word forms: **this directory**, written by
   `prisma/tools/norsk_it_units.py` (helpers in `norsk_it_author.py`; from leksjon 4
-  on each unit is a file of its own, `norsk_it_unit04.py`). The
+  on each unit is a file of its own, `norsk_it_unit04.py`; `norsk_it_unit01.py` –
+  `norsk_it_unit03.py` hold what plan 102 added to leksjon 1–3). The
   course's `leksjon_NN/04_oppgaver.md` is rendered from here by the skill
   script `seed_to_md.py` — do not edit it by hand.
 
@@ -61,6 +69,6 @@ npx tsx prisma/seed-norsk-it.ts
 ```
 
 ## Status
-Leksjon 1–4: 16 texts, 6 grammar lessons, 128 exercises seeded (one listening
+Leksjon 1–4: 16 texts, 11 grammar lessons, 142 exercises seeded (one listening
 task per text, plan 91 step 1a.6), 4 dictations waiting for a clip. Leksjoner 5–14 are added to `levels` in
 the seed as they are converted.
