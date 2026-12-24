@@ -1,4 +1,19 @@
 import type { CapabilityDefinition } from '../domain/capability.js';
+import { SPEECH_REVIEW_PROMPT_VERSIONS } from './prompts/prompts.js';
+
+/**
+ * The review of a live answer over the two hearings below (plan 104, К3): remarks on words both
+ * recognizers heard, marks on the criteria a transcript shows, speech tasks done or not. Advice to
+ * a learner without a school, as `review_advisory` is for written work, and sold with it (access
+ * `SOLD_UNDER`). Switched off, live answers close as they did before: the author's example and the
+ * learner's own rating.
+ */
+export const SPEECH_REVIEW: CapabilityDefinition = {
+  code: 'speech_review',
+  description: "Review of a live answer — a monologue or a dialogue — for a learner alone, from two recognizers' transcripts",
+  requiredFeatures: { structuredOutput: 'json_mode' },
+  promptVersions: SPEECH_REVIEW_PROMPT_VERSIONS,
+};
 
 /**
  * The two hearings of a live answer — a monologue or a line of a dialogue (plan 104, Р5). Every

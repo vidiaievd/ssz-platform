@@ -1,9 +1,11 @@
-// A live answer (plan 104, К1) against the dev stack, with this script in the review agent's place:
-// start → recordings → submit (advisory) → subject → PUT → what the learner reads → self-rating.
+// A live answer (plan 104, К1 and К3) against the dev stack: start → recordings → submit (advisory) →
+// the agent settles it → then, with this script in the agent's place, subject → PUT → what the learner
+// reads → self-rating.
 //
-// Free: the recordings are a generated tone and no model is called. Until К3 the text agent settles
-// the record at once (`template_not_supported`); the script reopens the record of its own attempt in
-// the database before it writes. After К3 the binding `speech_review` has to be off for the run.
+// Free: the recordings are a generated tone, which stands 0 dB out of its own noise — the agent finds
+// nothing audible in it and asks no model, neither to hear nor to review. The script then reopens the
+// record of its own attempt in the database and writes a made-up review. The binding `speech_review`
+// has to be on.
 //
 // Usage: node --experimental-strip-types infrastructure/scripts/plan-104-speech-live.mts
 // Env: EMAIL — a learner without a school on Student+; EX — a dialogue of four prompts, each with a
@@ -53,13 +55,18 @@ ok(sub.status < 300 && sub.body.reviewer === 'advisory' && sub.body.advisory?.st
 if (sub.status >= 300) process.exit(1);
 
 const record = () => JSON.parse(sql('exercises_db', `select ai_advisory from attempts where id='${id}'`));
-for (let i = 0; i < 20 && record().status === 'pending'; i++) await sleep(500);
+for (let i = 0; i < 80 && record().status === 'pending'; i++) await sleep(500);
 const settled = record();
-ok(settled.status === 'failed', `today's text agent settles it at once: ${settled.status} / ${settled.errorCode}`, settled);
-const calls = sql('ai_db', `select count(*) from ai_calls where created_at > now() - interval '3 minutes' and exercise_id::text='${EX}'`);
-ok(calls === '0', `model calls for the exercise: ${calls}`);
+ok(settled.status === 'ready' && settled.outcome === null && settled.speech?.prompts.length === 4 && settled.speech.prompts.every((p: any) => p.status === 'unclear' && p.points === null),
+  `the agent settles it: ${settled.status}, every answer unclear, no verdict and no points`, settled);
+const unheard = (await http('GET', `${base}/${id}?language=nb`, undefined, auth)).body.advisory;
+ok(unheard?.status === 'ready' && unheard.suggestedRating === null && !unheard.speechMarks?.length, 'the learner reads no suggestion and no task marks', unheard);
+const learner = sql('exercises_db', `select user_id from attempts where id='${id}'`);
+const calls = sql('ai_db', `select count(*) from ai_calls where surface='self_study_advisory' and payer_id::text='${learner}' and created_at >= '${settled.requestedAt}'::timestamp`);
+ok(calls === '0', `model calls since the hand-in: ${calls}`);
 
-const reopen = () => sql('exercises_db', `update attempts set ai_advisory = ai_advisory || '{"status":"pending","settledAt":null,"errorCode":null,"availableAt":null}' || jsonb_build_object('requestedAt', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) where id='${id}'`);
+const blank = '{"status":"pending","settledAt":null,"outcome":null,"score":null,"suggestedRating":null,"summary":null,"items":[],"marks":null,"speech":null,"speechMarks":[],"errorCode":null,"availableAt":null}';
+const reopen = () => sql('exercises_db', `update attempts set ai_advisory = ai_advisory || '${blank}' || jsonb_build_object('requestedAt', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) where id='${id}'`);
 const internal = { 'x-internal-token': TOKEN };
 const put = (b: unknown) => http('PUT', `${ENGINE}/internal/attempts/${id}/ai-advisory`, b, internal);
 const mine = async () => (await http('GET', `${base}/${id}?language=nb`, undefined, auth)).body;

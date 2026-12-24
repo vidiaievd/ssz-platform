@@ -2,11 +2,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AiGateway, type AdmissionFailure, type GatewaySpeechCall } from '../../../gateway/application/ai-gateway.js';
 import type { CallContext } from '../../../ledger/domain/ai-call.js';
-import type { LlmErrorCode } from '../../../providers/domain/llm-error.js';
 import { audible, recordingLevel } from '../../../providers/domain/recording-level.js';
 import type { HeardWord } from '../../../providers/domain/speech-result.js';
 import { MIN_SPEECH_MS, shiftSpeechResult, trimTake } from '../../../providers/domain/take-trim.js';
 import { compareHearings, MADE_OUT_SHARE, type ComparedWord } from '../domain/compare-hearings.js';
+import { busy, DEFAULT_WAITS_MS, SPEECH_REVIEW_WAITS_MS } from './busy.js';
 import { SPEECH_REVIEW_HEARING, SPEECH_REVIEW_SECOND_HEARING } from '../speech-review.capability.js';
 
 /** Why nothing can be said about a take: it is neither a mistake nor a zero (Р4). */
@@ -33,17 +33,6 @@ type Listened =
   | { kind: 'failed'; errorCode: string; callId: string };
 
 /**
- * Pauses before asking a busy recognizer again; a token for tests. The sidecar hears one recording
- * at a time and turns away what does not fit its line, Azure's free tier answers a burst with 429.
- * Nobody watches a spinner here — the work is handed in — so waiting beats giving the review up.
- */
-export const HEARING_WAITS_MS = Symbol('HEARING_WAITS_MS');
-const DEFAULT_WAITS_MS = [3_000, 5_000, 10_000, 15_000, 30_000];
-
-/** Failures that pass by themselves. A timeout is not one: the same recording would take as long again. */
-const PASSING: ReadonlySet<LlmErrorCode> = new Set<LlmErrorCode>(['overloaded', 'rate_limited', 'unavailable']);
-
-/**
  * One take of a live answer heard by both recognizers at once and compared (plan 104, К2).
  *
  * A take without a voice in it is told apart before anyone is asked. The second recognizer, paid by
@@ -62,7 +51,7 @@ export class LiveSpeechHearing {
 
   constructor(
     private readonly gateway: AiGateway,
-    @Optional() @Inject(HEARING_WAITS_MS) private readonly waitsMs: number[] = DEFAULT_WAITS_MS,
+    @Optional() @Inject(SPEECH_REVIEW_WAITS_MS) private readonly waitsMs: number[] = DEFAULT_WAITS_MS,
   ) {}
 
   /** `wav` — media's `speech` variant of the take; `language` — the course's (`nb`). */
@@ -121,7 +110,8 @@ function unasked(reason: UnclearReason): LiveHearing {
   return { kind: 'unclear', reason, words: [], share: 0, aiCallIds: [] };
 }
 
-function notAdmitted(failure: AdmissionFailure): LiveHearing {
+/** An agent that would not be asked at all, as the review reads it. */
+export function notAdmitted(failure: AdmissionFailure): Extract<LiveHearing, { kind: 'refused' | 'failed' }> {
   // The tariff could not be read: an outage of ours, not the learner's allowance.
   if (failure.kind === 'gate_unavailable') return { kind: 'failed', errorCode: failure.kind, aiCallIds: [] };
   const refused = failure.kind === 'refused';
@@ -131,14 +121,6 @@ function notAdmitted(failure: AdmissionFailure): LiveHearing {
     periodEnd: (refused ? failure.periodEnd : null) ?? null,
     aiCallIds: [],
   };
-}
-
-/** Whether the model may well answer a little later: it, or its breaker, turned the call away. */
-function busy({ routed }: GatewaySpeechCall): boolean {
-  if (routed.isOk) return false;
-  const failure = routed.error;
-  if (failure.kind === 'error') return PASSING.has(failure.error.code);
-  return failure.kind === 'unavailable' && failure.attempts.some((a) => a.reason === 'breaker_open');
 }
 
 function listenedOf({ routed, recorded }: GatewaySpeechCall, leadMs: number): Listened {

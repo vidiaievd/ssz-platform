@@ -93,8 +93,8 @@ export function compareHearings(first: readonly HeardWord[], second: readonly He
  * *og* belongs to the *og* beside it, not to the next one.
  */
 function matchesOf(first: readonly HeardWord[], second: readonly HeardWord[]): Match[] {
-  const a = first.map((w) => keyOf(w.text));
-  const b = second.map((w) => keyOf(w.text));
+  const a = first.map((w) => wordKey(w.text));
+  const b = second.map((w) => wordKey(w.text));
   const n = a.length;
   const m = b.length;
   // best[i][j] — the score of first[i..] against second[j..]; step — the match taken there.
@@ -168,4 +168,4 @@ const middle = (w: HeardWord): number => (w.startMs + w.endMs) / 2;
 const joined = (keys: readonly string[], from: number, parts: number): string => keys.slice(from, from + parts).join('');
 const textOf = (words: readonly HeardWord[]): string => words.map((w) => w.text).join(' ');
 /** Hyphens and apostrophes are spelling: *e-post* and *epost* are one word said. */
-const keyOf = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+export const wordKey = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

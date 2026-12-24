@@ -934,7 +934,7 @@ prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from 
 and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
 gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
 plain self-check.
-Live speech, two hearings (plan 104, К2; module `capabilities/speech-review`, no consumer yet — the review over it is К3): `LiveSpeechHearing.hear(context,
+Live speech, two hearings (plan 104, К2; module `capabilities/speech-review`): `LiveSpeechHearing.hear(context,
 language, wav)` has a take of a monologue or dialogue heard at once by `speech_review_hearing` (NB-Whisper, the whole take: cut close it makes up endings)
 and `speech_review_second_hearing` (Azure, plain recognition, `trimTake`, times put back). Both are sold under `ai.review_advisory` (`SOLD_UNDER`) and must
 have **no fallback** and different models (`same_recognizer` → `failed`). Neither gets the example or the situation: `SpeechRequest.referenceText` may be
@@ -944,6 +944,18 @@ have **no fallback** and different models (`same_recognizer` → `failed`). Neit
 failure; both agents pass the gate before the paid one is called; busy (`overloaded` / `rate_limited` / `unavailable` / open breaker) → asked again after
 3 / 5 / 10 / 15 / 30 s; one hearing alone is `failed`. Speech models take 190 s (`maxAudioSeconds`; was 120). Fixture of the 27 measured takes:
 `two-hearings.fixture.ts`. Live check: `infrastructure/scripts/plan-104-hearing-live.mjs` (free without `PAID=1`).
+Live speech, the review (plan 104, К3): agent `speech_review` (own binding `google/gemini-3.5-flash`, no fallback, prompt `speech_review@1`, sold under
+`ai.review_advisory`). `SpeechReviewConsumer` (queue `ai-service.speech-review`, prefetch 1) takes `exercise.attempt.advisory_requested` of `read_aloud` only;
+`AdvisoryRequestedConsumer` passes `read_aloud` over (shared base `AdvisoryQueueConsumer`, writer `AdvisoryWriter`). Order: subject → gate (`admits`, before
+anything is paid) → recordings (`fetchRecordings`; `recording_missing` / `recording_not_ready` → `failed`) → every take heard one by one (the first refusal or
+failure settles the whole record) → one model call about all answers made out → `PUT …/ai-advisory`. No answer made out → `ready` with `verdict: null`, the model is
+not asked. A task of the whole work is marked only when every answer was heard. A busy model is waited for (3–30 s), an unusable answer is asked for once more.
+Aspects `grammar` / `order` / `lexis` / `register` — never spelling, pronunciation or pace. `ruleOnRemark` (`domain/remark-filter.ts`) holds the rule the prompt only
+asks for: a remark is kept only on words both recognizers heard (`contested`, `not_in_answer`), and not when the correction sounds the same (*og* / *å*, a compound
+written apart: `sounds_the_same`); add a language's look-alikes there. The log carries counts, never the learner's words. `ready` remarks carry `atomRef` when the
+course has a catalogue. `refused` carries `availableAt` (the gate's `periodEnd`), for the text agent too. Live: `infrastructure/scripts/plan-104-speech-live.mts`
+(free: a tone, no model is asked); the prompt on known transcripts — `plan-104-review-live.mjs` (free without `PAID=1`, ≈ 10 calls with it). Change of wording =
+a new prompt version, and the seven correct texts are run again (bar: at most one false remark in all seven).
 Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one

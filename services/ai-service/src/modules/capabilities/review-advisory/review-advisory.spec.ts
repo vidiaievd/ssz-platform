@@ -13,7 +13,9 @@ import { LearnerPayerResolver } from '../review-direct/application/learner-payer
 import type { ILearnerLanguageReader } from '../review-direct/application/ports/learner-language.reader.js';
 import { REVIEW_DIRECT_PROMPT_VERSIONS } from '../review-direct/prompts/prompts.js';
 import { AdvisoryReviewCommand } from './application/advisory-review/advisory-review.command.js';
-import { AdvisoryReviewHandler, SELF_STUDY_ADVISORY_SURFACE } from './application/advisory-review/advisory-review.handler.js';
+import { AdvisoryReviewHandler } from './application/advisory-review/advisory-review.handler.js';
+import { AdvisoryWriter } from './application/advisory-writer.js';
+import { SELF_STUDY_ADVISORY_SURFACE } from './application/call-settlement.js';
 import type { AdvisoryToWrite, IAdvisoryAttemptsClient } from './application/ports/advisory-attempts.client.js';
 import { AdvisoryRequestedConsumer } from './presentation/events/advisory-requested.consumer.js';
 import { REVIEW_ADVISORY } from './review-advisory.capability.js';
@@ -109,6 +111,7 @@ function setup({ subject = subjectResult(), call = answered(RETURNED), language 
       if (subject === 'throws') throw new Error('engine down');
       return subject;
     },
+    getSpeechSubject: async () => null,
     putAdvisory: async (_id, advisory, meta) => {
       const next = puts.shift() ?? 'ok';
       if (next === 'throws') throw new Error('engine down');
@@ -122,7 +125,7 @@ function setup({ subject = subjectResult(), call = answered(RETURNED), language 
       return language;
     },
   };
-  const handler = new AdvisoryReviewHandler(gateway, new LearnerPayerResolver(), attempts, learners, 0);
+  const handler = new AdvisoryReviewHandler(gateway, new LearnerPayerResolver(), attempts, learners, new AdvisoryWriter(attempts, 0));
   return { handler, calls, writes };
 }
 
@@ -216,7 +219,6 @@ describe('AdvisoryReviewHandler', () => {
 
   it.each<[string, GatewayCall, 'refused' | 'failed', string]>([
     ['the key off for the learner', notRouted({ kind: 'refused', code: 'not_entitled' }), 'refused', 'not_entitled'],
-    ['the credits spent', notRouted({ kind: 'refused', code: 'quota_exhausted' }), 'refused', 'quota_exhausted'],
     ['the AI switched off by policy', notRouted({ kind: 'refused', code: 'ai_disabled' }), 'refused', 'ai_disabled'],
     ['the capability not bound', notRouted({ kind: 'disabled', binding: null }), 'refused', 'disabled'],
     ['every model skipped', notRouted({ kind: 'unavailable' }), 'failed', 'unavailable'],
@@ -226,11 +228,18 @@ describe('AdvisoryReviewHandler', () => {
     expect(await handler.execute(command())).toEqual({ kind: 'settled', status, cause, remarks: 0, aiCallId: 'call-1' });
     expect(writes).toEqual([
       {
-        advisory: status === 'refused' ? { status, reason: cause } : { status, errorCode: cause },
+        advisory: status === 'refused' ? { status, reason: cause, availableAt: null } : { status, errorCode: cause },
         // Not bound → no prompt version either.
         meta: { aiCallId: 'call-1', providerId: null, modelId: null, promptVersion: cause === 'disabled' ? null : 'review_direct@2' },
       },
     ]);
+  });
+
+  it('says when the reviews come back once the credits are spent', async () => {
+    const periodEnd = new Date('2027-01-14T00:00:00Z');
+    const { handler, writes } = setup({ call: notRouted({ kind: 'refused', code: 'quota_exhausted', periodEnd }) });
+    expect(await handler.execute(command())).toMatchObject({ kind: 'settled', status: 'refused', cause: 'quota_exhausted' });
+    expect(writes[0]!.advisory).toEqual({ status: 'refused', reason: 'quota_exhausted', availableAt: periodEnd });
   });
 
   it('records a failed call without text', async () => {
@@ -307,6 +316,13 @@ describe('AdvisoryRequestedConsumer', () => {
     const { target, executed, acks, channel } = consumer(async () => ({ kind: 'skipped', reason: 'advisory_exists' }));
     await target.handle(channel as never, message({ eventId: 'ev-1', payload }));
     expect(executed).toEqual([new AdvisoryReviewCommand(ATTEMPT, LEARNER, 'writing_task')]);
+    expect(acks).toEqual(['ack']);
+  });
+
+  it('leaves a live answer to the speech review’s own queue', async () => {
+    const { target, executed, acks, channel } = consumer(async () => ({}));
+    await target.handle(channel as never, message({ payload: { ...payload, templateCode: 'read_aloud' } }));
+    expect(executed).toHaveLength(0);
     expect(acks).toEqual(['ack']);
   });
 
