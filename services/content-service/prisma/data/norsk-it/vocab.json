@@ -1131,5 +1131,426 @@
         }
       }
     ]
+  },
+  "4A": {
+    "title": "4A — Idé og behovsanalyse",
+    "words": [
+      {
+        "word": "henvendelse",
+        "partOfSpeech": "NOUN",
+        "translation": "обращение, запрос",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "henvendelsen",
+          "plural_form": "henvendelser",
+          "definite_plural": "henvendelsene"
+        }
+      },
+      {
+        "word": "kjede",
+        "partOfSpeech": "NOUN",
+        "translation": "сеть (магазинов)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kjeden",
+          "plural_form": "kjeder",
+          "definite_plural": "kjedene"
+        }
+      },
+      {
+        "word": "handlekurv",
+        "partOfSpeech": "NOUN",
+        "translation": "корзина покупок",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "handlekurven",
+          "plural_form": "handlekurver",
+          "definite_plural": "handlekurvene"
+        }
+      },
+      {
+        "word": "behovsanalyse",
+        "partOfSpeech": "NOUN",
+        "translation": "анализ потребностей",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "behovsanalysen",
+          "plural_form": "behovsanalyser",
+          "definite_plural": "behovsanalysene"
+        }
+      },
+      {
+        "word": "kartlegge",
+        "partOfSpeech": "VERB",
+        "translation": "картировать, изучить структуру (проблемы)",
+        "grammaticalProperties": {
+          "present_tense": "kartlegger",
+          "past_tense": "kartla",
+          "perfect_tense": "kartlagt"
+        }
+      },
+      {
+        "word": "brukerintervju",
+        "partOfSpeech": "NOUN",
+        "translation": "интервью с пользователем",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "brukerintervjuet",
+          "plural_form": "brukerintervjuer",
+          "definite_plural": "brukerintervjuene"
+        }
+      },
+      {
+        "word": "avtale et møte",
+        "partOfSpeech": "PHRASE",
+        "translation": "назначить встречу, договориться о встрече"
+      },
+      {
+        "word": "hvis jeg har forstått … riktig",
+        "partOfSpeech": "PHRASE",
+        "translation": "если я правильно понял(а) …"
+      }
+    ]
+  },
+  "4B": {
+    "title": "4B — Kravspesifikasjonen",
+    "words": [
+      {
+        "word": "håndterbar",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "выполнимый, посильный",
+        "grammaticalProperties": {
+          "neuter_form": "håndterbart",
+          "plural_form": "håndterbare"
+        }
+      },
+      {
+        "word": "brukerreise",
+        "partOfSpeech": "NOUN",
+        "translation": "путь пользователя (user journey)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukerreisen",
+          "plural_form": "brukerreiser",
+          "definite_plural": "brukerreisene"
+        }
+      },
+      {
+        "word": "brukerhistorie",
+        "partOfSpeech": "NOUN",
+        "translation": "пользовательская история (user story)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukerhistorien",
+          "plural_form": "brukerhistorier",
+          "definite_plural": "brukerhistoriene"
+        }
+      },
+      {
+        "word": "akseptansekriterium",
+        "partOfSpeech": "NOUN",
+        "translation": "критерий приёмки",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "akseptansekriteriet",
+          "plural_form": "akseptansekriterier",
+          "definite_plural": "akseptansekriteriene"
+        }
+      },
+      {
+        "word": "visning",
+        "partOfSpeech": "NOUN",
+        "translation": "отображение, представление",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "visningen",
+          "plural_form": "visninger",
+          "definite_plural": "visningene"
+        }
+      },
+      {
+        "word": "leveringsadresse",
+        "partOfSpeech": "NOUN",
+        "translation": "адрес доставки",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "leveringsadressen",
+          "plural_form": "leveringsadresser",
+          "definite_plural": "leveringsadressene"
+        }
+      },
+      {
+        "word": "endepunkt",
+        "partOfSpeech": "NOUN",
+        "translation": "эндпоинт (API)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "endepunktet",
+          "plural_form": "endepunkter",
+          "definite_plural": "endepunktene"
+        }
+      },
+      {
+        "word": "ifølge",
+        "partOfSpeech": "PREPOSITION",
+        "translation": "по словам, согласно"
+      },
+      {
+        "word": "mener du at …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "ты имеешь в виду, что …?"
+      },
+      {
+        "word": "da er vi enige om at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "значит, мы договорились, что …"
+      }
+    ]
+  },
+  "4C": {
+    "title": "4C — Utvikling og testing",
+    "words": [
+      {
+        "word": "koble (til)",
+        "partOfSpeech": "VERB",
+        "translation": "подключить (к чему-то)",
+        "grammaticalProperties": {
+          "present_tense": "kobler",
+          "past_tense": "koblet",
+          "perfect_tense": "koblet"
+        }
+      },
+      {
+        "word": "totalsum",
+        "partOfSpeech": "NOUN",
+        "translation": "итоговая сумма",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "totalsummen",
+          "plural_form": "totalsummer",
+          "definite_plural": "totalsummene"
+        }
+      },
+      {
+        "word": "automatisk test",
+        "partOfSpeech": "NOUN",
+        "translation": "автоматический тест",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "den automatiske testen",
+          "plural_form": "automatiske tester",
+          "definite_plural": "de automatiske testene"
+        }
+      },
+      {
+        "word": "systematisk",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "систематический",
+        "grammaticalProperties": {
+          "neuter_form": "systematisk",
+          "plural_form": "systematiske"
+        }
+      },
+      {
+        "word": "unntak",
+        "partOfSpeech": "NOUN",
+        "translation": "исключение",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "unntaket",
+          "plural_form": "unntak",
+          "definite_plural": "unntakene"
+        }
+      },
+      {
+        "word": "feilmelding",
+        "partOfSpeech": "NOUN",
+        "translation": "сообщение об ошибке",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "feilmeldingen",
+          "plural_form": "feilmeldinger",
+          "definite_plural": "feilmeldingene"
+        }
+      },
+      {
+        "word": "standardpris",
+        "partOfSpeech": "NOUN",
+        "translation": "стандартная цена",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "standardprisen",
+          "plural_form": "standardpriser",
+          "definite_plural": "standardprisene"
+        }
+      },
+      {
+        "word": "utrulling",
+        "partOfSpeech": "NOUN",
+        "translation": "развёртывание, раскатка (релиза)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "utrullingen",
+          "plural_form": "utrullinger",
+          "definite_plural": "utrullingene"
+        }
+      },
+      {
+        "word": "få ansvar for",
+        "partOfSpeech": "PHRASE",
+        "translation": "получить ответственность за, взять на себя (участок работы)"
+      },
+      {
+        "word": "som forventet",
+        "partOfSpeech": "PHRASE",
+        "translation": "как ожидалось, как и должно быть"
+      },
+      {
+        "word": "så du mener at …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "то есть ты хочешь сказать, что …?"
+      }
+    ]
+  },
+  "4D": {
+    "title": "4D — Lansering, drift og videreutvikling",
+    "words": [
+      {
+        "word": "sjekkliste",
+        "partOfSpeech": "NOUN",
+        "translation": "чек-лист",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "sjekklisten",
+          "plural_form": "sjekklister",
+          "definite_plural": "sjekklistene"
+        }
+      },
+      {
+        "word": "rulle ut",
+        "partOfSpeech": "VERB",
+        "translation": "выкатить (релиз), развернуть",
+        "grammaticalProperties": {
+          "present_tense": "ruller ut",
+          "past_tense": "rullet ut",
+          "perfect_tense": "rullet ut"
+        }
+      },
+      {
+        "word": "overvåkning",
+        "partOfSpeech": "NOUN",
+        "translation": "мониторинг",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "overvåkningen"
+        }
+      },
+      {
+        "word": "varsle",
+        "partOfSpeech": "VERB",
+        "translation": "оповещать, уведомлять",
+        "grammaticalProperties": {
+          "present_tense": "varsler",
+          "past_tense": "varslet",
+          "perfect_tense": "varslet"
+        }
+      },
+      {
+        "word": "andel",
+        "partOfSpeech": "NOUN",
+        "translation": "доля",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "andelen",
+          "plural_form": "andeler",
+          "definite_plural": "andelene"
+        }
+      },
+      {
+        "word": "utvide",
+        "partOfSpeech": "VERB",
+        "translation": "расширять",
+        "grammaticalProperties": {
+          "present_tense": "utvider",
+          "past_tense": "utvidet",
+          "perfect_tense": "utvidet"
+        }
+      },
+      {
+        "word": "nedgang",
+        "partOfSpeech": "NOUN",
+        "translation": "снижение",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "nedgangen",
+          "plural_form": "nedganger",
+          "definite_plural": "nedgangene"
+        }
+      },
+      {
+        "word": "følge med (på)",
+        "partOfSpeech": "VERB",
+        "translation": "следить (за), отслеживать",
+        "grammaticalProperties": {
+          "present_tense": "følger med",
+          "past_tense": "fulgte med",
+          "perfect_tense": "fulgt med"
+        }
+      },
+      {
+        "word": "konkludere",
+        "partOfSpeech": "VERB",
+        "translation": "делать вывод",
+        "grammaticalProperties": {
+          "present_tense": "konkluderer",
+          "past_tense": "konkluderte",
+          "perfect_tense": "konkludert"
+        }
+      },
+      {
+        "word": "estimert",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "оценочный, предполагаемый",
+        "grammaticalProperties": {
+          "neuter_form": "estimert",
+          "plural_form": "estimerte"
+        }
+      },
+      {
+        "word": "prosjektløp",
+        "partOfSpeech": "NOUN",
+        "translation": "ход проекта, жизненный цикл проекта",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "prosjektløpet",
+          "plural_form": "prosjektløp",
+          "definite_plural": "prosjektløpene"
+        }
+      },
+      {
+        "word": "drift",
+        "partOfSpeech": "NOUN",
+        "translation": "эксплуатация, сопровождение системы",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "driften"
+        }
+      },
+      {
+        "word": "ha … på plass",
+        "partOfSpeech": "PHRASE",
+        "translation": "чтобы … было готово, настроено (на месте)"
+      },
+      {
+        "word": "likevel",
+        "partOfSpeech": "ADVERB",
+        "translation": "всё же, тем не менее"
+      },
+      {
+        "word": "bare for å være sikker",
+        "partOfSpeech": "PHRASE",
+        "translation": "просто чтобы убедиться, на всякий случай"
+      }
+    ]
   }
 }

@@ -8,8 +8,9 @@ the skill script `seed_to_md.py`.
 
 This module holds the helpers that build exercise documents in the shape the
 templates expect (`mc`, `rg`, `sa`, `gap`, `match`, `order`, `errors`,
-`schema`, `speak`, `write`, `dictation`). The units themselves live in
-`norsk_it_units.py`, which calls `build()`.
+`schema`, `sort`, `speak`, `write`, `dictation`). The units themselves live in
+`norsk_it_units.py` (leksjon 1–3) and `norsk_it_unitNN.py` (from leksjon 4 on, one
+file each); the former calls `build()`.
 
     python3 prisma/tools/norsk_it_units.py        # from services/content-service
 
@@ -31,12 +32,20 @@ def unit_dir(n):
     return COURSE / f'leksjon_{n:02d}'
 
 
+# The grammar pages of a leksjon: its own topic, and from leksjon 4 on the B1 atoms the map of the
+# course gives it and the page on word formation and particle verbs (grammatikk_atomer.md §2).
+GRAMMAR_FILES = {'': '03_grammatikk.md', 'b': '03b_grammatikk_b1.md', 'c': '03c_ord_og_verb.md'}
+
+
 def sync_lessons(n):
     """Copy the unit's texts and grammar from the course Markdown into the seed data."""
     text = (unit_dir(n) / '01_tekster.md').read_text()
     for m in re.finditer(r'^## (\d+[A-D]) — [^\n]*\n(.*?)(?=^---\s*$|^## \d+[A-D] — |\Z)', text, re.S | re.M):
         (DATA / 'lessons' / f'{m.group(1)}.md').write_text(m.group(2).strip() + '\n')
-    (DATA / 'grammar' / f'{n}.md').write_text((unit_dir(n) / '03_grammatikk.md').read_text())
+    for suffix, name in GRAMMAR_FILES.items():
+        source = unit_dir(n) / name
+        if source.exists():
+            (DATA / 'grammar' / f'{n}{suffix}.md').write_text(source.read_text())
 
 
 def lesson_text(sub):
@@ -189,10 +198,30 @@ def order(key, instr_ru, context, items, explanation):
             'expectedAnswers': {'order': list(ids[:len(items)]), 'explanation': explanation}}
 
 
+def sort(key, title, instr_ru, instr_nb, buckets, items):
+    """sort_into_buckets. buckets: (id, label, rule — its first clause is the learner's hint);
+    items: (text, bucket id, why)."""
+    ids = [b[0] for b in buckets]
+    for text, bucket, _ in items:
+        if bucket not in ids:
+            raise SystemExit(f'{key}: «{text}» is put in an unknown bucket «{bucket}»')
+    return {'key': key, 'template': 'sort_into_buckets', 'instruction': instr_ru,
+            'content': {'title': title, 'instruction': instr_nb,
+                        'buckets': [{'id': b[0], 'label': b[1], 'rule': b[2]} for b in buckets],
+                        'useNone': False, 'noneLabel': '',
+                        'items': [{'id': f'i{i}', 'text': it[0]} for i, it in enumerate(items, 1)],
+                        'settings': {'shuffle': True, 'showRemaining': False, 'hints': True, 'revealKey': True,
+                                     'attempts': 0, 'threshold': 70}},
+            'expectedAnswers': {'items': {f'i{i}': {'bucketId': it[1], 'also': [], 'why': it[2],
+                                                    'fb': {'def': it[2], 'ov': {}}}
+                                          for i, it in enumerate(items, 1)}}}
+
+
 def errors(key, instr_ru, hint, note, items):
-    """error_correction. items: (wrong sentence, right sentence, note). One contiguous error each."""
+    """error_correction. items: (wrong sentence, right sentence, note[, [other accepted sentences]]).
+    One contiguous error each."""
     content, answers = [], {}
-    for i, (wrong, ref, why) in enumerate(items):
+    for i, (wrong, ref, why, *more) in enumerate(items):
         w, r = wrong.split(), ref.split()
         a = 0
         while a < min(len(w), len(r)) and w[a] == r[a]:
@@ -200,11 +229,14 @@ def errors(key, instr_ru, hint, note, items):
         b = 0
         while b < min(len(w), len(r)) - a and w[-1 - b] == r[-1 - b]:
             b += 1
-        fix = ' '.join(r[a:len(r) - b]).strip('.,?!')
+        # The key is the kernel's span key, punctuation included; a stripped one loses the note.
+        fix = ' '.join(r[a:len(r) - b])
         if wrong == ref:
             raise SystemExit(f'{key} s-{i}: wrong and right sentences are the same')
         content.append({'id': f's-{i}', 'wrong': wrong})
         answers[f's-{i}'] = {'ref': ref, 'meta': {f'{a}:{len(w) - b}:{fix}': {'note': why}}}
+        if more:
+            answers[f's-{i}']['alts'] = list(more[0])
     return {'key': key, 'template': 'error_correction', 'instruction': instr_ru, 'hint': hint,
             'content': {'mode': 'sentences', 'note': note, 'items': content},
             'expectedAnswers': {'items': answers}}
@@ -219,8 +251,10 @@ SUB_SCHEMA = [
 ]
 
 
-def schema(key, title, instr_ru, instr_nb, hint, rows):
-    """sentence_schema, subordinate clause. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback})."""
+def schema(key, title, instr_ru, instr_nb, hint, rows, sub_hint=None):
+    """sentence_schema, subordinate clause. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback}).
+    `sub_hint` — the hint of the first field when the clause is not an indirect question."""
+    fields = [{**f, 'hint': sub_hint} if sub_hint and f['id'] == 'subjunksjon' else f for f in SUB_SCHEMA]
     crows, answers = [], {}
     for i, (source, chunks, extras, why, fb) in enumerate(rows, 1):
         rid = f'r{i}'
@@ -232,7 +266,7 @@ def schema(key, title, instr_ru, instr_nb, hint, rows):
                         'alt': {}, 'fb': {f'{rid}c{j}': t for j, t in fb.items()}}
     return {'key': key, 'template': 'sentence_schema', 'instruction': instr_ru, 'hint': hint,
             'content': {'title': title, 'instruction': instr_nb, 'presetId': 'blank', 'clauses': ['sub'],
-                        'schema': {'sub': SUB_SCHEMA}, 'rows': crows,
+                        'schema': {'sub': fields}, 'rows': crows,
                         'settings': {'labels': True, 'hints': True, 'counts': False, 'prefill': 'none',
                                      'markEmpty': False, 'perField': True, 'hintAfterMistake': True,
                                      'shuffle': True, 'extras': True, 'order': 'strict'}},
@@ -402,6 +436,13 @@ def other(word, tr, pos='PHRASE'):
     return {'word': word, 'partOfSpeech': pos, 'translation': tr}
 
 
+def chunk(sub, phrase, note):
+    """An expression the reader highlights. The seed looks for the phrase in the lesson body and stops if it is gone."""
+    if _flat(phrase) not in _flat(lesson_text(sub)):
+        raise SystemExit(f'{sub}: the text has no «{phrase}» to highlight')
+    return {'kind': 'chunk', 'phrase': phrase, 'note': note}
+
+
 # ─── Writing the data files ──────────────────────────────────────────────────
 def _load(name):
     p = DATA / name
@@ -434,15 +475,19 @@ def _move_ready(ex, pend):
 
 
 def build(units, patches=()):
-    """units: {n: {'vocab': {sub: (title, [words])}, 'exercises': {key: [docs]}, 'pending': {key: [docs]}}}.
+    """units: {n: {'vocab': {sub: (title, [words])}, 'exercises': {key: [docs]}, 'pending': {key: [docs]},
+    'spans': {sub: [(phrase, note)]}}}.
 
-    Replaces the unit's keys in exercises.json / exercises.pending.json / vocab.json.
+    Replaces the unit's keys in exercises.json / exercises.pending.json / vocab.json / spans.json.
     `patches` are functions (exercises, pending) → None for units whose JSON is edited in place.
     """
     ex, pend, vocab = _load('exercises.json'), _load('exercises.pending.json'), _load('vocab.json')
+    spans = _load('spans.json')
     for n, unit in units.items():
         for sub, (title, words) in unit.get('vocab', {}).items():
             vocab[sub] = {'title': title, 'words': words}
+        for sub, rows in unit.get('spans', {}).items():
+            spans[sub] = [chunk(sub, phrase, note) for phrase, note in rows]
         for k, docs in unit['exercises'].items():
             ex[k] = docs
         for k, docs in unit.get('pending', {}).items():
@@ -461,5 +506,6 @@ def build(units, patches=()):
     _dump('exercises.json', {k: ex[k] for k in sorted(ex, key=by_unit)})
     _dump('exercises.pending.json', {k: pend[k] for k in sorted(pend, key=by_unit)})
     _dump('vocab.json', {k: vocab[k] for k in sorted(vocab, key=by_unit)})
+    _dump('spans.json', {k: spans[k] for k in sorted(spans, key=by_unit)})
     print(f'exercises: {sum(len(v) for v in ex.values())} seeded, '
           f'{sum(len(v) for v in pend.values())} waiting for a clip; vocab sections: {len(vocab)}')

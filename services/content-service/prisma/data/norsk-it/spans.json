@@ -1,0 +1,65 @@
+{
+  "4A": [
+    {
+      "kind": "chunk",
+      "phrase": "Hvis jeg har forstått deg riktig",
+      "note": "Проверить, что поняли верно: дальше повторяете услышанное своими словами. После этой части глагол стоит сразу: «…, vet ingen …». Вместо deg — dere, det."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "avtaler et møte",
+      "note": "Назначить встречу: å avtale et møte. Не «å gjøre et møte»."
+    }
+  ],
+  "4B": [
+    {
+      "kind": "chunk",
+      "phrase": "Mener du at",
+      "note": "Уточнить мысль собеседника: «ты имеешь в виду, что …?». Дальше — ваш вариант того, что он хотел сказать."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Ifølge",
+      "note": "Назвать источник: «по словам …». После ifølge … глагол стоит сразу: «Ifølge Fjordhandel finnes …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Da er vi enige om at",
+      "note": "Подвести итог договорённости перед тем, как идти дальше: «значит, мы договорились, что …»."
+    }
+  ],
+  "4C": [
+    {
+      "kind": "chunk",
+      "phrase": "får ansvar for",
+      "note": "Получить участок работы: å få ansvar for. Уже отвечать за что-то — å ha ansvar for."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "som forventet",
+      "note": "Как ожидалось: всё прошло так, как и должно."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Så du mener at",
+      "note": "Сделать вывод из сказанного и проверить его: «то есть ты хочешь сказать, что …?»."
+    }
+  ],
+  "4D": [
+    {
+      "kind": "chunk",
+      "phrase": "Bare for å være sikker",
+      "note": "Переспросить вежливо, даже если ответ почти известен: «просто чтобы убедиться»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "på plass",
+      "note": "Å ha noe på plass — чтобы что-то было готово и работало."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Likevel",
+      "note": "Вопреки сказанному: «всё же». Глагол стоит сразу после: «Likevel følger Taras med …»."
+    }
+  ]
+}
