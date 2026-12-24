@@ -96,7 +96,7 @@ async function main() {
 
   for (const d of DESCRIPTORS) {
     const existing = await prisma.canDoDescriptor.findFirst({
-      where: { cefrLevel: d.cefrLevel, skill: d.skill as never, scope: 'GLOBAL', ownerSchoolId: null, deletedAt: null },
+      where: { cefrLevel: d.cefrLevel, skill: d.skill as never, scope: 'GLOBAL', ownerSchoolId: null, deletedAt: null, key: null },
       select: { id: true },
     });
 

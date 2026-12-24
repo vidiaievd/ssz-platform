@@ -1722,6 +1722,8 @@ enum CanDoScope {
 }
 
 // CHECK: (scope='global' AND owner_school_id IS NULL) OR (scope='school' AND owner_school_id IS NOT NULL)
+// A row with a `key` is a speech task (plan 103): `key`, `line` and `position` go together. The key is
+// unique among platform rows and within one school — two partial indexes, written in the migration.
 model CanDoDescriptor {
   id              String          @id @default(uuid()) @db.Uuid
   cefrLevel       DifficultyLevel @map("cefr_level")
@@ -1732,8 +1734,15 @@ model CanDoDescriptor {
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
   deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz
   createdByUserId String          @map("created_by_user_id") @db.Uuid
+  /// `forstaa.bekrefte`; never changes. Null on the CEFR "I can" statements.
+  key             String?         @db.VarChar(80)
+  line            String?         @db.VarChar(20)
+  position        Int?
+  /// The task only happens aloud (plan 103, OQ-197).
+  spokenOnly      Boolean         @default(false) @map("spoken_only")
 
   localizations CanDoDescriptorLocalization[]
+  phrases       SpeechTaskPhrase[]
 
   @@index([cefrLevel, skill, scope])
   @@index([ownerSchoolId])
@@ -1751,6 +1760,19 @@ model CanDoDescriptorLocalization {
 
   @@unique([descriptorId, language])
   @@map("can_do_descriptor_localizations")
+}
+
+// Model phrases of a speech task, in the language being learnt. Samples, never an answer key.
+model SpeechTaskPhrase {
+  descriptorId String @map("descriptor_id") @db.Uuid
+  language     String @db.VarChar(10)
+  position     Int
+  phrase       String @db.VarChar(200)
+
+  descriptor CanDoDescriptor @relation(fields: [descriptorId], references: [id], onDelete: Cascade)
+
+  @@id([descriptorId, language, position])
+  @@map("speech_task_phrases")
 }
 
 // ─── Audit log ────────────────────────────────────────────────────────────────

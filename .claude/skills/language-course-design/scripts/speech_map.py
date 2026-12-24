@@ -4,18 +4,21 @@ Usage:
     python3 speech_map.py render                          rewrite the tables of ../references/speech_map.md
     python3 speech_map.py scan <level> <course_dir> [--hits]
                                                           tasks of the level whose model phrases stand in the texts
+    python3 speech_map.py export                          rewrite the platform's copy of the map,
+                                                          content-service/prisma/data/speech-tasks.json
 
 <course_dir> is a Markdown course (leksjon_*/01_tekster.md, or the names of its
 course.json) or a seed directory with lessons/*.md. The count of `scan` is a lower
 bound: another wording of the same task is not seen, so read the texts before
 calling something a gap. The map is a recommendation; `scan` never fails.
 """
-import pathlib, re, sys
+import json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from course_lib import load_config, units
-from speech_map_data import CEFR, CONNECTORS, CORE_PAGES, LEVELS, LINES, TASKS
+from speech_map_data import CEFR, CONNECTORS, CORE_PAGES, LEVELS, LINES, NAMES, SPOKEN_ONLY, TASKS
 
 DOC = pathlib.Path(__file__).resolve().parent.parent / "references/speech_map.md"
+EXPORT = pathlib.Path(__file__).resolve().parents[4] / "services/content-service/prisma/data/speech-tasks.json"
 
 
 def phrase_text(p):
@@ -79,6 +82,28 @@ def render():
     print(f"{DOC.name}: {len(TASKS)} tasks, {sum(len(t[5]) for t in TASKS)} phrases")
 
 
+def export():
+    keys = [t[0] for t in TASKS]
+    faults = sorted(set(keys) ^ set(NAMES)) + sorted(SPOKEN_ONLY - set(keys))
+    if faults:
+        sys.exit(f"NAMES / SPOKEN_ONLY do not match TASKS: {', '.join(faults)}")
+    tasks = [
+        {
+            "key": key,
+            "line": key.split(".")[0],
+            "level": level,
+            "position": position,
+            "spokenOnly": key in SPOKEN_ONLY,
+            "source": src,
+            "titles": {"en": NAMES[key][0], "nb": name, "ru": gloss, "uk": NAMES[key][1]},
+            "phrases": {"nb": [phrase_text(p) for p in phrases]},
+        }
+        for position, (key, level, name, gloss, src, phrases) in enumerate(TASKS, 1)
+    ]
+    EXPORT.write_text(json.dumps({"tasks": tasks}, ensure_ascii=False, indent=2) + "\n")
+    print(f"{EXPORT.name}: {len(tasks)} tasks")
+
+
 def scan(level, root, hits):
     root = pathlib.Path(root)
     files = sorted((root / "lessons").glob("*.md"))
@@ -98,6 +123,8 @@ def scan(level, root, hits):
 args = [a for a in sys.argv[1:] if a != "--hits"]
 if args == ["render"]:
     render()
+elif args == ["export"]:
+    export()
 elif len(args) == 3 and args[0] == "scan" and args[1] in LEVELS:
     scan(args[1], args[2], "--hits" in sys.argv)
 else:
