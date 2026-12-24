@@ -755,7 +755,8 @@ verdict is computed by exercise-engine from the transcript, not by ai-service. K
 Empty hearing (plan 91, 1.8-79): a plain recognition (no pronunciation assessment asked) that hears no word in an audible
 take (`heardNothingInVoice`, `recording-level`) is refused by the router as a billed `invalid_response`, retryable — the
 fallback is asked, else the call fails (the review gives up, never "0 % read"). The whisper sidecar decodes an empty
-window again phrase by phrase (VAD, 250 ms pauses). `voice_review` falls back to Azure. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
+window again phrase by phrase (VAD, 250 ms pauses); since plan 104, К2 also any stretch of voice ≥ 1.5 s left without a word in a
+recording that was otherwise heard (`fill_gaps` — a long recording loses whole windows). `voice_review` falls back to Azure. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
 Model comparison (plan 79, step 1.6): `POST /api/v1/admin/ai/evals/review_draft/run { modelId, promptVersion? }`
 reruns teachers' settled drafts (exercise-engine `GET /api/v1/internal/ai-review-cases`) on a candidate
 via `ModelCaller` (named model, no gate/fallback/breaker, surface `admin_eval`) and scores it against

@@ -171,6 +171,8 @@ def transcribe(audio: bytes, language: str) -> dict:
         # while each phrase alone is heard well). Asked again phrase by phrase, only a phrase it
         # cannot hear is lost, not the reading.
         words = by_phrases(samples, language)
+    else:
+        words = fill_gaps(samples, words, language)
     return {
         "text": " ".join(w["text"] for w in words),
         "words": words,
@@ -185,26 +187,81 @@ PHRASE_PAD_MS = 150
 SAMPLE_RATE = 16000
 
 
-def by_phrases(samples: np.ndarray, language: str) -> list[dict]:
-    """The recording decoded a phrase at a time, the words' times on the whole recording."""
-    phrases = get_speech_timestamps(
+# A stretch of voice this long with no word in it was dropped, not said quickly. Shorter ones are
+# the edges of words: none of the 24 short takes of plan 104 (3-30 s) has one this long.
+GAP_MIN_MS = 1500
+# Dropped stretches this close are heard together, for the context, up to one Whisper window.
+GAP_JOIN_MS = 600
+GAP_MAX_MS = 25000
+
+
+def voiced_phrases(samples: np.ndarray) -> list[tuple[int, int]]:
+    """Where there is a voice, by VAD, as (start, end) in ms."""
+    found = get_speech_timestamps(
         samples, VadOptions(min_silence_duration_ms=PHRASE_MIN_SILENCE_MS, speech_pad_ms=PHRASE_PAD_MS)
     )
-    words = []
-    for phrase in phrases:
-        segments, _ = model.transcribe(
-            samples[phrase["start"] : phrase["end"]],
-            language=language,
-            task="transcribe",
-            beam_size=5,
-            word_timestamps=True,
-            vad_filter=False,
-            condition_on_previous_text=False,
-        )
-        words.extend(heard_words(segments, round(phrase["start"] * 1000 / SAMPLE_RATE)))
+    return [(round(p["start"] * 1000 / SAMPLE_RATE), round(p["end"] * 1000 / SAMPLE_RATE)) for p in found]
+
+
+def heard_between(samples: np.ndarray, start_ms: int, end_ms: int, language: str) -> list[dict]:
+    """One stretch decoded on its own, the words' times on the whole recording."""
+    segments, _ = model.transcribe(
+        samples[start_ms * SAMPLE_RATE // 1000 : end_ms * SAMPLE_RATE // 1000],
+        language=language,
+        task="transcribe",
+        beam_size=5,
+        word_timestamps=True,
+        vad_filter=False,
+        condition_on_previous_text=False,
+    )
+    return heard_words(segments, start_ms)
+
+
+def by_phrases(samples: np.ndarray, language: str) -> list[dict]:
+    """The recording decoded a phrase at a time."""
+    phrases = voiced_phrases(samples)
+    words = [w for start, end in phrases for w in heard_between(samples, start, end, language)]
     if words:
         log.info("whole recording heard as nothing; %d phrase(s) gave %d word(s)", len(phrases), len(words))
     return words
+
+
+def dropped_stretches(phrases: list[tuple[int, int]], words: list[dict]) -> list[tuple[int, int]]:
+    """Stretches of voice with no word in them, `GAP_MIN_MS` or longer, neighbours joined."""
+    dropped = []
+    timed = sorted((w["startMs"], w["endMs"]) for w in words)
+    for start, end in phrases:
+        at = start
+        for word_start, word_end in timed:
+            if word_end <= at or word_start >= end:
+                continue
+            if word_start - at >= GAP_MIN_MS:
+                dropped.append((at, word_start))
+            at = max(at, word_end)
+        if end - at >= GAP_MIN_MS:
+            dropped.append((at, end))
+    joined = []
+    for start, end in dropped:
+        if joined and start - joined[-1][1] < GAP_JOIN_MS and end - joined[-1][0] <= GAP_MAX_MS:
+            joined[-1] = (joined[-1][0], end)
+        else:
+            joined.append((start, end))
+    return joined
+
+
+def fill_gaps(samples: np.ndarray, words: list[dict], language: str) -> list[dict]:
+    """The words with those of the stretches the first pass dropped.
+
+    The fault of 1.8-79 in the middle of a recording: Whisper gives a whole window up and goes on
+    with the next one. A three-minute recording lost two stretches of some 25 s this way (plan
+    104, К2) and every word of them was heard when they were decoded on their own.
+    """
+    stretches = dropped_stretches(voiced_phrases(samples), words)
+    if not stretches:
+        return words
+    found = [w for start, end in stretches for w in heard_between(samples, start, end, language)]
+    log.info("%d stretch(es) of voice had no words; heard again, %d word(s)", len(stretches), len(found))
+    return sorted(words + found, key=lambda w: w["startMs"])
 
 
 def heard_words(segments, offset_ms: int) -> list[dict]:
