@@ -75,6 +75,15 @@ describe('quota pools (plan 84)', () => {
     expect(capabilitiesOfPool('authoring')).toEqual(['authoring', 'prosody_markup']);
   });
 
+  it('sells both hearings of a live answer under the advisory review’s key (plan 104, Р6)', () => {
+    expect(featureKeyOf('speech_review_hearing')).toBe('ai.review_advisory');
+    expect(capabilitiesOfPool('review_advisory')).toEqual([
+      'review_advisory',
+      'speech_review_hearing',
+      'speech_review_second_hearing',
+    ]);
+  });
+
   it('keeps every other agent its own key and pool', () => {
     expect(featureKeyOf('review_draft')).toBe('ai.review_draft');
     expect(capabilitiesOfPool('voice_review')).toEqual(['voice_review']);

@@ -933,6 +933,16 @@ prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from 
 and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
 gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
 plain self-check.
+Live speech, two hearings (plan 104, К2; module `capabilities/speech-review`, no consumer yet — the review over it is К3): `LiveSpeechHearing.hear(context,
+language, wav)` has a take of a monologue or dialogue heard at once by `speech_review_hearing` (NB-Whisper, the whole take: cut close it makes up endings)
+and `speech_review_second_hearing` (Azure, plain recognition, `trimTake`, times put back). Both are sold under `ai.review_advisory` (`SOLD_UNDER`) and must
+have **no fallback** and different models (`same_recognizer` → `failed`). Neither gets the example or the situation: `SpeechRequest.referenceText` may be
+`null` (then `pronunciation` is `invalid_request`). `compareHearings` (pure): words in order, ≤ 500 ms apart, compounds written apart joined; a word is
+`agreed` or not, `text` is Azure's where they differ, `marked` is the model's form `{first | second}`; share = agreed / the longer hearing, below
+`MADE_OUT_SHARE` (0.40, working value) → `unclear`. No voice or a click → `unclear` with nobody asked; no word heard by one of them → `unclear`, not a
+failure; both agents pass the gate before the paid one is called; busy (`overloaded` / `rate_limited` / `unavailable` / open breaker) → asked again after
+3 / 5 / 10 / 15 / 30 s; one hearing alone is `failed`. Speech models take 190 s (`maxAudioSeconds`; was 120). Fixture of the 27 measured takes:
+`two-hearings.fixture.ts`. Live check: `infrastructure/scripts/plan-104-hearing-live.mjs` (free without `PAID=1`).
 Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one

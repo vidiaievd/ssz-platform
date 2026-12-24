@@ -3,7 +3,7 @@ import type { IRecordingAudioSource, RecordingAudio } from '../application/ports
 /** Media is still working on these: the speech variant is coming. */
 const IN_PROGRESS = new Set(['PENDING_UPLOAD', 'UPLOADED', 'PROCESSING']);
 
-/** Twice the longest take a sidecar takes (120 s of 16 kHz 16-bit mono is 3.84 MB). */
+/** Room over the longest recording media takes (180 s of 16 kHz 16-bit mono is 5.76 MB). */
 const MAX_WAV_BYTES = 8 * 1024 * 1024;
 
 /**

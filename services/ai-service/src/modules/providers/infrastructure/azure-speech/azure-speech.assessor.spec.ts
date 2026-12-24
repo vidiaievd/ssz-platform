@@ -181,6 +181,15 @@ describe('AzureSpeechAssessor', () => {
     expect(result.words).toEqual([{ text: 'jeg', startMs: 0, endMs: 100, confidence: 0.95 }]);
   });
 
+  it('hears a learner who had nothing to read, and refuses to score one (plan 104)', async () => {
+    fetchMock.mockResolvedValue(json({ RecognitionStatus: 'Success', NBest: [{ Lexical: 'jeg', Words: [{ Word: 'jeg', Offset: 0, Duration: 1_000_000 }] }] }));
+    expect((await azure.assess(request({ referenceText: null, pronunciation: false }), model())).transcript).toBe('jeg');
+    fetchMock.mockClear();
+    const err = await failure(azure.assess(request({ referenceText: null, pronunciation: true }), model()));
+    expect(err?.code).toBe('invalid_request');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('does not send the passage to a model without the feature', async () => {
     fetchMock.mockResolvedValue(json({ RecognitionStatus: 'Success', NBest: [{ Lexical: 'Jeg heter', Words: [] }] }));
     const result = await azure.assess(request(), model({ features: { pronunciation: false } }));

@@ -112,6 +112,7 @@ import { GetVoiceEvalRunHandler, ListVoiceEvalRunsHandler } from './voice-review
 import { VoiceEvalRunner } from './voice-review/eval/application/voice-eval-runner.js';
 import { HttpReadingCasesClient } from './voice-review/eval/infrastructure/http-reading-cases.client.js';
 import { AdminVoiceEvalsController } from './voice-review/eval/presentation/admin-voice-evals.controller.js';
+import { LiveSpeechHearing } from './speech-review/application/live-speech-hearing.js';
 import { ADVISORY_ATTEMPTS_CLIENT } from './review-advisory/application/ports/advisory-attempts.client.js';
 import { AdvisoryReviewHandler } from './review-advisory/application/advisory-review/advisory-review.handler.js';
 import { HttpAdvisoryAttemptsClient } from './review-advisory/infrastructure/http-advisory-attempts.client.js';
@@ -218,6 +219,8 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     // review_advisory: a suggested rating the learner confirms (plan 91, 1.8-91, step 3)
     AdvisoryReviewHandler,
     AdvisoryRequestedConsumer,
+    // a live answer heard by two recognizers (plan 104, К2); the review over it comes in К3
+    LiveSpeechHearing,
     // voice_review of a reading aloud, from the same event (plan 82, step 8)
     VoiceReviewHandler,
     // a rehearsal before hand-in, asked by exercise-engine (plan 84, step 2), and its limits (step 3)

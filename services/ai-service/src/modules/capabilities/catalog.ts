@@ -7,6 +7,7 @@ import { REFERENCE_CHECK, REFERENCE_SYNTHESIS } from './reference-synthesis/refe
 import { REVIEW_ADVISORY } from './review-advisory/review-advisory.capability.js';
 import { REVIEW_DIRECT } from './review-direct/review-direct.capability.js';
 import { REVIEW_DRAFT } from './review-draft/review-draft.capability.js';
+import { SPEECH_REVIEW_HEARING, SPEECH_REVIEW_SECOND_HEARING } from './speech-review/speech-review.capability.js';
 import { TONEME_CHECK } from './toneme-check/toneme-check.capability.js';
 import { STUDENT_ASSIST } from './student-assist/student-assist.capability.js';
 import { VOICE_REVIEW, VOICE_REVIEW_PRONUNCIATION } from './voice-review/voice-review.capability.js';
@@ -20,6 +21,8 @@ export const CAPABILITIES: readonly CapabilityDefinition[] = [
   REVIEW_DRAFT,
   REVIEW_DIRECT,
   REVIEW_ADVISORY,
+  SPEECH_REVIEW_HEARING,
+  SPEECH_REVIEW_SECOND_HEARING,
   VOICE_REVIEW,
   VOICE_REVIEW_PRONUNCIATION,
   STUDENT_ASSIST,
