@@ -132,8 +132,18 @@ for (const c of CASES) {
   asked++;
   credits += Number(call.recorded.credits);
   console.log(`   call ${call.recorded.callId}, ${call.recorded.credits} credits, ${Date.now() - started} ms`);
-  if (call.routed.isFail) { console.log('   ✘', JSON.stringify(call.routed.error.error ?? call.routed.error.kind)); continue; }
+  if (call.routed.isFail) {
+    const error = call.routed.error.error ?? { code: call.routed.error.kind };
+    console.log('   ✘', JSON.stringify(error));
+    // A key out of its daily calls answers every next case the same way: stop, run the rest with ONLY.
+    if (error.code === 'rate_limited' || call.routed.error.kind === 'unavailable') {
+      console.log(`stopped; left: ${CASES.slice(CASES.indexOf(c)).map((x) => x.name).join(',')}`);
+      break;
+    }
+    continue;
+  }
   const data = call.routed.value.result.output.data;
+  console.log(`   raw ${JSON.stringify(data)}`);
   const { review, tally } = toSpeechReview(data, input, heard, atoms);
   for (const r of data.items) {
     const ruling = ruleOnRemark(r, input.answers[r.answer - 1].words, 'nb').kind;
