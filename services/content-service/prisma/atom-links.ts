@@ -12,10 +12,11 @@
  *     author placing an exercise in a rule's practice pool, so the claim "this exercise
  *     practises this rule" is one the catalogue already makes; here it is only restated
  *     in the graph the rest of the platform reads.
- *   - **vocabulary items** — a word of the sub-lesson's «Nye ord» that literally occurs
- *     in the exercise document, in any form the data declares for it. Same tokenizer as
- *     the glossary marks: whole-word boundaries by Unicode letter class, because `\b`
- *     treats æøå as non-letters.
+ *   - **vocabulary items** — a word of the sub-lesson's «Nye ord» that occurs in the
+ *     exercise document, in any form the data declares for it. Same tokenizer as the
+ *     glossary marks: whole-word boundaries by Unicode letter class, because `\b`
+ *     treats æøå as non-letters. An entry of several words is matched by its fixed
+ *     parts (`occursIn`), and the seed data may name an entry outright (`named`).
  *
  * The candidate list is deliberately narrow — the words the module itself teaches, not
  * the whole course. A hit on a word from another leksjon would say "practises" about an
@@ -27,12 +28,16 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 export interface CandidateWord {
   vocabularyItemId: string;
   surfaces: string[];
+  /** A verb of several words lets the subject or the object in: «stopper han opp». */
+  isVerb?: boolean;
 }
 
 export interface ExerciseCandidates {
   exerciseId: string;
   /** Words the module holding this exercise teaches. May be empty. */
   words: CandidateWord[];
+  /** Items the author says the exercise practises, whatever its text contains. */
+  named?: string[];
 }
 
 export interface AtomLinkOptions {
@@ -80,9 +85,9 @@ export async function linkPracticedAtoms(
     // practised at least as hard as one they only read.
     const text = collectText([exercise.content, exercise.expectedAnswers]);
 
-    const wantedVocabulary = new Set<string>();
+    const wantedVocabulary = new Set<string>(candidate.named ?? []);
     for (const word of candidate.words) {
-      if (word.surfaces.some((surface) => occursIn(text, surface))) {
+      if (word.surfaces.some((surface) => occursIn(text, surface, word.isVerb))) {
         wantedVocabulary.add(word.vocabularyItemId);
       }
     }
@@ -178,19 +183,44 @@ function collectText(values: unknown[]): string {
   };
 
   for (const value of values) walk(value);
-  return parts.join('\n');
+  // The bar keeps an entry of several words from being put together out of two strings.
+  return parts.join('\n|\n');
 }
+
+/** One running word; a hyphen or an apostrophe inside it does not end it. */
+const WORD = "[\\p{L}\\p{M}\\p{N}]+(?:[-'’][\\p{L}\\p{M}\\p{N}]+)*";
+/** What an open slot («…») may hold: up to four words of the same sentence. */
+const SLOT = `(?:[\\s,]+${WORD}){0,4}[\\s,]+`;
+/** What may stand between a verb and the rest of it: a subject, an object, «ikke». */
+const AFTER_VERB = `(?:\\s+${WORD}){0,2}\\s+`;
 
 /**
  * Whole-word occurrence, with the reader's glossary tokenizer rather than `\b`:
  * `\b` has ASCII semantics and would find «er» inside «hjerte».
+ *
+ * An entry with an open slot is looked up by its fixed parts in their order: «hvis jeg har
+ * forstått … riktig» is in «Hvis jeg har forstått deg riktig, …», and the ellipsis at the end
+ * of «mener du at …?» is not text at all. Looked up letter for letter, such an entry was in no
+ * exercise and its review card never moved (plan 91, 1.8-200).
  */
-function occursIn(text: string, surface: string): boolean {
-  const escaped = surface.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(
-    `(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`,
-    'iu',
-  ).test(text);
+export function occursIn(text: string, surface: string, isVerb = false): boolean {
+  const parts = surface
+    // An optional part — «koble (til)», «gjøre rent (i ...)» — does not have to be there.
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/…|\.\.\./)
+    .map((part) => part.replace(/^[\s,.:;!?]+|[\s,.:;!?]+$/g, ''))
+    .filter((part) => part.length > 0);
+  if (parts.length === 0) return false;
+
+  const pattern = parts
+    .map((part, index) => {
+      const words = part.split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!isVerb || index > 0 || words.length < 2) return words.join('\\s+');
+      return words[0] + AFTER_VERB + words.slice(1).join('\\s+');
+    })
+    .join(SLOT);
+
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${pattern}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(text);
 }
 
 /** Makes the `PRACTICED_BY` edges of one exercise from one atom type equal to `wanted`. */

@@ -465,6 +465,7 @@ async function main(): Promise<void> {
       (vocab[key]?.words ?? []).map((w, i) => ({
         vocabularyItemId: id('vocab-item', `${key}-${i}`),
         surfaces: surfacesOf(w.word, w.grammaticalProperties ?? null),
+        isVerb: w.partOfSpeech === 'VERB',
       })),
     );
 
