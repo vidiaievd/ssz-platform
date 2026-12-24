@@ -39,13 +39,28 @@ The checks here are run by `scripts/task_audit.py`.
 | Vocabulary: recognition | 1 | — | multiple_choice, match_pairs, word_bank_gap_fill |
 | Vocabulary: recall (no bank) | — | 1–2 | fill_in_blank without bank, translate_to_target |
 | Vocabulary: earlier units | — | 1 | sort_into_buckets, match_pairs, word_bank_gap_fill |
-| Grammar: own topic | — | 3 stages: choose → transform/build → correct errors | multiple_choice, fill_in_blank, sentence_schema, error_correction |
-| Grammar: earlier topics | — | 1 mixed | error_correction, multiple_choice |
+| Grammar: own topic | — | 3 stages: choose → transform/build → correct errors (correcting may be shared with `03b`) | multiple_choice, fill_in_blank, sentence_schema, error_correction |
+| Grammar: atoms of the level (`03b`) | — | 3 exercises: choose → build → correct errors; every new atom in ≥ 1 item | multiple_choice, sentence_schema, error_correction |
+| Words and verbs (`03c`) | — | 3–5: sort or match → type the word | sort_into_buckets, match_pairs, word_bank_gap_fill, error_correction |
+| Grammar: earlier topics | — | 1 mixed, with 1–3 atoms of the previous level | error_correction, multiple_choice |
+| **Expressions** (texts.md; advice, not a norm) | — | 1 exercise "situation → what do you say" + 3–4 of them typed in the recall exercise + ≥ 2 phrases of the unit's function required in a speaking task (`dialogue` fits best), ≥ 2 connectors in the essay | match_pairs, multiple_choice, read_aloud, writing_task |
 | Writing: genre | — | 1–2 | writing_task (letter / retell / picture) |
 | **Writing: essay** | — | **exactly 1, last task of the unit** | writing_task, mode `essay` |
 | **Speaking: production** | — | **≥ 1** | read_aloud, mode `dialogue` or `monologue` |
 | **Speaking: reading aloud** | — | **≥ 1** | read_aloud, mode `read` |
 | Speaking: oral comprehension | optional | — | read_aloud `dialogue`, partner = question about the text |
+
+**Order of the grammar module** (norsk_it unit 4, G.1–G.12): the unit's topic, then
+the atoms of the level, then words and verbs, then the mixed repetition, the essay
+last. Three rules bring 12 exercises — that is the ceiling; an exercise on
+expressions takes the place of a vocabulary one, it is not added.
+
+**An exercise moves a word's review card only when it is linked to the word.** The seed
+links it by itself when the entry stands in the exercise text; parts in parentheses are
+optional and `…` stands for up to four words, so *mener du at …?* finds *Mener du at
+betalingen feiler?*. Where the learner types only a piece of the expression, name it: in
+norsk_it `WORD_TARGETS` of the unit's authoring file (`wordTargets` in `exercises.json`),
+`'<sub-lesson>:<entry>'`, with the gap when the exercise is scored gap by gap.
 
 Put the speaking tasks where the unit's situation is spoken anyway (an
 interview, a phone call, a stand-up, a demo) — not mechanically one per
@@ -218,7 +233,9 @@ these before it goes to the seed:
    sentence needs (`kodebasen`, `relasjonsdatabaser`), never the dictionary
    form with a sentence that needs another one.
 4. **A gap must not be guessable from what is left.** No gap that is half of a
-   fixed pair (`flat [struktur]`, `code [review]`).
+   fixed pair (`flat [struktur]`, `code [review]`). The exception is a gap that
+   tests a taught collocation (`[ta] en beslutning`): the learner types it, there
+   is no bank, and the pair has been met in a text before.
 5. **Transformations are not `short_answer` with one anchor word.** One
    anchor («litt») passes wrong answers and fails right ones. Use
    `sentence_schema` (word order), `error_correction`, `fill_in_blank` with a
@@ -238,6 +255,16 @@ these before it goes to the seed:
    written, and flagged for the native reviewer.
 10. **Facts agree with the story** (dates, sums, names) across the text, the
     prompts and the model answers.
+11. **Every correct answer is accepted.** *Slik at* and *så* both fit many result
+    clauses; a corrected sentence often has a second correct form. Write
+    the other answers into the key, or change the sentence so that one remains.
+12. **`match_pairs`: each half fits one partner only**, about 6 pairs. Read every
+    left half with every right half, not only with its own.
+13. **The longest option is not the right one.** Options of one question are of
+    similar length and form.
+14. **Bank distractors must not fit any gap**, in meaning or in grammar.
+15. **Model answers follow the course's own rules.** An essay key with *Så langt ser
+    vi …* contradicts a unit that taught *Så langt har vi sett …*.
 
 ## 10. From the unit to the platform (seed data is the source)
 
@@ -250,19 +277,31 @@ services/content-service/prisma/data/<course>/
 ├── exercises.json           # seeded
 ├── exercises.pending.json   # same format, not seeded (waits for audio)
 ├── lessons/<1A>.md  grammar/<1>.md  vocab.json
-services/content-service/prisma/tools/norsk_it_author.py   # authoring helpers + the units' definitions
+services/content-service/prisma/tools/norsk_it_author.py   # authoring helpers
+services/content-service/prisma/tools/norsk_it_units.py    # units 1–3, checks, writes the JSON files
+services/content-service/prisma/tools/norsk_it_unitNN.py   # one file per unit from unit 4 on, listed in UNIT_FILES
 ```
 
+Grammar keys of unit N: `N` (unit topic), `Nb` (atoms of the level), `Nc` (words and
+verbs), `Nr` (mixed repetition and essay: no rule, no practice pool). A new unit also
+gets `lessonMeta`, `grammarMeta` and a `leksjon(N, …)` line in the course's seed.
+
 1. Author or change exercises in the authoring script (helpers `mc`, `gap`,
-   `sa`, `order`, `errors`, `schema`, `speak`, `write`, …) and run it — it
-   rewrites the unit's keys in both JSON files.
+   `sa`, `order`, `errors`, `schema`, `sort`, `speak`, `write`, …) and run
+   `norsk_it_units.py` — it rewrites the unit's keys in both JSON files.
+   Name the atoms each exercise trains (`FOCUS`). `word_bank_gap_fill` and
+   `sort_into_buckets` are scored item by item and ignore atoms named on the whole
+   exercise: put them on the gaps and cards (`ITEM_TARGETS`).
 2. `python3 scripts/seed_to_md.py <data_dir> <course_dir> [--unit N]`
    regenerates `04_oppgaver.md` in the header format of §8. **Never edit a
    converted unit's `04_oppgaver.md` by hand** — the next render drops the edit.
 3. Run the kernel checks, 0 blockers and 0 leaks:
-   `npx tsx prisma/tools/check-{short-answer,multiple-choice,multiple-choice-group,match-pairs,writing-task,sentence-schema}.ts --file <course>`.
-4. `task_audit.py`, `vocab_audit.py`, `grammar_audit.py` on the course.
-5. Seed (`npx tsx prisma/seed-<course>.ts`, stack up with `--env-file .env.dev`).
+   `npx tsx prisma/tools/check-{short-answer,multiple-choice,multiple-choice-group,match-pairs,writing-task,sentence-schema,listening,kernel-issues}.ts --file <course>`.
+4. `task_audit.py`, `vocab_audit.py`, `grammar_audit.py`, `catalog_coverage.py` on the
+   course; `npx jest src/seed-support` in content-service (catalogue links).
+5. Seed a scratch database first (`seed.ts`, `seed-grammar-catalog.ts`,
+   `seed-can-do.ts`, then the course) and drop it afterwards.
+6. Seed (`npx tsx prisma/seed-<course>.ts`, stack up with `--env-file .env.dev`).
    A re-seed replaces what was edited in the web editor for this course — ask
    the owner first if anyone has edited it there.
 

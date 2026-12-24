@@ -144,7 +144,8 @@ def r_errors(doc):
     for i, it in enumerate(doc["content"]["items"], 1):
         key = k[it["id"]]
         note = "; ".join(m.get("note", "") for m in key.get("meta", {}).values() if m.get("note"))
-        out.append(f"{i}. ✗ {it['wrong']} → ✓ *{key['ref']}*" + (f" — {note}" if note else ""))
+        out.append(f"{i}. ✗ {it['wrong']} → ✓ *{key['ref']}*" + (f" — {note}" if note else "")
+                   + (f" (также: {' / '.join(key['alts'])})" if key.get("alts") else ""))
     return out
 
 
@@ -158,6 +159,17 @@ def r_schema(doc):
         out.append(f"   - Поля: {fields}")
         if r.get("extras"):
             out.append("   - Лишние: " + ", ".join(e["text"] for e in r["extras"]))
+    return out
+
+
+def r_sort(doc):
+    c, k = doc["content"], doc["expectedAnswers"]["items"]
+    out = ["| Группа | Слова | Правило |", "|---|---|---|"]
+    for b in c["buckets"]:
+        words = [it["text"] for it in c["items"] if k[it["id"]]["bucketId"] == b["id"]]
+        out.append(f"| **{b['label']}** | {', '.join(words)} | {b['rule']} |")
+    out.append("")
+    out += [f"{i}. {it['text']} — {k[it['id']]['why']}" for i, it in enumerate(c["items"], 1)]
     return out
 
 
@@ -223,12 +235,12 @@ def r_writing(doc):
 
 RENDER = {"short_answer": r_short_answer, "multiple_choice_group": r_mcg, "multiple_choice": r_mc,
           "word_bank_gap_fill": r_gap, "match_pairs": r_match, "text_order": r_order,
-          "error_correction": r_errors, "sentence_schema": r_schema, "dictation": r_dictation,
+          "error_correction": r_errors, "sentence_schema": r_schema, "sort_into_buckets": r_sort, "dictation": r_dictation,
           "read_aloud": r_read_aloud, "writing_task": r_writing}
 TITLES = {"short_answer": "Husker du teksten?", "multiple_choice_group": "Riktig eller galt?",
           "multiple_choice": "Velg riktig alternativ", "word_bank_gap_fill": "Fyll inn riktig ord",
           "match_pairs": "Hva hører sammen?", "text_order": "Sett i riktig rekkefølge",
-          "error_correction": "Finn og rett feilen", "sentence_schema": "Bygg setningen",
+          "error_correction": "Finn og rett feilen", "sentence_schema": "Bygg setningen", "sort_into_buckets": "Sorter ordene",
           "dictation": "Diktat", "read_aloud": "Snakk", "writing_task": "Skriv"}
 
 
@@ -244,25 +256,35 @@ def title_of(doc):
 
 
 def render_unit(n):
-    subs = [f"{n}{x}" for x in "ABCD"] + [str(n)]
+    # The closing module: the unit's own rule `n`, and optionally the level's grammar `nb`, word
+    # formation and verbs `nc`, and `nr` — the exercises of no single rule (repetition, essay).
+    closing = [str(n), f"{n}b", f"{n}c", f"{n}r"]
+    subs = [f"{n}{x}" for x in "ABCD"] + closing
     if not any(s in seeded for s in subs):
         return None
     out = [f"# Leksjon {n} — Oppgaver (упражнения)", "",
            f"> Сгенерировано из `{data.name}/exercises.json` и `exercises.pending.json` скриптом `seed_to_md.py`.",
            "> Источник правды — данные сида; этот файл руками не правится (exercises.md §10).", ""]
+    done = 0   # exercises of the closing module already numbered: G.1, G.2, … through all its parts
     for sub in subs:
         docs = [(d, False) for d in seeded.get(sub, [])] + [(d, True) for d in pending.get(sub, [])]
         if not docs:
             continue
-        if sub == str(n):
-            gfile = data / "grammar" / f"{n}.md"
+        start = 1
+        if sub in closing:
+            gfile = data / "grammar" / f"{sub}.md"
             first = gfile.read_text().splitlines()[0] if gfile.exists() else ""
-            name, prefix = "GRAMMATIKK — " + re.sub(r"^#\s*GRAMMATIKK\s*—\s*", "", first), "G"
+            if sub == str(n):
+                name = "GRAMMATIKK — " + re.sub(r"^#\s*GRAMMATIKK\s*—\s*", "", first)
+            else:
+                name = re.sub(r"^#\s*", "", first) or "REPETISJON OG ESSAY"
+            prefix, start = "G", done + 1
+            done += len(docs)
         else:
             name = vocab.get(sub, {}).get("title", sub)
             prefix = sub
         out += [BAR, f"## {cfg['task_header']} {name}", BAR, ""]
-        for i, (doc, is_pending) in enumerate(docs, 1):
+        for i, (doc, is_pending) in enumerate(docs, start):
             out.append(f"### {prefix}.{i} — {title_of(doc)} `{doc['template']}`")
             out.append(f"- Ключ сида: `{doc['key']}`")
             out.append(f"- Ученику: {doc['instruction']}")

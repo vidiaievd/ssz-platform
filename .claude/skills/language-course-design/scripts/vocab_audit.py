@@ -10,7 +10,7 @@ make_report.py).
 """
 import collections, json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from course_lib import load_config, units, split_subs, entry_pattern
+from course_lib import load_config, units, split_subs, entry_pattern, load_expressions, fill_blanks
 
 root = pathlib.Path(sys.argv[1])
 out_json = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
@@ -37,6 +37,11 @@ if kf.exists():   # known words: tracked for recycling, never counted as new
         entries.append({"sub": sub, "head": head, "tr": tr, "status": st, "known": True})
 
 idx = {k: i for i, k in enumerate(order)}
+# An expression is practised anywhere in its own unit (texts.md §7), a word in its own sub-lesson.
+expressions = {entry_pattern(x["head"], cfg)[1] for x in load_expressions(root, cfg)}
+unit_tasks = collections.defaultdict(str)
+for k, v in tasks.items():
+    unit_tasks[k[:-1]] += fill_blanks(v)
 N = len(order)
 rows = []
 for e in entries:
@@ -48,7 +53,8 @@ for e in entries:
     lk = {k: n for k in order[i0 + 1:] if k in tasks and (n := len(pat.findall(tasks[k])))}
     rows.append({**e, "norm": norm,
                  "own_text": len(pat.findall(texts[e["sub"]])),
-                 "own_tasks": len(pat.findall(tasks.get(e["sub"], ""))),
+                 "own_tasks": len(pat.findall(unit_tasks[e["sub"][:-1]] if norm in expressions
+                                              else tasks.get(e["sub"], ""))),
                  "later_text": lt, "later_tasks": lk,
                  "earlier_text": [k for k in order[:i0] if pat.search(texts[k])]})
 
@@ -80,7 +86,7 @@ Ar = [(e, c) for e, c in A if c["rem"] >= FAR]
 n = max(len(Ar), 1)
 pct = lambda x: f"{x}/{len(Ar)} ({x * 100 // n}%)"
 print(f"\nA-words with ≥{FAR} sub-lessons ahead: {len(Ar)} (of {len(A)})")
-print(" in own sub-lesson tasks:          ", pct(sum(c["own_task"] for _, c in Ar)))
+print(" in own sub-lesson (unit) tasks:   ", pct(sum(c["own_task"] for _, c in Ar)))
 print(f" back in a text within {NEAR}:         ", pct(sum(c["near"] for _, c in Ar)))
 print(f" twice in texts within {FAR}:          ", pct(sum(c["far2"] for _, c in Ar)))
 print(" present in every later third:     ", pct(sum(1 for _, c in Ar if c["thirds"])))

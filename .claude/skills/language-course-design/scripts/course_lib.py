@@ -7,7 +7,7 @@ optional <course>/course.json, e.g. for an English course:
     {"lang": "en", "unit_glob": "unit_*", "texts": "01_texts.md",
      "words": "02_wordlist.md", "tasks": "04_exercises.md",
      "task_header": "EXERCISES FOR", "known": "known_words.md",
-     "spine": "grammar_spine.md"}
+     "spine": "grammar_spine.md", "expressions": "expression_map.md"}
 """
 import json, pathlib, re
 
@@ -20,8 +20,11 @@ DEFAULTS = {
     "task_header": "ØVELSER TIL",     # '## ØVELSER TIL 1A — ...' in the tasks file
     "known": "kjente_ord.md",
     "spine": "grammatikk_ryggrad.md",
+    "expressions": "uttrykk_kart.md",
     "near": 4,                          # A-word: first text return within N sub-lessons
     "far": 8,                           # ...and a second one within M
+    "level": "B1",                      # level the course works at (speech_map.md)
+    "speech": {},                       # own numbers for the advice of expression_audit.py, or false
 }
 
 # Word-form heuristics per language. No lemmatizer: a headword token becomes
@@ -114,3 +117,48 @@ def entry_pattern(head, cfg):
     # up to two words may stand between the parts of a multi-word item (lære deg opp)
     pat = rf"(?<![{w}-])" + r"[\s,]+(?:\w+\s+){0,2}".join(parts) + rf"(?![{w}])"
     return re.compile(pat, re.I), " ".join(toks)
+
+
+FUNCTION_KEY = re.compile(r"`([a-z]+\.[a-z-]+)`")
+
+
+def load_unit_functions(root, cfg):
+    """{unit: [function keys]} from the table of units in the same map; that table has six columns."""
+    f = pathlib.Path(root) / cfg["expressions"]
+    out = {}
+    for line in f.read_text().splitlines() if f.exists() else []:
+        cells = [c.strip() for c in line.split("|")[1:-1]]
+        if len(cells) == 6 and cells[0].isdigit():
+            out[int(cells[0])] = FUNCTION_KEY.findall(cells[2])
+    return out
+
+
+def load_expressions(root, cfg):
+    """Rows of the map of expressions (references/formats.md §5):
+    | unit | ny/rep | kind | expression | `function` or — | A/R | sub-lesson | `marker` |"""
+    f = pathlib.Path(root) / cfg["expressions"]
+    if not f.exists():
+        return []
+    rows = []
+    for line in f.read_text().splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) != 8 or not cells[0].isdigit():
+            continue
+        unit, role, kind, head, function, status, sub, marker = cells
+        marker = marker.strip("`").replace("\\|", "|")
+        rows.append({"unit": int(unit), "role": role, "kind": kind, "head": head, "status": status, "sub": sub,
+                     "functions": FUNCTION_KEY.findall(function),
+                     "re": re.compile(marker.replace(" ", r"\s+"), re.I)})
+    return rows
+
+
+def fill_blanks(tasks):
+    """Exercises with the answers put into their gaps: 'er vi _____ om … → *enige*' reads 'er vi enige om …'."""
+    out = []
+    for line in tasks.splitlines():
+        answers = re.search(r"→\s*((?:\*[^*]+\*(?:,\s*)?)+)", line)
+        if answers:
+            for a in re.findall(r"\*([^*]+)\*", answers.group(1)):
+                line = line.replace("_____", a, 1)
+        out.append(line)
+    return "\n".join(out)
