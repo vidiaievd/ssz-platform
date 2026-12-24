@@ -8,7 +8,7 @@ import type { CourseNarrationOptions, CourseNarrationReport, NarrationItemReport
 import { NarrateCourseCommand } from './narrate-course.command.js';
 import { MEDIA_NARRATION_CLIENT } from './media-narration.port.js';
 import type { IMediaNarrationClient } from './media-narration.port.js';
-import { keptSettings, planVariantNarration } from './narration-plan.js';
+import { narrationSettings, planVariantNarration } from './narration-plan.js';
 import type { NarrationAssetInfo, NarrationSkipReason, NarrationVariantPlan } from './narration-plan.js';
 
 /** How long one narration may take from queued to READY. Piper speaks a text in seconds. */
@@ -68,7 +68,9 @@ export class CourseNarrationService implements ICommandHandler<NarrateCourseComm
     });
     if (!course) throw new NotFoundException(`No course ${courseId}`);
 
-    const variants = await this.variantsOf(courseId);
+    const wanted = options.lessonIds ? new Set(options.lessonIds) : null;
+    const all = await this.variantsOf(courseId);
+    const variants = wanted ? all.filter((v) => wanted.has(v.lessonId)) : all;
 
     const tokenIds = variants.flatMap((variant) => findAudioTokens(variant.bodyMarkdown).map((t) => t.mediaId));
     const assets = tokenIds.length > 0 ? await this.media.describe(tokenIds) : new Map();
@@ -98,7 +100,15 @@ export class CourseNarrationService implements ICommandHandler<NarrateCourseComm
         continue;
       }
       attempted += 1;
-      await this.narrateVariant(variant, course.targetLanguage, course.difficultyLevel, plan, assets, item);
+      await this.narrateVariant(
+        variant,
+        course.targetLanguage,
+        course.difficultyLevel,
+        plan,
+        assets,
+        item,
+        options.speakerVoices,
+      );
     }
     report.counts = { ...report.counts, ...outcomesOf(items) };
     return report;
@@ -156,6 +166,7 @@ export class CourseNarrationService implements ICommandHandler<NarrateCourseComm
     plan: Exclude<NarrationVariantPlan, { kind: 'skip' }>,
     assets: Map<string, NarrationAssetInfo>,
     item: NarrationItemReport,
+    speakerVoices?: Record<string, string>,
   ): Promise<void> {
     const fail = (error: string) => {
       item.outcome = 'failed';
@@ -180,7 +191,7 @@ export class CourseNarrationService implements ICommandHandler<NarrateCourseComm
       label: variant.displayTitle,
       lessonId: variant.lessonId,
       level,
-      ...keptSettings(plan, assets),
+      ...narrationSettings(plan, assets, speakerVoices),
     });
     if ('reason' in requested) return fail(requested.reason);
 

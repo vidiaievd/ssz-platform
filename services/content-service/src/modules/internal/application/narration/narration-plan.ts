@@ -96,3 +96,14 @@ export function keptSettings(
     ...(previous?.speakerVoices != null && { speakerVoices: previous.speakerVoices }),
   };
 }
+
+/** `keptSettings`, with the voices the caller named for this run written over the kept ones. */
+export function narrationSettings(
+  plan: Exclude<NarrationVariantPlan, { kind: 'skip' }>,
+  assets: ReadonlyMap<string, NarrationAssetInfo>,
+  speakerVoices?: Record<string, string>,
+): ReturnType<typeof keptSettings> {
+  const kept = keptSettings(plan, assets);
+  if (!speakerVoices) return kept;
+  return { ...kept, speakerVoices: { ...kept.speakerVoices, ...speakerVoices } };
+}

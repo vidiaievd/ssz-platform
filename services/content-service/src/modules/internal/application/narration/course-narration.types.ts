@@ -5,6 +5,10 @@ export interface CourseNarrationOptions {
   limit?: number;
   /** Also re-speak synthesized narrations whose text is current — after the pace or voice changed. */
   force?: boolean;
+  /** Speaker → voice for this run; wins over what the replaced narration had. */
+  speakerVoices?: Record<string, string>;
+  /** Only these lessons of the course; all of them when absent. */
+  lessonIds?: string[];
 }
 
 export interface NarrationItemReport {

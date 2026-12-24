@@ -51,6 +51,7 @@ import { InternalCreateExerciseRequestDto } from '../dto/internal-create-exercis
 import { MediaInUseRequestDto } from '../dto/media-in-use.request.dto.js';
 import { NarrateCourseCommand } from '../../application/narration/narrate-course.command.js';
 import type { CourseNarrationReport } from '../../application/narration/course-narration.types.js';
+import { NarrateCourseRequestDto } from '../dto/narrate-course.request.dto.js';
 import { GetMediaInUseQuery } from '../../application/queries/get-media-in-use/get-media-in-use.query.js';
 import type { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
 import type { ExerciseTemplateDomainError } from '../../../exercise-template/domain/exceptions/exercise-template-domain.exceptions.js';
@@ -391,13 +392,20 @@ export class InternalController {
     @Query('dryRun') dryRun?: string,
     @Query('limit') limit?: string,
     @Query('force') force?: string,
+    @Body() body?: NarrateCourseRequestDto,
   ): Promise<CourseNarrationReport> {
     const parsedLimit = limit === undefined ? undefined : Number.parseInt(limit, 10);
     if (parsedLimit !== undefined && (!Number.isInteger(parsedLimit) || parsedLimit < 1)) {
       throw new BadRequestException('limit must be a positive integer');
     }
     return this.commandBus.execute(
-      new NarrateCourseCommand(courseId, { dryRun: dryRun !== 'false', limit: parsedLimit, force: force === 'true' }),
+      new NarrateCourseCommand(courseId, {
+        dryRun: dryRun !== 'false',
+        limit: parsedLimit,
+        force: force === 'true',
+        speakerVoices: body?.speakerVoices,
+        lessonIds: body?.lessonIds,
+      }),
     );
   }
 
