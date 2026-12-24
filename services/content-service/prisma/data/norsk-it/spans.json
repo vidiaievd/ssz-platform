@@ -250,5 +250,68 @@
       "phrase": "Likevel",
       "note": "Вопреки сказанному: «всё же». Глагол стоит сразу после: «Likevel følger Taras med …»."
     }
+  ],
+  "5A": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva tenker du om",
+      "note": "Спросить мнение, прежде чем решать: «что ты думаешь о …?». Дальше — существительное или å + глагол. Нескольких человек спрашивают «Hva tenker dere om …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Dessuten",
+      "note": "Добавить ещё один довод: «кроме того». Глагол стоит сразу после: «Dessuten er det …»."
+    }
+  ],
+  "5B": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva med å",
+      "note": "Мягко предложить вариант, не приказывая: «может, …?». Дальше — глагол без изменений: «Hva med å kalle …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hvorfor valgte du å",
+      "note": "Спросить о причине, а не упрекнуть: «почему ты решил(а) …?». Часто отвечают «Grunnen til at …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "mindre personlig tar du det",
+      "note": "Å ta noe personlig — принимать на свой счёт. Успокоить коллегу: «Ikke ta det personlig»."
+    }
+  ],
+  "5C": [
+    {
+      "kind": "chunk",
+      "phrase": "ta utgangspunkt i",
+      "note": "Взять за основу: å ta utgangspunkt i — документ, цифры, пример. Дальше от этого отталкиваются."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kom gjerne med innspill",
+      "note": "Пригласить других высказаться: «буду рад(а) предложениям». Å komme med innspill — самому предложить идею или замечание."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kan jeg foreslå noe",
+      "note": "Вежливо начать своё предложение; само предложение — в следующей фразе."
+    }
+  ],
+  "5D": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva om vi",
+      "note": "Предложить идею вслух: «а что если мы …?». После hva om слова стоят в обычном порядке: «Hva om vi også tester …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "på grunn av",
+      "note": "Назвать причину одним словом или группой слов: «из-за …». Перед целым предложением нужно fordi."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "sparer vi mye tid",
+      "note": "Å spare tid — экономить время. С человеком — å spare noen for tid: «Det sparer oss for mye tid»."
+    }
   ]
 }

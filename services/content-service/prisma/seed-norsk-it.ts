@@ -256,6 +256,11 @@ const lessonMeta: Record<string, Meta> = {
   '4B': { title: '4B — Kravspesifikasjonen', titleEn: '4B — The requirements specification', description: 'Dialog: brukerhistorier og akseptansekriterier for den nye funksjonen.' },
   '4C': { title: '4C — Utvikling og testing', titleEn: '4C — Development and testing', description: 'Funksjonen bygges og testes, og testeren finner ett unntak.' },
   '4D': { title: '4D — Lansering, drift og videreutvikling', titleEn: '4D — Launch, operations and further development', description: 'Utrulling til en liten andel av brukerne, overvåkning og de første tallene.' },
+  // Leksjon 5 — Utvikling og kodearbeid
+  '5A': { title: '5A — Git og versjonskontroll', titleEn: '5A — Git and version control', description: 'En egen gren, små commits og meldinger som sier hvorfor.' },
+  '5B': { title: '5B — Code review', titleEn: '5B — Code review', description: 'Kommentarer til den første store pull requesten, og hvordan man svarer på dem.' },
+  '5C': { title: '5C — Teknisk dokumentasjon', titleEn: '5C — Technical documentation', description: 'Beskrivelsen av søke-API-et, og innspill fra teamet.' },
+  '5D': { title: '5D — Automatisering og testing', titleEn: '5D — Automation and testing', description: 'Dialog: automatiske tester, kontinuerlig integrasjon og en idé til en ny test.' },
 };
 
 const grammarMeta: Record<
@@ -273,6 +278,9 @@ const grammarMeta: Record<
   '4': { title: 'Ordbygning: verb → substantiv → adjektiv og person', titleEn: 'Word formation: verb → noun → adjective and person', topic: 'NOUNS', subtopic: 'Ordbygning', summary: 'Существительные от глаголов: -ing / -ning (процесс или результат), -er (человек). Причастие как прилагательное и его согласование.' },
   '4b': { title: 'Formål og følge: for å, for at, slik at, så … at', titleEn: 'Purpose and result: for å, for at, slik at, så … at', topic: 'CONJUNCTIONS', subtopic: 'Formål og følge', summary: 'Цель: for å + инфинитив (то же лицо), for at + предложение (другое лицо). Следствие: slik at и så + прилагательное + at. Место ikke в этих предложениях.' },
   '4c': { title: 'Ord og verb: sammensatte ord, og verb med ut, til, med og opp', titleEn: 'Words and verbs: compounds, and verbs with ut, til, med and opp', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Сложные слова пишутся слитно; когда нужна соединительная -s-; глаголы с частицей: rulle ut, legge til, koble til, finne ut, følge med på, følge opp.' },
+  '5': { title: 'Nominalisering og upersonlige konstruksjoner (man/en)', titleEn: 'Nominalisation and impersonal constructions (man/en)', topic: 'NOUNS', subtopic: 'Nominalisering', summary: 'Существительное вместо глагола в техническом стиле: testing av koden, dokumentasjonen av API-et. Безличное man: только подлежащее; в роли дополнения — en, принадлежность — sin / si / sitt / sine. Когда vi, а когда man.' },
+  '5b': { title: 'Årsak og ordstilling: fordi, siden, for, på grunn av, jo … desto, slå den sammen', titleEn: 'Cause and word order: fordi, siden, for, på grunn av, jo … desto, slå den sammen', topic: 'CONJUNCTIONS', subtopic: 'Årsak', summary: 'Причина: fordi, siden, ettersom + предложение, for + главное предложение, på grunn av + существительное; selv om и til tross for. «Чем … тем»: jo … desto. Gjøre koden bedre: прилагательное после дополнения. Местоимение между глаголом и частицей: slå den sammen.' },
+  '5c': { title: 'Ord og verb: begrensning, beskrivelse, dokumentasjon, og verb med sammen, opp og inn', titleEn: 'Words and verbs: begrensning, beskrivelse, dokumentasjon, and verbs with sammen, opp and inn', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Существительные от глаголов на -ning, -else, -sjon: begrensning, beskrivelse, dokumentasjon — все рода en. Глаголы с частицей: slå sammen, dele opp, sende inn, se over, fange opp, bygge videre på.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -397,6 +405,7 @@ const levels: LevelDef[] = [
   leksjon(2, 'Leksjon 2 — Første uker på jobb'),
   leksjon(3, 'Leksjon 3 — Prosjektledelse og metodikk'),
   leksjon(4, 'Leksjon 4 — Prosjektets stadier'),
+  leksjon(5, 'Leksjon 5 — Utvikling og kodearbeid'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

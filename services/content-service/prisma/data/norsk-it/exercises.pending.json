@@ -469,5 +469,114 @@
         "orphans": []
       }
     }
+  ],
+  "5D": [
+    {
+      "key": "it-5d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 5: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 5"
+        },
+        "title": "Diktat — leksjon 5",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Taras oppretter en ny gren for oppgaven.",
+            "why": "oppretter — dobbel p og dobbel t.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Søket krasjet på grunn av et utropstegn.",
+            "why": "«på grunn av» — tre ord, dobbel n i «grunn».",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Hva med å dele opp funksjonen?",
+            "why": "funksjonen — sj-lyden skrives «sj».",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Dokumentasjonen har noen kjente begrensninger.",
+            "why": "kjente — kj-lyden skrives «kj».",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Jo flere tester vi har, desto færre feil får vi.",
+            "why": "færre — med æ og dobbel r.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

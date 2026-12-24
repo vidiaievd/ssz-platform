@@ -318,5 +318,79 @@
       "track": "LEXIS",
       "description": "rulle ut, legge til, koble til, finne ut, følge med på, følge opp: det lille ordet er en del av verbet."
     }
+  ],
+  "5": [
+    {
+      "key": "nominalisation",
+      "title": "Substantiv i stedet for verb: testing av koden",
+      "track": "GRAMMAR",
+      "description": "Skriftlig og teknisk stil: Vi dokumenterer API-et → dokumentasjonen av API-et. Muntlig: heller verbet.",
+      "catalog": "nb:word-formation.nominalisation"
+    },
+    {
+      "key": "man-general",
+      "title": "man: folk generelt",
+      "track": "GRAMMAR",
+      "description": "Man bør teste koden sin. «Man» er bare subjekt; som objekt brukes «en», og det som tilhører «man», får sin / si / sitt / sine.",
+      "catalog": "nb:pronoun.man"
+    }
+  ],
+  "5b": [
+    {
+      "key": "cause-siden",
+      "title": "siden, ettersom: kjent grunn",
+      "track": "GRAMMAR",
+      "description": "Ofte først: Siden det er vanlig, skriver han på engelsk. Som svar på «Hvorfor?» brukes «fordi».",
+      "catalog": "nb:conjunction.known-cause"
+    },
+    {
+      "key": "cause-fordi-for",
+      "title": "fordi eller for",
+      "track": "GRAMMAR",
+      "description": "«For» binder en helsetning og står aldri først: …, for han er ikke vant til det — men: fordi han ikke er vant til det.",
+      "catalog": "nb:conjunction.fordi-or-for"
+    },
+    {
+      "key": "cause-pa-grunn-av",
+      "title": "på grunn av eller fordi, til tross for eller selv om",
+      "track": "GRAMMAR",
+      "description": "Foran substantiv: på grunn av en feil, til tross for feilen. Foran en setning: fordi testen feilet, selv om testen feilet.",
+      "catalog": "nb:conjunction.preposition-or-conjunction"
+    },
+    {
+      "key": "jo-desto",
+      "title": "jo … desto",
+      "track": "GRAMMAR",
+      "description": "To ting endrer seg sammen: Jo mer erfaren du blir, desto mindre personlig tar du det. Verbet står før subjektet i andre del.",
+      "catalog": "nb:conjunction.jo-desto"
+    },
+    {
+      "key": "gjore-adjective",
+      "title": "gjøre + noe + adjektiv",
+      "track": "GRAMMAR",
+      "description": "Gode navn gjør koden lettere å lese. Adjektivet følger objektet: gjør meldingene tydelige.",
+      "catalog": "nb:verb.object-complement"
+    },
+    {
+      "key": "pronoun-particle",
+      "title": "slå den sammen: pronomen ved partikkelverb",
+      "track": "GRAMMAR",
+      "description": "Pronomenet står i midten: slå den sammen, sende dem inn — ikke «slå sammen den». Etter preposisjon står det sist: bygge videre på den.",
+      "catalog": "nb:word-order.particle-verb-object"
+    }
+  ],
+  "5c": [
+    {
+      "key": "noun-endings",
+      "title": "Verb → substantiv: -ning, -else, -sjon",
+      "track": "LEXIS",
+      "description": "begrense → begrensning, beskrive → beskrivelse, dokumentere → dokumentasjon. Alle er en-ord."
+    },
+    {
+      "key": "particle-verbs-sammen-opp-inn",
+      "title": "Verb med sammen, opp, inn og over",
+      "track": "LEXIS",
+      "description": "slå sammen, dele opp, sende inn, se over, fange opp, bygge videre på: det lille ordet er en del av verbet."
+    }
   ]
 }

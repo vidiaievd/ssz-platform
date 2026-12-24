@@ -1732,5 +1732,590 @@
         "translation": "просто чтобы убедиться, на всякий случай"
       }
     ]
+  },
+  "5A": {
+    "title": "5A — Git og versjonskontroll",
+    "words": [
+      {
+        "word": "versjonskontroll",
+        "partOfSpeech": "NOUN",
+        "translation": "контроль версий",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "versjonskontrollen"
+        }
+      },
+      {
+        "word": "gren",
+        "partOfSpeech": "NOUN",
+        "translation": "ветка (Git)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "grenen",
+          "plural_form": "grener",
+          "definite_plural": "grenene"
+        }
+      },
+      {
+        "word": "hovedgren",
+        "partOfSpeech": "NOUN",
+        "translation": "основная ветка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "hovedgrenen",
+          "plural_form": "hovedgrener",
+          "definite_plural": "hovedgrenene"
+        }
+      },
+      {
+        "word": "beskrivende",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "описательный"
+      },
+      {
+        "word": "slå sammen",
+        "partOfSpeech": "VERB",
+        "translation": "слить (ветки)",
+        "grammaticalProperties": {
+          "present_tense": "slår sammen",
+          "past_tense": "slo sammen",
+          "perfect_tense": "slått sammen"
+        }
+      },
+      {
+        "word": "commit",
+        "partOfSpeech": "NOUN",
+        "translation": "коммит",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "commiten",
+          "plural_form": "commits",
+          "definite_plural": "commitene"
+        }
+      },
+      {
+        "word": "lagringspunkt",
+        "partOfSpeech": "NOUN",
+        "translation": "точка сохранения",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "lagringspunktet",
+          "plural_form": "lagringspunkter",
+          "definite_plural": "lagringspunktene"
+        }
+      },
+      {
+        "word": "historikk",
+        "partOfSpeech": "NOUN",
+        "translation": "история (изменений)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "historikken"
+        }
+      },
+      {
+        "word": "praksis",
+        "partOfSpeech": "NOUN",
+        "translation": "практика",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "praksisen",
+          "plural_form": "praksiser",
+          "definite_plural": "praksisene"
+        }
+      },
+      {
+        "word": "prefiks",
+        "partOfSpeech": "NOUN",
+        "translation": "префикс",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "prefikset",
+          "plural_form": "prefikser",
+          "definite_plural": "prefiksene"
+        }
+      },
+      {
+        "word": "skumme (gjennom)",
+        "partOfSpeech": "VERB",
+        "translation": "бегло просматривать",
+        "grammaticalProperties": {
+          "present_tense": "skummer",
+          "past_tense": "skummet",
+          "perfect_tense": "skummet"
+        }
+      },
+      {
+        "word": "fungerende",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "работающий, функционирующий"
+      },
+      {
+        "word": "opprette",
+        "partOfSpeech": "VERB",
+        "translation": "создавать",
+        "grammaticalProperties": {
+          "present_tense": "oppretter",
+          "past_tense": "opprettet",
+          "perfect_tense": "opprettet"
+        }
+      },
+      {
+        "word": "sende inn",
+        "partOfSpeech": "VERB",
+        "translation": "отправить (на проверку, рассмотрение)",
+        "grammaticalProperties": {
+          "present_tense": "sender inn",
+          "past_tense": "sendte inn",
+          "perfect_tense": "sendt inn"
+        }
+      },
+      {
+        "word": "se over",
+        "partOfSpeech": "VERB",
+        "translation": "просмотреть, проверить",
+        "grammaticalProperties": {
+          "present_tense": "ser over",
+          "past_tense": "så over",
+          "perfect_tense": "sett over"
+        }
+      },
+      {
+        "word": "hva tenker du om …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "что ты думаешь о …?"
+      },
+      {
+        "word": "dessuten",
+        "partOfSpeech": "ADVERB",
+        "translation": "кроме того, к тому же"
+      }
+    ]
+  },
+  "5B": {
+    "title": "5B — Code review",
+    "words": [
+      {
+        "word": "stikk",
+        "partOfSpeech": "NOUN",
+        "translation": "укол, всплеск (неуверенности)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "stikket",
+          "plural_form": "stikk",
+          "definite_plural": "stikkene"
+        }
+      },
+      {
+        "word": "variabel",
+        "partOfSpeech": "NOUN",
+        "translation": "переменная",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "variabelen",
+          "plural_form": "variabler",
+          "definite_plural": "variablene"
+        }
+      },
+      {
+        "word": "logikk",
+        "partOfSpeech": "NOUN",
+        "translation": "логика",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "logikken"
+        }
+      },
+      {
+        "word": "splitte (opp)",
+        "partOfSpeech": "VERB",
+        "translation": "разделить",
+        "grammaticalProperties": {
+          "present_tense": "splitter",
+          "past_tense": "splittet",
+          "perfect_tense": "splittet"
+        }
+      },
+      {
+        "word": "KI-assistent",
+        "partOfSpeech": "NOUN",
+        "translation": "ИИ-ассистент",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "KI-assistenten",
+          "plural_form": "KI-assistenter",
+          "definite_plural": "KI-assistentene"
+        }
+      },
+      {
+        "word": "hjelpemiddel",
+        "partOfSpeech": "NOUN",
+        "translation": "вспомогательное средство",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "hjelpemiddelet",
+          "plural_form": "hjelpemidler",
+          "definite_plural": "hjelpemidlene"
+        }
+      },
+      {
+        "word": "kontekst",
+        "partOfSpeech": "NOUN",
+        "translation": "контекст",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "konteksten",
+          "plural_form": "kontekster",
+          "definite_plural": "kontekstene"
+        }
+      },
+      {
+        "word": "åpenbar",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "очевидный",
+        "grammaticalProperties": {
+          "neuter_form": "åpenbart",
+          "plural_form": "åpenbare"
+        }
+      },
+      {
+        "word": "retningslinje",
+        "partOfSpeech": "NOUN",
+        "translation": "руководящее правило, гайдлайн",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "retningslinjen",
+          "plural_form": "retningslinjer",
+          "definite_plural": "retningslinjene"
+        }
+      },
+      {
+        "word": "usikkerhet",
+        "partOfSpeech": "NOUN",
+        "translation": "неуверенность",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "usikkerheten"
+        }
+      },
+      {
+        "word": "dele opp",
+        "partOfSpeech": "VERB",
+        "translation": "разделить на части",
+        "grammaticalProperties": {
+          "present_tense": "deler opp",
+          "past_tense": "delte opp",
+          "perfect_tense": "delt opp"
+        }
+      },
+      {
+        "word": "hva med å …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "может, …?"
+      },
+      {
+        "word": "hvorfor valgte du å …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "почему ты решил(а) …?"
+      },
+      {
+        "word": "ta … personlig",
+        "partOfSpeech": "VERB",
+        "translation": "принимать … на свой счёт",
+        "grammaticalProperties": {
+          "present_tense": "tar … personlig",
+          "past_tense": "tok … personlig",
+          "perfect_tense": "tatt … personlig"
+        }
+      }
+    ]
+  },
+  "5C": {
+    "title": "5C — Teknisk dokumentasjon",
+    "words": [
+      {
+        "word": "teknisk beskrivelse",
+        "partOfSpeech": "PHRASE",
+        "translation": "техническое описание"
+      },
+      {
+        "word": "dokumentasjonsverktøy",
+        "partOfSpeech": "NOUN",
+        "translation": "инструмент документирования",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "dokumentasjonsverktøyet",
+          "plural_form": "dokumentasjonsverktøy",
+          "definite_plural": "dokumentasjonsverktøyene"
+        }
+      },
+      {
+        "word": "parameter",
+        "partOfSpeech": "NOUN",
+        "translation": "параметр",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "parameteren",
+          "plural_form": "parametere",
+          "definite_plural": "parameterne"
+        }
+      },
+      {
+        "word": "valgfri",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "опциональный",
+        "grammaticalProperties": {
+          "neuter_form": "valgfritt",
+          "plural_form": "valgfrie"
+        }
+      },
+      {
+        "word": "prisintervall",
+        "partOfSpeech": "NOUN",
+        "translation": "ценовой диапазон",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "prisintervallet",
+          "plural_form": "prisintervaller",
+          "definite_plural": "prisintervallene"
+        }
+      },
+      {
+        "word": "matche",
+        "partOfSpeech": "VERB",
+        "translation": "совпадать (с чем-то)",
+        "grammaticalProperties": {
+          "present_tense": "matcher",
+          "past_tense": "matchet",
+          "perfect_tense": "matchet"
+        }
+      },
+      {
+        "word": "begrensning",
+        "partOfSpeech": "NOUN",
+        "translation": "ограничение",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "begrensningen",
+          "plural_form": "begrensninger",
+          "definite_plural": "begrensningene"
+        }
+      },
+      {
+        "word": "stavefeil",
+        "partOfSpeech": "NOUN",
+        "translation": "опечатка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "stavefeilen",
+          "plural_form": "stavefeil",
+          "definite_plural": "stavefeilene"
+        }
+      },
+      {
+        "word": "synonym",
+        "partOfSpeech": "NOUN",
+        "translation": "синоним",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "synonymet",
+          "plural_form": "synonymer",
+          "definite_plural": "synonymene"
+        }
+      },
+      {
+        "word": "delt",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "общий, разделяемый",
+        "grammaticalProperties": {
+          "neuter_form": "delt",
+          "plural_form": "delte"
+        }
+      },
+      {
+        "word": "slite (med noe)",
+        "partOfSpeech": "VERB",
+        "translation": "испытывать трудности (с чем-то)",
+        "grammaticalProperties": {
+          "present_tense": "sliter",
+          "past_tense": "slet",
+          "perfect_tense": "slitt"
+        }
+      },
+      {
+        "word": "innspill",
+        "partOfSpeech": "NOUN",
+        "translation": "предложение, вклад в обсуждение",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "innspillet",
+          "plural_form": "innspill",
+          "definite_plural": "innspillene"
+        }
+      },
+      {
+        "word": "ta utgangspunkt i",
+        "partOfSpeech": "VERB",
+        "translation": "взять за основу, исходить из",
+        "grammaticalProperties": {
+          "present_tense": "tar utgangspunkt i",
+          "past_tense": "tok utgangspunkt i",
+          "perfect_tense": "tatt utgangspunkt i"
+        }
+      },
+      {
+        "word": "komme med innspill",
+        "partOfSpeech": "VERB",
+        "translation": "высказать своё предложение, замечание",
+        "grammaticalProperties": {
+          "present_tense": "kommer med innspill",
+          "past_tense": "kom med innspill",
+          "perfect_tense": "kommet med innspill"
+        }
+      },
+      {
+        "word": "kan jeg foreslå noe?",
+        "partOfSpeech": "PHRASE",
+        "translation": "можно я кое-что предложу?"
+      }
+    ]
+  },
+  "5D": {
+    "title": "5D — Automatisering og testing",
+    "words": [
+      {
+        "word": "automatisere",
+        "partOfSpeech": "VERB",
+        "translation": "автоматизировать",
+        "grammaticalProperties": {
+          "present_tense": "automatiserer",
+          "past_tense": "automatiserte",
+          "perfect_tense": "automatisert"
+        }
+      },
+      {
+        "word": "manuelt",
+        "partOfSpeech": "ADVERB",
+        "translation": "вручную"
+      },
+      {
+        "word": "trigge",
+        "partOfSpeech": "VERB",
+        "translation": "запускать, инициировать (событие)",
+        "grammaticalProperties": {
+          "present_tense": "trigger",
+          "past_tense": "trigget",
+          "perfect_tense": "trigget"
+        }
+      },
+      {
+        "word": "kjøring",
+        "partOfSpeech": "NOUN",
+        "translation": "запуск, прогон",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kjøringen",
+          "plural_form": "kjøringer",
+          "definite_plural": "kjøringene"
+        }
+      },
+      {
+        "word": "kontinuerlig integrasjon",
+        "partOfSpeech": "PHRASE",
+        "translation": "непрерывная интеграция"
+      },
+      {
+        "word": "kodekvalitet",
+        "partOfSpeech": "NOUN",
+        "translation": "качество кода",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kodekvaliteten"
+        }
+      },
+      {
+        "word": "enhetstest",
+        "partOfSpeech": "NOUN",
+        "translation": "юнит-тест",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "enhetstesten",
+          "plural_form": "enhetstester",
+          "definite_plural": "enhetstestene"
+        }
+      },
+      {
+        "word": "helhetlig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "целостный",
+        "grammaticalProperties": {
+          "neuter_form": "helhetlig",
+          "plural_form": "helhetlige"
+        }
+      },
+      {
+        "word": "spesialtegn",
+        "partOfSpeech": "NOUN",
+        "translation": "спецсимвол",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "spesialtegnet",
+          "plural_form": "spesialtegn",
+          "definite_plural": "spesialtegnene"
+        }
+      },
+      {
+        "word": "initiativ",
+        "partOfSpeech": "NOUN",
+        "translation": "инициатива",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "initiativet",
+          "plural_form": "initiativer",
+          "definite_plural": "initiativene"
+        }
+      },
+      {
+        "word": "krasje",
+        "partOfSpeech": "VERB",
+        "translation": "упасть, аварийно завершиться (о программе)",
+        "grammaticalProperties": {
+          "present_tense": "krasjer",
+          "past_tense": "krasjet",
+          "perfect_tense": "krasjet"
+        }
+      },
+      {
+        "word": "utropstegn",
+        "partOfSpeech": "NOUN",
+        "translation": "восклицательный знак",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "utropstegnet",
+          "plural_form": "utropstegn",
+          "definite_plural": "utropstegnene"
+        }
+      },
+      {
+        "word": "hva om vi …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "а что если мы …?"
+      },
+      {
+        "word": "på grunn av",
+        "partOfSpeech": "PREPOSITION",
+        "translation": "из-за"
+      },
+      {
+        "word": "spare tid",
+        "partOfSpeech": "VERB",
+        "translation": "экономить время",
+        "grammaticalProperties": {
+          "present_tense": "sparer tid",
+          "past_tense": "sparte tid",
+          "perfect_tense": "spart tid"
+        }
+      }
+    ]
   }
 }

@@ -21295,5 +21295,5496 @@
         }
       ]
     }
+  ],
+  "5A": [
+    {
+      "key": "it-5a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 5A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — Git og versjonskontroll",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skal Taras lage?",
+            "options": [
+              {
+                "id": "a",
+                "text": "En ny betalingsmodul",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "En ny søkefunksjon",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "En ny app for kundene",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva mangler i den første meldingen til Taras?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hvorfor han gjorde endringen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hvem som gjorde endringen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Når han gjorde endringen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor mange commits har Taras laget til slutt?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Tre",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Seks",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "5A",
+          "title": "Lytt — Git og versjonskontroll",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "«… å legge til en ny søkefunksjon i nettbutikken.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Den sier hva du har gjort, men ikke hvorfor.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "«… fordelt på seks små, oversiktlige commits.» To er antall dager, tre er antall akseptansekriterier.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5a-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 5A своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 5A",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva lager man når man er ferdig med oppgaven i sin egen gren?",
+            "passage": "**Ingrid:** Da lager du en pull request, slik at noen andre kan se over\nkoden din. Det kalles code review hos oss, og alle må gjennom det — også\nSilje. Når koden er godkjent, slår vi den sammen med hovedgrenen."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva er en «commit»?",
+            "passage": "Taras begynner å jobbe i sitt lokale utviklingsmiljø og gjør flere små\nendringer i løpet av dagen. For\nhver logisk endring lager han en «commit», altså et lagringspunkt i\nhistorikken, med en kort melding som forklarer hva som er gjort."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva mangler i den første commit-meldingen til Taras?",
+            "passage": "**Ingrid:** Den sier hva du har gjort, men ikke *hvorfor*. Man skal kunne\nforstå endringen uten å lese koden. «Lagt til søkefelt for å la\nkunder finne produkter raskere» sier mye mer. Gode meldinger gjør historikken\ntydelig. Dessuten blir det lett å følge endringene senere."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hvilket språk skriver Taras commit-meldingene på, og hva kommer det av?",
+            "passage": "Siden det er vanlig praksis i mange norske IT-firmaer, skriver Taras de ferdige\nmeldingene sine på engelsk, selv om resten av kommunikasjonen foregår\npå norsk."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hva ser man med en gang når meldingen begynner med «feat» eller «fix»?",
+            "passage": "**Ingrid:** Fint, du bruker prefikser som «feat» og «fix» — da ser man\nmed en gang hva slags endring det er, bare ved å skumme gjennom historikken."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Pull request",
+                "anchors": [
+                  "pull request",
+                  "pull requesten",
+                  "pull-request",
+                  "PR"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Man lager en pull request.",
+            "why": "«Da lager du en pull request, slik at noen andre kan se over koden din.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Lagringspunkt",
+                "anchors": [
+                  "lagringspunkt",
+                  "lagringspunktet",
+                  "lagring",
+                  "lagrer",
+                  "lagre",
+                  "lagres",
+                  "lagret",
+                  "endring",
+                  "endringer",
+                  "endringen",
+                  "endringene"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Det er et lagringspunkt i historikken, med en kort melding om endringen.",
+            "why": "«… en «commit», altså et lagringspunkt i historikken …»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Hvorfor",
+                "anchors": [
+                  "hvorfor",
+                  "grunnen",
+                  "grunn",
+                  "årsaken",
+                  "årsak",
+                  "begrunnelse",
+                  "begrunnelsen",
+                  "forklaring",
+                  "forklaringen",
+                  "forklarer",
+                  "formålet",
+                  "hensikten"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den sier ikke hvorfor han har gjort endringen.",
+            "why": "«Den sier hva du har gjort, men ikke hvorfor.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Engelsk",
+                "anchors": [
+                  "engelsk"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Vanlig",
+                "anchors": [
+                  "vanlig",
+                  "praksis",
+                  "normalt",
+                  "vane",
+                  "mange",
+                  "andre",
+                  "de fleste",
+                  "bransjen",
+                  "pleier",
+                  "standard"
+                ],
+                "required": true
+              }
+            ],
+            "model": "På engelsk, fordi det er vanlig praksis i mange norske IT-firmaer.",
+            "why": "«Siden det er vanlig praksis i mange norske IT-firmaer …»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Slags",
+                "anchors": [
+                  "slags",
+                  "type",
+                  "typen",
+                  "endring",
+                  "endringen",
+                  "endringer",
+                  "nytt",
+                  "ny",
+                  "feil",
+                  "feilen",
+                  "rettet",
+                  "rettelse",
+                  "handler om"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Man ser hva slags endring det er.",
+            "why": "«… da ser man med en gang hva slags endring det er …»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5a-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 5A.",
+      "content": {
+        "title": "Riktig eller galt — tekst 5A",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 5A — Git og versjonskontroll",
+          "text": "Taras har for første gang fått ansvar for en større oppgave alene: å legge til en\nny søkefunksjon i nettbutikken. Kristian har skrevet en brukerhistorie med tre\nakseptansekriterier, og Taras leser dem nøye før han spør Ingrid hvordan\nteamet bruker Git.\n\n**Ingrid:** Vi bruker en enkel modell. Du oppretter en ny gren fra\nhovedgrenen for hver oppgave og gir den et beskrivende navn — for eksempel\n«feature/produktsok».\n\n**Taras:** Og når jeg er ferdig?\n\n**Ingrid:** Da lager du en pull request, slik at noen andre kan se over\nkoden din. Det kalles code review hos oss, og alle må gjennom det — også\nSilje. Når koden er godkjent, slår vi den sammen med hovedgrenen.\n\nTaras begynner å jobbe i sitt lokale utviklingsmiljø og gjør flere små\nendringer i løpet av dagen. For\nhver logisk endring lager han en «commit», altså et lagringspunkt i\nhistorikken, med en kort melding som forklarer hva som er gjort.\n\n**Taras:** Hva tenker du om denne meldingen: «Lagt til søkefelt»?\n\n**Ingrid:** Den sier hva du har gjort, men ikke *hvorfor*. Man skal kunne\nforstå endringen uten å lese koden. «Lagt til søkefelt for å la\nkunder finne produkter raskere» sier mye mer. Gode meldinger gjør historikken\ntydelig. Dessuten blir det lett å følge endringene senere.\n\nSiden det er vanlig praksis i mange norske IT-firmaer, skriver Taras de ferdige\nmeldingene sine på engelsk, selv om resten av kommunikasjonen foregår\npå norsk.\n\n> `feat: add product search field to improve product discovery`\n> `fix: handle empty search query without crashing`\n> `test: add unit tests for search filtering logic`\n\n**Ingrid:** Fint, du bruker prefikser som «feat» og «fix» — da ser man\nmed en gang hva slags endring det er, bare ved å skumme gjennom historikken.\n\nPå to dager har Taras laget en fungerende søkefunksjon, fordelt på seks\nsmå, oversiktlige commits. De er klare til å sendes inn som en pull request.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Taras har hatt ansvar for mange store oppgaver alene før."
+          },
+          {
+            "id": "2",
+            "text": "Silje må også gjennom code review."
+          },
+          {
+            "id": "3",
+            "text": "Taras lager én commit for hver logisk endring."
+          },
+          {
+            "id": "4",
+            "text": "Ingrid synes det er nok å skrive hva man har gjort."
+          },
+          {
+            "id": "5",
+            "text": "Teamet bruker engelsk i all kommunikasjon."
+          },
+          {
+            "id": "6",
+            "text": "Søkefunksjonen virker etter to dager."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-galt",
+            "why": "Dette er første gang.",
+            "quote": "for første gang fått ansvar for en større oppgave alene"
+          },
+          "2": {
+            "answer": "c-riktig",
+            "why": "Regelen gjelder alle.",
+            "quote": "alle må gjennom det — også Silje"
+          },
+          "3": {
+            "answer": "c-riktig",
+            "why": "Han gjør flere små endringer i løpet av dagen.",
+            "quote": "hver logisk endring lager han en «commit»"
+          },
+          "4": {
+            "answer": "c-galt",
+            "why": "Meldingen skal også si hvorfor.",
+            "quote": "Man skal kunne forstå endringen uten å lese koden"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Bare commit-meldingene er på engelsk.",
+            "quote": "resten av kommunikasjonen foregår på norsk"
+          },
+          "6": {
+            "answer": "c-riktig",
+            "why": "Den er klar til å sendes inn.",
+            "quote": "På to dager har Taras laget en fungerende søkefunksjon"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5a-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 5A.",
+      "content": {
+        "title": "Hva betyr ordet? — 5A",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "Du oppretter en ny gren fra hovedgrenen",
+            "stem": "en gren (i Git)",
+            "options": [
+              {
+                "id": "a",
+                "text": "en test som sjekker koden automatisk",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en egen kopi av koden som man jobber i",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en melding om en feil i koden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "slår vi den sammen med hovedgrenen",
+            "stem": "å slå sammen",
+            "options": [
+              {
+                "id": "a",
+                "text": "å gjøre to ting til én",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å dele én ting i to",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å sammenligne to ting",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "slik at noen andre kan se over koden din",
+            "stem": "å se over",
+            "options": [
+              {
+                "id": "a",
+                "text": "å lage en kopi av noe",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å ikke legge merke til noe",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å lese og kontrollere noe",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "bare ved å skumme gjennom historikken",
+            "stem": "å skumme gjennom",
+            "options": [
+              {
+                "id": "a",
+                "text": "å lese raskt, uten detaljene",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å lese grundig, ord for ord",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å skrive en tekst på nytt",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "Dessuten blir det lett å følge endringene senere",
+            "stem": "dessuten",
+            "options": [
+              {
+                "id": "a",
+                "text": "likevel",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "derfor",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "i tillegg",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "I sin egen gren kan man endre koden uten å påvirke hovedgrenen.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Å slå sammen to grener = å gjøre dem til én.",
+            "options": {
+              "c": "Å sammenligne er å se på hva som er likt og ulikt."
+            }
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Å se over noe = å sjekke det før det er ferdig.",
+            "options": {
+              "b": "Det er «å overse», i ett ord — nesten det motsatte!"
+            }
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Å skumme = å lese raskt for å finne det viktigste.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "c",
+            "why": "Dessuten = i tillegg: Ingrid kommer med ett argument til.",
+            "options": {
+              "b": "«Derfor» viser en følge, ikke et argument til."
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5a-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Før han begynner å kode, oppretter Taras en ny gren i Git.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Hver ny gren starter fra hovedgrenen.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Hver commit får en kort melding som forklarer endringen.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Når koden er klar, sender han den inn.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Git lagrer hele historikken: hvem som har endret koden, og når.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Det er vanlig praksis å skrive meldingene på engelsk.",
+            "gaps": [
+              3
+            ]
+          }
+        ],
+        "distractors": [
+          "kobler",
+          "unntak"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 5A"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#5": {
+            "fallback": "Нужен глагол «создавать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#5": {
+            "fallback": "Нужно слово «основная ветка» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#1": {
+            "fallback": "Нужно слово «коммит».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#4": {
+            "fallback": "Нужен глагол «… inn» — отправить на проверку.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Нужно слово «история изменений» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Нужно слово «практика».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      }
+    }
+  ],
+  "5B": [
+    {
+      "key": "it-5b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 5B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — code review",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor er Taras litt nervøs?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Han har funnet en alvorlig feil",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Han har for dårlig tid",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Andre skal se koden hans",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva liker Ingrid ved koden?",
+            "options": [
+              {
+                "id": "a",
+                "text": "At den håndterer tomme søk",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "At den er veldig kort",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "At den har mange kommentarer",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skjer med pull requesten til slutt?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Den blir sendt tilbake",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Den blir godkjent",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Den blir slettet",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "5B",
+          "title": "Lytt — code review",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "«… det føles rart å la andre se koden hans så tidlig.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Jeg liker at du håndterer tomme søk eksplisitt …»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "«Ingrid godkjenner pull requesten dagen etter …»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5b-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 5B своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 5B",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva bør Taras gjøre med funksjonen som gjør for mye?",
+            "passage": "> **Ingrid (kommentar):** Denne funksjonen gjør litt for mye på én gang.\n> Kunne du delt den opp i to mindre funksjoner? Det ville gjort den lettere\n> å teste.\n>\n> **Ingrid (kommentar):** Bra løsning her! Jeg liker at du håndterer tomme\n> søk eksplisitt — det er et unntak mange glemmer.\n>\n> **Ingrid (kommentar):** Denne variabelen har et litt uklart navn.\n> Hva med å kalle den `søkeresultater` i stedet for `data`?\n>\n> **Ingrid (kommentar):** Hvorfor valgte du å samle all logikken for filtrering\n> her?"
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hvordan bør Taras tenke om kommentarer i code review, ifølge Erik?",
+            "passage": "**Erik (tidligere samtale):** Husk at en kommentar til koden din ikke er en\nkommentar om deg som person. Poenget er at dere gjør koden bedre sammen. Jo\nmer erfaren du blir, desto mindre personlig tar du det."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hvorfor vil Taras beholde logikken samlet?",
+            "passage": "> **Taras (svar):** God idé, jeg har delt opp funksjonen nå.\n>\n> **Taras (svar):** Endret navnet til `søkeresultater`, takk!\n>\n> **Taras (svar):** Grunnen til at logikken er samlet, er at den bare brukes\n> ett sted. Men si gjerne ifra hvis du mener at vi bør splitte den opp."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva er KI-assistenten god til, og hva er den ikke så god til?",
+            "passage": "**Ingrid:** Vi bruker den som et hjelpemiddel, ikke i stedet for en kollega. Den\ner god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår.\nDet er fortsatt et menneske som godkjenner en pull request hos oss."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvem godkjenner en pull request hos Nordly Tech?",
+            "passage": "**Ingrid:** Vi bruker den som et hjelpemiddel, ikke i stedet for en kollega. Den\ner god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår.\nDet er fortsatt et menneske som godkjenner en pull request hos oss."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Dele",
+                "anchors": [
+                  "dele",
+                  "deler",
+                  "delt",
+                  "deles",
+                  "splitte",
+                  "splitter",
+                  "splittet",
+                  "splittes",
+                  "to mindre",
+                  "to funksjoner",
+                  "mindre funksjoner"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han bør dele den opp i to mindre funksjoner.",
+            "why": "«Kunne du delt den opp i to mindre funksjoner?»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Person",
+                "anchors": [
+                  "person",
+                  "personen",
+                  "personlig",
+                  "om ham",
+                  "om seg selv",
+                  "om deg",
+                  "bedre",
+                  "forbedre",
+                  "forbedrer",
+                  "om koden",
+                  "gjelder koden",
+                  "hjelp",
+                  "hjelper"
+                ],
+                "required": true
+              }
+            ],
+            "model": "De handler om koden, ikke om ham som person.",
+            "why": "«… en kommentar til koden din ikke er en kommentar om deg som person.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Ett sted",
+                "anchors": [
+                  "ett sted",
+                  "et sted",
+                  "én plass",
+                  "en plass",
+                  "én gang",
+                  "en gang",
+                  "bare der",
+                  "ikke andre steder",
+                  "ingen andre steder",
+                  "ikke brukes andre steder",
+                  "ikke brukt andre steder",
+                  "ikke bruker den andre steder",
+                  "ikke noe annet sted"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi den bare brukes ett sted.",
+            "why": "«Grunnen til at logikken er samlet, er at den bare brukes ett sted.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Åpenbare",
+                "anchors": [
+                  "åpenbare",
+                  "åpenbar",
+                  "opplagte",
+                  "enkle",
+                  "tydelige",
+                  "lette",
+                  "vanlige"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Konteksten",
+                "anchors": [
+                  "konteksten",
+                  "kontekst",
+                  "sammenhengen",
+                  "sammenheng",
+                  "historien",
+                  "historikken",
+                  "systemet",
+                  "prosjektet",
+                  "teamet",
+                  "firmaet",
+                  "hvorfor"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den fanger opp åpenbare ting, men den kjenner ikke konteksten.",
+            "why": "«Den er god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Menneske",
+                "anchors": [
+                  "menneske",
+                  "mennesker",
+                  "mennesket",
+                  "kollega",
+                  "kollegaer",
+                  "kolleger",
+                  "kollegaen",
+                  "person",
+                  "utvikler",
+                  "Ingrid",
+                  "i teamet"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Det gjør et menneske, ikke KI-assistenten.",
+            "why": "«Det er fortsatt et menneske som godkjenner en pull request hos oss.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5b-match",
+      "template": "match_pairs",
+      "instruction": "Соедините начало и конец предложения по тексту 5B.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Ingrid foreslår at Taras",
+            "right": "deler opp den ene funksjonen.",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Variabelen «data» får",
+            "right": "et navn som er lettere å forstå.",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Erik har sagt at kommentarene",
+            "right": "ikke handler om Taras som person.",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Taras forklarer hvorfor logikken",
+            "right": "er samlet på ett sted.",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Dagen etter godkjenner",
+            "right": "Ingrid pull requesten.",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "KI-assistenten er nyttig, men",
+            "right": "den vet ikke hvorfor systemet er bygd slik.",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "halves",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "«Kunne du delt den opp i to mindre funksjoner?»"
+          },
+          "p2": {
+            "def": "Den heter «søkeresultater» nå."
+          },
+          "p3": {
+            "def": "De skal gjøre koden bedre."
+          },
+          "p4": {
+            "def": "Den brukes bare der."
+          },
+          "p5": {
+            "def": "«Ser bra ut, godt jobbet!»"
+          },
+          "p6": {
+            "def": "Derfor er det et menneske som godkjenner."
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5b-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 5B.",
+      "content": {
+        "title": "Hva betyr ordet? — 5B",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "Vi har egne retningslinjer for KI",
+            "stem": "en retningslinje",
+            "options": [
+              {
+                "id": "a",
+                "text": "en strek som viser vei på et kart",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en liste over ansatte i et firma",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en regel om hvordan noe bør gjøres",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "den kjenner ikke konteksten vår",
+            "stem": "en kontekst",
+            "options": [
+              {
+                "id": "a",
+                "text": "det rundt en sak som gjør at man forstår den",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en avtale som to firmaer har skrevet under på",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en kort tekst som beskriver et nytt produkt",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "Vi bruker den som et hjelpemiddel",
+            "stem": "et hjelpemiddel",
+            "options": [
+              {
+                "id": "a",
+                "text": "en medisin man tar mot hodepine",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "noe som gjør en oppgave lettere",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en person som jobber i support",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "god til å fange opp åpenbare ting",
+            "stem": "åpenbar",
+            "options": [
+              {
+                "id": "a",
+                "text": "lett å se for alle",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "åpen for alle",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "vanskelig å finne",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "desto mindre personlig tar du det",
+            "stem": "å ta noe personlig",
+            "options": [
+              {
+                "id": "a",
+                "text": "å gjøre en oppgave helt alene",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å fortelle om privatlivet på jobben",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å tro at kritikken handler om en selv",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "Retningslinjer sier hvordan man bør jobbe, for eksempel med KI.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Konteksten her: systemet, historien og kundene.",
+            "options": {
+              "b": "Det er en kontrakt, ikke en kontekst."
+            }
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "Hjelp + middel: et verktøy, ikke en person.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "En åpenbar feil ser man med en gang.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "c",
+            "why": "Erik mener: Kritikken gjelder koden, ikke deg.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5b-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Funksjonen er for lang, så Taras må splitte den opp.",
+            "gaps": [
+              7
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "En god variabel har et navn som sier hva den inneholder.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Verktøyet ser koden, men kjenner ikke konteksten den er skrevet i.",
+            "gaps": [
+              6
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Firmaet har egne retningslinjer for bruk av KI.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "For Ingrid er KI et hjelpemiddel, ikke en kollega.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Ikke ta det personlig når noen kommenterer koden din.",
+            "gaps": [
+              3
+            ]
+          }
+        ],
+        "distractors": [
+          "nedgang",
+          "kobler"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 5B"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#7": {
+            "fallback": "Нужен глагол «… opp» — разделить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Нужно слово «переменная».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#6": {
+            "fallback": "Нужно слово «контекст» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#3": {
+            "fallback": "Нужно слово «руководящие правила» (мн. число).",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Нужно слово «вспомогательное средство».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Нужно слово из оборота «принимать на свой счёт».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "5B:ta … personlig",
+          "role": "focus",
+          "item": "s6#3"
+        }
+      ]
+    },
+    {
+      "key": "it-5b-read",
+      "template": "read_aloud",
+      "instruction": "Прочитайте вслух два отрывка из текста 5B. Можно записать до трёх дублей.",
+      "content": {
+        "title": "Les høyt — om code review",
+        "instruction": "Les teksten høyt og tydelig. Du kan ta opp inntil tre ganger.",
+        "language": "nb",
+        "mode": "read",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Erik gir et råd",
+            "text": "Husk at en kommentar til koden din ikke er en kommentar om deg som person. Poenget er at dere gjør koden bedre sammen. Jo mer erfaren du blir, desto mindre personlig tar du det.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 12,
+            "maxSeconds": 50,
+            "prepSeconds": 20
+          },
+          {
+            "id": "p2",
+            "label": "Ingrid om KI",
+            "text": "Vi bruker den som et hjelpemiddel, ikke i stedet for en kollega. Den er god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår. Det er fortsatt et menneske som godkjenner en pull request hos oss.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 12,
+            "maxSeconds": 50,
+            "prepSeconds": 20
+          }
+        ],
+        "rubric": [
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "acc",
+            "name": "Nøyaktighet",
+            "desc": "Leser det som står: ingen ord hoppet over, lagt til eller byttet.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 7,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Teksten er modellsvaret. Lytt etter at «jo mer» og «desto mindre» får trykk, med en kort pause ved kommaet.",
+            "focus": [
+              {
+                "id": "p1-f1",
+                "word": "kommentar",
+                "note": "Trykk på siste staving: kommen-TAR."
+              },
+              {
+                "id": "p1-f2",
+                "word": "erfaren",
+                "note": "Trykk på andre staving: er-FA-ren."
+              },
+              {
+                "id": "p1-f3",
+                "word": "personlig",
+                "note": "Trykk på andre staving: per-SON-lig."
+              }
+            ]
+          },
+          "p2": {
+            "note": "Teksten er modellsvaret. Lytt etter kj-lyden i «kjenner» og «godkjenner», og etter at «fange opp» leses som én enhet.",
+            "focus": [
+              {
+                "id": "p2-f1",
+                "word": "hjelpemiddel",
+                "note": "Hovedtrykk på første del: HJEL-pemiddel. H-en er stum: ordet begynner med j-lyd."
+              },
+              {
+                "id": "p2-f2",
+                "word": "kjenner",
+                "note": "Kj-lyd, ikke sj-lyd og ikke k."
+              },
+              {
+                "id": "p2-f3",
+                "word": "konteksten",
+                "note": "Trykk på andre staving: kon-TEKS-ten."
+              }
+            ]
+          }
+        },
+        "rubric": {
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          },
+          "acc": {
+            "levels": [
+              "Mange ord mangler eller er byttet ut.",
+              "Flere feil som endrer meningen.",
+              "Én-to små feil som ikke endrer meningen.",
+              "Leser teksten nøyaktig som den står."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5b-review",
+      "template": "read_aloud",
+      "instruction": "Вы — Taras и смотрите код вместе с новой коллегой Amina. Ответьте на четыре реплики (8–40 секунд каждая): предложите правку, спросите о причине, подключите Ingrid, попросите замечаний к себе. Помогут фразы «Hva med å …?», «Hvorfor valgte du å …?», «Hva tenker du om …?», «innspill».",
+      "content": {
+        "title": "Se over koden sammen med Amina",
+        "instruction": "Du er Taras. Du går gjennom koden til Amina sammen med henne. Svar henne, med to eller tre setninger hver gang.",
+        "language": "nb",
+        "mode": "dialogue",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Kom med et forslag",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Koden er lett å lese, men den ene funksjonen gjør tre ting på én gang. Foreslå en forbedring.",
+              "partner": "Hei, Taras! Har du sett på koden min? Hva synes du?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p2",
+            "label": "Spør om grunnen",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Teamet har allerede en ferdig løsning for datoer. Finn ut hvorfor Amina ikke har brukt den.",
+              "partner": "Og her har jeg skrevet min egen løsning for datoer."
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p3",
+            "label": "Få med Ingrid",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Du er usikker på forslaget. Ingrid sitter ved siden av og har mer erfaring. Få henne med i samtalen.",
+              "partner": "Kan vi ikke bare skrive dokumentasjonen etter lanseringen?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p4",
+            "label": "Be om innspill",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Dere er ferdige. Du vil bli flinkere til å gi tilbakemelding. Spør Amina hva du kan gjøre bedre.",
+              "partner": "Tusen takk! Nå vet jeg hva jeg skal endre."
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          }
+        ],
+        "rubric": [
+          {
+            "id": "content",
+            "name": "Innhold",
+            "desc": "Gjør det situasjonen ber om: foreslår, spør om grunnen, får med Ingrid, ber om innspill.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "lang",
+            "name": "Språk",
+            "desc": "Faste uttrykk for å foreslå og spørre («Hva med å …?», «Hvorfor valgte du å …?», «Hva tenker du om …?»), med riktig ordstilling i spørsmålene.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 11,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Modell: «Ja, og den er lett å lese. Men den ene funksjonen gjør litt for mye på én gang. Hva med å dele den opp i tre mindre funksjoner? Da blir den lettere å teste.» Lytt etter: et konkret forslag; infinitiv etter «hva med å»; «dele den opp», ikke «dele opp den».",
+            "model": "Ja, og den er lett å lese. Men den ene funksjonen gjør litt for mye på én gang. Hva med å dele den opp i tre mindre funksjoner? Da blir den lettere å teste.",
+            "focus": []
+          },
+          "p2": {
+            "note": "Modell: «Interessant! Hvorfor valgte du å skrive en egen løsning? Vi har allerede en som resten av teamet bruker, så jeg lurer på om den mangler noe.» Lytt etter: et åpent spørsmål uten bebreidelse; ordstilling i «hvorfor valgte du».",
+            "model": "Interessant! Hvorfor valgte du å skrive en egen løsning? Vi har allerede en som resten av teamet bruker, så jeg lurer på om den mangler noe.",
+            "focus": []
+          },
+          "p3": {
+            "note": "Modell: «Jeg er litt usikker på det, for vi har ofte dårlig tid etter en lansering. Ingrid, hva tenker du om det? Du har vært med på flere lanseringer enn meg.» Lytt etter: Taras vender seg til Ingrid med et spørsmål; gjerne en grunn med «for», «fordi» eller «siden».",
+            "model": "Jeg er litt usikker på det, for vi har ofte dårlig tid etter en lansering. Ingrid, hva tenker du om det? Du har vært med på flere lanseringer enn meg.",
+            "focus": []
+          },
+          "p4": {
+            "note": "Modell: «Så bra! Men jeg vil også lære. Har du noen innspill til meg? Var noe uklart, eller er det noe jeg bør gjøre annerledes neste gang?» Lytt etter: et ekte spørsmål til Amina, ikke bare «ta kontakt hvis du lurer på noe».",
+            "model": "Så bra! Men jeg vil også lære. Har du noen innspill til meg? Var noe uklart, eller er det noe jeg bør gjøre annerledes neste gang?",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "content": {
+            "levels": [
+              "Svarer ikke på det Amina sier.",
+              "Gjør det situasjonen ber om i ett av svarene.",
+              "Gjør det situasjonen ber om i to eller tre av svarene.",
+              "Gjør det situasjonen ber om i alle fire svarene, konkret og vennlig."
+            ]
+          },
+          "lang": {
+            "levels": [
+              "Feilene gjør svarene vanskelige å forstå.",
+              "Bare korte setninger uten slike uttrykk; gjennomgående feil i ordstilling.",
+              "Ett eller to slike uttrykk; enkelte feil i ordstilling.",
+              "Tre eller flere slike uttrykk, med riktig ordstilling; få andre feil."
+            ]
+          },
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          }
+        }
+      },
+      "authoring": {
+        "words": [
+          "hva med å …?",
+          "hvorfor valgte du å …?",
+          "hva tenker du om …?",
+          "innspill",
+          "dele opp"
+        ],
+        "grammar": "G19 — «dele den opp»; G18 — причина с «for» или «fordi»; порядок слов в вопросе"
+      },
+      "targets": [
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "context"
+        },
+        {
+          "atom": "5b:cause-fordi-for",
+          "role": "context"
+        }
+      ],
+      "speechTasks": [
+        {
+          "task": "avtale.innspill",
+          "item": "p1",
+          "yes": "Kommer med et forslag som er så konkret at Amina vet hva hun kan endre i koden.",
+          "partly": "Sier at noe kan bli bedre, men ikke hva Amina kan gjøre."
+        },
+        {
+          "task": "avtale.innspill",
+          "item": "p2",
+          "yes": "Spør om grunnen til at Amina har laget en egen løsning, slik at hun får forklare seg.",
+          "partly": "Viser at den egne løsningen er uventet, eller foreslår en annen, men spør ikke om grunnen."
+        },
+        {
+          "task": "avtale.innspill",
+          "item": "p3",
+          "yes": "Vender seg til Ingrid og ber om hennes mening om forslaget.",
+          "partly": "Nevner Ingrid eller sier at flere bør være med på å bestemme, men spør henne ikke om noe."
+        },
+        {
+          "task": "avtale.innspill",
+          "item": "p4",
+          "yes": "Ber Amina si hva hun synes om tilbakemeldingen, eller hva Taras kan gjøre bedre.",
+          "partly": "Sier bare at Amina kan ta kontakt eller spørre om mer, men ber ikke om hennes mening."
+        }
+      ]
+    }
+  ],
+  "5C": [
+    {
+      "key": "it-5c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 5C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — teknisk dokumentasjon",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva ber Silje Taras om å gjøre?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Rette en feil i søkefunksjonen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Beskrive søkefunksjonen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Vise søkefunksjonen til kunden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva vil Mohammed ha med i teksten?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hva som skjer uten treff",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hvem som har skrevet koden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hvor mye funksjonen har kostet",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor får utviklerne færre henvendelser nå?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kundene ringer ikke lenger",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Taras svarer på alle sammen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Support finner svarene selv",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "5C",
+          "title": "Lytt — teknisk dokumentasjon",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "«Kan du skrive en kort teknisk beskrivelse av søkefunksjonen?»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Skriv også hva API-et svarer når ingen produkter matcher.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "«Nå finner også support svarene selv.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5c-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 5C своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 5C",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hvorfor foreslo Taras at teamet skulle skrive mer dokumentasjon?",
+            "passage": "En uke senere ber Silje Taras om å dokumentere den nye søkefunksjonen, siden\nteamet har blitt enige om å skrive mer dokumentasjon underveis — noe Taras\nselv foreslo etter å ha slitt med utdatert dokumentasjon tidligere."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva kan Taras ta utgangspunkt i når han skriver?",
+            "passage": "**Silje:** Kan du skrive en kort teknisk beskrivelse av søkefunksjonen? Den\ntrenger ikke være lang, men den bør forklare hvordan den fungerer og\nhvordan andre kan bruke API-et. Du kan ta utgangspunkt i kravspesifikasjonen\nfra Kristian."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva skjer hvis kunden skriver produktnavnet feil i søket?",
+            "passage": "> ## Søke-API\n>\n> Søke-API-et lar klienter søke etter produkter basert på tekst, kategori\n> og prisintervall.\n>\n> **Endepunkt:** `GET /api/products/search`\n>\n> **Parametere:**\n> - `q` (tekst) — søketekst\n> - `category` (valgfritt) — filtrer på kategori\n> - `minPrice`, `maxPrice` (valgfritt) — filtrer på pris\n>\n> **Eksempel:** Et søk etter «lampe» i kategorien «belysning» returnerer\n> alle produkter som matcher navnet og kategorien.\n>\n> **Kjente begrensninger:** Søket støtter foreløpig ikke stavefeil eller\n> synonymer, ettersom det bare finner nøyaktig det ordet kunden skriver.\n> Dette er notert som en mulig forbedring senere."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva bruker Mohammed dokumentasjonen til?",
+            "passage": "Dokumentasjonen blir lagt i teamets delte wiki, sammen med lignende\nbeskrivelser av de andre API-ene, som teamet går gjennom regelmessig. Mohammed\nhar allerede brukt den til å forstå hvordan han skal teste søkefunksjonen\nskikkelig. Nå finner også support svarene selv. Derfor slipper de å sende like\nmange henvendelser til utviklerne."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvorfor bør man skrive ned hver begrensning, ifølge Taras?",
+            "passage": "**Taras:** Jeg tenkte at hvis noen andre skal bygge videre på dette senere,\ner det greit å vite hva som ikke er løst ennå."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Utdatert",
+                "anchors": [
+                  "utdatert",
+                  "utdaterte",
+                  "gammel",
+                  "gamle",
+                  "ikke oppdatert",
+                  "dårlig",
+                  "slitt",
+                  "slet",
+                  "sliter",
+                  "problemer"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi han hadde slitt med utdatert dokumentasjon tidligere.",
+            "why": "«… etter å ha slitt med utdatert dokumentasjon tidligere.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Kravspesifikasjonen",
+                "anchors": [
+                  "kravspesifikasjonen",
+                  "kravspesifikasjon",
+                  "kravene",
+                  "krav",
+                  "spesifikasjonen",
+                  "dokumentet fra Kristian"
+                ],
+                "required": true
+              }
+            ],
+            "model": "I kravspesifikasjonen fra Kristian.",
+            "why": "«Du kan ta utgangspunkt i kravspesifikasjonen fra Kristian.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Ikke",
+                "anchors": [
+                  "ikke",
+                  "ingen",
+                  "ingenting",
+                  "uten treff",
+                  "null treff",
+                  "tom",
+                  "tomt"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Da finner ikke kunden produktet.",
+            "why": "«Søket støtter foreløpig ikke stavefeil eller synonymer …»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Teste",
+                "anchors": [
+                  "teste",
+                  "tester",
+                  "testes",
+                  "testing",
+                  "testingen",
+                  "test",
+                  "testen",
+                  "testene"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Til å forstå hvordan han skal teste søkefunksjonen.",
+            "why": "«… til å forstå hvordan han skal teste søkefunksjonen skikkelig.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Andre",
+                "anchors": [
+                  "andre",
+                  "noen",
+                  "neste",
+                  "bygge videre",
+                  "bygger videre",
+                  "senere",
+                  "ikke er løst",
+                  "ikke er ferdig",
+                  "mangler",
+                  "nye utviklere"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi andre kan bygge videre på arbeidet senere.",
+            "why": "«… hvis noen andre skal bygge videre på dette senere, er det greit å vite hva som ikke er løst ennå.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5c-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 5C.",
+      "content": {
+        "title": "Riktig eller galt — tekst 5C",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 5C — Teknisk dokumentasjon",
+          "text": "En uke senere ber Silje Taras om å dokumentere den nye søkefunksjonen, siden\nteamet har blitt enige om å skrive mer dokumentasjon underveis — noe Taras\nselv foreslo etter å ha slitt med utdatert dokumentasjon tidligere.\n\n**Silje:** Kan du skrive en kort teknisk beskrivelse av søkefunksjonen? Den\ntrenger ikke være lang, men den bør forklare hvordan den fungerer og\nhvordan andre kan bruke API-et. Du kan ta utgangspunkt i kravspesifikasjonen\nfra Kristian.\n\nFør han skriver, sjekker han hvilke parametere API-et faktisk støtter. Så\nåpner han dokumentasjonsverktøyet teamet bruker, og begynner å skrive:\n\n> ## Søke-API\n>\n> Søke-API-et lar klienter søke etter produkter basert på tekst, kategori\n> og prisintervall.\n>\n> **Endepunkt:** `GET /api/products/search`\n>\n> **Parametere:**\n> - `q` (tekst) — søketekst\n> - `category` (valgfritt) — filtrer på kategori\n> - `minPrice`, `maxPrice` (valgfritt) — filtrer på pris\n>\n> **Eksempel:** Et søk etter «lampe» i kategorien «belysning» returnerer\n> alle produkter som matcher navnet og kategorien.\n>\n> **Kjente begrensninger:** Søket støtter foreløpig ikke stavefeil eller\n> synonymer, ettersom det bare finner nøyaktig det ordet kunden skriver.\n> Dette er notert som en mulig forbedring senere.\n\nTaras deler teksten med teamet på Slack: «Kom gjerne med innspill!»\n\n**Mohammed:** Kan jeg foreslå noe? Skriv også hva API-et svarer når ingen\nprodukter matcher.\n\n**Taras:** Godt poeng. Jeg legger det til nå.\n\n**Ingrid:** Bra at du nevner begrensningene også. Man glemmer ofte å skrive\nhva som *ikke* fungerer.\n\n**Taras:** Jeg tenkte at hvis noen andre skal bygge videre på dette senere,\ner det greit å vite hva som ikke er løst ennå.\n\nDokumentasjonen blir lagt i teamets delte wiki, sammen med lignende\nbeskrivelser av de andre API-ene, som teamet går gjennom regelmessig. Mohammed\nhar allerede brukt den til å forstå hvordan han skal teste søkefunksjonen\nskikkelig. Nå finner også support svarene selv. Derfor slipper de å sende like\nmange henvendelser til utviklerne.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Silje vil ha en lang og grundig beskrivelse."
+          },
+          {
+            "id": "2",
+            "text": "Man kan søke etter varer i et bestemt prisintervall."
+          },
+          {
+            "id": "3",
+            "text": "Man må alltid oppgi en kategori når man søker."
+          },
+          {
+            "id": "4",
+            "text": "Ingrid synes det er bra at begrensningene er med."
+          },
+          {
+            "id": "5",
+            "text": "Taras avviser forslaget fra Mohammed."
+          },
+          {
+            "id": "6",
+            "text": "Teamet går gjennom dokumentasjonen med jevne mellomrom."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-galt",
+            "why": "Den kan være kort.",
+            "quote": "trenger ikke være lang"
+          },
+          "2": {
+            "answer": "c-riktig",
+            "why": "Søket bruker tekst, kategori og pris.",
+            "quote": "filtrer på pris"
+          },
+          "3": {
+            "answer": "c-galt",
+            "why": "Kategorien er valgfri.",
+            "quote": "(valgfritt) — filtrer på kategori"
+          },
+          "4": {
+            "answer": "c-riktig",
+            "why": "Mange glemmer dem.",
+            "quote": "Bra at du nevner begrensningene også"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Han synes det er et godt poeng og legger det til.",
+            "quote": "Godt poeng. Jeg legger det til nå"
+          },
+          "6": {
+            "answer": "c-riktig",
+            "why": "Med jevne mellomrom = regelmessig.",
+            "quote": "som teamet går gjennom regelmessig"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5c-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "API-et tar imot flere parametere, for eksempel kategori og pris.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Filteret er valgfritt: Man kan søke uten å bruke det.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Søket har én kjent begrensning: Det forstår ikke synonymer.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Har du sett stavefeilen i overskriften? Det mangler en bokstav.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Nye utviklere sliter ofte med gammel og dårlig dokumentasjon.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Kom gjerne med innspill før vi lanserer!",
+            "gaps": [
+              3
+            ]
+          }
+        ],
+        "distractors": [
+          "drift",
+          "kartlegger"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 5C"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Нужно слово «параметры» (мн. число).",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Нужно слово «опциональный» в среднем роде.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#4": {
+            "fallback": "Нужно слово «ограничение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#3": {
+            "fallback": "Нужно слово «опечатка» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Нужен глагол «испытывать трудности».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Нужно слово «предложение, замечание».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "5C:komme med innspill",
+          "role": "focus",
+          "item": "s6#3"
+        }
+      ]
+    },
+    {
+      "key": "it-5c-uttrykk",
+      "template": "match_pairs",
+      "instruction": "Что вы скажете? Соедините ситуацию с подходящей репликой.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Du vil skrive alle meldingene på engelsk. Hør med en kollega først.",
+            "right": "«Hva tenker du om å skrive alt på engelsk?»",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "En kollega har laget sin egen løsning, og du vil forstå grunnen.",
+            "right": "«Hvorfor valgte du å lage din egen løsning?»",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Kollegaen spør: «Hva skal denne variabelen hete?»",
+            "right": "«Hva med å kalle den søkeresultater?»",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Møtet er i gang. Du har en idé og vil si den.",
+            "right": "«Unnskyld, kan jeg foreslå noe?»",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Du har skrevet et utkast og vil at hele teamet skal bidra.",
+            "right": "«Utkastet ligger i wikien. Kom gjerne med innspill, alle sammen!»",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Kollegaen er lei seg for de mange kommentarene.",
+            "right": "«Ikke ta det personlig. De gjelder koden, ikke deg.»",
+            "rightId": "r6"
+          },
+          {
+            "id": "p7",
+            "left": "Kollegaen vet ikke hvordan man begynner på dokumentasjonen.",
+            "right": "«Ta utgangspunkt i kravspesifikasjonen.»",
+            "rightId": "r7"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Du spør om meningen før du bestemmer deg."
+          },
+          "p2": {
+            "def": "Du spør om grunnen, uten å kritisere."
+          },
+          "p3": {
+            "def": "Hva med å … = et forsiktig forslag."
+          },
+          "p4": {
+            "def": "Slik ber du høflig om ordet; selve ideen kommer etterpå."
+          },
+          "p5": {
+            "def": "Å komme med innspill = å si hva man synes, eller foreslå noe."
+          },
+          "p6": {
+            "def": "Slik kan du trøste en kollega etter en code review."
+          },
+          "p7": {
+            "def": "Å ta utgangspunkt i noe = å begynne med det og bygge videre."
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5c-write",
+      "template": "writing_task",
+      "instruction": "Напишите короткое техническое описание приложения, функции или инструмента (60–90 слов) по образцу текста Taras: что это, как пользоваться, одно ограничение и его причина.",
+      "content": {
+        "mode": "free",
+        "instruction": "Skriv en kort teknisk beskrivelse (60–90 ord).",
+        "prompt": "Velg en app, en funksjon eller et verktøy du kjenner godt. Skriv en kort beskrivelse til teamets wiki: Hva gjør den? Hvordan bruker man den? Hvilken begrensning har den, og hva er grunnen? Skriv «man», ikke «jeg» eller «du». Forklar grunnen med «fordi», «siden», «ettersom» eller «på grunn av».",
+        "source": "",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "Hva appen, funksjonen eller verktøyet gjør",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Hvordan man bruker det, steg for steg",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Én kjent begrensning, med grunnen",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "… lar brukeren …",
+          "Først velger man …",
+          "Deretter kan man …",
+          "Kjente begrensninger: …",
+          "… støtter foreløpig ikke …, ettersom …",
+          "… på grunn av …"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Hva det er, hvordan man bruker det, og én begrensning med grunnen.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Fast rekkefølge: hva, hvordan, begrensning. Gjerne overskrifter.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "«Man» i bruksdelen og en grunn med «fordi», «siden», «ettersom» eller «på grunn av», med riktig ordstilling.",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Ord fra leksjonen (begrensning, beskrivelse, valgfri, støtte, opprette), riktig stavet.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 60,
+          "maxWords": 90,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 9,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "lar",
+              "lager",
+              "viser",
+              "brukes til",
+              "gjør"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "man",
+              "først",
+              "deretter",
+              "så"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "begrensning",
+              "støtter ikke",
+              "kan ikke",
+              "fordi",
+              "siden",
+              "ettersom",
+              "på grunn av"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Ikke en beskrivelse av en app, en funksjon eller et verktøy.",
+              "Bare ett av punktene er med.",
+              "To punkter er med, eller begrensningen mangler en grunn.",
+              "Alle tre punktene, så konkret at en ny bruker kan komme i gang."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen struktur.",
+              "Løse setninger uten sammenheng.",
+              "Forståelig rekkefølge, få bindeord.",
+              "Tydelig struktur og gode bindeord."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Verken «man» eller en grunn; mange feil.",
+              "Én av dem, eller begge med gjennomgående feil.",
+              "Begge er med, med én eller to feil.",
+              "Begge er riktig brukt; nesten ingen andre feil."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Svært begrenset ordforråd, mange skrivefeil.",
+              "Enkelt ordforråd, flere skrivefeil.",
+              "Passende ordforråd, enkelte skrivefeil.",
+              "Presist ordforråd fra leksjonen, nesten ingen skrivefeil."
+            ]
+          }
+        },
+        "model": "Passordgeneratoren\n\nPassordgeneratoren er et lite verktøy som lager sikre passord for nye brukere.\n\nBruk: Først velger man hvor langt passordet skal være. Deretter bestemmer man om det skal inneholde tall og spesialtegn. Til slutt klikker man på «Lag passord» og kopierer resultatet.\n\nKjente begrensninger: Passordet kan ikke være kortere enn tolv tegn på grunn av sikkerhetsreglene i firmaet. Man må kopiere det med en gang, ettersom verktøyet ikke lagrer noe.\n\nMulig forbedring: automatisk kopiering av passordet."
+      },
+      "authoring": {
+        "words": [
+          "beskrivelse",
+          "begrensning",
+          "valgfri",
+          "støtte",
+          "opprette",
+          "stavefeil"
+        ],
+        "grammar": "G5 — man, существительные от глаголов; G18 — причина с fordi / siden / ettersom / på grunn av"
+      },
+      "targets": [
+        {
+          "atom": "5:man-general",
+          "role": "context"
+        },
+        {
+          "atom": "5b:cause-siden",
+          "role": "context"
+        },
+        {
+          "atom": "5b:cause-pa-grunn-av",
+          "role": "context"
+        }
+      ]
+    }
+  ],
+  "5D": [
+    {
+      "key": "it-5d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 5D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — automatisering og testing",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når kjører de automatiske testene?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Når Mohammed starter dem",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hver fredag før lansering",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Når noen sender inn kode",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lang tid tar det?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Fire minutter",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Fjorten minutter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Førti minutter",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor vil Taras teste et søk med spesialtegn?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kunden har klaget på søket",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Han har sett et søk krasje før",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Mohammed ba ham om å gjøre det",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "5D",
+          "title": "Lytt — automatisering og testing",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "«Nå kjører vi dem hver gang noen sender inn en pull request.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Alt er ferdig på fire minutter.»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "«I mitt forrige firma krasjet søket på grunn av et utropstegn.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5d-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 5D своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 5D",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva kan man ikke gjøre når en test feiler?",
+            "passage": "**Mohammed:** Da jeg begynte her, hadde ingen skrevet automatiske tester. Nå\nkjører vi dem hver gang noen sender inn en pull request. Hvis en test feiler,\nkan man ikke slå sammen koden før den er rettet. Statusen ser du direkte i pull\nrequesten."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva slags testing tar Mohammed seg av selv?",
+            "passage": "**Mohammed:** Begge deler, egentlig. Utviklere skriver enhetstester mens de\nkoder, og jeg fokuserer mer på helhetlig testing, edge cases og uventede\nsituasjoner som er vanskeligere å automatisere."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva fikk søket til å krasje i det forrige firmaet til Taras?",
+            "passage": "**Taras:** Hva om vi også tester et søk med spesialtegn? I mitt forrige firma\nkrasjet søket på grunn av et utropstegn."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva får teamet igjen for å automatisere testene nå?",
+            "passage": "**Mohammed:** Med slike tester på plass sparer vi mye tid. Jo mer vi\nautomatiserer nå, jo mindre manuelt arbeid har vi når systemet vokser."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hva gjør overvåkningen etter lanseringen?",
+            "passage": "**Mohammed:** Da tar overvåkningen over — den varsler oss hvis noe feiler i\ndrift."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Slå sammen",
+                "anchors": [
+                  "slå sammen",
+                  "slår sammen",
+                  "slå koden sammen",
+                  "slås sammen",
+                  "sammen",
+                  "merge"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Man kan ikke slå sammen koden før testen er rettet.",
+            "why": "«Hvis en test feiler, kan man ikke slå sammen koden før den er rettet.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Helhetlig",
+                "anchors": [
+                  "helhetlig",
+                  "helhetlige",
+                  "helheten",
+                  "edge cases",
+                  "uventede",
+                  "uventet",
+                  "vanskelige",
+                  "vanskeligere",
+                  "vanskelig",
+                  "manuell",
+                  "manuelt",
+                  "hele systemet",
+                  "hele løsningen",
+                  "ikke kan automatiseres",
+                  "ikke kan automatisere",
+                  "ikke lar seg automatisere"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Helhetlig testing og uventede situasjoner.",
+            "why": "«… jeg fokuserer mer på helhetlig testing, edge cases og uventede situasjoner …»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Utropstegn",
+                "anchors": [
+                  "utropstegn",
+                  "utropstegnet",
+                  "spesialtegn",
+                  "spesialtegnet",
+                  "et tegn"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Det var et utropstegn.",
+            "why": "«… krasjet søket på grunn av et utropstegn.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tid",
+                "anchors": [
+                  "tid",
+                  "mindre",
+                  "manuelt",
+                  "manuell",
+                  "slipper",
+                  "raskere",
+                  "fortere",
+                  "tryggere"
+                ],
+                "required": true
+              }
+            ],
+            "model": "De sparer tid og får mindre manuelt arbeid senere.",
+            "why": "«Med slike tester på plass sparer vi mye tid.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Varsler",
+                "anchors": [
+                  "varsler",
+                  "varsle",
+                  "varsel",
+                  "varsles",
+                  "beskjed",
+                  "sier ifra",
+                  "sier fra",
+                  "si ifra",
+                  "si fra",
+                  "melder",
+                  "oppdager",
+                  "oppdage",
+                  "følger med"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den varsler teamet hvis noe feiler i drift.",
+            "why": "«… den varsler oss hvis noe feiler i drift.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-5d-order",
+      "template": "text_order",
+      "instruction": "Как изменение проходит путь от кода до эксплуатации? Расставьте предложения по порядку.",
+      "content": {
+        "kind": "sentences",
+        "context": "Fra kode til drift i teamet til Taras",
+        "items": [
+          {
+            "id": "a",
+            "text": "Taras oppretter en egen gren og skriver koden og testene der."
+          },
+          {
+            "id": "b",
+            "text": "Når koden er klar, sender han den inn i en pull request."
+          },
+          {
+            "id": "c",
+            "text": "Da starter alle testene automatisk, og etter fire minutter er resultatet klart."
+          },
+          {
+            "id": "d",
+            "text": "En av testene har feilet, så Taras må rette koden."
+          },
+          {
+            "id": "e",
+            "text": "Etter rettelsen kjører testene på nytt, og nå er alt i orden."
+          },
+          {
+            "id": "f",
+            "text": "Dermed kan koden slås sammen med hovedgrenen og lanseres."
+          },
+          {
+            "id": "g",
+            "text": "Til slutt tar overvåkningen over og varsler teamet hvis noe feiler i drift."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "order": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ],
+        "explanation": "Se på ordene som binder setningene sammen: når, da, etter rettelsen, dermed, til slutt. Koden kan ikke slås sammen før alle testene er i orden."
+      }
+    },
+    {
+      "key": "it-5d-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Taras skriver en enhetstest for hver ny funksjon.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Før måtte alt testes manuelt, og det tok flere dager.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Appen krasjer hver gang noen skriver et utropstegn.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Hver commit trigger en ny kjøring av testene.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Teamet vil automatisere så mye av testingen som mulig.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Med gode tester sparer teamet mye tid.",
+            "gaps": [
+              3
+            ]
+          }
+        ],
+        "distractors": [
+          "blokkering",
+          "kobler"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 5D"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#3": {
+            "fallback": "Нужно слово «юнит-тест».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Нужно слово «вручную».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#1": {
+            "fallback": "Нужен глагол «падать» (о программе).",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Нужен глагол «запускать, инициировать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Нужен глагол «автоматизировать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Нужен глагол «экономить».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "5D:spare tid",
+          "role": "focus",
+          "item": "s6#3"
+        }
+      ]
+    },
+    {
+      "key": "it-5d-recall",
+      "template": "word_bank_gap_fill",
+      "instruction": "Впишите слово сами — банка слов нет. Подсказка — перевод под предложением.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Når testene er grønne, kan vi slå sammen grenene.",
+            "gaps": [
+              6
+            ],
+            "hint": "слить (… sammen)"
+          },
+          {
+            "id": "s2",
+            "text": "Du må opprette en ny gren før du begynner å kode.",
+            "gaps": [
+              2
+            ],
+            "hint": "создать"
+          },
+          {
+            "id": "s3",
+            "text": "Små commits er lette å lese. Dessuten er det lettere å finne feilen.",
+            "gaps": [
+              6
+            ],
+            "hint": "кроме того"
+          },
+          {
+            "id": "s4",
+            "text": "Hva med å kalle funksjonen noe annet?",
+            "gaps": [
+              1
+            ],
+            "hint": "может, назвать …?"
+          },
+          {
+            "id": "s5",
+            "text": "Hvorfor valgte du å dele opp funksjonen?",
+            "gaps": [
+              1
+            ],
+            "hint": "почему ты решил(а) …? (глагол «выбрать»)"
+          },
+          {
+            "id": "s6",
+            "text": "Søket har noen kjente begrensninger: Det støtter ikke synonymer.",
+            "gaps": [
+              4
+            ],
+            "hint": "ограничения"
+          },
+          {
+            "id": "s7",
+            "text": "Du kan ta utgangspunkt i den gamle beskrivelsen.",
+            "gaps": [
+              3
+            ],
+            "hint": "взять за основу"
+          },
+          {
+            "id": "s8",
+            "text": "Kan jeg foreslå noe?",
+            "gaps": [
+              2
+            ],
+            "hint": "предложить"
+          },
+          {
+            "id": "s9",
+            "text": "Hva om vi tester søket med spesialtegn også?",
+            "gaps": [
+              1
+            ],
+            "hint": "а что если мы …?"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Ord og uttrykk fra leksjon 5 — skriv selv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#6": {
+            "fallback": "Глагол из 5A: «… sammen» — слить.",
+            "why": "å slå sammen — slo sammen — har slått sammen.",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Глагол из 5A.",
+            "why": "å opprette — opprettet. Også riktig: lage.",
+            "pairs": {}
+          },
+          "s3#6": {
+            "fallback": "Связка из 5A: ещё один довод.",
+            "why": "Dessuten = i tillegg. Verbet kommer rett etterpå.",
+            "pairs": {}
+          },
+          "s4#1": {
+            "fallback": "Реплика из 5B: мягкое предложение.",
+            "why": "Hva med å + infinitiv: et forsiktig forslag.",
+            "pairs": {}
+          },
+          "s5#1": {
+            "fallback": "Реплика из 5B: вопрос о причине.",
+            "why": "å velge — valgte — har valgt.",
+            "pairs": {}
+          },
+          "s6#4": {
+            "fallback": "Слово из 5C, мн. число.",
+            "why": "en begrensning — begrensninger.",
+            "pairs": {}
+          },
+          "s7#3": {
+            "fallback": "Оборот из 5C.",
+            "why": "å ta utgangspunkt i noe = å begynne med det og bygge videre.",
+            "pairs": {}
+          },
+          "s8#2": {
+            "fallback": "Реплика из 5C.",
+            "why": "å foreslå — foreslo — har foreslått.",
+            "pairs": {}
+          },
+          "s9#1": {
+            "fallback": "Реплика из 5D: идея вслух.",
+            "why": "Hva om vi + verb: Hva om vi tester …? Også riktig: hva hvis.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s2#2": [
+            "lage"
+          ],
+          "s3#6": [
+            "i tillegg"
+          ],
+          "s6#4": [
+            "begrensinger"
+          ],
+          "s9#1": [
+            "hvis"
+          ]
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "5A:dessuten",
+          "role": "focus",
+          "item": "s3#6"
+        },
+        {
+          "word": "5B:hva med å …?",
+          "role": "focus",
+          "item": "s4#1"
+        },
+        {
+          "word": "5B:hvorfor valgte du å …?",
+          "role": "focus",
+          "item": "s5#1"
+        },
+        {
+          "word": "5C:ta utgangspunkt i",
+          "role": "focus",
+          "item": "s7#3"
+        },
+        {
+          "word": "5C:kan jeg foreslå noe?",
+          "role": "focus",
+          "item": "s8#2"
+        },
+        {
+          "word": "5D:hva om vi …?",
+          "role": "focus",
+          "item": "s9#1"
+        }
+      ]
+    },
+    {
+      "key": "it-5d-rep",
+      "template": "word_bank_gap_fill",
+      "instruction": "Повторение слов уроков 1–4: вставьте слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Før vi velger løsning, må vi kartlegge behovene til kunden.",
+            "gaps": [
+              6
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "I går fikk support tjue henvendelser om den samme feilen.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Taras kommer ikke videre på grunn av en blokkering.",
+            "gaps": [
+              8
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Regelen gjelder for alle, uten unntak.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Etter lanseringen følger teamet med på tallene.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Silje forklarte beslutningen og ga en god begrunnelse.",
+            "gaps": [
+              7
+            ]
+          }
+        ],
+        "distractors": [
+          "estimerer",
+          "uformelt"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Repetisjon — ord fra leksjon 1–4"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#6": {
+            "fallback": "Глагол из урока 4: «изучить, картировать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#5": {
+            "fallback": "Слово из урока 4: «обращение» (мн. число).",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#8": {
+            "fallback": "Слово из урока 3: «блокер, препятствие».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#5": {
+            "fallback": "Слово из урока 4: «исключение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Глагол из урока 4: «… med på» — следить за.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#7": {
+            "fallback": "Слово из урока 2: «обоснование».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "лексика leksjon 2–4"
+      }
+    },
+    {
+      "key": "it-5d-forklar",
+      "template": "read_aloud",
+      "instruction": "Расскажите о том, что вы сделали сами: программа, таблица, документ, учебный проект (60–90 секунд). Объясните, почему сделали именно так, и назовите одно ограничение.",
+      "content": {
+        "title": "Forklar løsningen din",
+        "instruction": "Vis fram noe du har laget, for teamet ditt. Forklar hvorfor du gjorde det slik.",
+        "language": "nb",
+        "mode": "monologue",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Hva har du laget, og hvorfor slik?",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [
+              {
+                "id": "p1-pl1",
+                "text": "Hva du har laget, og hva det brukes til",
+                "required": true
+              },
+              {
+                "id": "p1-pl2",
+                "text": "Hvorfor du valgte å gjøre det slik",
+                "required": true
+              },
+              {
+                "id": "p1-pl3",
+                "text": "Én begrensning: hva fungerer ikke ennå?",
+                "required": true
+              },
+              {
+                "id": "p1-pl4",
+                "text": "Hva du vil gjøre bedre senere",
+                "required": false
+              }
+            ],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 40,
+            "maxSeconds": 90,
+            "prepSeconds": 45
+          }
+        ],
+        "rubric": [
+          {
+            "id": "content",
+            "name": "Innhold",
+            "desc": "Dekker punktene i planen, i en rekkefølge som er lett å følge.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "lang",
+            "name": "Språk",
+            "desc": "Grunner med «fordi», «siden», «for», «derfor» eller «grunnen til at …», med riktig ordstilling.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 11,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Modell: «Jeg har laget et lite program som sorterer bilder etter dato. Jeg valgte å dele det opp i små funksjoner, for det gjør koden lettere å teste. Først skrev jeg alt på ett sted, men da mistet jeg fort oversikten. Programmet har én begrensning: Hvis bildet ikke har noen dato, vet det ikke hvor bildet skal ligge. Derfor havner slike bilder i en egen mappe. Senere vil jeg gjerne automatisere resten også, fordi det vil spare meg for mye tid.» Lytt etter: en grunn til valget (fordi, siden, for, derfor, grunnen til at …), riktig ordstilling etter «derfor» og i setninger med «ikke».",
+            "model": "Jeg har laget et lite program som sorterer bilder etter dato. Jeg valgte å dele det opp i små funksjoner, for det gjør koden lettere å teste. Først skrev jeg alt på ett sted, men da mistet jeg fort oversikten. Programmet har én begrensning: Hvis bildet ikke har noen dato, vet det ikke hvor bildet skal ligge. Derfor havner slike bilder i en egen mappe. Senere vil jeg gjerne automatisere resten også, fordi det vil spare meg for mye tid.",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "content": {
+            "levels": [
+              "Dekker ingen av punktene.",
+              "Dekker ett punkt, eller bare stikkord.",
+              "Dekker de obligatoriske punktene, men kort eller ujevnt.",
+              "Dekker alle punktene, konkret og i en tydelig rekkefølge."
+            ]
+          },
+          "lang": {
+            "levels": [
+              "Språket gjør det vanskelig å forstå hva som er laget, og hvorfor.",
+              "Korte setninger uten bindeord, eller gjennomgående feil i ordstilling.",
+              "Én eller to grunner med bindeord, med enkelte feil i ordstilling.",
+              "Tre eller flere slike setninger, variert og med riktig ordstilling."
+            ]
+          },
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          }
+        }
+      },
+      "authoring": {
+        "words": [
+          "dele opp",
+          "begrensning",
+          "automatisere",
+          "spare tid"
+        ],
+        "grammar": "G18 — причина: fordi, siden, for; derfor + глагол"
+      },
+      "targets": [
+        {
+          "atom": "5b:cause-fordi-for",
+          "role": "context"
+        },
+        {
+          "atom": "5b:cause-siden",
+          "role": "context"
+        }
+      ],
+      "speechTasks": [
+        {
+          "task": "begrunne.handling",
+          "item": "p1",
+          "yes": "Sier hva som er laget, og gir minst én forståelig grunn til at det ble gjort på denne måten.",
+          "partly": "Forteller hva som er laget, men ikke hvorfor det ble gjort slik, eller grunnen henger ikke sammen med valget."
+        }
+      ]
+    }
+  ],
+  "5": [
+    {
+      "key": "it-g5-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верную форму: безличное man / en и существительное вместо глагола.",
+      "content": {
+        "title": "man, en og substantiv av verb",
+        "instruction": "Velg formen som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Noe som tilhører «man»",
+            "stem": "Man bør lese gjennom koden ___ før man sender den inn.",
+            "options": [
+              {
+                "id": "a",
+                "text": "sitt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "sin",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "mans",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "«Man» som objekt",
+            "stem": "Gode kommentarer hjelper ___ videre.",
+            "options": [
+              {
+                "id": "a",
+                "text": "en",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "man",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "sin",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Ordstilling",
+            "stem": "Hvis en test feiler, ___ koden.",
+            "options": [
+              {
+                "id": "a",
+                "text": "man kan ikke slå sammen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "man ikke kan slå sammen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "kan man ikke slå sammen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Substantiv foran «av»",
+            "stem": "Teamet bruker mye tid på ___ av koden.",
+            "options": [
+              {
+                "id": "a",
+                "text": "teste",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "testing",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å teste",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Substantiv som subjekt",
+            "stem": "___ av API-et tok to dager.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Dokumentasjonen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Dokumentere",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Dokumentert",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "Etter «kan»",
+            "stem": "Kan du ___ hvordan søket fungerer?",
+            "options": [
+              {
+                "id": "a",
+                "text": "beskrivelse",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "beskriver",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "beskrive",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Man … sin / si / sitt / sine. «Koden» er et en-ord → sin.",
+            "options": {
+              "a": "«Sitt» brukes med et-ord: arbeidet sitt.",
+              "c": "«Man» har ingen genitiv; bruk «sin»."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Man» kan bare være subjekt. Som objekt: en.",
+            "options": {
+              "b": "«Man» kan ikke være objekt."
+            }
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Etter leddsetningen kommer verbet først: kan man ikke …",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "Foran «av koden» må det stå et substantiv: testing av koden.",
+            "options": {
+              "c": "«Å teste» tar objekt uten «av»: å teste koden."
+            }
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "å dokumentere → en dokumentasjon → dokumentasjonen av API-et.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "c",
+            "why": "Etter «kan» kommer infinitiv: beskrive. «Beskrivelse» er substantivet.",
+            "options": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5:man-general",
+          "role": "focus"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g5-form",
+      "template": "word_bank_gap_fill",
+      "instruction": "Образуйте от глагола в подсказке существительное и поставьте его в нужную форму.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Teamet har brukt en uke på dokumentasjonen av API-et.",
+            "gaps": [
+              6
+            ],
+            "hint": "å dokumentere"
+          },
+          {
+            "id": "s2",
+            "text": "Hvilke begrensninger har gratisversjonen?",
+            "gaps": [
+              1
+            ],
+            "hint": "å begrense"
+          },
+          {
+            "id": "s3",
+            "text": "Skriv en kort beskrivelse av funksjonen.",
+            "gaps": [
+              3
+            ],
+            "hint": "å beskrive"
+          },
+          {
+            "id": "s4",
+            "text": "Automatisering av testene sparer mye tid.",
+            "gaps": [
+              0
+            ],
+            "hint": "å automatisere"
+          },
+          {
+            "id": "s5",
+            "text": "Teamet ble enige om tre små forbedringer av koden.",
+            "gaps": [
+              6
+            ],
+            "hint": "å forbedre"
+          },
+          {
+            "id": "s6",
+            "text": "Hva var begrunnelsen for å bytte system?",
+            "gaps": [
+              2
+            ],
+            "hint": "å begrunne"
+          },
+          {
+            "id": "s7",
+            "text": "Kontinuerlig integrasjon gjør at feil blir oppdaget tidlig.",
+            "gaps": [
+              1
+            ],
+            "hint": "å integrere"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Fra verb til substantiv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#6": {
+            "fallback": "Здесь суффикс -sjon.",
+            "why": "å dokumentere → en dokumentasjon. Uten artikkel er også riktig.",
+            "pairs": {}
+          },
+          "s2#1": {
+            "fallback": "Мн. число: hvilke … Здесь суффикс -ning.",
+            "why": "å begrense → en begrensning — begrensninger.",
+            "pairs": {}
+          },
+          "s3#3": {
+            "fallback": "Ед. число: en kort … Здесь суффикс -else.",
+            "why": "å beskrive → en beskrivelse.",
+            "pairs": {}
+          },
+          "s4#0": {
+            "fallback": "Здесь суффикс -ing.",
+            "why": "å automatisere → automatisering.",
+            "pairs": {}
+          },
+          "s5#6": {
+            "fallback": "Мн. число: tre små … Здесь суффикс -ing.",
+            "why": "å forbedre → en forbedring — forbedringer.",
+            "pairs": {}
+          },
+          "s6#2": {
+            "fallback": "Определённая форма. Здесь суффикс -else.",
+            "why": "å begrunne → en begrunnelse — begrunnelsen.",
+            "pairs": {}
+          },
+          "s7#1": {
+            "fallback": "Здесь суффикс -sjon.",
+            "why": "å integrere → en integrasjon.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#6": [
+            "dokumentasjon",
+            "dokumentering",
+            "dokumenteringen"
+          ],
+          "s2#1": [
+            "begrensinger"
+          ],
+          "s4#0": [
+            "automatiseringen",
+            "automatiseringa"
+          ],
+          "s7#1": [
+            "integrering"
+          ]
+        }
+      },
+      "hint": "Возможные суффиксы: -ing, -ning, -else, -sjon. Все эти слова — en-ord.",
+      "targets": [
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s1#6"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s1#6"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s2#1"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s2#1"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s3#3"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s3#3"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s4#0"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s4#0"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s5#6"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s5#6"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s6#2"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s6#2"
+        },
+        {
+          "atom": "5:nominalisation",
+          "role": "focus",
+          "item": "s7#1"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "s7#1"
+        }
+      ]
+    }
+  ],
+  "5b": [
+    {
+      "key": "it-g5b-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верный вариант: причина, «чем … тем», порядок слов.",
+      "content": {
+        "title": "Årsak, jo … desto, og ordstilling",
+        "instruction": "Velg det som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Et substantiv etterpå",
+            "stem": "Lanseringen ble utsatt ___ en feil i betalingen.",
+            "options": [
+              {
+                "id": "a",
+                "text": "fordi",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "på grunn av",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "siden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "En setning etterpå",
+            "stem": "Vi kan ikke lansere i dag ___ to av testene feiler.",
+            "options": [
+              {
+                "id": "a",
+                "text": "fordi",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "på grunn av",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "likevel",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Svar på «Hvorfor?»",
+            "stem": "— Hvorfor delte du opp funksjonen? — ___ den var for lang.",
+            "options": [
+              {
+                "id": "a",
+                "text": "For",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Derfor",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Fordi",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Grunnen er kjent og står først",
+            "stem": "___ alle i teamet kan engelsk, skriver vi meldingene på engelsk.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Siden",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "For",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Derfor",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Hel setning med motsetning",
+            "stem": "Taras sendte inn koden ___ han var litt nervøs.",
+            "options": [
+              {
+                "id": "a",
+                "text": "til tross for",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "selv om",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "likevel",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "jo … desto",
+            "stem": "Jo flere tester vi har, desto ___ kundene.",
+            "options": [
+              {
+                "id": "a",
+                "text": "færre feil finner",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "finner færre feil",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "færre feil som finner",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q7",
+            "kind": "grammar",
+            "context": "gjøre + noe + adjektiv",
+            "stem": "Korte funksjoner gjør ___ å teste.",
+            "options": [
+              {
+                "id": "a",
+                "text": "lettere koden",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "koden lettere",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "koden lett til",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q8",
+            "kind": "grammar",
+            "context": "Pronomen + partikkelverb",
+            "stem": "Testene er ferdige. Skal jeg ___ i dag?",
+            "options": [
+              {
+                "id": "a",
+                "text": "sende inn dem",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "dem sende inn",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "sende dem inn",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Etter tomrommet står bare et substantiv, ingen setning → på grunn av.",
+            "options": {
+              "a": "«Fordi» må ha en hel setning etter seg: fordi vi fant en feil."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "To av testene feiler = en hel setning → fordi.",
+            "options": {
+              "b": "«På grunn av» står foran et substantiv: på grunn av to feil."
+            }
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Svaret på «Hvorfor?» begynner med «fordi».",
+            "options": {
+              "a": "«For» kan ikke stå først.",
+              "b": "«Derfor» viser følgen, ikke grunnen."
+            }
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Kjent grunn først i setningen → siden.",
+            "options": {
+              "b": "«For» kan ikke stå først."
+            }
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "En hel setning → selv om.",
+            "options": {
+              "a": "«Til tross for» + substantiv: til tross for usikkerheten.",
+              "c": "«Likevel» binder ikke en leddsetning."
+            }
+          },
+          "q6": {
+            "correctOptionId": "a",
+            "why": "desto + færre feil + verb + subjekt.",
+            "options": {
+              "b": "Rett etter «desto» kommer adjektivet: desto færre feil."
+            }
+          },
+          "q7": {
+            "correctOptionId": "b",
+            "why": "gjøre + koden + lettere.",
+            "options": {}
+          },
+          "q8": {
+            "correctOptionId": "c",
+            "why": "Pronomenet står i midten: sende dem inn.",
+            "options": {
+              "a": "Med substantiv går det: sende inn testene. Med «dem» går det ikke."
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5b:cause-siden",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:cause-fordi-for",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:cause-pa-grunn-av",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:jo-desto",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:gjore-adjective",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g5b-build",
+      "template": "word_bank_gap_fill",
+      "instruction": "Допишите предложение. В подсказке — глагол с существительным, которое надо заменить местоимением, или слово, которое надо поставить в нужную форму.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Grenen er ferdig testet. Kan du slå den sammen med hovedgrenen?",
+            "gaps": [
+              7,
+              8
+            ],
+            "hint": "slå sammen + grenen"
+          },
+          {
+            "id": "s2",
+            "text": "Det mangler en kommentar her. Kan du legge den til?",
+            "gaps": [
+              8,
+              9
+            ],
+            "hint": "legge til + kommentaren"
+          },
+          {
+            "id": "s3",
+            "text": "Testene er skrevet. Jeg sendte dem inn i går.",
+            "gaps": [
+              5,
+              6
+            ],
+            "hint": "sende inn + testene"
+          },
+          {
+            "id": "s4",
+            "text": "Løsningen fra i fjor er god. Vi kan bygge videre på den.",
+            "gaps": [
+              10,
+              11
+            ],
+            "hint": "bygge videre på + løsningen"
+          },
+          {
+            "id": "s5",
+            "text": "Kommentarene dine gjorde koden mye lettere å lese.",
+            "gaps": [
+              5
+            ],
+            "hint": "lett"
+          },
+          {
+            "id": "s6",
+            "text": "Gode eksempler gjør reglene tydelige.",
+            "gaps": [
+              4
+            ],
+            "hint": "tydelig"
+          },
+          {
+            "id": "s7",
+            "text": "Jo tidligere vi finner feilen, desto billigere blir det å rette den.",
+            "gaps": [
+              5
+            ],
+            "hint": "чем … тем"
+          },
+          {
+            "id": "s8",
+            "text": "Jo mer du øver, desto tryggere blir du.",
+            "gaps": [
+              6,
+              7
+            ],
+            "hint": "du + bli"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "slå den sammen, gjøre koden bedre, jo … desto"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#7": {
+            "fallback": "Местоимение вместо grenen, потом частица.",
+            "why": "slå den sammen: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s1#8": {
+            "fallback": "Местоимение вместо grenen, потом частица.",
+            "why": "slå den sammen: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s2#8": {
+            "fallback": "Местоимение вместо kommentaren, потом частица.",
+            "why": "legge den til: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s2#9": {
+            "fallback": "Местоимение вместо kommentaren, потом частица.",
+            "why": "legge den til: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s3#5": {
+            "fallback": "Местоимение вместо testene, потом частица.",
+            "why": "sendte dem inn: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s3#6": {
+            "fallback": "Местоимение вместо testene, потом частица.",
+            "why": "sendte dem inn: pronomenet står i midten.",
+            "pairs": {}
+          },
+          "s4#10": {
+            "fallback": "Здесь på — предлог: местоимение стоит после него.",
+            "why": "På er en preposisjon her: bygge videre på den.",
+            "pairs": {}
+          },
+          "s4#11": {
+            "fallback": "Здесь på — предлог: местоимение стоит после него.",
+            "why": "På er en preposisjon her: bygge videre på den.",
+            "pairs": {}
+          },
+          "s5#5": {
+            "fallback": "Сравнительная степень: mye …",
+            "why": "gjøre + koden + lettere.",
+            "pairs": {}
+          },
+          "s6#4": {
+            "fallback": "Прилагательное согласуется с reglene (мн. число).",
+            "why": "reglene (flertall) → tydelige. Også riktig: tydeligere.",
+            "pairs": {}
+          },
+          "s7#5": {
+            "fallback": "Вторая часть конструкции «чем … тем».",
+            "why": "jo … desto. Også riktig: jo … jo.",
+            "pairs": {}
+          },
+          "s8#6": {
+            "fallback": "После «тем» + прилагательного: сначала глагол, потом подлежащее.",
+            "why": "desto tryggere + verb + subjekt.",
+            "pairs": {}
+          },
+          "s8#7": {
+            "fallback": "После «тем» + прилагательного: сначала глагол, потом подлежащее.",
+            "why": "desto tryggere + verb + subjekt.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s5#5": [
+            "enklere"
+          ],
+          "s6#4": [
+            "tydeligere"
+          ],
+          "s7#5": [
+            "jo",
+            "dess"
+          ]
+        }
+      },
+      "hint": "Den / det / dem — между глаголом и частицей. После desto + прилагательное глагол стоит перед подлежащим.",
+      "targets": [
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s1#7"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s1#8"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s2#8"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s2#9"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s3#5"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s3#6"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s4#10"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus",
+          "item": "s4#11"
+        },
+        {
+          "atom": "5b:gjore-adjective",
+          "role": "focus",
+          "item": "s5#5"
+        },
+        {
+          "atom": "5b:gjore-adjective",
+          "role": "focus",
+          "item": "s6#4"
+        },
+        {
+          "atom": "5b:jo-desto",
+          "role": "focus",
+          "item": "s7#5"
+        },
+        {
+          "atom": "5b:jo-desto",
+          "role": "focus",
+          "item": "s8#6"
+        },
+        {
+          "atom": "5b:jo-desto",
+          "role": "focus",
+          "item": "s8#7"
+        }
+      ]
+    },
+    {
+      "key": "it-g5b-err",
+      "template": "error_correction",
+      "instruction": "В каждом предложении одна ошибка: причина, порядок слов, место местоимения или форма прилагательного. Найдите и исправьте её.",
+      "hint": "Перед предложением — fordi, перед существительным — på grunn av; местоимение стоит перед частицей; после for — порядок главного предложения.",
+      "content": {
+        "mode": "sentences",
+        "note": "Årsak, ordstilling og adjektiv — finn feilen.",
+        "items": [
+          {
+            "id": "s-0",
+            "wrong": "På grunn av testen feilet, kan vi ikke lansere i dag."
+          },
+          {
+            "id": "s-1",
+            "wrong": "Taras har skrevet to tester, og nå sender han inn dem."
+          },
+          {
+            "id": "s-2",
+            "wrong": "Et godt navn gjør lettere koden å lese."
+          },
+          {
+            "id": "s-3",
+            "wrong": "Jo større prosjektet blir, desto vi trenger flere tester."
+          },
+          {
+            "id": "s-4",
+            "wrong": "Taras er nervøs, for han ikke er vant til code review."
+          },
+          {
+            "id": "s-5",
+            "wrong": "Korte meldinger gjør historikken tydelige."
+          },
+          {
+            "id": "s-6",
+            "wrong": "Til tross for det var sent, svarte Ingrid med en gang."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "items": {
+          "s-0": {
+            "ref": "Fordi testen feilet, kan vi ikke lansere i dag.",
+            "meta": {
+              "0:3:Fordi": {
+                "note": "«Testen feilet» er en hel setning → fordi."
+              }
+            },
+            "alts": [
+              "Siden testen feilet, kan vi ikke lansere i dag.",
+              "Ettersom testen feilet, kan vi ikke lansere i dag.",
+              "På grunn av at testen feilet, kan vi ikke lansere i dag."
+            ]
+          },
+          "s-1": {
+            "ref": "Taras har skrevet to tester, og nå sender han dem inn.",
+            "meta": {
+              "9:11:dem inn.": {
+                "note": "Pronomenet står i midten: sender dem inn."
+              }
+            }
+          },
+          "s-2": {
+            "ref": "Et godt navn gjør koden lettere å lese.",
+            "meta": {
+              "4:6:koden lettere": {
+                "note": "gjøre + noe + adjektiv: gjør koden lettere."
+              }
+            },
+            "alts": [
+              "Et godt navn gjør det lettere å lese koden."
+            ]
+          },
+          "s-3": {
+            "ref": "Jo større prosjektet blir, desto flere tester trenger vi.",
+            "meta": {
+              "5:9:flere tester trenger vi.": {
+                "note": "desto + flere tester + verb + subjekt."
+              }
+            },
+            "alts": [
+              "Jo større prosjektet blir, jo flere tester trenger vi.",
+              "Jo større prosjektet blir, dess flere tester trenger vi."
+            ]
+          },
+          "s-4": {
+            "ref": "Taras er nervøs, for han er ikke vant til code review.",
+            "meta": {
+              "5:7:er ikke": {
+                "note": "Etter «for» kommer en helsetning: han er ikke …"
+              }
+            },
+            "alts": [
+              "Taras er nervøs, fordi han ikke er vant til code review.",
+              "Taras er nervøs fordi han ikke er vant til code review.",
+              "Taras er nervøs, siden han ikke er vant til code review.",
+              "Taras er nervøs siden han ikke er vant til code review."
+            ]
+          },
+          "s-5": {
+            "ref": "Korte meldinger gjør historikken tydelig.",
+            "meta": {
+              "4:5:tydelig.": {
+                "note": "Historikken er entall → tydelig."
+              }
+            },
+            "alts": [
+              "Korte meldinger gjør historikken tydeligere."
+            ]
+          },
+          "s-6": {
+            "ref": "Selv om det var sent, svarte Ingrid med en gang.",
+            "meta": {
+              "0:3:Selv om": {
+                "note": "«Det var sent» er en hel setning → selv om."
+              }
+            },
+            "alts": [
+              "Til tross for at det var sent, svarte Ingrid med en gang."
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5b:cause-fordi-for",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:cause-pa-grunn-av",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:jo-desto",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:gjore-adjective",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus"
+        }
+      ]
+    }
+  ],
+  "5c": [
+    {
+      "key": "it-g5c-sort",
+      "template": "sort_into_buckets",
+      "instruction": "Какой суффикс получит существительное? Закончите слово и разложите карточки по группам.",
+      "content": {
+        "title": "-ing, -else eller -sjon?",
+        "instruction": "Hvordan slutter substantivet? Legg kortet i riktig gruppe.",
+        "buckets": [
+          {
+            "id": "ing",
+            "label": "-ing eller -ning",
+            "rule": "De fleste verb får denne endelsen, også mange på -ere."
+          },
+          {
+            "id": "else",
+            "label": "-else",
+            "rule": "Noen få verb som du må lære, for eksempel å beskrive."
+          },
+          {
+            "id": "sjon",
+            "label": "-sjon",
+            "rule": "Mange internasjonale verb på -ere: substantivet får -a- foran -sjon."
+          }
+        ],
+        "useNone": false,
+        "noneLabel": "",
+        "items": [
+          {
+            "id": "i1",
+            "text": "å begrense → en begrens…"
+          },
+          {
+            "id": "i2",
+            "text": "å løse → en løs…"
+          },
+          {
+            "id": "i3",
+            "text": "å endre → en endr…"
+          },
+          {
+            "id": "i4",
+            "text": "å automatisere → en automatiser…"
+          },
+          {
+            "id": "i5",
+            "text": "å beskrive → en beskriv…"
+          },
+          {
+            "id": "i6",
+            "text": "å begrunne → en begrunn…"
+          },
+          {
+            "id": "i7",
+            "text": "å overraske → en overrask…"
+          },
+          {
+            "id": "i8",
+            "text": "å dokumentere → en dokumenta…"
+          },
+          {
+            "id": "i9",
+            "text": "å integrere → en integra…"
+          },
+          {
+            "id": "i10",
+            "text": "å presentere → en presenta…"
+          }
+        ],
+        "settings": {
+          "shuffle": true,
+          "showRemaining": false,
+          "hints": true,
+          "revealKey": true,
+          "attempts": 0,
+          "threshold": 70
+        }
+      },
+      "expectedAnswers": {
+        "items": {
+          "i1": {
+            "bucketId": "ing",
+            "also": [],
+            "why": "å begrense → en begrensning.",
+            "fb": {
+              "def": "å begrense → en begrensning.",
+              "ov": {}
+            }
+          },
+          "i2": {
+            "bucketId": "ing",
+            "also": [],
+            "why": "å løse → en løsning.",
+            "fb": {
+              "def": "å løse → en løsning.",
+              "ov": {}
+            }
+          },
+          "i3": {
+            "bucketId": "ing",
+            "also": [],
+            "why": "å endre → en endring.",
+            "fb": {
+              "def": "å endre → en endring.",
+              "ov": {}
+            }
+          },
+          "i4": {
+            "bucketId": "ing",
+            "also": [],
+            "why": "å automatisere → en automatisering.",
+            "fb": {
+              "def": "å automatisere → en automatisering.",
+              "ov": {}
+            }
+          },
+          "i5": {
+            "bucketId": "else",
+            "also": [],
+            "why": "å beskrive → en beskrivelse.",
+            "fb": {
+              "def": "å beskrive → en beskrivelse.",
+              "ov": {}
+            }
+          },
+          "i6": {
+            "bucketId": "else",
+            "also": [],
+            "why": "å begrunne → en begrunnelse.",
+            "fb": {
+              "def": "å begrunne → en begrunnelse.",
+              "ov": {}
+            }
+          },
+          "i7": {
+            "bucketId": "else",
+            "also": [],
+            "why": "å overraske → en overraskelse.",
+            "fb": {
+              "def": "å overraske → en overraskelse.",
+              "ov": {}
+            }
+          },
+          "i8": {
+            "bucketId": "sjon",
+            "also": [],
+            "why": "å dokumentere → en dokumentasjon.",
+            "fb": {
+              "def": "å dokumentere → en dokumentasjon.",
+              "ov": {}
+            }
+          },
+          "i9": {
+            "bucketId": "sjon",
+            "also": [],
+            "why": "å integrere → en integrasjon.",
+            "fb": {
+              "def": "å integrere → en integrasjon.",
+              "ov": {}
+            }
+          },
+          "i10": {
+            "bucketId": "sjon",
+            "also": [],
+            "why": "å presentere → en presentasjon.",
+            "fb": {
+              "def": "å presentere → en presentasjon.",
+              "ov": {}
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i1"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i2"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i3"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i4"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i5"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i6"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i7"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i8"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i9"
+        },
+        {
+          "atom": "5c:noun-endings",
+          "role": "focus",
+          "item": "i10"
+        }
+      ]
+    },
+    {
+      "key": "it-g5c-verbs",
+      "template": "match_pairs",
+      "instruction": "Соедините глагол с его значением.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "å slå sammen",
+            "right": "å gjøre flere ting til én",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "å dele opp",
+            "right": "å gjøre én ting til flere deler",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "å sende inn",
+            "right": "å levere noe som andre skal vurdere",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "å se over",
+            "right": "å kontrollere noe raskt",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "å fange opp",
+            "right": "å oppdage noe, for eksempel en feil",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "å bygge videre på",
+            "right": "å fortsette med noe som finnes fra før",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Ingrid slår sammen de to grenene."
+          },
+          "p2": {
+            "def": "Taras deler opp den lange funksjonen."
+          },
+          "p3": {
+            "def": "Han sender inn en pull request."
+          },
+          "p4": {
+            "def": "Kan noen se over koden min?"
+          },
+          "p5": {
+            "def": "Testene fanger opp feil."
+          },
+          "p6": {
+            "def": "Andre skal bygge videre på søket."
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g5c-verbgap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте глагол из банка. Маленькое слово после него уже стоит в предложении.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Gode tester fanger opp feil før kundene ser dem.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Oppgaven er for stor for én sprint. Vi må dele den opp.",
+            "gaps": [
+              9
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Etter godkjenningen slår Ingrid grenen sammen med hovedgrenen.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Du må sende inn søknaden før fredag.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Kan du se over teksten min før jeg leverer den?",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Vi bygger videre på løsningen fra i fjor.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Taras legger til en test for tomme søk.",
+            "gaps": [
+              1
+            ]
+          }
+        ],
+        "distractors": [
+          "dukker",
+          "estimerer"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Verb med sammen, opp, inn, over og til"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#2": {
+            "fallback": "Нужен глагол «… opp» — обнаруживать.",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#9": {
+            "fallback": "Нужен глагол «… opp» — разбить на части.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "Нужен глагол «… sammen» — слить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Нужен глагол «… inn» — подать.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Нужен глагол «… over» — просмотреть.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#1": {
+            "fallback": "Нужен глагол «… videre på» — развивать готовое.",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#1": {
+            "fallback": "Глагол из урока 4: «… til» — добавить.",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s1#2"
+        },
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s2#9"
+        },
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s4#2"
+        },
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "atom": "5c:particle-verbs-sammen-opp-inn",
+          "role": "focus",
+          "item": "s6#1"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s7#1"
+        }
+      ]
+    }
+  ],
+  "5r": [
+    {
+      "key": "it-g5-rep",
+      "template": "multiple_choice",
+      "instruction": "Повторение: sin / hans, fordi / derfor, selv om / likevel и грамматика уроков 1–4. Выберите единственно верную форму.",
+      "content": {
+        "title": "Repetisjon — sin eller hans, fordi eller derfor, og leksjon 1–4",
+        "instruction": "Velg formen som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Taras har skrevet koden selv",
+            "stem": "Taras leser gjennom koden ___ en gang til.",
+            "options": [
+              {
+                "id": "a",
+                "text": "sin",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "hans",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "sitt",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "Taras har skrevet koden, ikke Ingrid",
+            "stem": "Ingrid leser gjennom koden ___ og skriver en kommentar.",
+            "options": [
+              {
+                "id": "a",
+                "text": "sin",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "hans",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "han",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Grunn og følge i to setninger",
+            "stem": "En test feilet. ___ kan vi ikke slå sammen koden.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Fordi",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Siden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Derfor",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Motsetning i to setninger",
+            "stem": "Koden virket fint. ___ ville Ingrid ha flere tester.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Likevel",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Selv om",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Fordi",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Konkret hendelse",
+            "stem": "Feilen ___ av Mohammed i går.",
+            "options": [
+              {
+                "id": "a",
+                "text": "oppdages",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "ble oppdaget",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ble oppdage",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "Formål med nytt subjekt",
+            "stem": "Vi tester grundig ___ kundene ikke skal finne feilene først.",
+            "options": [
+              {
+                "id": "a",
+                "text": "for å",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for det",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "for at",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q7",
+            "kind": "grammar",
+            "context": "Hvor lang tid tok det?",
+            "stem": "Taras skrev begge testene ___ to timer.",
+            "options": [
+              {
+                "id": "a",
+                "text": "på",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "siden",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q8",
+            "kind": "grammar",
+            "context": "Indirekte spørsmål",
+            "stem": "Ingrid lurer på hvorfor testen ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "kjører ikke",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "ikke kjøre",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ikke kjører",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "Subjektet (Taras) eier koden → sin.",
+            "options": {
+              "b": "«Koden hans» ville vært koden til en annen mann.",
+              "c": "«Koden» er et en-ord: sin."
+            }
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Koden tilhører Taras, ikke subjektet (Ingrid) → hans.",
+            "options": {
+              "a": "«Koden sin» ville vært Ingrids egen kode."
+            }
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Ny helsetning med følgen → derfor + verb.",
+            "options": {
+              "a": "«Fordi» innleder grunnen: fordi en test feilet."
+            }
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Ny helsetning → likevel + verb.",
+            "options": {
+              "b": "«Selv om» innleder en leddsetning: selv om koden virket fint."
+            }
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "«I går» er en konkret hendelse → ble + partisipp.",
+            "options": {
+              "a": "S-passiv i presens passer ikke med «i går»."
+            }
+          },
+          "q6": {
+            "correctOptionId": "c",
+            "why": "Nytt subjekt (kundene) → for at + setning.",
+            "options": {
+              "a": "«For å» kan ikke ha et eget subjekt."
+            }
+          },
+          "q7": {
+            "correctOptionId": "a",
+            "why": "Så lang tid brukte han på å bli ferdig → på to timer.",
+            "options": {
+              "b": "«For to timer siden» sier når det skjedde."
+            }
+          },
+          "q8": {
+            "correctOptionId": "c",
+            "why": "Leddsetning: «ikke» foran verbet.",
+            "options": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "A2: sin / hans, fordi / derfor, selv om / likevel; грамматика leksjon 1–4 (G1 — порядок слов в придаточном, G3 — пассив, G15 — for at, G17 — på to timer)"
+      },
+      "targets": [
+        {
+          "atom": "3:bli-passive",
+          "role": "focus"
+        },
+        {
+          "atom": "4b:purpose-for-at",
+          "role": "focus"
+        },
+        {
+          "atom": "2b:time-pa",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g5-essay",
+      "template": "writing_task",
+      "instruction": "Эссе по теме урока (120–180 слов): как у вас проверяют работу и что вы думаете о чужих замечаниях.",
+      "content": {
+        "mode": "essay",
+        "instruction": "Skriv en kort tekst (120–180 ord) i tre avsnitt.",
+        "prompt": "Hvordan sikrer man at arbeidet blir godt nok? Fortell hvordan arbeidet kontrolleres der du jobber, har jobbet eller studerer, og sammenlign med teamet til Taras. Hva mener du om å få kommentarer fra andre, og hvorfor? Gi til slutt ett råd til andre. Bruk minst seks ord eller uttrykk fra leksjonen (for eksempel se over, dele opp, retningslinje, kontekst, innspill, begrensning, manuelt, automatisere, ta personlig, spare tid). Forklar grunnen minst tre ganger med «fordi», «siden», «for», «på grunn av» eller «jo … desto», og bruk «man» i rådet. Bind teksten sammen med minst to bindeord, for eksempel dessuten, derfor, likevel eller dermed.",
+        "source": "",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "Hvordan arbeidet kontrolleres hos deg",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Sammenligning med teamet til Taras",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Hva du mener om å få kommentarer, og hvorfor",
+            "required": true
+          },
+          {
+            "id": "p4",
+            "text": "Ett råd til andre",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "Hos oss kontrolleres arbeidet …",
+          "Hos Nordly Tech er det …",
+          "Jeg mener at …, fordi …",
+          "Jo flere …, desto …",
+          "På grunn av …",
+          "Mitt råd er at man …"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Alle fire punktene: kontroll hos deg, sammenligning, egen mening med grunn, ett råd.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Tre avsnitt og minst to bindeord som dessuten, derfor, likevel, dermed.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "Grunner med fordi, siden, for, på grunn av eller jo … desto, og «man» i rådet.",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Minst seks ord eller uttrykk fra leksjonen brukt riktig.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 120,
+          "maxWords": 180,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 10,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "kontroll",
+              "kontrolleres",
+              "sjekker",
+              "ser over",
+              "tester",
+              "testet",
+              "hos oss"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "Nordly Tech",
+              "Taras",
+              "sammenlignet",
+              "mens",
+              "annerledes",
+              "også"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "jeg mener",
+              "jeg synes",
+              "fordi",
+              "siden",
+              "enig"
+            ]
+          },
+          "p4": {
+            "keywords": [
+              "man bør",
+              "man kan",
+              "råd",
+              "viktig"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Svarer ikke på oppgaven.",
+              "Ett eller to punkter.",
+              "Tre punkter, eller fire uten en grunn for meningen.",
+              "Alle fire punktene, konkret, og meningen er begrunnet."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen avsnitt; setningene henger ikke sammen.",
+              "Ett eller to avsnitt; bare «og», «men», «så» mellom setningene.",
+              "Tre avsnitt og ett slikt bindeord, riktig brukt.",
+              "Tre tydelige avsnitt og minst to slike bindeord, med riktig ordstilling etter dem."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Ingen grunn med bindeord; mange feil.",
+              "Én slik grunn, eller flere med feil ordstilling.",
+              "To slike grunner, riktig bygget; enkelte andre feil.",
+              "Tre eller flere, riktig valgt og riktig bygget, og «man» riktig brukt; få andre feil."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Under tre ord fra leksjonen; mange skrivefeil.",
+              "Tre eller fire ord fra leksjonen; flere skrivefeil.",
+              "Fem ord fra leksjonen, eller flere med enkelte skrivefeil.",
+              "Seks eller flere ord fra leksjonen, presist brukt; nesten ingen skrivefeil."
+            ]
+          }
+        },
+        "model": "I mitt forrige firma fantes det ingen retningslinjer for kontroll av arbeidet. Vi testet alt manuelt, og det tok mye tid. Siden ingen så over koden, ble mange feil oppdaget først etter lanseringen.\n\nHos Nordly Tech er det annerledes. Der kjører testene automatisk, og man kan ikke slå sammen koden før en kollega har godkjent den. Dessuten deler Taras opp arbeidet i små deler, og det gjør koden lettere å lese.\n\nJeg mener at alle trenger innspill fra andre, fordi det er vanskelig å se sine egne feil. I begynnelsen tok jeg kommentarene personlig. Likevel lærte jeg mye av dem, og jo flere kommentarer jeg fikk, desto bedre ble arbeidet. Mitt råd er at man alltid bør si noe positivt først. Da er det lettere å ta imot resten. Man bør også forklare hvorfor noe bør endres, for ingen lærer noe av en kommentar uten begrunnelse."
+      },
+      "authoring": {
+        "words": [
+          "≥ 6 из: se over",
+          "dele opp",
+          "slå sammen",
+          "retningslinje",
+          "kontekst",
+          "innspill",
+          "begrensning",
+          "manuelt",
+          "automatisere",
+          "ta … personlig",
+          "spare tid"
+        ],
+        "grammar": "G18 — минимум три причины (fordi, siden, for, på grunn av, jo … desto); G5 — man в совете; минимум две связки (dessuten, derfor, likevel, dermed)"
+      },
+      "targets": [
+        {
+          "atom": "5b:cause-siden",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:cause-fordi-for",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:cause-pa-grunn-av",
+          "role": "focus"
+        },
+        {
+          "atom": "5:man-general",
+          "role": "focus"
+        }
+      ],
+      "speechTasks": [
+        {
+          "task": "mening.grunngi",
+          "yes": "Sier tydelig hva skribenten mener om å få kommentarer fra andre, og gir minst én grunn som støtter meningen.",
+          "partly": "Meningen er med, men uten grunn, eller teksten forteller om kommentarer uten å si hva skribenten selv mener."
+        }
+      ]
+    }
   ]
 }
