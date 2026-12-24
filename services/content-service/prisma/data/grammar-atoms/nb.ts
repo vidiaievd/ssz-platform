@@ -4427,22 +4427,22 @@ export const NB_GRAMMAR_CATALOG: GrammarCatalogSeed = {
             en: {
               title: 'før and etter at',
               summary:
-                '«After» before a clause needs at: Etter at vi hadde spist, gikk vi. But før has none: før vi spiste.',
+                '«After» before a clause is etter at, and at may be left out: Etter (at) vi hadde spist, gikk vi. Før never takes at: før vi spiste.',
             },
             nb: {
               title: 'før og etter at',
               summary:
-                'Foran en leddsetning heter det etter at: Etter at vi hadde spist, gikk vi. Men før uten at: før vi spiste.',
+                'Foran en leddsetning står etter at, og at kan sløyfes: Etter (at) vi hadde spist, gikk vi. Men før står alltid uten at: før vi spiste.',
             },
             ru: {
               title: 'før и etter at',
               summary:
-                '«После того как» — с at: Etter at vi hadde spist, gikk vi. А før — без at: før vi spiste.',
+                '«После того как» — etter at, при этом at можно опустить: Etter (at) vi hadde spist, gikk vi. А før — всегда без at: før vi spiste.',
             },
             uk: {
               title: 'før та etter at',
               summary:
-                '«Після того як» — з at: Etter at vi hadde spist, gikk vi. А før — без at: før vi spiste.',
+                '«Після того як» — etter at, при цьому at можна опустити: Etter (at) vi hadde spist, gikk vi. А før — завжди без at: før vi spiste.',
             },
           },
         },

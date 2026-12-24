@@ -20,11 +20,12 @@ found at read time, so it plays as soon as the lesson is narrated (plan 91,
 step 1a.6). Dictations wait for a clip with timecodes and are written to
 `exercises.pending.json` — same format, not read by the seed.
 """
-import json, pathlib, re
+import json, pathlib, re, sys
 
 SERVICE = pathlib.Path(__file__).resolve().parents[2]
 DATA = SERVICE / 'prisma' / 'data' / 'norsk-it'
 COURSE = SERVICE.parents[1] / 'docs' / 'courses' / 'norsk_it'
+SKILL = SERVICE.parents[1] / '.claude' / 'skills' / 'language-course-design' / 'scripts'
 
 
 # ─── Lesson texts ────────────────────────────────────────────────────────────
@@ -52,7 +53,7 @@ def lesson_text(sub):
     return (DATA / 'lessons' / f'{sub}.md').read_text()
 
 
-def _flat(s):
+def flat(s):
     return re.sub(r'\s+', ' ', re.sub(r'[*>]', '', s)).strip()
 
 
@@ -60,16 +61,16 @@ def passage(sub, snippet):
     """The paragraph of the sub-lesson text that holds `snippet` (found whitespace-insensitive),
     as written: its quotes, lists and bold stay Markdown, which the runners draw (plan 91, 1.8-64 —
     a flattened passage ran a job ad's lists into one line)."""
-    want = _flat(snippet)
+    want = flat(snippet)
     for para in re.split(r'\n\s*\n', lesson_text(sub)):
-        if want in _flat(para):
+        if want in flat(para):
             return para.strip()
     raise SystemExit(f'{sub}: passage not found for «{snippet}»')
 
 
 def quote(sub, snippet):
     """Assert that a quote is in the text as written (line wraps allowed) and return it."""
-    if _flat(snippet) not in _flat(lesson_text(sub)):
+    if flat(snippet) not in flat(lesson_text(sub)):
         raise SystemExit(f'{sub}: quote not in text «{snippet}»')
     return snippet
 
@@ -438,9 +439,45 @@ def other(word, tr, pos='PHRASE'):
 
 def chunk(sub, phrase, note):
     """An expression the reader highlights. The seed looks for the phrase in the lesson body and stops if it is gone."""
-    if _flat(phrase) not in _flat(lesson_text(sub)):
+    if flat(phrase) not in flat(lesson_text(sub)):
         raise SystemExit(f'{sub}: the text has no «{phrase}» to highlight')
     return {'kind': 'chunk', 'phrase': phrase, 'note': note}
+
+
+# ─── Speech tasks ────────────────────────────────────────────────────────────
+def speech_task_keys():
+    """The speech functions of the level guide (references/speech_map.md of the course skill)."""
+    sys.path.insert(0, str(SKILL))
+    from speech_map_data import TASKS
+    return {t[0] for t in TASKS}
+
+
+SPEECH_TASKS_PER_ITEM = 2
+
+
+def speech_tasks(doc, rows):
+    """The `speechTasks` of an exercise (plan 103 §4a): what the learner does with the language in it.
+    rows: (function, prompt id or None for the whole task). Only tasks where the learner says or writes
+    something of their own; one or two functions each — the one the task is about, not all it touches."""
+    key, known = doc['key'], speech_task_keys()
+    free = doc['template'] == 'writing_task' or (
+        doc['template'] == 'read_aloud' and doc['content']['mode'] in ('monologue', 'dialogue'))
+    if not free:
+        raise SystemExit(f'{key}: speech tasks belong to free speech and writing, not to {doc["template"]}')
+    items = {p['id'] for p in doc['content'].get('prompts', [])}
+    if len(set(rows)) != len(rows):
+        raise SystemExit(f'{key}: a speech task is named twice')
+    whole = sum(item is None for _, item in rows)
+    out = []
+    for task, item in rows:
+        if task not in known and not re.fullmatch(r'egen\.[a-z0-9-]+', task):
+            raise SystemExit(f'{key}: no speech task «{task}» in speech_map.md; the author\'s own one is `egen.<slug>`')
+        if item is not None and item not in items:
+            raise SystemExit(f'{key}: no prompt «{item}» for the speech task {task}')
+        if (whole if item is None else whole + sum(i == item for _, i in rows)) > SPEECH_TASKS_PER_ITEM:
+            raise SystemExit(f'{key} {item or ""}: more than {SPEECH_TASKS_PER_ITEM} speech tasks')
+        out.append({'task': task, **({'item': item} if item else {})})
+    return out
 
 
 # ─── Writing the data files ──────────────────────────────────────────────────
@@ -476,7 +513,10 @@ def _move_ready(ex, pend):
 
 def build(units, patches=()):
     """units: {n: {'vocab': {sub: (title, [words])}, 'exercises': {key: [docs]}, 'pending': {key: [docs]},
-    'spans': {sub: [(phrase, note)]}}}.
+    'spans': {sub: [(phrase, note)]}, 'vocab_tail': {sub: [words]}}}.
+
+    `vocab_tail` adds words after those a section already has: an item's id is its place in the list,
+    so the lists of the first leksjoner only ever grow at the end.
 
     Replaces the unit's keys in exercises.json / exercises.pending.json / vocab.json / spans.json.
     `patches` are functions (exercises, pending) → None for units whose JSON is edited in place.
@@ -486,6 +526,9 @@ def build(units, patches=()):
     for n, unit in units.items():
         for sub, (title, words) in unit.get('vocab', {}).items():
             vocab[sub] = {'title': title, 'words': words}
+        for sub, words in unit.get('vocab_tail', {}).items():
+            tail = {w['word'] for w in words}
+            vocab[sub]['words'] = [w for w in vocab[sub]['words'] if w['word'] not in tail] + words
         for sub, rows in unit.get('spans', {}).items():
             spans[sub] = [chunk(sub, phrase, note) for phrase, note in rows]
         for k, docs in unit['exercises'].items():

@@ -611,6 +611,11 @@ GRAMMAR_ATOMS = {
          'rulle ut, legge til, koble til, finne ut, følge med på, følge opp: det lille ordet er en del av verbet.'),
     ],
 }
+# ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
+SPEECH_TASKS = {
+    'it-4d-status': [('begrunne.handling', 'p1'), ('forstaa.bekrefte', 'p2'), ('forstaa.bekrefte', 'p3'), ('forstaa.bekrefte', 'p4')],
+    'it-g4-essay': [('fortelle.erfaringer', None)],
+}
 CATALOG = {
     '4:participle-adjective': 'nb:adjective.participle',
     '4b:purpose-for-a': 'nb:infinitive.purpose',

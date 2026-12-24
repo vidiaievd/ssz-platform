@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """«Norsk på jobb — IT»: the exercises of leksjon 2 and 3, and the edits of leksjon 1.
-From leksjon 4 on a unit has a file of its own (`norsk_it_unitNN.py`), merged in here.
+From leksjon 4 on a unit has a file of its own (`norsk_it_unitNN.py`), merged in here; so has
+what plan 102 added to leksjon 1–3 (`norsk_it_unit01.py` … `norsk_it_unit03.py`).
 
     python3 prisma/tools/norsk_it_units.py        # from services/content-service
 
@@ -16,7 +17,10 @@ import json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, DATA, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
                              errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
-                             sync_lessons, verb, write)
+                             flat, lesson_text, passage, quote, speech_tasks, sync_lessons, verb, write)
+import norsk_it_unit01
+import norsk_it_unit02
+import norsk_it_unit03
 import norsk_it_unit04
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -93,28 +97,10 @@ def patch_unit1(ex, pend):
 
     # 1C — indirect speech is the topic of leksjon 6: replaced by the order of the interview
     drop('1C', 'it-1c-ind')
-    # 1C — the order of the interview, as «what comes first / last» (text_order is graded in the browser only and
-    # never reaches progress or SRS — plan 91, finding 1.8-21)
-    after('1C', 'it-1c-rg', mc(
-        'it-1c-order', 'Hva skjer først? — 1C', 'Выберите, что в тексте 1C происходит раньше (или позже) остальных.',
-        'Velg det som skjer først — eller sist — i teksten.', [
-            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
-             ['Silje ber Taras fortelle om bakgrunnen sin.', 'Silje ringer og inviterer Taras til intervju.',
-              'Taras forteller hvordan han har jobbet med databaser.'], 1,
-             'Først kommer invitasjonen på telefon, så selve intervjuet.'),
-            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer først?',
-             ['Taras forteller hvordan han har jobbet med databaser.',
-              'Silje spør hvordan han stiller seg til å lære om sky.', 'De snakker om teamarbeid og tilbakemelding.'], 1,
-             'Silje spør om sky før de snakker om databaser og om teamet.'),
-            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
-             ['Taras møter opp på kontoret fem minutter før avtalt tid.',
-              'Taras spør om en vanlig uke og om kontakten med kundene.', 'Silje ber Taras fortelle om bakgrunnen sin.'], 1,
-             'Taras stiller sine egne spørsmål mot slutten av intervjuet.'),
-            ('Tekst 1C — Jobbintervjuet.', 'Hva skjer sist?',
-             ['De snakker om teamarbeid og tilbakemelding.', 'Silje sier at de gir beskjed i løpet av uka.',
-              'Silje spør hvordan han stiller seg til å lære om sky.'], 1,
-             'Til slutt forteller Silje om veien videre: de gir beskjed i løpet av uka.'),
-        ], kind='reading'))
+    # Word meanings and the order of events gave way to the B1 grammar and the expressions (plan 102:
+    # at most 37 exercises in a leksjon). `it-1c-order`, once a text_order, was graded in the browser only.
+    for sub, key in (('1B', 'it-1b-mc'), ('1C', 'it-1c-order'), ('1D', 'it-1d-mc')):
+        drop(sub, key)
     replace('1C', 'it-1c-gap', gap('it-1c-gap', RU_GAP, [
         ('Silje tar imot Taras med et fast [håndtrykk].', 'Нужно слово со значением «рукопожатие».'),
         ('Taras setter pris på [tilbakemelding], selv når den er kritisk.', 'Нужно слово со значением «обратная связь».'),
@@ -124,10 +110,30 @@ def patch_unit1(ex, pend):
         ('Teamet samarbeider tett med [produkteieren], som snakker med kundene.',
          'Нужно слово со значением «владелец продукта» (определённая форма).'),
     ], distractors=['resepsjon', 'spørsmål']))
-    find('1C', 'it-1c-interview')['expectedAnswers']['prompts']['p2']['note'] = (
-        'Modell: «Jeg har litt kjennskap til … fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. '
-        'Jeg ser det som en mulighet.» Lytt etter: ærlig om svakhet + positiv vending; i leddsetningen står '
-        '«gjerne» foran verbet («noe jeg gjerne vil lære»).')
+    interview = find('1C', 'it-1c-interview')
+    interview['instruction'] = ('Собеседование: ответьте устно на вопросы Силье о себе (говорите о своём опыте). Используйте минимум две '
+                                'фразы: «Jeg har erfaring med …», «Jeg er vant til å …», «Jeg er god til å …».')
+    interview['content']['prompts'][2]['label'] = 'Sterke sider'
+    interview['content']['prompts'][2]['turn']['partner'] = 'Hva er du god til, og hva kan du bidra med hos oss?'
+    for pid, model, listen_for in (
+        ('p1', 'Jeg har jobbet som backend-utvikler i fire år, mest med Python. Jeg har erfaring med både små og store systemer. '
+               'Jeg søkte fordi annonsen passet godt med det jeg kan, og jeg liker at dere jobber smidig.',
+         'har jobbet (perfektum) om erfaring, søkte (preteritum), «har erfaring med», «fordi» + leddsetning.'),
+        ('p2', 'Jeg har litt kjennskap til skytjenester fra hobbyprosjekter, men det er noe jeg gjerne vil lære mer om. '
+               'Jeg ser det som en mulighet.',
+         'ærlig om svakhet + positiv vending; i leddsetningen står «gjerne» foran verbet («noe jeg gjerne vil lære»).'),
+        ('p3', 'Jeg er god til å finne feil i gammel kode, og jeg er vant til å jobbe i team. Jeg setter pris på tilbakemelding, '
+               'så jeg kan bidra med både utvikling og code review.',
+         '«god til å», «vant til å» + infinitiv, «bidra med».'),
+    ):
+        interview['expectedAnswers']['prompts'][pid].update(note=f'Modell: «{model}» Lytt etter: {listen_for}', model=model)
+    lang = next(r for r in interview['content']['rubric'] if r['id'] == 'lang')
+    lang['desc'] = ('Riktig verbtid (har jobbet / jobbet) og ordstilling, høflige former, faste uttrykk om egen kompetanse '
+                    '(har erfaring med, er vant til å, er god til å).')
+    interview['expectedAnswers']['rubric']['lang']['levels'] = [
+        'Mange feil som gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling; ingen faste uttrykk.',
+        'Noen feil, men de forstyrrer ikke forståelsen; ett fast uttrykk om egen kompetanse.',
+        'Få feil; to eller flere faste uttrykk og høflige former brukt naturlig.']
 
     # 1D — the dates follow the story (deadline 20 August, so the start is in the autumn)
     call = find('1D', 'it-1d-call')
@@ -145,23 +151,25 @@ def patch_unit1(ex, pend):
     for q in find('1D', 'it-1d-sa')['content']['questions']:
         q['prompt'] = prompts.get(q['id'], q['prompt'])
     after('1D', 'it-1d-gap', gap('it-1d-recall', RU_RECALL, [
-        ('Vi jobber [smidig] med Scrum.', 'Слово из 1A: «гибко, agile».', '', [], 'гибко, agile'),
         ('Jeg har [kjennskap] til skytjenester, men ikke lang erfaring.', 'Слово из 1A: «знакомство, общее представление».',
          '', [], 'знакомство, общее представление'),
         ('API-et [håndterer] 10 000 forespørsler i timen.', 'Глагол из 1B: «обрабатывает».', '', [], 'обрабатывает'),
         ('Han har utviklet og [vedlikeholdt] flere API-er.', 'Глагол из 1B в форме причастия: «поддерживал».',
          'å vedlikeholde — vedlikeholdt (perfektum partisipp).', [], 'поддерживал (в рабочем состоянии)'),
-        ('Jeg [trives] med å jobbe i team.', 'Глагол на -s из 1A: «мне комфортно».', '', [], 'мне нравится, мне комфортно'),
         ('Hun har [optimalisert] en treg spørring.', 'Глагол из 1C в форме причастия.', '', [], 'оптимизировала'),
-        ('Hver morgen har teamet et kort [standup-møte].', 'Слово из 1C: короткая встреча стоя.', '',
-         ['standupmøte', 'standup'], 'стендап-встреча'),
-        ('Firmaet tilbyr [hjemmekontor] to dager i uka.', 'Слово из 1A: «работа из дома».', '', [],
-         'работа из дома'),
-    ], free=True, title='Ord fra leksjon 1 — skriv selv'))
+        ('Jeg er [vant] til å jobbe i team.', 'Из 1C: «я привык(ла)».', 'å være vant til å + infinitiv.', [], 'привык(ла)'),
+        ('Jeg er [interessert] i å lære mer om sky.', 'Из 1B: «мне интересно».', 'å være interessert i å + infinitiv.', [],
+         'мне интересно, я хотел(а) бы'),
+        ('[Ta] gjerne kontakt med meg hvis du har spørsmål.', 'Глагол из объявления в 1A: «свяжитесь».', 'å ta kontakt med noen.', [],
+         'свяжитесь (глагол из å … kontakt)'),
+        ('Vi gir deg [beskjed] i løpet av uka.', 'Слово из 1C: «сообщим, дадим знать».', 'å gi beskjed — å gi noen beskjed.', ['svar'],
+         'дадим знать, сообщим'),
+    ], free=True, title='Ord og uttrykk fra leksjon 1 — skriv selv'))
+    after('1D', 'it-1d-gap', norsk_it_unit01.expressions())
 
     # Grammar module: one right answer per item, no form marked wrong here and accepted elsewhere,
     # the three stages (choose → build → correct), no sentence in more than two tasks.
-    ex['1'] = [d for d in ex['1'] if d['key'] in ('it-g1-mc2', 'it-g1-match', 'it-g1-essay')]
+    # The essay moved to `1r`, which has no rule of its own (norsk_it_unit01.py).
     choose = mc('it-g1-mc', 'Velg riktig form', 'Выберите единственно верную форму. Остальные варианты — ошибки.',
                 'Velg formen som er riktig i setningen.', [
         ('Forsiktig spørsmål om lønn', 'Jeg lurte på ___ det var mulig å se på lønnen igjen.', ['om', 'at', 'hvis'], 0,
@@ -219,7 +227,6 @@ def patch_unit1(ex, pend):
             ('Jeg lurte på om han hadde ikke fått e-posten.', 'Jeg lurte på om han ikke hadde fått e-posten.',
              'I leddsetning står «ikke» foran verbet.'),
         ])
-    situations = next(d for d in ex['1'] if d['key'] == 'it-g1-mc2')
     pairs = match('it-g1-match', 'Соедините прямую фразу с её вежливым вариантом.', [
         ('Kan du sende CV-en?', 'Kunne du sende CV-en?', 'Kan → kunne.'),
         ('Jeg vil ha mer lønn.', 'Jeg håpet på noe høyere lønn.', 'Krav → «jeg håpet på».'),
@@ -228,8 +235,7 @@ def patch_unit1(ex, pend):
         ('Det er for lite ferie.', 'Jeg håpet på litt mer ferie.', 'Klage → «jeg håpet på».'),
         ('Hva er lønnen?', 'Kan du si litt om lønnen?', 'Indirekte spørsmål.'),
     ], variant='pairs')
-    essay = next(d for d in ex['1'] if d['key'] == 'it-g1-essay')
-    ex['1'] = [choose, pairs, situations, build_, correct, essay]
+    ex['1'] = [choose, pairs, build_, correct]
 
     # Length tells: a right option much longer than the others is picked without reading
     def option(sub, key, qid, oid, text):
@@ -237,11 +243,6 @@ def patch_unit1(ex, pend):
         next(o for o in q['options'] if o['id'] == oid)['text'] = text
     option('1A', 'it-1a-mc', 'q2', 'b', 'å slutte i jobben')
     option('1A', 'it-1a-mc', 'q3', 'b', 'et kontorbygg med bare én etasje')
-    option('1B', 'it-1b-mc', 'q5', 'c', 'forstår bare skriftlig tekst')
-    option('1D', 'it-1d-mc', 'q1', 'a', 'å nekte å diskutere saken videre')
-    q2, q3 = situations['content']['questions'][1:3]
-    q2['options'][0]['text'], q2['options'][2]['text'] = 'Jeg er helt uenig med deg i det.', 'Du tar feil, og det vet du.'
-    q3['options'][0]['text'], q3['options'][2]['text'] = 'Hvor mye ferie får jeg hos dere, da?', 'Jeg vil ha minst fem uker ferie.'
 
     # A quote that only repeats the statement shows nothing: quote the sentence it comes from
     def row(sub, key, rid, **kw):
@@ -250,8 +251,21 @@ def patch_unit1(ex, pend):
     row('1A', 'it-1a-rg', '5', quote='fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka')
     row('1C', 'it-1c-rg', '2', why='Han er der før tiden, ikke etter.')
     row('1C', 'it-1c-rg', '5', quote='arbeidsrutinene, standup-møtene')
+    row('1D', 'it-1d-rg', '1', quote='Så ringer han Silje.')
     row('1D', 'it-1d-rg', '2', quote='I tillegg får du fem uker ferie')
     row('1D', 'it-1d-rg', '3', quote='innskuddspensjon og mulighet for hjemmekontor')
+
+    # The reading tasks carry pieces of the text: take them from the text as it is now. A paragraph is
+    # known by its first words, so an edit further on in it does not lose it.
+    for sub in ('1A', '1B', '1C', '1D'):
+        for d in ex[sub]:
+            if d['template'] == 'multiple_choice_group':
+                d['content']['source']['text'] = lesson_text(sub)
+                for answer in d['expectedAnswers']['rows'].values():
+                    answer['quote'] = re.sub(r'\s+', ' ', quote(sub, answer['quote']))
+            if d['template'] == 'short_answer':
+                for q in d['content']['questions']:
+                    q['passage'] = passage(sub, flat(q['passage'])[:30])
 
     pend['1A'] = [listen('it-1a-listen', '1A', 'Lytt — Stillingsannonsen', [
         ('', 'Hvor fant Taras stillingsannonsen?', ['På Finn.no', 'På LinkedIn', 'Hos en venn'], 0,
@@ -338,9 +352,9 @@ def unit2():
 
     a = [
         sa('it-2a-sa', '2A', 'Husker du teksten? — 2A', RU_SA.format('2A'), [
-            ('Hva får Taras den første dagen?', [['pc', 'datamaskin'], ['tilgang', 'slack', 'github']],
-             'En bærbar PC, tilgang til Slack og GitHub, og en liste over systemene teamet bruker.',
-             'Det står i avsnittet om onboarding-programmet.', 'Første dag får'),
+            ('Hva får Taras den første dagen?', [['tilgang', 'slack', 'github'], ['liste', 'systemene', 'systemer', 'pc', 'pc-en', 'datamaskin']],
+             'Tilgang til Slack og GitHub, og en liste over systemene teamet bruker.',
+             'Det står i e-posten fra Silje, under «Mandag».', 'Du får tilgang til Slack'),
             ('Hva er en «buddy» hos Nordly Tech?', [['kollega', 'kollegaen'], ['spørsmål', 'hjelper', 'hjelpe']],
              'En kollega som skal svare på spørsmål de første ukene.', '«… en kollega som skal svare på spørsmål de første ukene.»',
              'en kollega som skal svare'),
@@ -359,25 +373,29 @@ def unit2():
             ('Ingrid er buddyen til Taras de første tre ukene.', True, 'Ingrid sier det selv.', 'Jeg er buddyen din de neste tre ukene'),
             ('Silje viser Taras rundt på kontoret.', True, 'Hun viser ham kjøkkenet, møterommene og plassen hans.', 'Hun viser ham rundt på kontoret'),
             ('Møtet om forventninger er før lunsj.', False, 'Møtet er etter lunsj.', 'Etter lunsj har Taras et møte med Silje'),
-            ('Taras må kunne alt fra første dag.', False, 'Silje sier det motsatte.', 'Ingen forventer at du kan alt fra første dag'),
+            ('Taras må lære alt den første uka.', False, 'Silje skriver det motsatte.', 'Ingen lærer alt på én uke'),
+            ('Taras får den første oppgaven sin på mandag.', False, 'Han begynner på den på torsdag.',
+             'Du kommer i gang med den første oppgaven din'),
             ('Taras synes kollegaene har vært hyggelige.', True, 'Det tenker han om ettermiddagen.', 'alle har vært hyggelige og hjelpsomme'),
         ]),
         mc('it-2a-mc', 'Hva betyr ordet? — 2A', RU_MC.format('2A'), NB_MC, [
-            ('Han får også en «buddy».', 'en buddy', ['en sjef for hele avdelingen', 'en kollega som hjelper en nyansatt', 'en kunde'], 1,
+            ('Jeg er buddyen din de neste tre ukene.', 'en buddy', ['en sjef for hele avdelingen', 'en kollega som hjelper en nyansatt', 'en kunde'], 1,
              'En buddy følger opp den nye kollegaen de første ukene.'),
             ('… gradvis ta på seg egne oppgaver.', 'gradvis', ['plutselig', 'litt etter litt', 'aldri'], 1,
              'Gradvis = steg for steg, litt etter litt.'),
             ('Først setter vi opp utviklingsmiljøet ditt.', 'et utviklingsmiljø', ['et kontor der utviklerne sitter', 'verktøyene og oppsettet man koder i', 'et møterom'], 1,
              'Utviklingsmiljø: editor, verktøy og oppsett på maskinen.'),
-            ('et fast onboarding-program for nyansatte', 'en nyansatt', ['en som nettopp har begynt i jobben', 'en som nylig har sluttet i jobben', 'en leder'], 0,
+            ('Alle nyansatte får en «buddy».', 'en nyansatt', ['en som nettopp har begynt i jobben', 'en som nylig har sluttet i jobben', 'en leder'], 0,
              'Nyansatt = ny + ansatt.'),
             ('tilgang til Slack og GitHub', 'en tilgang', ['en regning for noe', 'en rett til å bruke noe', 'en oppgave'], 1,
              'Har du tilgang, kan du logge inn og bruke systemet.'),
+            ('Du kommer i gang med den første oppgaven din.', 'å komme i gang', ['å begynne ordentlig', 'å bli helt ferdig', 'å ta en pause'], 0,
+             'Å komme i gang = å begynne, slik at arbeidet går framover.'),
         ]),
         gap('it-2a-gap', RU_GAP, [
             ('Nordly Tech har et fast program for [nyansatte].', 'Нужно слово «новые сотрудники» (мн. число).'),
             ('Taras får [tilgang] til Slack og GitHub.', 'Нужно слово со значением «доступ».'),
-            ('Ingrid viser ham [kodebasen].', 'Нужно слово «кодовая база» в определённой форме.'),
+            ('På onsdag får Taras en gjennomgang av [kodebasen].', 'Нужно слово «кодовая база» в определённой форме.'),
             ('Først setter de opp [utviklingsmiljøet] hans.', 'Нужно слово «среда разработки» в определённой форме.'),
             ('Han skal [gradvis] ta på seg egne oppgaver.', 'Нужно наречие «постепенно».'),
             ('Første dag får han en [bærbar] PC.', 'Нужно прилагательное «переносной»: ноутбук.'),
@@ -407,16 +425,6 @@ def unit2():
             ('Et lengre planleggingsmøte holdes', 'hver mandag.', '«… et lengre planleggingsmøte hver mandag.»'),
             ('Lunsjen på mandager', 'prøver alle å være med på.', 'Det sier Silje.'),
         ]),
-        mc('it-2b-mc', 'Hva betyr ordet? — 2B', RU_MC.format('2B'), NB_MC, [
-            ('det virker som en uskreven regel', 'en uskreven regel', ['en lov som står i arbeidsmiljøloven', 'en regel alle følger uten at den står skrevet', 'en feil'], 1,
-             'Uskreven = ikke skrevet ned, men alle kjenner den.'),
-            ('Teamet virker inkluderende.', 'inkluderende', ['som holder folk utenfor', 'som tar godt imot nye', 'dyr'], 1,
-             'Et inkluderende team slipper nye folk inn.'),
-            ('… begynner å slappe litt mer av.', 'å slappe av', ['å bli stresset', 'å bli rolig', 'å jobbe hardere'], 1,
-             'Å slappe av = å bli avslappet.'),
-            ('hvor er du fra opprinnelig?', 'opprinnelig', ['fra begynnelsen av', 'for tiden', 'snart'], 0,
-             'Opprinnelig = der du kommer fra fra først av.'),
-        ]),
         gap('it-2b-gap', RU_GAP, [
             ('Teamet spiser lunsj i [kantina].', 'Нужно слово «столовая» в определённой форме.'),
             ('Taras er [opprinnelig] fra Ukraina.', 'Нужно наречие «родом, изначально».'),
@@ -424,7 +432,7 @@ def unit2():
             ('En [produkteier] jobber tett med kundene.', 'Нужно слово «владелец продукта».'),
             ('Mange jobber på [hjemmekontor] én eller to dager i uka.', 'Слово из урока 1: «работа из дома».'),
             ('Silje vil at folk skal [trives] på jobben.', 'Глагол из урока 1: «чувствовать себя хорошо».'),
-        ], distractors=['hytta', 'resepsjonen']),
+        ], distractors=['stemningen', 'fristen']),
         speak('it-2b-speak', 'dialogue', 'Lunsjprat med teamet',
               'Обед с командой: ответьте коллегам устно, о себе. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.',
               'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv.', [
@@ -455,8 +463,8 @@ def unit2():
         sa('it-2c-sa', '2C', 'Husker du teksten? — 2C', RU_SA.format('2C'), [
             ('Hvordan kler folk seg hos Nordly Tech?', [['uformell', 'uformelt', 'genser', 'ingen dress', 'ikke dress']],
              'Klesstilen er uformell: genser og bukser, ingen dress.', '«Klesstilen er uformell …»', 'Klesstilen er uformell'),
-            ('Hva gjør man hvis man blir forsinket til et møte?', [['sier ifra', 'si ifra', 'gir beskjed', 'gi beskjed']],
-             'Man sier ifra på forhånd.', 'Det forventes at man sier ifra på forhånd.', 'sier ifra på forhånd'),
+            ('Hva gjør man hvis man blir forsinket til et møte?', [['sier ifra', 'si ifra', 'sier man ifra', 'sier fra', 'si fra', 'sier man fra', 'gir beskjed', 'gi beskjed']],
+             'Man sier ifra på forhånd.', '«Hvis man blir forsinket, sier man ifra på forhånd.»', 'sier man ifra på forhånd'),
             ('Hvordan svarer Silje på spørsmålet om budsjettet?', [['åpent', 'åpen', 'begrunnelsen', 'forklarte', 'forklarer']],
              'Hun svarer åpent og forklarer begrunnelsen.', '«… svarte hun åpent og forklarte begrunnelsen.»',
              'forklarte begrunnelsen'),
@@ -465,26 +473,18 @@ def unit2():
              'Man forventes å si ifra tidlig'),
             ('Hva handler kontorkulturen mye om?', [['tillit', 'stoler']],
              'Om tillit mellom sjefen og de ansatte.', '«… kontorkulturen handler mye om tillit.»', 'handler mye om tillit'),
+            ('Hvorfor gikk Taras bort til Ingrid på fredag?', [['stått fast', 'sto fast', 'test', 'testen', 'testene', 'hjelp', 'feil', 'feilen', 'ikke kommet videre', 'fikk det ikke til']],
+             'Han hadde stått fast i nesten en hel dag med en test som feilet.', '«Han hadde stått fast i nesten en hel dag …»',
+             'På fredag lærte Taras'),
         ]),
         rg('it-2c-rg', '2C', 'Kontorkultur og forventninger', [
             ('De fleste hos Nordly Tech går i dress.', False, 'De fleste går i genser og bukser.', 'ingen bruker dress'),
-            ('Møtene starter presis.', True, 'Selv om stemningen ellers er avslappet.', 'møter starter presis på minuttet'),
-            ('Silje ble overrasket over spørsmålet om budsjett.', False, 'Hun virket ikke overrasket.', 'hun virket ikke overrasket'),
-            ('Det er lite hierarki i praksis.', True, 'Det legger Taras merke til.', 'hvor lite hierarki det er i praksis'),
+            ('Møtene starter presis.', True, 'Selv om stemningen ellers er avslappet.', 'Møtene starter presis på minuttet'),
+            ('Silje ville ikke snakke om budsjettet.', False, 'Hun svarte åpent og forklarte hvorfor.', 'svarte hun åpent'),
+            ('Det er lite hierarki i praksis.', True, 'Det merker Taras.', 'hvor lite hierarki det er i praksis'),
             ('Uenighet tar man helst opp i gangen etter møtet.', False, 'Uenighet håndteres direkte og saklig.', 'ikke i gangen etterpå'),
             ('Sjefen kontrollerer de ansatte hele tiden.', False, 'Sjefen stoler på de ansatte.', 'uten mye kontroll'),
-        ]),
-        mc('it-2c-mc', 'Hva betyr ordet? — 2C', RU_MC.format('2C'), NB_MC, [
-            ('hvor lite hierarki det er i praksis', 'et hierarki', ['et system helt uten nivåer og sjefer', 'et system med nivåer av makt og ansvar', 'et møterom'], 1,
-             'Hierarki: sjefer over sjefer. Flat struktur er det motsatte.'),
-            ('hvis man står fast med en oppgave', 'å stå fast', ['å være ferdig', 'å ikke komme videre', 'å stå opp tidlig'], 1,
-             'Står du fast, kommer du ikke videre uten hjelp.'),
-            ('kontorkulturen handler mye om tillit', 'tillit', ['mistanke om at andre gjør feil', 'tro på at andre gjør det de skal', 'frykt'], 1,
-             'Tillit = man stoler på hverandre.'),
-            ('forklarte begrunnelsen', 'en begrunnelse', ['en forklaring på hvorfor', 'en unnskyldning', 'en regning'], 0,
-             'Begrunnelse = grunnen til en beslutning.'),
-            ('og til gjengjeld er ansatte åpne', 'til gjengjeld', ['dessverre, uheldigvis', 'som svar på det, i bytte', 'for sent'], 1,
-             'Sjefen gir tillit, og til gjengjeld er de ansatte ærlige.'),
+            ('På fredag ba Taras om hjelp med en gang.', False, 'Han hadde stått fast i nesten en hel dag.', 'uten å be om hjelp'),
         ]),
         gap('it-2c-gap', RU_GAP, [
             ('Klesstilen på kontoret er [uformell].', 'Нужно прилагательное «неформальный».'),
@@ -493,7 +493,8 @@ def unit2():
             ('Silje forklarte [begrunnelsen] for budsjettet.', 'Нужно слово «обоснование» в определённой форме.'),
             ('Kulturen handler mye om [tillit].', 'Нужно слово «доверие».'),
             ('Man bør si ifra før en [frist] nærmer seg.', 'Нужно слово «срок, дедлайн».'),
-        ], distractors=['dress', 'kontroll']),
+            ('Taras [står] fast og trenger hjelp.', 'Нужен глагол «… fast» — застрять, не продвигаться.'),
+        ], distractors=['dress', 'genser']),
         speak('it-2c-read', 'read', 'Les høyt — kontorkultur',
               'Прочитайте вслух два отрывка из текста 2C. Можно записать до трёх дублей.',
               'Les teksten høyt og tydelig. Du kan ta opp inntil tre ganger.', [
@@ -509,6 +510,7 @@ def unit2():
                              ('hva', 'Stum h: «va».')],
                    'note': 'Teksten er modellsvaret. Lytt etter trykk på «hvorfor» og «hva» — det er kontrasten i setningen.'},
               ], [('pron', 2), ('flow', 1), ('acc', 1)], 7),
+        norsk_it_unit02.advice(),
     ]
     d = [
         sa('it-2d-sa', '2D', 'Husker du teksten? — 2D', RU_SA.format('2D'), [
@@ -518,40 +520,43 @@ def unit2():
              'Han har lært mye og jobbet med to mindre oppgaver, blant annet optimaliserte han en treg spørring.',
              'Det forteller han selv til Silje.', 'Jeg har lært mye'),
             ('Hva synes Taras er vanskelig?', [['gamle systemet', 'dokumentasjonen', 'dokumentasjon']],
-             'Å forstå deler av det gamle systemet, fordi dokumentasjonen ikke alltid er oppdatert.',
-             '«… dokumentasjonen er ikke alltid oppdatert.»', 'dokumentasjonen er ikke alltid oppdatert'),
-            ('Hva foreslår Silje?', [['notere', 'notater', 'notatene', 'skrive ned']],
+             'Det gamle systemet, fordi dokumentasjonen ikke alltid er oppdatert.',
+             '«Problemet er at dokumentasjonen ikke alltid er oppdatert.»', 'dokumentasjonen ikke alltid er oppdatert'),
+            ('Hva anbefaler Silje?', [['notere', 'noterer', 'notater', 'notatene', 'skrive ned', 'skriver ned']],
              'At Taras skal notere det han finner ut, så de forbedrer dokumentasjonen underveis.',
-             '«Kanskje du kan begynne å notere det du finner ut …»', 'begynne å notere'),
+             '«Jeg anbefaler deg å notere det du finner ut …»', 'anbefaler deg å notere'),
             ('Når er det neste møtet?', [['seks uker', '6 uker']], 'Om seks uker.', '«… neste gang om seks uker.»',
              'neste gang om seks uker'),
         ]),
         rg('it-2d-rg', '2D', 'Prøvetiden og den første tilbakemeldingen', [
             ('Prøvetiden i Norge er vanligvis tre måneder.', False, 'Det er vanlig med seks måneder.', 'seks måneders prøvetid'),
             ('Taras har optimalisert en treg spørring.', True, 'Det nevner han som eksempel.', 'optimaliserte jeg en treg spørring'),
-            ('Silje er misfornøyd med de tekniske ferdighetene hans.', False, 'Hun sier at de er gode.', 'De tekniske ferdighetene dine er gode'),
-            ('Dokumentasjonen er alltid oppdatert.', False, 'Det er nettopp det som er problemet.', 'dokumentasjonen er ikke alltid oppdatert'),
+            ('Silje er misfornøyd med de tekniske ferdighetene hans.', False, 'Hun sier at de er gode.', 'de tekniske ferdighetene dine er gode'),
+            ('Dokumentasjonen er alltid oppdatert.', False, 'Det er nettopp det som er problemet.', 'dokumentasjonen ikke alltid er oppdatert'),
             ('Taras har allerede begynt å skrive notater.', True, 'Han skriver notater til seg selv.', 'Jeg har allerede begynt å skrive litt notater'),
             ('Tilbakemeldingen kommer bare én gang, til slutt.', False, 'De har korte møter underveis.', 'ikke bare én stor evaluering til slutt'),
         ]),
         gap('it-2d-gap', RU_GAP, [
             ('I Norge er det vanlig med seks måneders [prøvetid].', 'Нужно слово «испытательный срок».'),
             ('Taras har [levert] det han har lovet.', 'Нужен глагол «выполнить, сдать» в форме причастия.'),
-            ('[Dokumentasjonen] er ikke alltid oppdatert.', 'Нужно слово «документация» в определённой форме.'),
+            ('Problemet er at [dokumentasjonen] ikke alltid er oppdatert.', 'Нужно слово «документация» в определённой форме.'),
             ('Silje gir konkret og ærlig [tilbakemelding].', 'Слово из урока 1: «обратная связь».'),
             ('Han vil [strukturere] notatene sine.', 'Глагол из урока 1: «структурировать».'),
             ('Etter tre uker har de et [oppfølgingsmøte].', 'Нужно слово «контрольная встреча».'),
-        ], distractors=['evalueringen', 'fristen']),
+        ], distractors=['lunsjen', 'hierarkiet']),
+        norsk_it_unit02.expressions(),
         gap('it-2d-recall', RU_RECALL, [
-            ('Som [nyansatt] får Taras en buddy.', 'Слово из 2A: «новый сотрудник».', '', [], 'новый сотрудник'),
-            ('Han har fått [tilgang] til Slack og GitHub.', 'Слово из 2A: «доступ».', '', [], 'доступ'),
-            ('Ingrid viser ham [kodebasen].', 'Слово из 2A в определённой форме.', '', ['kodebase'], 'кодовая база'),
-            ('Han skal [gradvis] ta på seg egne oppgaver.', 'Наречие из 2A.', '', [], 'постепенно'),
+            ('Han skal [gradvis] ta på seg egne oppgaver.', 'Наречие из 2A.', '', [], 'постепенно, шаг за шагом'),
             ('Silje forklarer [begrunnelsen] for beslutningen.', 'Слово из 2C в определённой форме.', '', ['begrunnelse'], 'обоснование'),
             ('[Prøvetiden] varer i seks måneder.', 'Слово из 2D в определённой форме.', '', ['prøvetida', 'prøvetid'], 'испытательный срок'),
             ('Du har [levert] det du har lovet.', 'Глагол из 2D в форме причастия.', 'å levere — leverte — har levert.', [], 'выполнил, сдал'),
-            ('[Dokumentasjonen] er ikke oppdatert.', 'Слово из 2D в определённой форме.', '', ['dokumentasjon'], 'документация'),
-        ], free=True, title='Ord fra leksjon 2 — skriv selv'),
+            ('Jeg får det ikke [til]. Kan du hjelpe meg?', 'Из 2C: «у меня не получается».', 'å få til noe = å klare det.', [], 'у меня не получается (последнее слово)'),
+            ('Har du [prøvd] å starte maskinen på nytt?', 'Глагол из 2C в форме причастия: «пробовал(а)».', 'å prøve — prøvde — har prøvd.', ['forsøkt'], 'пробовал(а)'),
+            ('Du bør [be] om hjelp hvis du står fast.', 'Из 2C: «попросить о помощи». Нужен глагол.', 'å be om hjelp (også: å spørre om hjelp).', ['spørre'], 'просить (… om hjelp)'),
+            ('Jeg [anbefaler] deg å skrive notater fra første dag.', 'Из 2D: «советую тебе …».', 'å anbefale noen å gjøre noe.', [], 'советую'),
+            ('Etter [hvert] forsto jeg mer og mer i møtene.', 'Из 2B: «со временем».', 'etter hvert = litt etter litt, over tid.', [], 'со временем (второе слово)'),
+            ('Taras kom raskt i [gang] med den første oppgaven.', 'Из 2A: «начать, войти в работу».', 'å komme i gang med noe.', [], 'взяться за дело (å komme i …)'),
+        ], free=True, title='Ord og uttrykk fra leksjon 2 — skriv selv'),
         match('it-2d-rep', 'Повторение слов урока 1: соедините слово с его объяснением.', [
             ('smidig', 'fleksibel, i korte runder', 'Smidig utvikling = agile.'),
             ('en forespørsel', 'det man ber et system eller en person om', 'Et API håndterer forespørsler.'),
@@ -576,23 +581,23 @@ def unit2():
                      'Begge verbtidene er med, med enkelte feil.',
                      'Trygt bytte mellom perfektum og preteritum, riktige former.']), 2),
                   ('pron', 1), ('flow', 1)], 11),
-        write('it-2d-write', 'letter', 'Напишите руководителю короткий e-mail перед встречей: итог ваших первых недель (60–90 слов).',
+        write('it-2d-write', 'letter', 'Напишите руководителю короткий e-mail перед встречей: итог первых недель, одна проблема и просьба о совете (60–90 слов).',
               'Skriv en kort e-post (60–90 ord).',
-              'Du har jobbet tre uker i en ny jobb. I morgen har du oppfølgingsmøte med lederen din, Silje. Skriv en kort e-post der du oppsummerer de første ukene: hva du har lært, hva du har levert, og hva som har vært vanskelig. Kom med ett forslag. Bruk perfektum når du oppsummerer.',
+              'Du har jobbet tre uker i en ny jobb. I morgen har du oppfølgingsmøte med lederen din, Silje. Skriv en kort e-post før møtet: Oppsummer hva du har lært, og hva du har levert. Beskriv ett problem, og be om råd. Bruk perfektum når du oppsummerer.',
               [('Hva du har lært', ['har lært', 'kodebasen', 'systemet']),
                ('Hva du har levert eller jobbet med', ['har levert', 'har jobbet', 'oppgaver']),
-               ('Hva som har vært vanskelig', ['vanskelig', 'har hatt', 'dokumentasjonen']),
-               ('Ett forslag', ['foreslår', 'kanskje', 'kunne'])],
-              ['Hei Silje,', 'De første ukene har …', 'Jeg har lært …', 'Det har vært litt vanskelig å …', 'Kanskje vi kunne …', 'Mvh'],
-              [('Oppgaveløsning', 'Lært, levert, vanskelig og ett forslag.', 2, 'points',
+               ('Ett problem: hva er vanskelig, eller hva får du ikke til?', ['problemet er at', 'får det ikke til', 'får ikke til', 'vanskelig', 'står fast']),
+               ('Be om råd', ['noen tips', 'råd', 'anbefale', 'anbefaler', 'ta en prat', 'hjelpe meg'])],
+              ['Hei Silje,', 'De første ukene har …', 'Så langt har jeg …', 'Problemet er at …', 'Har du noen tips til …?', 'Kan vi ta en prat om …?', 'Hilsen'],
+              [('Oppgaveløsning', 'Lært, levert, ett problem og et spørsmål om råd.', 2, 'points',
                 ['Ikke en oppsummering.', 'Ett–to punkter.', 'Tre punkter.', 'Alle fire punktene, konkret.']),
                ('Struktur og sammenheng', 'Hilsen, kort hoveddel, avslutning.', 1, 'paragraphs', W_STRUCT),
                ('Språklig korrekthet', 'Perfektum i oppsummeringen; riktig partisipp og ordstilling.', 1, 'language',
                 ['Ingen perfektum; mange feil.', 'Perfektum med gjennomgående feil i partisipp.',
                  'Perfektum stort sett riktig; enkelte feil.', 'Perfektum riktig brukt i hele oppsummeringen.']),
-               ('Ordforråd og rettskriving', 'Ord fra leksjonen (tilgang, kodebase, levere, dokumentasjon, gradvis), riktig stavet.', 1, 'lexis', W_LEXIS)],
+               ('Ordforråd og rettskriving', 'Ord og uttrykk fra leksjonen (tilgang, kodebase, levere, komme i gang, problemet er at, har du noen tips), riktig stavet.', 1, 'lexis', W_LEXIS)],
               (60, 90), 9,
-              'Hei Silje,\n\nDe første ukene har vært gode. Jeg har fått tilgang til alle systemene, og jeg har lært mye om kodebasen. Jeg har levert to mindre oppgaver, og jeg har gradvis begynt å ta egne oppgaver i sprinten.\n\nDet har vært litt vanskelig å forstå det gamle systemet, fordi dokumentasjonen ikke er oppdatert. Kanskje jeg kunne skrive ned det jeg finner ut, slik at neste nyansatt får det lettere?\n\nMvh\nTaras',
+              'Hei Silje,\n\nDe første ukene har vært gode. Så langt har jeg lært mye om kodebasen, og jeg har levert to mindre oppgaver. Jeg er kommet godt i gang, og jeg har fått god hjelp av teamet.\n\nÉn ting er vanskelig. Problemet er at dokumentasjonen for det gamle systemet ikke er oppdatert, og noen ganger står jeg fast i flere timer. Har du noen tips? Kan vi ta en prat om dette i morgen?\n\nHilsen\nTaras',
               recipient='Silje Berg, teamleder'),
     ]
     g = [
@@ -636,39 +641,6 @@ def unit2():
                    ('Har du jobbe med Git fra før?', 'Har du jobbet med Git fra før?',
                     'Etter «har» kommer partisipp: jobbet.'),
                ]),
-        mc('it-g2-rep', 'Repetisjon — høflige uttrykk (leksjon 1)', 'Повторение грамматики урока 1: вежливые конструкции. Выберите единственно верную форму.',
-           'Velg formen som er riktig i setningen.', [
-               ('Taras spør buddyen sin', 'Jeg lurte på ___ du kunne vise meg kodebasen.', ['om', 'at', 'hvis'], 0,
-                '«Jeg lurte på om …» — ja/nei-spørsmål i leddsetning.'),
-               ('Høflig forespørsel', 'Kunne du ___ meg hvor jeg begynner?', ['vise', 'å vise', 'viser'], 0,
-                'Etter modalverb kommer infinitiv uten «å».'),
-               ('Ordstilling etter «om»', 'Jeg lurte på om han ___ fått tilgang.', ['ikke hadde', 'hadde ikke', 'ikke hadde å'], 0,
-                'I leddsetning står «ikke» foran verbet.'),
-               ('Et forsiktig ønske', 'Jeg håpet ___ en gjennomgang av Azure-oppsettet.', ['på', 'for', 'til'], 0,
-                'Det heter «å håpe på noe».'),
-           ], kind='grammar'),
-        write('it-g2-essay', 'essay', 'Эссе по теме урока (120–180 слов): ваши первые недели на новом месте и норвежская офисная культура.',
-              'Skriv en kort tekst (120–180 ord) i tre avsnitt.',
-              'Tenk på en gang du var ny et sted — i en jobb, på et kurs eller i Norge. Hva har du lært og gjort siden da? Fortell om én konkret episode. Sammenlign arbeidskulturen der med den du kjenner fra hjemlandet ditt. Bruk minst seks ord fra leksjonen (for eksempel nyansatt, tilgang, gradvis, levere, dokumentasjon, prøvetid, begrunnelse, tillit) og både perfektum og preteritum.',
-              [('Hva du har lært og gjort så langt', ['har lært', 'har jobbet', 'har fått', 'så langt']),
-               ('Én konkret episode med tidspunkt', ['i går', 'første dag', 'første dagen', 'på mandag', 'en gang', 'da jeg']),
-               ('Sammenligning med hjemlandet ditt', ['i hjemlandet', 'hos oss', 'annerledes', 'mens']),
-               ('Hva du vil bli bedre på', ['vil', 'bedre', 'lære'])],
-              ['Da jeg var ny …', 'Så langt har jeg …', 'Den første dagen …', 'I hjemlandet mitt …, mens i Norge …', 'Framover vil jeg gjerne …'],
-              [('Oppgaveløsning', 'Alle fire punktene, med en konkret episode og en sammenligning.', 2, 'points',
-                ['Svarer ikke på oppgaven.', 'Ett–to punkter, uten episode.', 'Tre punkter, eller fire uten sammenligning.',
-                 'Alle fire punktene, konkret og med sammenligning.']),
-               ('Struktur og sammenheng', 'Tre avsnitt, bindeord (først, etter hvert, derimot, mens).', 1, 'paragraphs', W_STRUCT),
-               ('Språklig korrekthet', 'Perfektum i oppsummeringen, preteritum i episoden; rettskriving og ordstilling.', 1, 'language',
-                ['Mange feil; verbtidene kan ikke skilles.', 'Bare én verbtid, eller gjennomgående feil i partisipp.',
-                 'Begge verbtidene, med enkelte feil som ikke hindrer forståelsen.',
-                 'Perfektum og preteritum riktig valgt og bøyd; få andre feil.']),
-               ('Ordforråd og rettskriving', 'Minst seks ord fra leksjonen brukt riktig.', 1, 'lexis',
-                ['Under tre ord fra leksjonen; mange skrivefeil.', 'Tre–fire ord fra leksjonen; flere skrivefeil.',
-                 'Fem–seks ord fra leksjonen; enkelte skrivefeil.',
-                 'Seks eller flere ord fra leksjonen, presist brukt; nesten ingen skrivefeil.'])],
-              (120, 180), 10,
-              'Da jeg begynte i min første jobb i Norge, var jeg nyansatt og ganske nervøs. Den første dagen fikk jeg en bærbar PC og tilgang til systemene, og en kollega viste meg kodebasen. Jeg forsto nesten ingenting av dokumentasjonen.\n\nSiden da har jeg lært mye. Jeg har gradvis tatt på meg egne oppgaver, og jeg har levert det jeg har lovet. Prøvetiden er snart over, og lederen min har gitt meg god tilbakemelding. En gang spurte jeg om begrunnelsen for en beslutning, og hun forklarte den åpent.\n\nI hjemlandet mitt er det mer hierarki. Der spør man sjelden sjefen direkte, mens i Norge handler mye om tillit: sjefen kontrollerer lite, og de ansatte sier ifra tidlig hvis de står fast. Det har vært uvant, men jeg liker det. Framover vil jeg gjerne bli bedre til å si min mening i møter.'),
     ]
     pending = {
         '2A': [listen('it-2a-listen', '2A', 'Lytt — første dag', [
@@ -798,6 +770,7 @@ def unit3():
             ('Scrum er en helt annen [tilnærming] enn fossefallsmetoden.', 'Нужно слово «подход».'),
             ('Først skrev de en detaljert [kravspesifikasjon].', 'Нужно слово «спецификация требований».'),
             ('Forespørslene fra brukerne kommer inn [uforutsigbart].', 'Нужно наречие «непредсказуемо».'),
+            ('Feilen ble oppdaget sent, og [dermed] ble lanseringen forsinket.', 'Нужна связка «тем самым, в результате».'),
         ], distractors=['kolonne', 'møte']),
     ]
     b = [
@@ -874,7 +847,7 @@ def unit3():
              '«Jeg er litt usikker på hvordan autentisering fungerer her.»', 'hvordan autentisering fungerer'),
             ('Hva brukes standupen til?', [['status'], ['hjelp', 'trenger']],
              'Til å dele status og oppdage hvem som trenger hjelp — ikke til å løse problemer i detalj.',
-             'Detaljerte diskusjoner tas etterpå.', 'bare til å dele status'),
+             'Detaljene tas etterpå, i mindre grupper.', 'bare til å dele status'),
         ]),
         rg('it-3c-rg', '3C', 'Den daglige standupen', [
             ('Standupen varer maks femten minutter.', True, 'Det står i første avsnitt.', 'Møtet varer maks femten minutter'),
@@ -884,16 +857,6 @@ def unit3():
             ('Silje ber Ingrid sette av tid til Taras.', True, 'Og sjekke tilgangen til testdatabasen.', 'kan du sette av tid til Taras etter standupen'),
             ('Denne standupen varer tjue minutter.', False, 'Den er ferdig på tolv minutter.', 'ferdig på tolv minutter'),
         ]),
-        mc('it-3c-mc', 'Hva betyr ordet? — 3C', RU_MC.format('3C'), NB_MC, [
-            ('jeg har ingen blokkeringer', 'en blokkering', ['noe som hjelper fremgangen', 'noe som hindrer deg i å komme videre', 'et møte'], 1,
-             'En blokkering stopper arbeidet til noen fjerner den.'),
-            ('å ferdigstille innloggingssiden', 'å ferdigstille', ['å begynne på noe', 'å gjøre noe helt ferdig', 'å slette noe'], 1,
-             'Ferdig + stille: gjøre helt ferdig.'),
-            ('fant to feil, som jeg har logget', 'å logge (en feil)', ['å overse en feil', 'å registrere en feil', 'å rette en feil'], 1,
-             'Å logge = å skrive feilen inn i systemet. Å rette den er noe annet.'),
-            ('kan du sette av tid til Taras', 'å sette av tid', ['å holde av tid til noe', 'å kaste bort tid', 'å komme for sent'], 0,
-             'Å sette av tid = å reservere tid.'),
-        ]),
         gap('it-3c-gap', RU_GAP, [
             ('Teamet samles til [standup] klokka ni.', 'Нужно слово «стендап».'),
             ('Mohammed har [logget] to feil.', 'Нужен глагол «зафиксировать» в форме причастия.'),
@@ -901,6 +864,7 @@ def unit3():
             ('Ingen i teamet har store [blokkeringer] i dag.', 'Нужно слово «блокирующие проблемы» (мн. число).'),
             ('Standupen brukes til å dele [status].', 'Нужно слово «статус».'),
             ('Taras har endelig fått [tilgang] til testdatabasen.', 'Слово из урока 2: «доступ».'),
+            ('Etter standupen har alle god [oversikt] over arbeidet.', 'Нужно слово «общая картина» (å ha … over).'),
         ], distractors=['frist', 'tavle']),
         speak('it-3c-standup', 'monologue', 'Standup — din status',
               'Стендап: расскажите свой статус (30–60 секунд на каждый). Вчера — preteritum, сегодня — presens; о своих задачах говорите в активе, не в пассиве.',
@@ -934,34 +898,19 @@ def unit3():
              'Feilene ble oppdaget litt sent, så testing bør startes tidligere.', '«Kanskje testing bør startes tidligere i sprinten neste gang?»',
              'oppdaget feilene'),
             ('Når kan Mohammeds anslag på tre dager bli for lite?', [['uventet', 'dukker opp', 'dukke opp']],
-             'At det dukker opp noe uventet.', '«Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet.»',
+             'Hvis det dukker opp noe uventet.', '«Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet.»',
              'Sannsynligvis tre dager'),
             ('Hvor mange endringer blir teamet enige om?', [['én', 'en endring', 'bare en']],
-             'Bare én konkret endring, for å klare å følge den opp.', '«… ikke ti, bare én.»', 'ikke ti, bare én'),
+             'Bare én konkret endring, for å klare å følge den opp.', '«Vi valgte å endre én ting fordi den skal følges opp.»', 'én ting fordi'),
         ]),
-        mc('it-3d-order', 'Hva skjer først? — 3D', 'Выберите, что в тексте 3D происходит раньше (или позже) остальных.',
-           'Velg det som skjer først — eller sist — i teksten.', [
-               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
-                ['Mohammed anslår at testingen tar tre dager.',
-                 'Kristian presenterer de viktigste sakene for sprinten.',
-                 'Taras ber om å gå gjennom kravene før teamet estimerer.'], 1,
-                'Planleggingen begynner med at Kristian presenterer sakene.'),
-               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer først?',
-                ['Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
-                 'Taras ber om å gå gjennom kravene før teamet estimerer.',
-                 'Mohammed anslår at testingen tar tre dager.'], 1,
-                'Kravene gås gjennom før estimatet, og oppgavene velges til slutt.'),
-               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
-                ['I retrospektivet starter Silje med det som gikk bra.',
-                 'Teamet blir enige om hvilke oppgaver som tas inn i sprinten.',
-                 'Mohammed anslår at testingen tar tre dager.'], 0,
-                'Retrospektivet er i slutten av sprinten, etter planleggingen.'),
-               ('Tekst 3D — Sprint-planlegging og retrospektiv.', 'Hva skjer sist?',
-                ['Mohammed sier at feilene ble oppdaget litt sent.',
-                 'I retrospektivet starter Silje med det som gikk bra.',
-                 'Teamet blir enige om én konkret endring til neste sprint.'], 2,
-                'Retrospektivet ender med én konkret endring til neste sprint.'),
-           ], kind='reading'),
+        rg('it-3d-rg', '3D', 'Sprint-planlegging og retrospektiv', [
+            ('Teamet planlegger en ny sprint annenhver mandag.', True, 'Annenhver mandag = hver andre mandag.', 'Hver andre mandag har teamet et lengre møte'),
+            ('Taras synes at alle kravene er tydelige.', False, 'Han ber om å gå gjennom dem før teamet estimerer.', 'Kravene til API-et er litt uklare for meg'),
+            ('Story points viser hvor mange timer en oppgave tar.', False, 'De viser hvor komplisert oppgaven er.', 'ikke nødvendigvis hvor lang tid den tar i timer'),
+            ('Betalingsmodulen prioriteres først fordi kunden har en frist.', True, 'Fristen er i slutten av måneden.', 'er at kunden har en frist'),
+            ('Når Silje skriver notatet, gjenstår det fortsatt feil i betalingsmodulen.', False, 'Begge feilene er rettet, og modulen er klar.', 'Begge feilene er rettet'),
+            ('I neste sprint skal testingen starte tidligere enn før.', True, 'Den starter med en gang en funksjon er klar, ikke til slutt.', 'Testingen starter så snart en funksjon er klar'),
+        ]),
         gap('it-3d-gap', RU_GAP, [
             ('«Godt [poeng],» sier Silje etter forslaget fra Mohammed.', 'Нужно слово «замечание, довод».'),
             ('Kravene til API-et er litt [uklare] for Taras.', 'Нужно прилагательное «неясный» во мн. числе.'),
@@ -970,16 +919,19 @@ def unit3():
             ('Betalingsmodulen [prioriteres] først.', 'Нужен глагол «приоритизировать» в s-пассиве.'),
             ('I slutten av sprinten holder teamet et [retrospektiv].', 'Нужно слово «ретроспектива».'),
         ], distractors=['blokkering', 'tavle']),
+        norsk_it_unit03.expressions(),
         gap('it-3d-recall', RU_RECALL, [
             ('Scrum er en annen [tilnærming] enn fossefallsmetoden.', 'Слово из 3A: «подход».', '', [], 'подход'),
             ('Kristian eier [backloggen].', 'Слово из 3B в определённой форме.', '', ['backlogen', 'backlog'], 'бэклог'),
             ('Teamet [estimerer] oppgavene i story points.', 'Глагол из 3B.', '', [], 'оценивает'),
             ('Ingrid skal [ferdigstille] innloggingssiden i dag.', 'Глагол из 3C: «довести до готовности».', '', [], 'завершить'),
-            ('Jeg har ingen [blokkeringer] i dag.', 'Слово из 3C, мн. число.', '', ['blokkering'], 'блокирующие проблемы'),
             ('Mohammed har [logget] to feil.', 'Глагол из 3C в форме причастия.', 'å logge — logget — har logget.', ['logga'], 'зафиксировал'),
             ('I går [dukket] det opp en uventet feil.', 'Глагол из 3D: «… opp» — возникнуть.', 'å dukke opp — dukket opp.', ['dukka'], 'возникла (… opp)'),
-            ('Teamet må [følge] opp endringen i neste sprint.', 'Глагол из 3D: «… opp» — проследить.', '', [], 'проследить, довести до конца (… opp)'),
-        ], free=True, title='Ord fra leksjon 3 — skriv selv'),
+            ('[Grunnen] til at vi er forsinket, er at vi fant en feil.', 'Из 3A: «причина того, что …».', 'Grunnen til at …, er at …', ['årsaken'], 'причина'),
+            ('Det [kommer] an på hvor komplisert oppgaven er.', 'Из 3A: «зависит от …». Нужен глагол.', 'Det kommer an på …', [], 'зависит (… an på)'),
+            ('Møtet er snart slutt, så nå må vi [ta] en beslutning.', 'Из 3B: «принять решение». Нужен глагол.', 'å ta en beslutning (også: å fatte en beslutning).', ['fatte', 'treffe'], 'принять (… решение)'),
+            ('Vi ble [enige] om å starte testingen tidligere.', 'Из 3D: «договорились». Нас несколько → мн. число.', 'å bli enige om noe.', [], 'договорились (å bli … om)'),
+        ], free=True, title='Ord og uttrykk fra leksjon 3 — skriv selv'),
         gap('it-3d-rep', 'Повторение слов уроков 1–2: вставьте слово из банка.', [
             ('Kristian legger inn en [begrunnelse] i backloggen.', 'Слово из урока 2: «обоснование».'),
             ('Taras har [gradvis] tatt på seg egne oppgaver.', 'Слово из урока 2: «постепенно».'),
@@ -988,24 +940,11 @@ def unit3():
             ('[Dokumentasjonen] må oppdateres før lansering.', 'Слово из урока 2: «документация».'),
             ('Taras er fortsatt i [prøvetiden].', 'Слово из урока 2: «испытательный срок».'),
         ], distractors=['kjennskap', 'ferdigheter'], title='Repetisjon — ord fra leksjon 1 og 2'),
-        write('it-3d-write', 'free', 'Напишите короткую заметку по итогам ретроспективы (60–90 слов), минимум с двумя пассивными конструкциями.',
-              'Skriv et kort retrospektiv-notat (60–90 ord).',
-              'Sprinten er over, og du skal skrive et kort notat fra retrospektivet til teamets wiki. Skriv hva som gikk bra, hva som kunne vært gjort bedre, og hvilken ene endring teamet ble enige om. Bruk minst to passivformer (for eksempel «ble oppdaget», «bør startes»).',
-              [('Hva som gikk bra', ['gikk bra', 'fungerte', 'samarbeidet']),
-               ('Hva som kunne vært gjort bedre', ['kunne vært', 'for sent', 'bedre']),
-               ('Én konkret endring til neste sprint', ['endring', 'neste sprint', 'enige om'])],
-              ['Dette gikk bra: …', 'Dette kunne vært gjort bedre: …', '… ble oppdaget …', 'Til neste sprint: … skal/bør …-es'],
-              [('Oppgaveløsning', 'Bra, bedre, og én endring.', 2, 'points',
-                ['Ikke et retrospektiv-notat.', 'Ett punkt er med.', 'To punkter er med.', 'Alle tre punktene, konkret og kort.']),
-               ('Struktur og sammenheng', 'Tre tydelige deler, i fast rekkefølge.', 1, 'paragraphs', W_STRUCT),
-               ('Språklig korrekthet', 'Minst to passivformer (s-passiv eller bli-passiv), riktig dannet.', 1, 'language',
-                ['Ingen passiv; mange feil.', 'Én passivform, eller passiv med feil form.', 'To passivformer, enkelte feil.',
-                 'To eller flere passivformer, riktig dannet og riktig valgt.']),
-               ('Ordforråd og rettskriving', 'Ord fra leksjonen (sprint, estimere, ferdigstille, følge opp, blokkering), riktig stavet.', 1, 'lexis', W_LEXIS)],
-              (60, 90), 9,
-              'Retrospektiv, sprint 14\n\nDette gikk bra: Samarbeidet om betalingsmodulen fungerte godt, og alle oppgavene ble ferdigstilt før fristen.\n\nDette kunne vært gjort bedre: To feil ble oppdaget sent, fordi testingen startet først i slutten av sprinten. Noen krav var også uklare da oppgavene ble estimert.\n\nTil neste sprint: Testing skal startes så snart en funksjon er klar. Silje følger opp endringen i neste retrospektiv.'),
+        norsk_it_unit03.reasons(),
+        norsk_it_unit03.note(),
     ]
     g = [
+        norsk_it_unit03.choice(),
         mc('it-g3-mc', 'Velg riktig passivform', 'Выберите единственно верную форму пассива. Остальные варианты — ошибки.',
            'Velg formen som er riktig i setningen.', [
                ('Fast rutine', 'Oppgavene ___ i story points hver sprint.', ['estimeres', 'estimere', 'ble estimeres'], 0,
@@ -1020,58 +959,39 @@ def unit3():
                 'Agenten i passiv innledes med «av».'),
                ('Regel med «skal»', 'Kode skal ___ gjennom av minst én kollega.', ['leses', 'lest', 'blir lest'], 0,
                 'Etter modalverb: s-passiv i infinitiv (skal leses).', {2: 'Etter «skal» kan det ikke stå et finitt verb («blir»).'}),
+               ('Resultatet nå', 'Vi trenger ikke teste innloggingen, for den ___ allerede testet.', ['er', 'har', 'bli'], 0,
+                'Testingen er ferdig: er + partisipp.', {1: '«Den har testet» betyr at innloggingen selv tester noe.', 2: '«Bli» er infinitiv; setningen trenger presens.'}),
+               ('Det skjer senere', 'Resultatet ___ vist til kunden på møtet i morgen.', ['blir', 'er', 'ble'], 0,
+                'Handlingen kommer i morgen: blir + partisipp.', {1: '«Er vist» betyr at det allerede er gjort.', 2: '«Ble» er fortid.'}),
            ], kind='grammar'),
-        gap('it-g3-form', 'Впишите глагол в пассиве: s-пассив для правила или рутины, «ble + причастие» для конкретного события. Инфинитив дан в подсказке.', [
+        gap('it-g3-form', 'Впишите одно слово, чтобы получился пассив: s-форма для правила или рутины, причастие после «ble» для события, å være или å bli в двух последних.', [
             ('Oppgavene [estimeres] i story points hver sprint.', 'Рутина («hver sprint») → s-пассив.', 'å estimere → estimeres.', ['blir estimert'], 'å estimere'),
             ('Feil bør [logges] med en gang de oppdages.', 'После модального глагола — s-пассив.', 'bør + logges.', [], 'å logge'),
             ('Betalingsmodulen må [testes] før lansering.', 'После модального глагола — s-пассив.', 'må + testes.', [], 'å teste'),
-            ('Resultatet [vises] til kunden etter hver sprint.', 'Рутина («etter hver sprint») → s-пассив.', 'å vise → vises.', [], 'å vise'),
+            ('Resultatet [vises] til kunden etter hver sprint.', 'Рутина («etter hver sprint») → s-пассив.', 'å vise → vises (også: blir vist).', ['blir vist'], 'å vise'),
             ('Feilen ble [rettet] i går ettermiddag.', 'Конкретное событие: ble + причастие.', 'å rette — rettet — har rettet.', ['retta'], 'å rette'),
             ('Sprinten ble [planlagt] på mandag denne uka.', 'Конкретное событие: ble + причастие.', 'å planlegge — planla — har planlagt.', [], 'å planlegge'),
+            ('Nå [er] alle feilene ferdig rettet, og vi kan lansere.', 'Исправление позади, важен результат сейчас: være или bli?', 'Resultatet nå: er + partisipp.', [], 'результат уже есть: å være или å bli?'),
+            ('Innloggingen [blir] testet akkurat nå, så du må vente litt.', 'Действие идёт прямо сейчас: være или bli?', 'Handlingen pågår: blir + partisipp.', [], 'действие ещё идёт: å være или å bli?'),
         ], free=True, title='Sett verbet i passiv',
-            hint='Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet).'),
+            hint='Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet). Ferdig resultat → er + partisipp.'),
         errors('it-g3-err', 'В каждом предложении одна ошибка в пассиве. Найдите и исправьте её.',
-               '«Ble» требует причастия; после модального глагола — форма на -s; деятель вводится предлогом «av».',
+               'После «ble» и «er» — причастие; после модального глагола — форма на -s; деятель вводится предлогом «av».',
                'Passiv — finn feilen.', [
-                   ('Sprinten ble planlegge på mandag.', 'Sprinten ble planlagt på mandag.', 'Bli-passiv: ble + partisipp (planlagt).'),
-                   ('Feilen må rettet før lansering.', 'Feilen må rettes før lansering.', 'Etter modalverb står s-passiv: må rettes.'),
+                   ('Sprinten ble planlegge på mandag.', 'Sprinten ble planlagt på mandag.', 'Bli-passiv: ble + partisipp (planlagt).', ['Sprinten planlegges på mandag.', 'Sprinten blir planlagt på mandag.']),
+                   ('Feilen må rettet før lansering.', 'Feilen må rettes før lansering.', 'Etter modalverb står s-passiv: må rettes.',
+                    ['Feilen må bli rettet før lansering.', 'Feilen må være rettet før lansering.']),
                    ('Backloggen eies fra produkteieren.', 'Backloggen eies av produkteieren.', 'Agenten innledes med «av».'),
                    ('To feil ble logges av Mohammed i går.', 'To feil ble logget av Mohammed i går.', '«Ble» + partisipp, ikke s-form.'),
-                   ('Resultatet vise til kunden etter hver sprint.', 'Resultatet vises til kunden etter hver sprint.', 'S-passiv: verb + -s.'),
+                   ('Resultatet vise til kunden etter hver sprint.', 'Resultatet vises til kunden etter hver sprint.', 'S-passiv: verb + -s.',
+                    ['Resultatet blir vist til kunden etter hver sprint.', 'Resultatet ble vist til kunden etter hver sprint.']),
+                   ('Vi kan begynne nå, for sprinten har ferdig planlagt.', 'Vi kan begynne nå, for sprinten er ferdig planlagt.',
+                    'Sprinten gjør ikke noe selv. Resultatet nå: er + partisipp.',
+                    ['Vi kan begynne nå, for sprinten har blitt ferdig planlagt.', 'Vi kan begynne nå, for sprinten er blitt ferdig planlagt.',
+                     'Vi kan begynne nå, for sprinten ble ferdig planlagt.']),
+                   ('Siden er testes akkurat nå, så du må vente litt.', 'Siden blir testet akkurat nå, så du må vente litt.',
+                    'Handlingen pågår: blir testet eller testes — ikke «er» + s-form.', ['Siden testes akkurat nå, så du må vente litt.']),
                ]),
-        mc('it-g3-rep', 'Repetisjon — leksjon 1 og 2', 'Повторение грамматики уроков 1–2: вежливые конструкции, perfektum и preteritum. Выберите единственно верную форму.',
-           'Velg formen som er riktig i setningen.', [
-               ('«I 2022» — bestemt tidspunkt', 'Jeg ___ med fossefallsmetoden i mitt forrige firma i 2022.', ['jobbet', 'har jobbet', 'har jobbe'], 0,
-                'Et årstall er et bestemt tidspunkt → preteritum.', {1: 'Perfektum kan ikke stå sammen med «i 2022».'}),
-               ('«Så langt» først i setningen', 'Så langt ___ to sprinter.', ['har vi fullført', 'vi har fullført', 'fullførte vi har'], 0,
-                '«Så langt» → perfektum, og verbet står på plass nummer to: Så langt har vi …'),
-               ('Forsiktig forespørsel', 'Jeg lurte på ___ vi kunne gå gjennom kravene.', ['om', 'at', 'hvis'], 0,
-                '«Jeg lurte på om …» — ja/nei-spørsmål i leddsetning.'),
-               ('Høflig forespørsel', 'Kunne du ___ av tid til meg etter standupen?', ['sette', 'å sette', 'setter'], 0,
-                'Etter modalverb kommer infinitiv uten «å».'),
-           ], kind='grammar'),
-        write('it-g3-essay', 'essay', 'Эссе по теме урока (120–180 слов): как организована работа в вашей команде и что вы изменили бы.',
-              'Skriv en kort tekst (120–180 ord) i tre avsnitt.',
-              'Hvordan organiseres arbeidet der du jobber, har jobbet eller studerer? Beskriv prosessen, sammenlign den med Scrum hos Nordly Tech, og skriv hva som fungerer bra og hva som kunne vært gjort bedre. Bruk minst seks ord fra leksjonen (for eksempel sprint, backlog, estimere, tilnærming, ferdigstille, blokkering, status, følge opp, funksjonalitet, uklar) og minst tre passivformer.',
-              [('Hvordan arbeidet organiseres hos deg', ['planlegges', 'fordeles', 'organiseres', 'hos oss']),
-               ('Sammenligning med Scrum hos Nordly Tech', ['Scrum', 'sprint', 'sammenlignet', 'mens']),
-               ('Hva som fungerer bra', ['fungerer', 'bra', 'godt']),
-               ('Hva som kunne vært gjort bedre, med ett forslag', ['kunne vært', 'bør', 'forslag', 'bedre'])],
-              ['Hos oss planlegges arbeidet …', 'Oppgavene fordeles …', 'Sammenlignet med Scrum …', 'Det som fungerer bra, er …', '… kunne vært gjort bedre.', 'Mitt forslag er at … bør …-es'],
-              [('Oppgaveløsning', 'Alle fire punktene, med sammenligning og ett forslag.', 2, 'points',
-                ['Svarer ikke på oppgaven.', 'Ett–to punkter.', 'Tre punkter, eller fire uten sammenligning.',
-                 'Alle fire punktene, konkret og med sammenligning.']),
-               ('Struktur og sammenheng', 'Tre avsnitt (prosess, sammenligning, vurdering), bindeord.', 1, 'paragraphs', W_STRUCT),
-               ('Språklig korrekthet', 'Passiv i prosessbeskrivelsen: s-passiv om rutiner, bli-passiv om hendelser.', 1, 'language',
-                ['Ingen passiv; mange feil.', 'Én passivform, eller passiv med gjennomgående feil.',
-                 'To passivformer riktig dannet; enkelte andre feil.',
-                 'Tre eller flere passivformer, riktig dannet og riktig valgt; få andre feil.']),
-               ('Ordforråd og rettskriving', 'Minst seks ord fra leksjonen brukt riktig.', 1, 'lexis',
-                ['Under tre ord fra leksjonen; mange skrivefeil.', 'Tre–fire ord fra leksjonen; flere skrivefeil.',
-                 'Fem–seks ord fra leksjonen; enkelte skrivefeil.',
-                 'Seks eller flere ord fra leksjonen, presist brukt; nesten ingen skrivefeil.'])],
-              (120, 180), 10,
-              'I mitt forrige firma ble alt planlagt i begynnelsen av prosjektet. Først ble det skrevet en lang kravspesifikasjon, og så ble oppgavene fordelt av sjefen. Vi hadde ingen backlog og ingen sprinter, og status ble rapportert én gang i måneden.\n\nSammenlignet med Scrum hos Nordly Tech er det en helt annen tilnærming. Der planlegges arbeidet sprint for sprint, og oppgavene estimeres av teamet selv. Blokkeringer tas opp hver morgen i standupen, mens hos oss ble problemer ofte oppdaget for sent.\n\nDet som fungerte bra hos oss, var at kravene sjelden var uklare, fordi alt var beskrevet på forhånd. Men endringer var dyre, og vi klarte sjelden å ferdigstille funksjonalitet til fristen. Testing kunne vært startet mye tidligere. Mitt forslag er at arbeidet bør deles opp i korte perioder, og at hver endring følges opp i et kort møte.'),
     ]
     pending = {
         '3A': [listen('it-3a-listen', '3A', 'Lytt — smidig eller foss?', [
@@ -1120,26 +1040,13 @@ AUTHORING = {
     'it-1b-write': {'words': ['ferdighet', 'vedlikeholde', 'håndtere', 'strukturere', 'smidig', 'arbeidsflyt']},
     'it-1d-write': {'words': ['tilbud', 'takke ja', 'kontrakt', 'glede seg til'], 'grammar': 'G1 — kunne/ville, gjerne'},
     'it-1d-call': {'grammar': 'G1 — «jeg lurte på om», «ville det være mulig», «jeg håpet på»'},
-    'it-g1-essay': {'words': ['≥ 6 из: ferdighet', 'trives', 'hjemmekontor', 'smidig', 'kjennskap', 'lære opp',
-                              'strukturere', 'code review', 'arbeidsflyt', 'vedlikeholde'],
-                    'grammar': 'G1 — минимум две вежливые конструкции в пункте «råd»'},
     'it-2b-speak': {'grammar': 'G2 — perfektum об опыте, preteritum о завершённом времени'},
     'it-2d-talk': {'grammar': 'G2 — perfektum в итоге, preteritum в эпизоде'},
-    'it-2d-write': {'words': ['tilgang', 'kodebase', 'gradvis', 'levere', 'dokumentasjon', 'nyansatt'],
+    'it-2d-write': {'words': ['kodebase', 'levere', 'dokumentasjon', 'komme i gang', 'problemet er at …', 'har du noen tips?'],
                     'grammar': 'G2 — perfektum в подведении итога'},
     'it-2d-rep': {'repeat': 'лексика leksjon 1'},
-    'it-g2-rep': {'repeat': 'грамматика leksjon 1 (G1 — вежливые конструкции)'},
-    'it-g2-essay': {'words': ['≥ 6 из: nyansatt', 'tilgang', 'gradvis', 'levere', 'dokumentasjon', 'prøvetid',
-                              'begrunnelse', 'tillit'],
-                    'grammar': 'G2 — perfektum в итоге и preteritum в эпизоде'},
     'it-3c-standup': {'grammar': 'G3 (контраст) — о своих задачах в активе; G1 — вежливая просьба о помощи'},
     'it-3d-rep': {'repeat': 'лексика leksjon 1–2'},
-    'it-3d-write': {'words': ['sprint', 'estimere', 'ferdigstille', 'følge opp', 'blokkering', 'uklar'],
-                    'grammar': 'G3 — минимум две пассивные формы'},
-    'it-g3-rep': {'repeat': 'грамматика leksjon 1–2 (G1 — вежливые конструкции, G2 — perfektum/preteritum)'},
-    'it-g3-essay': {'words': ['≥ 6 из: sprint', 'backlog', 'estimere', 'tilnærming', 'ferdigstille', 'blokkering',
-                              'status', 'følge opp', 'funksjonalitet', 'uklar'],
-                    'grammar': 'G3 — минимум три пассивные формы (s-пассив о рутине, bli-пассив о событии)'},
 }
 
 
@@ -1189,7 +1096,7 @@ GRAMMAR_ATOMS = {
          'for et bestemt tidspunkt (i går, på mandag, klokka tre, for … siden).'),
         ('perfect-form', 'Perfektum: har + partisipp', 'GRAMMAR',
          'har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; '
-         'hjelpeverbet er har, ikke er.'),
+         'hjelpeverbet er har (er bare ved bevegelse og endring: er kommet).'),
         ('perfect-word-order', 'Plass for adverbet: har allerede lært', 'GRAMMAR',
          'Adverbet står mellom har og partisippet: har allerede lært, har ikke sett.'),
         ('inversion', 'Inversjon etter «Så langt»', 'GRAMMAR',
@@ -1205,6 +1112,12 @@ GRAMMAR_ATOMS = {
         ('passive-agent-av', 'Agent med «av»', 'GRAMMAR',
          'Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av '
          'produkteieren.'),
+        ('s-or-bli', 's-passiv eller bli-passiv', 'GRAMMAR',
+         'Rutine eller regel → s-passiv (estimeres); én konkret hendelse, særlig i fortid → bli-passiv (ble '
+         'planlagt). I presens er ofte begge riktige.'),
+        ('state-vaere', 'er planlagt eller blir planlagt', 'GRAMMAR',
+         'Være + partisipp er resultatet: Modulen er testet, vi kan lansere. Bli + partisipp er handlingen: '
+         'Modulen blir testet nå.'),
     ],
 }
 
@@ -1225,6 +1138,8 @@ CATALOG = {
     '3:bli-passive': 'nb:passive.bli-form',
     '3:modal-s-passive': 'nb:passive.modal-s-form',
     '3:passive-agent-av': 'nb:passive.agent-av',
+    '3:s-or-bli': 'nb:passive.s-or-bli',
+    '3:state-vaere': 'nb:passive.state-vaere',
 }
 
 # Which atoms an exercise trains, written to exercise_item_targets by the seed. An atom is
@@ -1238,19 +1153,13 @@ FOCUS = {
     'it-g1-mc': ['1:modal-infinitive', '1:lurte-pa-om', '1:indirect-question-order',
                  '1:subordinate-adverb', '1:softening-phrases'],
     'it-g1-match': ['1:polite-modal', '1:softening-phrases'],
-    'it-g1-mc2': ['1:polite-modal', '1:softening-phrases'],
     'it-g1-ss': ['1:lurte-pa-om', '1:indirect-question-order', '1:subordinate-adverb'],
     'it-g1-err': ['1:indirect-question-order', '1:subordinate-adverb', '1:modal-infinitive',
                   '1:softening-phrases'],
-    'it-g1-essay': ['1:polite-modal', '1:lurte-pa-om', '1:softening-phrases'],
     'it-g2-mc': ['2:perfect-vs-preterite', '2:perfect-form', '2:perfect-word-order'],
     'it-g2-err': ['2:perfect-vs-preterite', '2:perfect-form'],
-    'it-g2-rep': ['1:lurte-pa-om', '1:modal-infinitive', '1:subordinate-adverb', '1:softening-phrases'],
-    'it-g2-essay': ['2:perfect-vs-preterite'],
-    'it-g3-mc': ['3:s-passive', '3:bli-passive', '3:modal-s-passive', '3:passive-agent-av'],
-    'it-g3-err': ['3:bli-passive', '3:modal-s-passive', '3:passive-agent-av', '3:s-passive'],
-    'it-g3-rep': ['2:perfect-vs-preterite', '2:inversion', '1:lurte-pa-om', '1:modal-infinitive'],
-    'it-g3-essay': ['3:s-passive', '3:bli-passive'],
+    'it-g3-mc': ['3:s-passive', '3:bli-passive', '3:modal-s-passive', '3:passive-agent-av', '3:state-vaere'],
+    'it-g3-err': ['3:bli-passive', '3:modal-s-passive', '3:passive-agent-av', '3:s-passive', '3:state-vaere'],
 }
 ITEM_TARGETS = {
     'it-g2-form': {
@@ -1262,12 +1171,14 @@ ITEM_TARGETS = {
         's6': ['2:perfect-vs-preterite'],
     },
     'it-g3-form': {
-        's1': ['3:s-passive'],
+        's1': ['3:s-passive', '3:s-or-bli'],
         's2': ['3:modal-s-passive'],
         's3': ['3:modal-s-passive'],
-        's4': ['3:s-passive'],
+        's4': ['3:s-passive', '3:s-or-bli'],
         's5': ['3:bli-passive'],
         's6': ['3:bli-passive'],
+        's7': ['3:state-vaere'],
+        's8': ['3:state-vaere'],
     },
 }
 CONTEXT = {
@@ -1288,11 +1199,17 @@ CONTEXT = {
 # the other links by itself.
 WORD_TARGETS = {}
 
+# What the learner does with the language in a free task — a function of the level guide
+# (references/speech_map.md of the course skill): exercise → [(function, prompt id or None for the
+# whole task)]. Plan 103 reads it as the exercise's `speechTasks`; the seed ignores it until then.
+SPEECH_TASKS = {}
+
 
 # Units with a file of their own bring their part of the tables above.
-UNIT_FILES = {4: norsk_it_unit04}
+UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04}
 for _unit in UNIT_FILES.values():
-    for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS'):
+    for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
+                   'SPEECH_TASKS'):
         _own = getattr(_unit, _table)
         _twice = set(_own) & set(globals()[_table])
         if _twice:
@@ -1385,9 +1302,33 @@ def patch_word_targets(ex, pend):
                                     for sid, word in by_sentence.items() for gap_index in sentences[sid]['gaps']]
 
 
+def patch_speech_tasks(ex, pend):
+    docs = {d['key']: d for v in list(ex.values()) + list(pend.values()) for d in v}
+    for d in docs.values():
+        d.pop('speechTasks', None)
+    for key, rows in SPEECH_TASKS.items():
+        if key not in docs:
+            raise SystemExit(f'speech tasks for unknown exercise {key}')
+        docs[key]['speechTasks'] = speech_tasks(docs[key], rows)
+
+
+def merged(n, base, own):
+    """Leksjon 2 and 3 are written here and in their own files: the two halves name different keys."""
+    out = {part: dict(rows) for part, rows in base.items()}
+    for part, rows in own.items():
+        twice = set(out.get(part, {})) & set(rows)
+        if twice:
+            raise SystemExit(f'leksjon {n}: {part} {sorted(twice)} is written twice')
+        out.setdefault(part, {}).update(rows)
+    return out
+
+
 if __name__ == '__main__':
-    for n in (2, 3, *UNIT_FILES):
+    for n in sorted({2, 3, *UNIT_FILES}):
         sync_lessons(n)
-    build({2: unit2(), 3: unit3(), **{n: m.unit() for n, m in UNIT_FILES.items()}},
-          patches=[patch_unit1, patch_authoring, patch_targets, patch_word_targets])
+    units = {2: unit2(), 3: unit3()}
+    for n, m in UNIT_FILES.items():
+        units[n] = merged(n, units.get(n, {}), m.unit())
+    build(units,
+          patches=[patch_unit1, patch_authoring, patch_targets, patch_word_targets, patch_speech_tasks])
     (DATA / 'grammar-atoms.json').write_text(json.dumps(grammar_atoms(), ensure_ascii=False, indent=2) + '\n')

@@ -54,7 +54,7 @@
       "key": "perfect-form",
       "title": "Perfektum: har + partisipp",
       "track": "GRAMMAR",
-      "description": "har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; hjelpeverbet er har, ikke er.",
+      "description": "har + partisipp: har jobbet, har begynt, har sett, har stilt — ikke «har jobbe» / «har begynte»; hjelpeverbet er har (er bare ved bevegelse og endring: er kommet).",
       "catalog": "nb:tense.perfect-form"
     },
     {
@@ -100,6 +100,150 @@
       "track": "GRAMMAR",
       "description": "Den som utfører handlingen, innføres med «av», ikke «fra» eller «med»: Backloggen eies av produkteieren.",
       "catalog": "nb:passive.agent-av"
+    },
+    {
+      "key": "s-or-bli",
+      "title": "s-passiv eller bli-passiv",
+      "track": "GRAMMAR",
+      "description": "Rutine eller regel → s-passiv (estimeres); én konkret hendelse, særlig i fortid → bli-passiv (ble planlagt). I presens er ofte begge riktige.",
+      "catalog": "nb:passive.s-or-bli"
+    },
+    {
+      "key": "state-vaere",
+      "title": "er planlagt eller blir planlagt",
+      "track": "GRAMMAR",
+      "description": "Være + partisipp er resultatet: Modulen er testet, vi kan lansere. Bli + partisipp er handlingen: Modulen blir testet nå.",
+      "catalog": "nb:passive.state-vaere"
+    }
+  ],
+  "1b": [
+    {
+      "key": "preposition-infinitive",
+      "title": "Preposisjon + å: interessert i å, uten å",
+      "track": "GRAMMAR",
+      "description": "Samme person: preposisjon + å + infinitiv (interessert i å lære, vant til å jobbe, uten å lese) — ikke «interessert i lære».",
+      "catalog": "nb:infinitive.after-preposition"
+    },
+    {
+      "key": "preposition-at",
+      "title": "Preposisjon + at: takk for at",
+      "track": "GRAMMAR",
+      "description": "En annen person: preposisjon + at + setning med eget subjekt (takk for at dere ville møte meg) — ikke «takk for dere …».",
+      "catalog": "nb:preposition.before-at"
+    },
+    {
+      "key": "infinitive-subject",
+      "title": "Å + infinitiv først i setningen",
+      "track": "GRAMMAR",
+      "description": "Handlingen er subjekt: Å forhandle er normalt i Norge — ikke «Forhandle er normalt».",
+      "catalog": "nb:infinitive.as-subject"
+    },
+    {
+      "key": "infinitive-negation",
+      "title": "«ikke» ved infinitiv",
+      "track": "GRAMMAR",
+      "description": "«Ikke» står ved «å», ikke etter infinitiven: prøver å ikke håpe, for ikke å glemme (også: for å ikke glemme).",
+      "catalog": "nb:infinitive.negation"
+    },
+    {
+      "key": "question-word-clause",
+      "title": "hva jeg skal — ikke «hva å»",
+      "track": "GRAMMAR",
+      "description": "Etter et spørreord kommer subjekt + skal/kan/bør: Han vet ikke hva han skal si — ikke «hva å si».",
+      "catalog": "nb:infinitive.no-question-word"
+    }
+  ],
+  "1c": [
+    {
+      "key": "er-noun-forms",
+      "title": "Personer på -er: utvikler, utviklere, utviklerne",
+      "track": "GRAMMAR",
+      "description": "en utvikler — utvikleren — utviklere — utviklerne; ikke «utviklerer».",
+      "catalog": "nb:noun.plural-of-er-nouns"
+    },
+    {
+      "key": "person-words",
+      "title": "Hvem gjør jobben? søker, leder, arbeidsgiver",
+      "track": "LEXIS",
+      "description": "å søke → en søker, å lede → en leder, å eie → en produkteier, å gi → en arbeidsgiver."
+    },
+    {
+      "key": "particle-verbs-opp-ned",
+      "title": "Verb med opp, ned, gjennom og ja",
+      "track": "LEXIS",
+      "description": "lære opp, stoppe opp, møte opp, korte ned, lese gjennom, takke ja: det lille ordet er en del av verbet."
+    }
+  ],
+  "2b": [
+    {
+      "key": "pluperfect",
+      "title": "hadde + partisipp: det som skjedde før",
+      "track": "GRAMMAR",
+      "description": "Noe skjedde før noe annet i fortida: Da han kom, hadde møtet startet — ikke «har møtet startet».",
+      "catalog": "nb:tense.pluperfect"
+    },
+    {
+      "key": "etter-at-for",
+      "title": "etter at og før",
+      "track": "GRAMMAR",
+      "description": "Etter at de hadde gjort det, fant de feilen. Før de fant feilen, … — aldri «før at».",
+      "catalog": "nb:conjunction.etter-at"
+    },
+    {
+      "key": "perfect-er",
+      "title": "er kommet = har kommet",
+      "track": "GRAMMAR",
+      "description": "Ved bevegelse og endring er både har og er riktig: PC-en er / har kommet. Andre verb har bare har: har jobbet.",
+      "catalog": "nb:tense.perfect-er"
+    },
+    {
+      "key": "preterite-reaction",
+      "title": "Dette var bra! — reaksjon nå",
+      "track": "GRAMMAR",
+      "description": "En reaksjon akkurat nå står ofte i preteritum: Dette smakte godt! Så enkelt det var!",
+      "catalog": "nb:tense.preterite-reaction"
+    },
+    {
+      "key": "time-pa",
+      "title": "på to dager: med «ikke», eller hvor fort",
+      "track": "GRAMMAR",
+      "description": "Jeg har ikke sett ham på to år. De fant feilen på ti minutter.",
+      "catalog": "nb:preposition.time-pa"
+    },
+    {
+      "key": "time-i-siden-om",
+      "title": "i, for … siden, om",
+      "track": "GRAMMAR",
+      "description": "Hvor lenge: i to timer. Fortid: for tre uker siden. Framtid: om seks uker.",
+      "catalog": "nb:preposition.time"
+    }
+  ],
+  "2c": [
+    {
+      "key": "prefix-u",
+      "title": "u- betyr «ikke»: uformell, uskreven, uenighet",
+      "track": "LEXIS",
+      "description": "u- + adjektiv, partisipp eller substantiv, skrevet sammen; ordet bøyes som før: et uformelt møte."
+    },
+    {
+      "key": "particle-verbs-opp-ut-av",
+      "title": "Verb med opp, ut, av, fast og ifra",
+      "track": "LEXIS",
+      "description": "sette opp, si ifra, stå fast, finne ut, ta på seg, slappe av: det lille ordet er en del av verbet."
+    }
+  ],
+  "3c": [
+    {
+      "key": "nouns-ing",
+      "title": "Verb + -ing = et substantiv: en endring",
+      "track": "LEXIS",
+      "description": "å endre → en endring, endringen, endringer, endringene. Aldri verbform: «Jeg er testing» finnes ikke."
+    },
+    {
+      "key": "particle-verbs-av-opp-inn",
+      "title": "Verb med av, opp, inn, tilbake og på",
+      "track": "LEXIS",
+      "description": "sette av, sette seg inn i, dukke opp, følge opp, se tilbake på, kjøre på: det lille ordet er en del av verbet."
     }
   ],
   "4": [

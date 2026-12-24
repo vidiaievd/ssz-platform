@@ -72,7 +72,8 @@ describe('norsk_it data and the table of catalogue links (plan 101, step 19)', (
       for (const key of split.exercises.add) {
         expect(targets.get(key)).toEqual(expect.arrayContaining([split.atom, split.from]));
       }
-      for (const key of split.exercises.drop) {
+      // The table is a record: an exercise it names may have left the course since (plan 102).
+      for (const key of split.exercises.drop.filter((k) => targets.has(k))) {
         expect(targets.get(key)).not.toContain(split.atom);
         expect(targets.get(key)).not.toContain(split.from);
       }
