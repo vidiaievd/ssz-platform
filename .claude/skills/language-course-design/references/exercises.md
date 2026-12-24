@@ -126,6 +126,27 @@ Writing rules:
 - Rubric (default 3–4 criteria, levels 0–3): task fulfilment, pronunciation /
   intelligibility, fluency, language (grammar + vocabulary of the unit).
 
+### Free speech the AI reviews (`monologue`, `dialogue`)
+
+A learner without a school gets the review from the AI alone (plan 104). It works
+from what two speech recognisers both heard, so it sees words, not sounds, and a
+single word or ending can be lost. One rule is a condition: **a speech task without
+"done" and "half done" descriptions gets no mark** (§6). The rest is advice:
+
+1. **One speech task per prompt, and the situation asks for it.** If "keep the
+   conversation going" is what counts, the instruction says so; the learner is never
+   marked for something nobody asked.
+2. **An answer of 2–3 sentences or more.** Short factual answers train oral
+   comprehension: give them no speech task.
+3. **Success never hangs on one English term, number or name.** *C#/.NET*, *backend*,
+   *API*, *femten / femti* are recognised badly.
+4. **The rubric has content and language.** Pronunciation and fluency are not scored
+   by the AI; with those two and content only, one criterion is left.
+5. **Levels of the language criterion describe word order, connectors, the choice of
+   tense and ready-made phrases, not endings.** An error in one ending is not shown.
+6. **At least one monologue per two units.**
+7. **Every prompt has a model answer**, and that answer meets its own "done".
+
 ## 5. Essay — `writing_task`, mode `essay`
 
 | Level | Words | Paragraphs |
@@ -167,12 +188,30 @@ in the exercises file:
 | `Слова:` | focus words (read) / A-words expected | ≥ 6 A-words expected | lexis criterion |
 | `Грамматика:` | spine topic id + expected form | same | language criterion |
 | `Критерии:` | table: name · weight · levels 0–3 | same | rubric draft |
-| `Речевая задача:` | function key per prompt (monologue / dialogue; not `read`) | function key | speech profile (plan 103) |
+| `Речевая задача:` | function key per prompt (monologue / dialogue; not `read`) + what "done" and "half done" look like | function key + the same | the AI's mark (plan 104), speech profile (plan 103) |
 
 The speech function is a key of `speech_map.md` (`fortelle.kompetanse`) or the author's own
 `egen.<slug>`: **one, at most two**, per task or prompt — the one the task is about, not every
-one it touches. In the seed data it is `speechTasks: [{ "task", "item"? }]`, written from the
-`SPEECH_TASKS` table of the unit's authoring file, which refuses an unknown key.
+one it touches. In the seed data it is `speechTasks: [{ "task", "item"?, "yes", "partly" }]`, written
+from the `SPEECH_TASKS` table of the unit's authoring file: `(function, prompt or None, yes, partly)`.
+A `read_aloud` names the prompt, a `writing_task` has `None`.
+
+**`yes` and `partly` say when the function is done and when it is half done.** The AI marks by them,
+the author and the teacher see them, the learner does not (it would be a hint). One sentence each,
+in the course language:
+
+- **Describe what the learner does, not a phrase to be heard.** «Sjekker først hva kunden mener, og
+  svarer så på det» — not «sier *mener du at*». An answer in the learner's own words counts.
+- **`partly` names the one thing that is missing**, so that it cannot be read as `yes` or as "not done":
+  says there is a problem but not what it is; gives a refusal but no counter-proposal.
+- **Nothing about pronunciation, grammar or length** — the rubric has them. The mark is not derived
+  from the score, nor the score from the mark.
+- **Ask for no more than the prompt asks.** Read the model answer against `yes`: it must pass. Then
+  think of a correct answer unlike the model: it must pass too.
+
+A free task or prompt that shows no function of its own (a one-line fact, a plain yes to an offer) goes
+to `NO_SPEECH_TASK` with the reason. In norsk_it the build stops when a description is missing or when a
+free prompt is in neither table.
 
 Write the descriptors of levels 0–3 concretely ("uses ≥ 2 polite forms
 correctly", not "good grammar") — a vague descriptor cannot be applied by a
@@ -298,7 +337,8 @@ gets `lessonMeta`, `grammarMeta` and a `leksjon(N, …)` line in the course's se
    Name the atoms each exercise trains (`FOCUS`). `word_bank_gap_fill` and
    `sort_into_buckets` are scored item by item and ignore atoms named on the whole
    exercise: put them on the gaps and cards (`ITEM_TARGETS`).
-   Name the speech function of every free task (`SPEECH_TASKS`, §6).
+   Name the speech function of every free task and prompt, with "done" and "half done"
+   (`SPEECH_TASKS`), or the reason it has none (`NO_SPEECH_TASK`, §6).
 2. `python3 scripts/seed_to_md.py <data_dir> <course_dir> [--unit N]`
    regenerates `04_oppgaver.md` in the header format of §8. **Never edit a
    converted unit's `04_oppgaver.md` by hand** — the next render drops the edit.

@@ -804,6 +804,13 @@
             "studentVisible": true
           },
           {
+            "id": "lang",
+            "name": "Språk",
+            "desc": "Svarer i hele setninger med riktig ordstilling.",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
             "id": "pron",
             "name": "Uttale",
             "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
@@ -827,7 +834,7 @@
           "keepAllTakes": false
         },
         "settings": {
-          "passScore": 9,
+          "passScore": 11,
           "showRubric": "afterGraded",
           "showModel": "afterGraded",
           "revision": "return"
@@ -873,6 +880,14 @@
               "Svaret er delvis riktig; viktig informasjon mangler.",
               "Riktig svar, men uklart eller med en liten feil i fakta.",
               "Riktig og fullstendig svar i en hel setning."
+            ]
+          },
+          "lang": {
+            "levels": [
+              "Feilene gjør svaret vanskelig å forstå.",
+              "Svarer med enkeltord eller stikkord, ikke i en setning.",
+              "Hele setninger, med enkelte feil i ordstilling eller verbtid.",
+              "Hele setninger med riktig ordstilling, også når svaret har to deler."
             ]
           },
           "pron": {
@@ -1700,7 +1715,9 @@
       },
       "speechTasks": [
         {
-          "task": "fortelle.kompetanse"
+          "task": "fortelle.kompetanse",
+          "yes": "Leseren får vite hva søkeren kan: rolle eller bakgrunn og minst to konkrete ferdigheter, oppgaver eller resultater.",
+          "partly": "Rolle eller bakgrunn er med, men det søkeren kan, er bare nevnt i generelle ord, uten noe konkret."
         }
       ]
     }
@@ -2471,11 +2488,27 @@
       "speechTasks": [
         {
           "task": "fortelle.kompetanse",
-          "item": "p1"
+          "item": "p1",
+          "yes": "Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen passer.",
+          "partly": "Forteller om egen bakgrunn, men bare i generelle ord, eller sier ikke hvorfor stillingen passer."
         },
         {
           "task": "fortelle.kompetanse",
-          "item": "p3"
+          "item": "p2",
+          "yes": "Viser vilje til å lære og støtter det med noe konkret fra egen erfaring: noe som er kjent fra før, eller noe som er lært tidligere.",
+          "partly": "Sier at det er greit eller interessant å lære nytt, men ikke noe konkret om seg selv."
+        },
+        {
+          "task": "fortelle.kompetanse",
+          "item": "p3",
+          "yes": "Nevner minst én sterk side og sier hva den betyr i arbeidet: et eksempel, eller hva teamet får igjen for den.",
+          "partly": "Nevner sterke sider, men bare som generelle egenskaper, uten å si hva de betyr i arbeidet."
+        },
+        {
+          "task": "be.hoflig",
+          "item": "p4",
+          "yes": "Stiller minst ett konkret spørsmål om jobben, teamet eller firmaet, og formulerer det høflig.",
+          "partly": "Spør om noe, men så generelt at Silje ikke vet hva hun skal svare på, eller formulerer det som et krav."
         }
       ]
     }
@@ -3337,7 +3370,15 @@
       "speechTasks": [
         {
           "task": "be.hoflig",
-          "item": "p1"
+          "item": "p1",
+          "yes": "Ber på en høflig måte om at lønnen blir vurdert på nytt eller blir høyere.",
+          "partly": "Viser at lønnen ikke er høy nok, men ber ikke om noe, eller stiller et direkte krav."
+        },
+        {
+          "task": "avtale.sporre",
+          "item": "p3",
+          "yes": "Gjør det klart at datoen ikke passer, og foreslår selv et annet tidspunkt som Silje kan ta stilling til.",
+          "partly": "Sier nei eller forklarer hvorfor det er vanskelig, men kommer ikke med noe eget forslag."
         }
       ]
     },
@@ -3515,7 +3556,9 @@
       ],
       "speechTasks": [
         {
-          "task": "be.hoflig"
+          "task": "be.hoflig",
+          "yes": "Ber høflig om å få oppstartsdatoen bekreftet skriftlig, slik at Silje forstår hva hun skal gjøre.",
+          "partly": "Nevner oppstartsdatoen eller en bekreftelse, men det er uklart hva Silje skal gjøre, eller det er skrevet som et krav."
         }
       ]
     }
@@ -5328,7 +5371,9 @@
       ],
       "speechTasks": [
         {
-          "task": "mening.grunngi"
+          "task": "mening.grunngi",
+          "yes": "Egen mening kommer tydelig fram på minst ett punkt, for eksempel hva som er vanskeligst, og den er begrunnet.",
+          "partly": "Egen mening er med, men uten grunn, eller grunnen forklarer ikke meningen."
         }
       ]
     }
@@ -6487,10 +6532,10 @@
     {
       "key": "it-2b-speak",
       "template": "read_aloud",
-      "instruction": "Обед с командой: ответьте коллегам устно, о себе. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.",
+      "instruction": "Обед с командой: ответьте коллегам устно, о себе, и поддержите разговор. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.",
       "content": {
         "title": "Lunsjprat med teamet",
-        "instruction": "Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv.",
+        "instruction": "Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv, og hold praten i gang.",
         "language": "nb",
         "mode": "dialogue",
         "prompts": [
@@ -6691,7 +6736,28 @@
       ],
       "speechTasks": [
         {
-          "task": "kontakt.samtale"
+          "task": "kontakt.samtale",
+          "item": "p1",
+          "yes": "Svarer og legger til noe kollegaen kan spørre videre om, eller svarer og spør tilbake.",
+          "partly": "Svarer på spørsmålet, men så kort at praten stopper."
+        },
+        {
+          "task": "kontakt.samtale",
+          "item": "p2",
+          "yes": "Sier hva som er annerledes, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.",
+          "partly": "Sier bare at det er bra, vanskelig eller annerledes, uten å si hvordan."
+        },
+        {
+          "task": "kontakt.samtale",
+          "item": "p3",
+          "yes": "Forteller om minst to ting fra helgen eller om én ting med en detalj, eller svarer og spør kollegaen tilbake.",
+          "partly": "Gir bare én kort opplysning, så kollegaen må dra praten videre alene."
+        },
+        {
+          "task": "kontakt.samtale",
+          "item": "p4",
+          "yes": "Svarer og legger til noe mer: når det var, hvordan det var, eller om det frister å prøve. Et spørsmål tilbake teller også.",
+          "partly": "Svarer bare ja eller nei."
         }
       ]
     }
@@ -7607,7 +7673,28 @@
       ],
       "speechTasks": [
         {
-          "task": "be.raad"
+          "task": "be.raad",
+          "item": "p1",
+          "yes": "Sier at det ikke går, og forklarer problemet så konkret at Ingrid forstår hva som skjer.",
+          "partly": "Sier at det ikke går bra, men ikke hva problemet er."
+        },
+        {
+          "task": "be.raad",
+          "item": "p2",
+          "yes": "Forteller om minst to ting som er prøvd, eller om én ting og hvordan det gikk.",
+          "partly": "Sier at noe er prøvd, men ikke hva, eller nevner én ting uten å si hvordan det gikk."
+        },
+        {
+          "task": "be.raad",
+          "item": "p3",
+          "yes": "Ber tydelig om det som trengs: et råd om hva som kan prøves nå, eller en prat på et annet tidspunkt.",
+          "partly": "Gjentar problemet eller ber om hjelp helt generelt, uten å si hva Ingrid kan gjøre."
+        },
+        {
+          "task": "be.raad",
+          "item": "p4",
+          "yes": "Gir minst ett råd som er så konkret at den nyansatte vet hva neste steg er.",
+          "partly": "Vil hjelpe, men rådet er for generelt til å følge."
         }
       ]
     }
@@ -8613,7 +8700,10 @@
       ],
       "speechTasks": [
         {
-          "task": "fortelle.erfaringer"
+          "task": "fortelle.erfaringer",
+          "item": "p1",
+          "yes": "Gir et bilde av de første ukene: hva som er lært eller gjort, én konkret hendelse og hvordan det har vært.",
+          "partly": "Nevner hva som er lært eller gjort, men uten en konkret hendelse, eller uten å si hvordan det har vært."
         }
       ]
     },
@@ -8811,7 +8901,9 @@
       ],
       "speechTasks": [
         {
-          "task": "be.raad"
+          "task": "be.raad",
+          "yes": "Beskriver ett konkret problem og ber Silje om råd eller en prat om det.",
+          "partly": "Problemet er med, men Silje blir ikke bedt om noe, eller hun blir bedt om hjelp uten å få vite hva problemet er."
         }
       ]
     }
@@ -10787,7 +10879,9 @@
       ],
       "speechTasks": [
         {
-          "task": "fortelle.erfaringer"
+          "task": "fortelle.erfaringer",
+          "yes": "Forteller om én konkret episode slik at leseren forstår hva som skjedde, og sier hva den førte til, eller hva som er lært siden.",
+          "partly": "Episoden er bare antydet, eller teksten sier ikke hva erfaringen førte til."
         }
       ]
     }
@@ -12928,11 +13022,15 @@
       "speechTasks": [
         {
           "task": "fortelle.hendelse",
-          "item": "p1"
+          "item": "p1",
+          "yes": "Forteller hva som ble gjort i går, så konkret at teamet vet hvilken oppgave det gjelder, og hva som skal gjøres i dag.",
+          "partly": "Forteller bare om én av dagene, eller sier at arbeidet går bra, uten å si hva det gjelder."
         },
         {
           "task": "be.raad",
-          "item": "p2"
+          "item": "p2",
+          "yes": "Sier hva som blokkerer arbeidet, og ber en bestemt person eller teamet om hjelp.",
+          "partly": "Sier hva som blokkerer, men ber ikke om hjelp, eller ber om hjelp uten å si hva problemet er."
         }
       ]
     }
@@ -14029,7 +14127,28 @@
       },
       "speechTasks": [
         {
-          "task": "begrunne.handling"
+          "task": "begrunne.handling",
+          "item": "p1",
+          "yes": "Gir minst én forståelig grunn til at teamet jobber i sprinter.",
+          "partly": "Forteller hvordan teamet jobber, men ikke hvorfor."
+        },
+        {
+          "task": "begrunne.handling",
+          "item": "p2",
+          "yes": "Forklarer hva som er annerledes med arbeidet i support, og at det er grunnen til at de ikke har sprinter.",
+          "partly": "Sier bare at support jobber på en annen måte, uten å forklare hvorfor."
+        },
+        {
+          "task": "begrunne.handling",
+          "item": "p3",
+          "yes": "Sier hva teamet får igjen for å møtes hver dag, slik at Amina forstår hvorfor møtet er verdt tiden.",
+          "partly": "Sier bare at møtet er kort eller viktig, uten å forklare hva det er godt for."
+        },
+        {
+          "task": "begrunne.handling",
+          "item": "p4",
+          "yes": "Sier hvordan noe stort planlegges, og gir en egen grunn til å gjøre det slik.",
+          "partly": "Sier bare ja, nei eller at det varierer, eller forteller hva som gjøres, uten å begrunne det."
         }
       ]
     },
@@ -14230,10 +14349,14 @@
       ],
       "speechTasks": [
         {
-          "task": "fortelle.hendelse"
+          "task": "fortelle.hendelse",
+          "yes": "Leseren får vite hva som skjedde i sprinten: minst én konkret ting som gikk bra, og én som kunne vært bedre.",
+          "partly": "Bare den ene siden er med, eller hendelsene er så generelle at de kunne gjelde hvilken som helst sprint."
         },
         {
-          "task": "begrunne.handling"
+          "task": "begrunne.handling",
+          "yes": "Sier hvilken endring teamet valgte, og hvorfor det ble nettopp den.",
+          "partly": "Endringen er med, men uten grunn, eller grunnen passer ikke til endringen."
         }
       ]
     }
@@ -15997,7 +16120,9 @@
       ],
       "speechTasks": [
         {
-          "task": "begrunne.handling"
+          "task": "begrunne.handling",
+          "yes": "Forklarer hvorfor arbeidet er organisert slik, eller hvorfor forslaget bør gjennomføres, med minst én grunn som henger sammen med det som er beskrevet.",
+          "partly": "Beskriver arbeidet eller forslaget, men grunnen mangler eller henger ikke sammen med resten."
         }
       ]
     }
@@ -19114,19 +19239,27 @@
       "speechTasks": [
         {
           "task": "begrunne.handling",
-          "item": "p1"
+          "item": "p1",
+          "yes": "Sier at ikke alle kundene fikk endringen med en gang, og forklarer hvorfor det ble gjort slik.",
+          "partly": "Sier hvem som fikk endringen, eller hva som ble gjort, men gir ingen grunn."
         },
         {
           "task": "forstaa.bekrefte",
-          "item": "p2"
+          "item": "p2",
+          "yes": "Sjekker først hva kunden mener, og svarer så på det.",
+          "partly": "Sjekker hva kunden mener, men svarer ikke etterpå, eller sjekker først når svaret er gitt."
         },
         {
           "task": "forstaa.bekrefte",
-          "item": "p3"
+          "item": "p3",
+          "yes": "Sier med egne ord hva kunden ønsker, slik at kunden kan si om det er riktig forstått.",
+          "partly": "Viser til ønsket, men så generelt at kunden ikke vet om det er forstått, eller gjentar bare kundens egne ord."
         },
         {
           "task": "forstaa.bekrefte",
-          "item": "p4"
+          "item": "p4",
+          "yes": "Oppsummerer det de to er enige om, og sier hva som skjer videre.",
+          "partly": "Sier hva som skjer videre, men ikke at det er noe de er enige om, eller sier at de er enige, uten å si om hva."
         }
       ]
     }
@@ -21162,7 +21295,9 @@
       ],
       "speechTasks": [
         {
-          "task": "fortelle.erfaringer"
+          "task": "fortelle.erfaringer",
+          "yes": "Forteller om ett prosjekt fra start til resultat, slik at leseren kan følge stegene, og vurderer det: hva som var bra, eller hva som burde vært gjort annerledes.",
+          "partly": "Stegene er med, men uten egen vurdering, eller fortellingen hopper over starten eller resultatet."
         }
       ]
     }

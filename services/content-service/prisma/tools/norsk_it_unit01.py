@@ -184,11 +184,48 @@ AUTHORING = {
 
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-1b-write': [('fortelle.kompetanse', None)],
-    'it-1c-interview': [('fortelle.kompetanse', 'p1'), ('fortelle.kompetanse', 'p3')],
-    'it-1d-call': [('be.hoflig', 'p1')],
-    'it-1d-write': [('be.hoflig', None)],
-    'it-g1-essay': [('mening.grunngi', None)],
+    'it-1b-write': [
+        ('fortelle.kompetanse', None,
+         'Leseren får vite hva søkeren kan: rolle eller bakgrunn og minst to konkrete ferdigheter, oppgaver eller resultater.',
+         'Rolle eller bakgrunn er med, men det søkeren kan, er bare nevnt i generelle ord, uten noe konkret.'),
+    ],
+    'it-1c-interview': [
+        ('fortelle.kompetanse', 'p1',
+         'Forteller om egen jobb eller utdanning med minst én konkret opplysning, og sier hvorfor stillingen passer.',
+         'Forteller om egen bakgrunn, men bare i generelle ord, eller sier ikke hvorfor stillingen passer.'),
+        ('fortelle.kompetanse', 'p2',
+         'Viser vilje til å lære og støtter det med noe konkret fra egen erfaring: noe som er kjent fra før, eller noe som er '
+         'lært tidligere.',
+         'Sier at det er greit eller interessant å lære nytt, men ikke noe konkret om seg selv.'),
+        ('fortelle.kompetanse', 'p3',
+         'Nevner minst én sterk side og sier hva den betyr i arbeidet: et eksempel, eller hva teamet får igjen for den.',
+         'Nevner sterke sider, men bare som generelle egenskaper, uten å si hva de betyr i arbeidet.'),
+        ('be.hoflig', 'p4',
+         'Stiller minst ett konkret spørsmål om jobben, teamet eller firmaet, og formulerer det høflig.',
+         'Spør om noe, men så generelt at Silje ikke vet hva hun skal svare på, eller formulerer det som et krav.'),
+    ],
+    'it-1d-call': [
+        ('be.hoflig', 'p1',
+         'Ber på en høflig måte om at lønnen blir vurdert på nytt eller blir høyere.',
+         'Viser at lønnen ikke er høy nok, men ber ikke om noe, eller stiller et direkte krav.'),
+        ('avtale.sporre', 'p3',
+         'Gjør det klart at datoen ikke passer, og foreslår selv et annet tidspunkt som Silje kan ta stilling til.',
+         'Sier nei eller forklarer hvorfor det er vanskelig, men kommer ikke med noe eget forslag.'),
+    ],
+    'it-1d-write': [
+        ('be.hoflig', None,
+         'Ber høflig om å få oppstartsdatoen bekreftet skriftlig, slik at Silje forstår hva hun skal gjøre.',
+         'Nevner oppstartsdatoen eller en bekreftelse, men det er uklart hva Silje skal gjøre, eller det er skrevet som et krav.'),
+    ],
+    'it-g1-essay': [
+        ('mening.grunngi', None,
+         'Egen mening kommer tydelig fram på minst ett punkt, for eksempel hva som er vanskeligst, og den er begrunnet.',
+         'Egen mening er med, men uten grunn, eller grunnen forklarer ikke meningen.'),
+    ],
+}
+NO_SPEECH_TASK = {
+    'it-1a-speak': 'korte faktasvar fra teksten: muntlig forståelse, ikke en egen talehandling',
+    'it-1d-call p2': 'svaret er bare ja eller nei til et tilbud',
 }
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────

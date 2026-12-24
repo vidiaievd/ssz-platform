@@ -263,12 +263,53 @@ AUTHORING = {
 
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-2b-speak': [('kontakt.samtale', None)],
-    'it-2c-raad': [('be.raad', None)],
-    'it-2d-talk': [('fortelle.erfaringer', None)],
-    'it-2d-write': [('be.raad', None)],
-    'it-g2-essay': [('fortelle.erfaringer', None)],
+    'it-2b-speak': [
+        ('kontakt.samtale', 'p1',
+         'Svarer og legger til noe kollegaen kan spørre videre om, eller svarer og spør tilbake.',
+         'Svarer på spørsmålet, men så kort at praten stopper.'),
+        ('kontakt.samtale', 'p2',
+         'Sier hva som er annerledes, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.',
+         'Sier bare at det er bra, vanskelig eller annerledes, uten å si hvordan.'),
+        ('kontakt.samtale', 'p3',
+         'Forteller om minst to ting fra helgen eller om én ting med en detalj, eller svarer og spør kollegaen tilbake.',
+         'Gir bare én kort opplysning, så kollegaen må dra praten videre alene.'),
+        ('kontakt.samtale', 'p4',
+         'Svarer og legger til noe mer: når det var, hvordan det var, eller om det frister å prøve. Et spørsmål tilbake teller '
+         'også.',
+         'Svarer bare ja eller nei.'),
+    ],
+    'it-2c-raad': [
+        ('be.raad', 'p1',
+         'Sier at det ikke går, og forklarer problemet så konkret at Ingrid forstår hva som skjer.',
+         'Sier at det ikke går bra, men ikke hva problemet er.'),
+        ('be.raad', 'p2',
+         'Forteller om minst to ting som er prøvd, eller om én ting og hvordan det gikk.',
+         'Sier at noe er prøvd, men ikke hva, eller nevner én ting uten å si hvordan det gikk.'),
+        ('be.raad', 'p3',
+         'Ber tydelig om det som trengs: et råd om hva som kan prøves nå, eller en prat på et annet tidspunkt.',
+         'Gjentar problemet eller ber om hjelp helt generelt, uten å si hva Ingrid kan gjøre.'),
+        ('be.raad', 'p4',
+         'Gir minst ett råd som er så konkret at den nyansatte vet hva neste steg er.',
+         'Vil hjelpe, men rådet er for generelt til å følge.'),
+    ],
+    'it-2d-talk': [
+        ('fortelle.erfaringer', 'p1',
+         'Gir et bilde av de første ukene: hva som er lært eller gjort, én konkret hendelse og hvordan det har vært.',
+         'Nevner hva som er lært eller gjort, men uten en konkret hendelse, eller uten å si hvordan det har vært.'),
+    ],
+    'it-2d-write': [
+        ('be.raad', None,
+         'Beskriver ett konkret problem og ber Silje om råd eller en prat om det.',
+         'Problemet er med, men Silje blir ikke bedt om noe, eller hun blir bedt om hjelp uten å få vite hva problemet er.'),
+    ],
+    'it-g2-essay': [
+        ('fortelle.erfaringer', None,
+         'Forteller om én konkret episode slik at leseren forstår hva som skjedde, og sier hva den førte til, eller hva som er '
+         'lært siden.',
+         'Episoden er bare antydet, eller teksten sier ikke hva erfaringen førte til.'),
+    ],
 }
+NO_SPEECH_TASK = {}
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────
 GRAMMAR_ATOMS = {

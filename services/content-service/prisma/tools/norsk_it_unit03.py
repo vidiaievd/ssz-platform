@@ -267,11 +267,44 @@ AUTHORING = {
 
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-3c-standup': [('fortelle.hendelse', 'p1'), ('be.raad', 'p2')],
-    'it-3d-hvorfor': [('begrunne.handling', None)],
-    'it-3d-write': [('fortelle.hendelse', None), ('begrunne.handling', None)],
-    'it-g3-essay': [('begrunne.handling', None)],
+    'it-3c-standup': [
+        ('fortelle.hendelse', 'p1',
+         'Forteller hva som ble gjort i går, så konkret at teamet vet hvilken oppgave det gjelder, og hva som skal gjøres i dag.',
+         'Forteller bare om én av dagene, eller sier at arbeidet går bra, uten å si hva det gjelder.'),
+        ('be.raad', 'p2',
+         'Sier hva som blokkerer arbeidet, og ber en bestemt person eller teamet om hjelp.',
+         'Sier hva som blokkerer, men ber ikke om hjelp, eller ber om hjelp uten å si hva problemet er.'),
+    ],
+    'it-3d-hvorfor': [
+        ('begrunne.handling', 'p1',
+         'Gir minst én forståelig grunn til at teamet jobber i sprinter.',
+         'Forteller hvordan teamet jobber, men ikke hvorfor.'),
+        ('begrunne.handling', 'p2',
+         'Forklarer hva som er annerledes med arbeidet i support, og at det er grunnen til at de ikke har sprinter.',
+         'Sier bare at support jobber på en annen måte, uten å forklare hvorfor.'),
+        ('begrunne.handling', 'p3',
+         'Sier hva teamet får igjen for å møtes hver dag, slik at Amina forstår hvorfor møtet er verdt tiden.',
+         'Sier bare at møtet er kort eller viktig, uten å forklare hva det er godt for.'),
+        ('begrunne.handling', 'p4',
+         'Sier hvordan noe stort planlegges, og gir en egen grunn til å gjøre det slik.',
+         'Sier bare ja, nei eller at det varierer, eller forteller hva som gjøres, uten å begrunne det.'),
+    ],
+    'it-3d-write': [
+        ('fortelle.hendelse', None,
+         'Leseren får vite hva som skjedde i sprinten: minst én konkret ting som gikk bra, og én som kunne vært bedre.',
+         'Bare den ene siden er med, eller hendelsene er så generelle at de kunne gjelde hvilken som helst sprint.'),
+        ('begrunne.handling', None,
+         'Sier hvilken endring teamet valgte, og hvorfor det ble nettopp den.',
+         'Endringen er med, men uten grunn, eller grunnen passer ikke til endringen.'),
+    ],
+    'it-g3-essay': [
+        ('begrunne.handling', None,
+         'Forklarer hvorfor arbeidet er organisert slik, eller hvorfor forslaget bør gjennomføres, med minst én grunn som henger '
+         'sammen med det som er beskrevet.',
+         'Beskriver arbeidet eller forslaget, men grunnen mangler eller henger ikke sammen med resten.'),
+    ],
 }
+NO_SPEECH_TASK = {}
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────
 GRAMMAR_ATOMS = {

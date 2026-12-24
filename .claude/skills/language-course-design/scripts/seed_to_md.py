@@ -65,6 +65,9 @@ def authoring_fields(doc):
     if doc.get("speechTasks"):
         out.append("- Речевая задача: " + ", ".join(
             f"`{t['task']}`" + (f" ({t['item']})" if t.get("item") else "") for t in doc["speechTasks"]))
+        for t in doc["speechTasks"]:
+            if t.get("yes"):
+                out.append(f"  - {t.get('item') or t['task']}: получилось — {t['yes']} Частично — {t['partly']}")
     return out
 
 

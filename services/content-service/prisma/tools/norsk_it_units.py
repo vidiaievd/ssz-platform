@@ -17,7 +17,7 @@ import json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, DATA, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
                              errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
-                             flat, lesson_text, passage, quote, speech_tasks, sync_lessons, verb, write)
+                             flat, lesson_text, passage, quote, check_speech_coverage, speech_tasks, sync_lessons, verb, write)
 import norsk_it_unit01
 import norsk_it_unit02
 import norsk_it_unit03
@@ -79,6 +79,21 @@ def patch_unit1(ex, pend):
         rows['content']['rows'].append({'id': '8', 'text': 'Søkeren bør kjenne arbeidsflyten med pull requests.'})
     rows['expectedAnswers']['rows']['8'] = {'answer': 'c-riktig', 'why': 'Det er et av kravene i annonsen.',
                                             'quote': 'har brukt Git og forstår vanlig arbeidsflyt med pull requests'}
+
+    # 1A — the speaking task had no language criterion, so a review by the words alone could give no mark
+    # but «Innhold» (plan 104, §6)
+    speak_1a = find('1A', 'it-1a-speak')
+    if not any(r['id'] == 'lang' for r in speak_1a['content']['rubric']):
+        speak_1a['content']['rubric'].insert(1, {
+            'id': 'lang', 'name': 'Språk', 'desc': 'Svarer i hele setninger med riktig ordstilling.', 'weight': 1,
+            'studentVisible': True})
+    levels = speak_1a['expectedAnswers']['rubric']
+    levels['lang'] = {'levels': [
+        'Feilene gjør svaret vanskelig å forstå.', 'Svarer med enkeltord eller stikkord, ikke i en setning.',
+        'Hele setninger, med enkelte feil i ordstilling eller verbtid.',
+        'Hele setninger med riktig ordstilling, også når svaret har to deler.']}
+    speak_1a['expectedAnswers']['rubric'] = {r['id']: levels[r['id']] for r in speak_1a['content']['rubric']}
+    speak_1a['content']['settings']['passScore'] = 11
 
     # 1B — the stress note: «erfaring» is stressed on the second syllable (NAOB and NB Uttale)
     focus = find('1B', 'it-1b-read')['expectedAnswers']['prompts']['p1']['focus']
@@ -464,8 +479,8 @@ def unit2():
             ('Silje vil at folk skal [trives] på jobben.', 'Глагол из урока 1: «чувствовать себя хорошо».'),
         ], distractors=['stemningen', 'fristen']),
         speak('it-2b-speak', 'dialogue', 'Lunsjprat med teamet',
-              'Обед с командой: ответьте коллегам устно, о себе. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.',
-              'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv.', [
+              'Обед с командой: ответьте коллегам устно, о себе, и поддержите разговор. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.',
+              'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv, og hold praten i gang.', [
                   {'label': 'Hvor er du fra?', 'situation': 'Lunsj i kantina, første uke i ny jobb.',
                    'partner': 'Så, hvor er du fra opprinnelig?', 'seconds': (5, 30, 10),
                    'note': 'Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).',
@@ -1231,16 +1246,21 @@ CONTEXT = {
 WORD_TARGETS = {}
 
 # What the learner does with the language in a free task — a function of the level guide
-# (references/speech_map.md of the course skill): exercise → [(function, prompt id or None for the
-# whole task)]. Plan 103 reads it as the exercise's `speechTasks`; the seed ignores it until then.
+# (references/speech_map.md of the course skill): exercise → [(function, prompt id or None for a written
+# task, what "done" looks like, what "half done" looks like)]. The seed writes them as the exercise's
+# `speechTasks`; the AI marks a function by the two descriptions and by nothing else (plan 104, Р13).
 SPEECH_TASKS = {}
+
+# Free tasks, or single prompts of them (`<exercise> <prompt>`), that show no function of their own, with
+# the reason. The build stops on a free task that is in neither table, so none is left unmarked by accident.
+NO_SPEECH_TASK = {}
 
 
 # Units with a file of their own bring their part of the tables above.
 UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
-                   'SPEECH_TASKS'):
+                   'SPEECH_TASKS', 'NO_SPEECH_TASK'):
         _own = getattr(_unit, _table)
         _twice = set(_own) & set(globals()[_table])
         if _twice:
@@ -1341,6 +1361,7 @@ def patch_speech_tasks(ex, pend):
         if key not in docs:
             raise SystemExit(f'speech tasks for unknown exercise {key}')
         docs[key]['speechTasks'] = speech_tasks(docs[key], rows)
+    check_speech_coverage(docs.values(), NO_SPEECH_TASK)
 
 
 def merged(n, base, own):

@@ -613,8 +613,29 @@ GRAMMAR_ATOMS = {
 }
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-4d-status': [('begrunne.handling', 'p1'), ('forstaa.bekrefte', 'p2'), ('forstaa.bekrefte', 'p3'), ('forstaa.bekrefte', 'p4')],
-    'it-g4-essay': [('fortelle.erfaringer', None)],
+    'it-4d-status': [
+        ('begrunne.handling', 'p1',
+         'Sier at ikke alle kundene fikk endringen med en gang, og forklarer hvorfor det ble gjort slik.',
+         'Sier hvem som fikk endringen, eller hva som ble gjort, men gir ingen grunn.'),
+        ('forstaa.bekrefte', 'p2',
+         'Sjekker først hva kunden mener, og svarer så på det.',
+         'Sjekker hva kunden mener, men svarer ikke etterpå, eller sjekker først når svaret er gitt.'),
+        ('forstaa.bekrefte', 'p3',
+         'Sier med egne ord hva kunden ønsker, slik at kunden kan si om det er riktig forstått.',
+         'Viser til ønsket, men så generelt at kunden ikke vet om det er forstått, eller gjentar bare kundens egne ord.'),
+        ('forstaa.bekrefte', 'p4',
+         'Oppsummerer det de to er enige om, og sier hva som skjer videre.',
+         'Sier hva som skjer videre, men ikke at det er noe de er enige om, eller sier at de er enige, uten å si om hva.'),
+    ],
+    'it-g4-essay': [
+        ('fortelle.erfaringer', None,
+         'Forteller om ett prosjekt fra start til resultat, slik at leseren kan følge stegene, og vurderer det: hva som var bra, '
+         'eller hva som burde vært gjort annerledes.',
+         'Stegene er med, men uten egen vurdering, eller fortellingen hopper over starten eller resultatet.'),
+    ],
+}
+NO_SPEECH_TASK = {
+    'it-4b-write': 'fast format (brukerhistorie og kriterier); begrunnelsen er bare én setning',
 }
 CATALOG = {
     '4:participle-adjective': 'nb:adjective.participle',

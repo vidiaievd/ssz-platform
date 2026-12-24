@@ -453,31 +453,67 @@ def speech_task_keys():
 
 
 SPEECH_TASKS_PER_ITEM = 2
+SPEECH_CRITERIA_MAX = 500  # SpeechCriteriaDto of content-service
+
+
+def is_free(doc):
+    """The learner says or writes something of their own: the only place a speech task can show."""
+    return doc['template'] == 'writing_task' or (
+        doc['template'] == 'read_aloud' and doc['content']['mode'] in ('monologue', 'dialogue'))
 
 
 def speech_tasks(doc, rows):
-    """The `speechTasks` of an exercise (plan 103 §4a): what the learner does with the language in it.
-    rows: (function, prompt id or None for the whole task). Only tasks where the learner says or writes
-    something of their own; one or two functions each — the one the task is about, not all it touches."""
+    """The `speechTasks` of an exercise (plan 103 §4a, plan 104 §6): what the learner does with the language in it.
+    rows: (function, prompt id or None for a written task, yes, partly). `yes` / `partly` say what the answer does
+    when the function is done and half done — by the learner's action, never by a phrase to be heard. One or two
+    functions each — the one the task is about, not all it touches."""
     key, known = doc['key'], speech_task_keys()
-    free = doc['template'] == 'writing_task' or (
-        doc['template'] == 'read_aloud' and doc['content']['mode'] in ('monologue', 'dialogue'))
-    if not free:
+    if not is_free(doc):
         raise SystemExit(f'{key}: speech tasks belong to free speech and writing, not to {doc["template"]}')
     items = {p['id'] for p in doc['content'].get('prompts', [])}
-    if len(set(rows)) != len(rows):
+    places = [(task, item) for task, item, *_ in rows]
+    if len(set(places)) != len(places):
         raise SystemExit(f'{key}: a speech task is named twice')
-    whole = sum(item is None for _, item in rows)
     out = []
-    for task, item in rows:
+    for task, item, *criteria in rows:
+        where = f'{key} {item or ""}'.strip()
         if task not in known and not re.fullmatch(r'egen\.[a-z0-9-]+', task):
             raise SystemExit(f'{key}: no speech task «{task}» in speech_map.md; the author\'s own one is `egen.<slug>`')
+        # Every prompt is recorded and marked by itself, so its function and criteria are its own.
+        if items and item is None:
+            raise SystemExit(f'{key}: name the prompt of the speech task {task} ({", ".join(sorted(items))})')
         if item is not None and item not in items:
             raise SystemExit(f'{key}: no prompt «{item}» for the speech task {task}')
-        if (whole if item is None else whole + sum(i == item for _, i in rows)) > SPEECH_TASKS_PER_ITEM:
-            raise SystemExit(f'{key} {item or ""}: more than {SPEECH_TASKS_PER_ITEM} speech tasks')
-        out.append({'task': task, **({'item': item} if item else {})})
+        if sum(i == item for _, i in places) > SPEECH_TASKS_PER_ITEM:
+            raise SystemExit(f'{where}: more than {SPEECH_TASKS_PER_ITEM} speech tasks')
+        if len(criteria) != 2 or not all(isinstance(c, str) and c.strip() for c in criteria):
+            raise SystemExit(f'{where}: the speech task {task} does not say what «done» and «half done» look like')
+        yes, partly = (c.strip() for c in criteria)
+        if yes == partly or max(len(yes), len(partly)) > SPEECH_CRITERIA_MAX:
+            raise SystemExit(f'{where}: «done» and «half done» of {task} are the same or over {SPEECH_CRITERIA_MAX} characters')
+        out.append({'task': task, **({'item': item} if item else {}), 'yes': yes, 'partly': partly})
     return out
+
+
+def check_speech_coverage(docs, without):
+    """Every free task, prompt by prompt, has a speech task or a reason in `without` why it has none."""
+    left = dict(without)
+    for doc in filter(is_free, docs):
+        key = doc['key']
+        marked = {t.get('item') for t in doc.get('speechTasks', [])}
+        items = [p['id'] for p in doc['content'].get('prompts', [])]
+        whole = left.pop(key, None)
+        if whole and marked:
+            raise SystemExit(f'{key}: has a speech task and a reason to have none')
+        for item in items or [None]:
+            where = f'{key} {item}' if item else key
+            reason = left.pop(where, None) if item else None
+            if item in marked and reason:
+                raise SystemExit(f'{where}: has a speech task and a reason to have none')
+            if item not in marked and not (reason or whole):
+                raise SystemExit(f'{where}: no speech task; add one to SPEECH_TASKS or a reason to NO_SPEECH_TASK')
+    if left:
+        raise SystemExit(f'NO_SPEECH_TASK names no free task: {sorted(left)}')
 
 
 # ─── Writing the data files ──────────────────────────────────────────────────

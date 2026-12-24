@@ -37,12 +37,14 @@ entry matches up to four words, a part in parentheses is optional
 (`prisma/atom-links.ts`, `occursIn`). `wordTargets` (`[{ word: '4B:ifølge', role, item? }]`,
 `WORD_TARGETS` in the unit's authoring file) names a word the text does not show in
 full, or ties it to its own gap.
-Speech tasks (plan 103 §4a): `speechTasks` (`[{ task: 'fortelle.kompetanse', item? }]`) says what
+Speech tasks (plan 103 §4a, plan 104 §6): `speechTasks` (`[{ task: 'fortelle.kompetanse', item?, yes, partly }]`) says what
 the learner does with the language in a free task — a function of the level guide
 (`speech_map.md` of the course skill) or `egen.<slug>`; `item` is a prompt of `read_aloud`,
-absent = the whole task. Written from `SPEECH_TASKS` of the unit's authoring file, which
-refuses an unknown key, a closed task and more than two per task or prompt. The seed does
-not read it yet.
+absent = a written task. `yes` / `partly` describe what the answer does when the function is done
+or half done; the AI marks by them, the learner never sees them. Written from `SPEECH_TASKS` of the
+unit's authoring file. The build stops on an unknown key, a closed task, more than two per task or
+prompt, a missing `yes` or `partly`, and on a free task or prompt that is neither in `SPEECH_TASKS`
+nor in `NO_SPEECH_TASK` (with the reason). The seed writes them to `exercise_item_targets`.
 
 The seed soft-deletes a rule's atoms the file no longer lists and rebuilds
 each seeded exercise's targets.
