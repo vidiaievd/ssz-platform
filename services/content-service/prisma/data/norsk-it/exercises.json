@@ -149,13 +149,13 @@
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva slags firma er Nordly Tech AS?",
-            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Nevn to krav i annonsen.",
-            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
+            "passage": "> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no."
           },
           {
             "id": "sa5",
@@ -262,7 +262,10 @@
                   "git",
                   "b1",
                   "norsk",
-                  "relasjonsdatabase"
+                  "relasjonsdatabase",
+                  "pull requests",
+                  "samarbeide",
+                  "samarbeid"
                 ],
                 "required": true
               }
@@ -294,7 +297,8 @@
                   "vanlige samtaler",
                   "klare deg",
                   "klarer seg",
-                  "klarer meg"
+                  "klarer meg",
+                  "klare seg"
                 ],
                 "required": true
               }
@@ -315,7 +319,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 1A — Stillingsannonsen",
-          "text": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp.\n\n> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er et team på femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no.\n\nTaras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og\nhan liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste\nhan er litt usikker på, er kravet om norsk på B1-nivå.\n\nHan ringer vennen Erik, som allerede jobber i en norsk IT-bedrift.\n\n**Taras:** Jeg har lyst til å søke på en stilling, men jeg vet ikke om norsken\nmin er god nok.\n\n**Erik:** Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det\ngjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår.\n\n**Taras:** Men søknaden min må jo være skrevet på ordentlig norsk?\n\n**Erik:** Ja, men den trenger ikke være perfekt. Å skrive feilfritt er\nvanskelig for mange nordmenn også. Det viktigste er at den er tydelig og at\ndu viser hvem du er. Jeg kan lese gjennom den for deg etterpå.\n\nTaras takker ja til hjelpen og bestemmer seg for å begynne på søknaden samme\nkveld.\n"
+          "text": "Taras har jobbet som backend-utvikler i fem år, de siste to årene på\nhjemmekontor for et utenlandsk firma. Nå bor han i Norge og vil gjerne jobbe\nlokalt — både for å bli bedre i norsk, og for å bli en del av et ordentlig\nteam igjen. En kveld sitter han og scroller gjennom stillingsannonser på\nFinn.no. Plutselig stopper han opp.\n\n> **Backend-utvikler søkes til Nordly Tech AS**\n>\n> Nordly Tech AS lager netthandelsløsninger for norske og nordiske bedrifter.\n> Vi er femten utviklere, fordelt på tre team, og jobber smidig\n> med Scrum. Nå søker vi en backend-utvikler til teamet vårt i Oslo.\n>\n> **Vi ønsker at du:**\n> - har erfaring med C# og .NET (eller tilsvarende bakgrunn fra Java)\n> - kan grunnleggende SQL og har jobbet med relasjonsdatabaser\n> - har brukt Git og forstår vanlig arbeidsflyt med pull requests\n> - har kjennskap til skytjenester (vi kjører i Azure) — det er fint om du\n>   har vært borti det, men vi lærer deg gjerne opp underveis\n> - snakker og skriver norsk på minst B1-nivå — vi jobber på norsk i det\n>   daglige, men engelsk går også fint i starten\n> - trives med å samarbeide tett med resten av teamet\n>\n> **Vi tilbyr:**\n> - konkurransedyktig lønn etter erfaring\n> - fleksibel arbeidstid og mulighet for hjemmekontor to dager i uka\n> - gode pensjons- og forsikringsordninger\n> - et uformelt arbeidsmiljø med flat struktur\n>\n> Søknad med CV sendes via Finn.no innen 20. august. Har du spørsmål?\n> Ta kontakt med teamleder Silje Berg på silje.berg@nordlytech.no.\n\nTaras leser annonsen tre ganger. Han har akkurat den erfaringen de ber om, og\nhan liker at firmaet nevner flat struktur og fleksibel arbeidstid. Det eneste\nhan er litt usikker på, er kravet om norsk på B1-nivå.\n\nHan ringer vennen Erik, som allerede jobber i en norsk IT-bedrift.\n\n**Taras:** Jeg har lyst til å søke på en stilling, men jeg vet ikke om norsken\nmin er god nok.\n\n**Erik:** Søk uansett! B1 betyr at du skal klare deg i vanlige samtaler — det\ngjør du. Og husk: det er lov å spørre om noe hvis du ikke forstår.\n\n**Taras:** Men søknaden min må jo være skrevet på ordentlig norsk?\n\n**Erik:** Ja, men den trenger ikke være perfekt. Å skrive feilfritt er\nvanskelig for mange nordmenn også. Det viktigste er at den er tydelig og at\ndu viser hvem du er. Jeg kan lese gjennom den for deg etterpå.\n\nTaras takker ja til hjelpen og bestemmer seg for å begynne på søknaden samme\nkveld.\n"
         },
         "columns": [
           {
@@ -386,7 +390,7 @@
           "2": {
             "answer": "c-galt",
             "why": "Firmaet har femten utviklere, ikke femti.",
-            "quote": "Vi er et team på femten utviklere"
+            "quote": "Vi er femten utviklere, fordelt på tre team"
           },
           "3": {
             "answer": "c-riktig",
@@ -1029,19 +1033,19 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor lang bør en norsk CV vanligvis være, ifølge Erik?",
-            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Du trenger ikke bilde på\nCV-en — mange lar være, for å unngå at noen diskriminerer ubevisst på\nutseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa2",
             "kind": "reading",
-            "prompt": "Hvorfor er det vanlig å ikke ha bilde på CV-en i Norge?",
-            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
+            "prompt": "Hvorfor har mange ikke bilde på CV-en?",
+            "passage": "**Erik:** Her holder det med én side, maks to. Du trenger ikke bilde på\nCV-en — mange lar være, for å unngå at noen diskriminerer ubevisst på\nutseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hvilke deler bør en norsk CV inneholde?",
-            "passage": "**Erik:** Her holder det med én side, maks to. Ingen forventer bilde på\nCV-en — det er faktisk mer vanlig å la være, for å unngå at noen diskriminerer\nubevisst på utseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
+            "passage": "**Erik:** Her holder det med én side, maks to. Du trenger ikke bilde på\nCV-en — mange lar være, for å unngå at noen diskriminerer ubevisst på\nutseende. Det viktigste er: navn, kontaktinfo, kort profiltekst,\narbeidserfaring, utdanning og relevante ferdigheter."
           },
           {
             "id": "sa4",
@@ -1082,7 +1086,8 @@
                   "en side",
                   "1 side",
                   "to sider",
-                  "maks to"
+                  "maks to",
+                  "2 sider"
                 ],
                 "required": true
               }
@@ -1138,7 +1143,12 @@
                 "label": "Nøktern / direkte",
                 "anchors": [
                   "nøktern",
-                  "direkte"
+                  "direkte",
+                  "uten skryt",
+                  "uten mye skryt",
+                  "ikke skryt",
+                  "ikke skryte",
+                  "lite skryt"
                 ],
                 "required": true
               }
@@ -1154,7 +1164,10 @@
                 "anchors": [
                   "retter",
                   "skrivefeil",
-                  "feil"
+                  "feil",
+                  "leser gjennom",
+                  "korte ned",
+                  "korter ned"
                 ],
                 "required": true
               }
@@ -1179,7 +1192,7 @@
           },
           {
             "id": "p2",
-            "left": "Man unngår ofte bilde på CV-en",
+            "left": "Mange har ikke bilde på CV-en",
             "right": "for å unngå ubevisst diskriminering.",
             "rightId": "r2"
           },
@@ -1304,7 +1317,7 @@
           }
         ],
         "distractors": [
-          "bilde",
+          "utseende",
           "vending"
         ],
         "settings": {
@@ -1450,7 +1463,7 @@
               {
                 "id": "p1-f1",
                 "word": "erfaring",
-                "note": "Trykk på første staving: ER-fa-ring."
+                "note": "Trykk på andre staving: er-FA-ring."
               },
               {
                 "id": "p1-f2",
@@ -1842,7 +1855,7 @@
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva har Taras gjort med databaser tidligere?",
-            "passage": "**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbrukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg er god til å finne ut hvorfor noe går tregt, og jeg liker\nden typen problemløsning."
+            "passage": "**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbruker hos min nåværende arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg er god til å finne ut hvorfor noe går tregt, og jeg liker\nden typen problemløsning."
           },
           {
             "id": "sa4",
@@ -1892,7 +1905,11 @@
                 "label": "Håndtrykk / smil",
                 "anchors": [
                   "håndtrykk",
-                  "smil"
+                  "smil",
+                  "smiler",
+                  "håndhilser",
+                  "hånda",
+                  "hånden"
                 ],
                 "required": true
               }
@@ -1916,7 +1933,8 @@
                 "label": "Smidig / Scrum",
                 "anchors": [
                   "smidig",
-                  "scrum"
+                  "scrum",
+                  "team"
                 ],
                 "required": true
               }
@@ -1957,7 +1975,9 @@
                 "anchors": [
                   "setter pris",
                   "liker",
-                  "nyttig"
+                  "nyttig",
+                  "positivt",
+                  "positiv"
                 ],
                 "required": true
               }
@@ -1996,7 +2016,8 @@
                 "label": "To kandidater til",
                 "anchors": [
                   "kandidater",
-                  "kandidat"
+                  "kandidat",
+                  "søkere"
                 ],
                 "required": true
               },
@@ -2052,7 +2073,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 1C — Jobbintervjuet",
-          "text": "Tre dager senere ringer telefonen. Det er Silje Berg fra Nordly Tech AS. Hun\nsier at de har lest søknaden hans og gjerne vil invitere ham til et intervju —\nenten fysisk på kontoret eller digitalt på Teams. Taras velger å møte opp\npersonlig.\n\nHan kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med\net fast håndtrykk og et smil.\n\n**Silje:** Hyggelig å møte deg, Taras. Velkommen til Nordly Tech. Skal vi gå\ninn på møterommet?\n\n**Taras:** Ja, gjerne. Takk for at dere ville møte meg.\n\n**Silje:** Kan du fortelle litt om bakgrunnen din og hvorfor du søkte på\ndenne stillingen?\n\n**Taras:** Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest\nmed C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et\nutenlandsk firma, så jeg er vant til å jobbe selvstendig. Men jeg savner å\nvære en del av et team. Annonsen deres passet godt med det jeg kan, og jeg\nliker at dere jobber smidig med Scrum.\n\n**Silje:** Bra. Jeg så at du ikke har så mye erfaring med sky fra før —\nhvordan stiller du deg til å lære det?\n\n**Taras:** Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i\nstor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så\ndet ser jeg mest som en mulighet.\n\n**Silje:** Bra holdning — vi forventer ikke at man kan alt fra dag én. Kan du\nsi litt om hvordan du har jobbet med databaser tidligere?\n\n**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbrukte hos forrige arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg er god til å finne ut hvorfor noe går tregt, og jeg liker\nden typen problemløsning.\n\n**Silje:** Det høres relevant ut. Hvordan trives du med å jobbe i team og ta\nimot tilbakemelding?\n\n**Taras:** Jeg setter pris på tilbakemelding, selv når den er kritisk — det\ner sånn man blir bedre. Jeg liker code review og synes det er nyttig å\ndiskutere løsninger med kollegaer før man går videre.\n\n**Silje:** Det er akkurat den holdningen vi ønsker oss her. Har du noen\nspørsmål til oss?\n\n**Taras:** Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt\nhar utviklerne med kundene direkte?\n\nSilje forteller om arbeidsrutinene, standup-møtene og hvordan teamet\nsamarbeider med produkteieren. Til slutt sier hun at de skal snakke med to\nkandidater til, og at de gir beskjed i løpet av uka.\n\nTaras går ut av møterommet og kjenner at intervjuet gikk bra. Han er\nforsiktig optimist, men prøver å ikke håpe for mye ennå.\n"
+          "text": "Tre dager senere ringer telefonen. Det er Silje Berg fra Nordly Tech AS. Hun\nsier at de har lest søknaden hans og gjerne vil invitere ham til et intervju —\nenten fysisk på kontoret eller digitalt på Teams. Taras velger å møte opp\npersonlig.\n\nHan kommer fem minutter før avtalt tid. Silje tar imot ham i resepsjonen med\net fast håndtrykk og et smil.\n\n**Silje:** Hyggelig å møte deg, Taras. Velkommen til Nordly Tech. Skal vi gå\ninn på møterommet?\n\n**Taras:** Ja, gjerne. Takk for at dere ville møte meg.\n\n**Silje:** Kan du fortelle litt om bakgrunnen din og hvorfor du søkte på\ndenne stillingen?\n\n**Taras:** Ja, gjerne. Jeg har jobbet som backend-utvikler i fem år, mest\nmed C# og .NET. De siste to årene har jeg jobbet på hjemmekontor for et\nutenlandsk firma, så jeg er vant til å jobbe selvstendig. Men jeg savner å\nvære en del av et team. Annonsen deres passet godt med det jeg kan, og jeg\nliker at dere jobber smidig med Scrum.\n\n**Silje:** Bra. Jeg så at du ikke har så mye erfaring med sky fra før —\nhvordan stiller du deg til å lære det?\n\n**Taras:** Jeg har brukt noen skytjenester på hobbyprosjekter, men ikke i\nstor skala profesjonelt. Det er faktisk noe jeg gjerne vil lære mer om, så\ndet ser jeg mest som en mulighet.\n\n**Silje:** Bra holdning — vi forventer ikke at man kan alt fra dag én. Kan du\nsi litt om hvordan du har jobbet med databaser tidligere?\n\n**Taras:** Jeg har designet databasestrukturen for netthandelsplattformen vi\nbruker hos min nåværende arbeidsgiver, og jeg har optimalisert flere spørringer\nsom var trege. Jeg er god til å finne ut hvorfor noe går tregt, og jeg liker\nden typen problemløsning.\n\n**Silje:** Det høres relevant ut. Hvordan trives du med å jobbe i team og ta\nimot tilbakemelding?\n\n**Taras:** Jeg setter pris på tilbakemelding, selv når den er kritisk — det\ner sånn man blir bedre. Jeg liker code review og synes det er nyttig å\ndiskutere løsninger med kollegaer før man går videre.\n\n**Silje:** Det er akkurat den holdningen vi ønsker oss her. Har du noen\nspørsmål til oss?\n\n**Taras:** Ja. Hvordan ser en vanlig uke ut for teamet, og hvor mye kontakt\nhar utviklerne med kundene direkte?\n\nSilje forteller om arbeidsrutinene, standup-møtene og hvordan teamet\nsamarbeider med produkteieren. Til slutt sier hun at de skal snakke med to\nkandidater til, og at de gir beskjed i løpet av uka.\n\nTaras går ut av møterommet og kjenner at intervjuet gikk bra. Han er\nforsiktig optimist, men prøver å ikke håpe for mye ennå.\n"
         },
         "columns": [
           {
@@ -2119,7 +2140,7 @@
           },
           "3": {
             "answer": "c-riktig",
-            "why": "Han designet databasestrukturen hos forrige arbeidsgiver.",
+            "why": "Han designet databasestrukturen der han jobber nå.",
             "quote": "Jeg har designet databasestrukturen"
           },
           "4": {
@@ -2191,7 +2212,7 @@
         ],
         "distractors": [
           "resepsjon",
-          "spørsmål"
+          "kandidat"
         ],
         "settings": {
           "shuffle": true,
@@ -2597,13 +2618,13 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvilket beløp foreslår Silje først?",
-            "passage": "> Hei Taras,\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har snakket med flere gode\n> søkere, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly\n> Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg"
+            "passage": "> Hei, Taras!\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har snakket med flere gode\n> søkere, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly\n> Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg"
           },
           {
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hva ber Taras om i telefonsamtalen?",
-            "passage": "**Taras:** Hei Silje, tusen takk for tilbudet! Jeg er glad for at dere\nvalgte meg, og jeg er veldig interessert i stillingen. Jeg lurte på om det\nville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000."
+            "passage": "**Taras:** Hei, Silje! Tusen takk for tilbudet! Jeg er glad for at dere\nvalgte meg, og jeg er veldig interessert i stillingen. Jeg lurte på om det\nville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000."
           },
           {
             "id": "sa3",
@@ -2696,7 +2717,9 @@
                 "label": "Fire måneder",
                 "anchors": [
                   "fire måneder",
-                  "4 måneder"
+                  "4 måneder",
+                  "lønnsvurdering",
+                  "lønnsvurderingen"
                 ],
                 "required": true
               }
@@ -2711,7 +2734,10 @@
                 "label": "Normalt",
                 "anchors": [
                   "normalt",
-                  "vanlig"
+                  "vanlig",
+                  "ikke spør",
+                  "sjelden",
+                  "skummelt"
                 ],
                 "required": true
               }
@@ -2732,7 +2758,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 1D — Tilbudet og lønnsforhandlingen",
-          "text": "Fire dager senere kommer det en e-post fra Silje.\n\n> Hei Taras,\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har snakket med flere gode\n> søkere, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly\n> Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg\n\nTaras blir glad, men han har lest at det er helt vanlig i Norge å forhandle\nlitt om lønn — selv om mange er nervøse for å gjøre det. Først skriver\nhan ned hva han skal si, for ikke å glemme noe. Så ringer han Silje.\n\n**Taras:** Hei Silje, tusen takk for tilbudet! Jeg er glad for at dere\nvalgte meg, og jeg er veldig interessert i stillingen. Jeg lurte på om det\nville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000.\n\n**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?\n\n**Taras:** Ja, det høres bra ut. Da takker jeg ja til tilbudet.\n\n**Silje:** Så fint! Da sender jeg kontrakten i dag, og vi gleder oss til å ha\ndeg med på teamet. Velkommen til Nordly Tech, Taras!\n\nEtterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke\nså skummelt å spørre. Å forhandle er helt normalt i Norge — den som ikke\nspør, får sjelden mer.»\n"
+          "text": "Fire dager senere kommer det en e-post fra Silje.\n\n> Hei, Taras!\n>\n> Tusen takk for at du kom til intervju hos oss. Vi har snakket med flere gode\n> søkere, og vi vil gjerne tilby deg stillingen som backend-utvikler hos Nordly\n> Tech AS!\n>\n> Vi foreslår en startlønn på 620 000 kroner i året, med mulighet for\n> lønnsvurdering etter seks måneder. I tillegg får du fem uker ferie,\n> innskuddspensjon og mulighet for hjemmekontor to dager i uka.\n>\n> Gi beskjed innen fredag om du ønsker å takke ja, eller om du har spørsmål\n> til tilbudet.\n>\n> Mvh Silje Berg\n\nTaras blir glad, men han har lest at det er helt vanlig i Norge å forhandle\nlitt om lønn — selv om mange er nervøse for å gjøre det. Først skriver\nhan ned hva han skal si, for ikke å glemme noe. Så ringer han Silje.\n\n**Taras:** Hei, Silje! Tusen takk for tilbudet! Jeg er glad for at dere\nvalgte meg, og jeg er veldig interessert i stillingen. Jeg lurte på om det\nville være mulig å se på lønnen en gang til — med min erfaring håpet jeg på noe nærmere 660 000.\n\n**Silje:** Det forstår jeg godt at du spør om. La meg sjekke med budsjettet\nvårt … Vi kan strekke oss til 645 000, med en avtalt lønnsvurdering etter\nfire måneder i stedet for seks. Er det greit for deg?\n\n**Taras:** Ja, det høres bra ut. Da takker jeg ja til tilbudet.\n\n**Silje:** Så fint! Da sender jeg kontrakten i dag, og vi gleder oss til å ha\ndeg med på teamet. Velkommen til Nordly Tech, Taras!\n\nEtterpå forteller Taras det til Erik, som ler og sier: «Ser du? Det var ikke\nså skummelt å spørre. Å forhandle er helt normalt i Norge — den som ikke\nspør, får sjelden mer.»\n"
         },
         "columns": [
           {
@@ -3084,6 +3110,12 @@
           }
         },
         "alternatives": {
+          "s2#1": [
+            "behandler"
+          ],
+          "s4#2": [
+            "optimert"
+          ],
           "s8#3": [
             "svar"
           ]
@@ -3344,7 +3376,7 @@
           }
         ],
         "phrases": [
-          "Hei Silje,",
+          "Hei, Silje!",
           "Tusen takk for tilbudet …",
           "Jeg takker gjerne ja til …",
           "Kunne du bekrefte …",
@@ -3464,7 +3496,7 @@
             ]
           }
         },
-        "model": "Hei Silje,\n\nTusen takk for tilbudet og for en hyggelig samtale i går. Jeg takker gjerne ja til stillingen som backend-utvikler hos Nordly Tech AS. Kunne du bekrefte oppstartsdatoen skriftlig, for eksempel i kontrakten? Da kan jeg si opp i min nåværende jobb i god tid.\n\nJeg gleder meg til å bli en del av teamet.\n\nMvh\nTaras Kovalenko"
+        "model": "Hei, Silje!\n\nTusen takk for tilbudet og for en hyggelig samtale i går. Jeg takker gjerne ja til stillingen som backend-utvikler hos Nordly Tech AS. Kunne du bekrefte oppstartsdatoen skriftlig, for eksempel i kontrakten? Da kan jeg si opp i min nåværende jobb i god tid.\n\nJeg gleder meg til å bli en del av teamet.\n\nMvh\nTaras Kovalenko"
       },
       "authoring": {
         "words": [
@@ -4152,7 +4184,10 @@
               "2:3:være": {
                 "note": "Etter «ville» kommer infinitiv: «ville det være»."
               }
-            }
+            },
+            "alts": [
+              "Ville det vært mulig å begynne i oktober?"
+            ]
           },
           "s-4": {
             "ref": "Jeg lurte på om han ikke hadde fått e-posten.",
@@ -5515,7 +5550,8 @@
                 "label": "Kollega",
                 "anchors": [
                   "kollega",
-                  "kollegaen"
+                  "kollegaen",
+                  "person"
                 ],
                 "required": true
               },
@@ -5543,7 +5579,8 @@
                   "installerer",
                   "programvare",
                   "kloner",
-                  "klone"
+                  "klone",
+                  "utviklingsmiljøet"
                 ],
                 "required": true
               }
@@ -6155,7 +6192,7 @@
           {
             "id": "sa5",
             "kind": "reading",
-            "prompt": "Hva gjør man hvis man lurer på noe hos Silje?",
+            "prompt": "Hva kan man gjøre hvis man lurer på noe og vil snakke med Silje?",
             "passage": "**Ingrid:** Vi er ikke så formelle her. Du kan bare banke på hos Silje hvis\ndu lurer på noe — det trenger ikke være noe stort møte om det."
           }
         ],
@@ -6221,7 +6258,9 @@
                 "label": "Helgen",
                 "anchors": [
                   "helgen",
+                  "helga",
                   "hytta",
+                  "hytten",
                   "serier",
                   "strømmetjenester",
                   "vanlige ting"
@@ -6875,7 +6914,8 @@
                   "si fra",
                   "sier man fra",
                   "gir beskjed",
-                  "gi beskjed"
+                  "gi beskjed",
+                  "på forhånd"
                 ],
                 "required": true
               }
@@ -6909,7 +6949,19 @@
                 "anchors": [
                   "tidlig",
                   "med en gang",
-                  "straks"
+                  "straks",
+                  "si ifra",
+                  "sier ifra",
+                  "sier man ifra",
+                  "si fra",
+                  "sier fra",
+                  "sier man fra",
+                  "gi beskjed",
+                  "be om hjelp",
+                  "ber om hjelp",
+                  "spørre",
+                  "spør om hjelp",
+                  "spør noen"
                 ],
                 "required": true
               }
@@ -6940,6 +6992,7 @@
                 "anchors": [
                   "stått fast",
                   "sto fast",
+                  "stod fast",
                   "test",
                   "testen",
                   "testene",
@@ -7835,7 +7888,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 2D — Prøvetiden og den første tilbakemeldingen",
-          "text": "Etter tre uker har Taras et oppfølgingsmøte med Silje. I Norge er det vanlig\nmed seks måneders prøvetid, og Silje forklarer at de har korte\ntilbakemeldingsmøter underveis — ikke bare én stor evaluering til slutt.\n\n**Silje:** Hvordan synes du de første ukene har vært?\n\n**Taras:** Jeg har lært mye, og jeg har fått god hjelp fra Ingrid og\nMohammed. Jeg har jobbet med to mindre oppgaver i kodebasen — blant annet\noptimaliserte jeg en treg spørring som ingen hadde rørt på flere måneder — og\njeg har begynt å forstå strukturen bedre.\n\n**Silje:** Det er akkurat det jeg har sett også. Du er kommet godt i gang, og\nde tekniske ferdighetene dine er gode. Du har stilt gode spørsmål i\nstandup-møtene, og du har levert det du har lovet. Er det noe du synes er\nvanskelig?\n\n**Taras:** Ja, det gamle systemet. Problemet er at dokumentasjonen ikke alltid\ner oppdatert. Har du noen tips?\n\n**Silje:** Det er en god observasjon, faktisk — flere har nevnt det samme.\nJeg anbefaler deg å notere det du finner ut og strukturere notatene, så\nforbedrer vi dokumentasjonen underveis.\n\n**Taras:** Det høres bra ut. Jeg har allerede begynt å skrive litt notater\ntil meg selv, og jeg vil gjerne fortsette med det.\n\n**Silje:** Dette var en nyttig prat! Fortsett sånn — jeg er fornøyd med\nstarten din. Vi fortsetter med slike møter regelmessig, neste gang om seks\nuker.\n\nTaras går ut av møtet lettet. Han har fått konkret og ærlig tilbakemelding,\nog han føler at han vet nøyaktig hvor han står.\n"
+          "text": "Etter tre uker har Taras et oppfølgingsmøte med Silje. I Norge er det vanlig\nmed seks måneders prøvetid, og Silje forklarer at de har korte\ntilbakemeldingsmøter underveis — ikke bare én stor evaluering til slutt.\n\n**Silje:** Hvordan synes du de første ukene har vært?\n\n**Taras:** Jeg har lært mye, og jeg har fått god hjelp fra Ingrid og\nMohammed. Jeg har jobbet med to mindre oppgaver i kodebasen — blant annet\noptimaliserte jeg en treg spørring som ingen hadde rørt på flere måneder — og\njeg har begynt å forstå strukturen bedre.\n\n**Silje:** Det er akkurat det jeg har sett også. Du er kommet godt i gang, og\nde tekniske ferdighetene dine er gode. Du har stilt gode spørsmål i\nstandup-møtene, og du har levert det du har lovet. Er det noe du synes er\nvanskelig?\n\n**Taras:** Ja, det gamle systemet. Problemet er at dokumentasjonen ikke alltid\ner oppdatert. Har du noen tips?\n\n**Silje:** Det er en god observasjon, faktisk — flere har nevnt det samme.\nJeg anbefaler deg å notere det du finner ut og strukturere notatene, så\nforbedrer vi dokumentasjonen underveis.\n\n**Taras:** Det høres bra ut. Jeg har allerede begynt å skrive noen notater\ntil meg selv, og jeg vil gjerne fortsette med det.\n\n**Silje:** Dette var en nyttig prat! Fortsett sånn — jeg er fornøyd med\nstarten din. Vi fortsetter med slike møter regelmessig, neste gang om seks\nuker.\n\nTaras går ut av møtet lettet. Han har fått konkret og ærlig tilbakemelding,\nog han føler at han vet nøyaktig hvor han står.\n"
         },
         "columns": [
           {
@@ -7913,7 +7966,7 @@
           "5": {
             "answer": "c-riktig",
             "why": "Han skriver notater til seg selv.",
-            "quote": "Jeg har allerede begynt å skrive litt notater"
+            "quote": "Jeg har allerede begynt å skrive noen notater"
           },
           "6": {
             "answer": "c-galt",
@@ -8253,12 +8306,21 @@
           }
         },
         "alternatives": {
+          "s1#2": [
+            "stegvis",
+            "trinnvis",
+            "skrittvis"
+          ],
           "s2#2": [
             "begrunnelse"
           ],
           "s3#0": [
             "prøvetida",
             "prøvetid"
+          ],
+          "s4#2": [
+            "gjort",
+            "holdt"
           ],
           "s6#2": [
             "forsøkt"
@@ -8595,7 +8657,7 @@
           }
         ],
         "phrases": [
-          "Hei Silje,",
+          "Hei, Silje!",
           "De første ukene har …",
           "Så langt har jeg …",
           "Problemet er at …",
@@ -8728,7 +8790,7 @@
             ]
           }
         },
-        "model": "Hei Silje,\n\nDe første ukene har vært gode. Så langt har jeg lært mye om kodebasen, og jeg har levert to mindre oppgaver. Jeg er kommet godt i gang, og jeg har fått god hjelp av teamet.\n\nÉn ting er vanskelig. Problemet er at dokumentasjonen for det gamle systemet ikke er oppdatert, og noen ganger står jeg fast i flere timer. Har du noen tips? Kan vi ta en prat om dette i morgen?\n\nHilsen\nTaras"
+        "model": "Hei, Silje!\n\nDe første ukene har vært gode. Så langt har jeg lært mye om kodebasen, og jeg har levert to mindre oppgaver. Jeg er kommet godt i gang, og jeg har fått god hjelp av teamet.\n\nÉn ting er vanskelig. Problemet er at dokumentasjonen for det gamle systemet ikke er oppdatert, og noen ganger står jeg fast i flere timer. Har du noen tips? Kan vi ta en prat om dette i morgen?\n\nHilsen\nTaras"
       },
       "authoring": {
         "words": [
@@ -10170,7 +10232,7 @@
         ],
         "distractors": [
           "gir",
-          "hente"
+          "vente"
         ],
         "settings": {
           "shuffle": true,
@@ -10986,6 +11048,7 @@
                   "vist",
                   "vises",
                   "viser",
+                  "ser",
                   "justerer",
                   "tilbakemeldingene",
                   "tilbakemelding"
@@ -11005,6 +11068,7 @@
                   "uforutsigbart",
                   "uforutsigbar",
                   "kan ikke planlegges",
+                  "ikke kan planlegges",
                   "hele tiden"
                 ],
                 "required": true
@@ -11602,8 +11666,10 @@
                   "prosessen",
                   "scrum-prosessen",
                   "møtene",
+                  "møter",
                   "forstyrret",
-                  "forstyrres"
+                  "forstyrres",
+                  "forstyrrer"
                 ],
                 "required": true
               }
@@ -11660,6 +11726,10 @@
                 "anchors": [
                   "si ifra",
                   "sier ifra",
+                  "si fra",
+                  "sier fra",
+                  "gi beskjed",
+                  "gir beskjed",
                   "spørre",
                   "spør"
                 ],
@@ -11963,7 +12033,7 @@
           }
         ],
         "distractors": [
-          "forkortelse",
+          "forkortelser",
           "tavle"
         ],
         "settings": {
@@ -12332,7 +12402,7 @@
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva er Taras usikker på?",
-            "passage": "**Taras:** I går satte jeg meg inn i databasestrukturen for\nbrukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag\nbegynner jeg på min første oppgave — å legge til et\nnytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer\nher. Dokumentasjonen sier ikke så mye, og jeg har ikke jobbet med det på to år,\nså jeg må be om hjelp senere i dag."
+            "passage": "**Taras:** I går satte jeg meg inn i databasestrukturen for\nbrukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag\nbegynner jeg på en ny oppgave — å legge til et\nnytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer\nher. Dokumentasjonen sier ikke så mye, og jeg har ikke jobbet med det på to år,\nså jeg må be om hjelp senere i dag."
           },
           {
             "id": "sa5",
@@ -12364,8 +12434,11 @@
                 "label": "Klokka ni",
                 "anchors": [
                   "klokka ni",
+                  "klokken ni",
+                  "kl. ni",
                   "kl. 9",
-                  "klokka 9"
+                  "klokka 9",
+                  "klokken 9"
                 ],
                 "required": true
               },
@@ -12405,7 +12478,8 @@
                 "label": "To feil",
                 "anchors": [
                   "to feil",
-                  "2 feil"
+                  "2 feil",
+                  "feil i betalingsmodulen"
                 ],
                 "required": true
               }
@@ -12464,7 +12538,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 3C — Den daglige standupen",
-          "text": "Klokka ni hver morgen samles teamet til standup — et kort møte der alle står\noppreist for å holde det effektivt. Møtet varer maks femten minutter.\n\n**Silje:** Skal vi begynne? Ingrid, vil du starte?\n\n**Ingrid:** I går jobbet jeg med å ferdigstille innloggingssiden. I dag\nfortsetter jeg med testing av den, og jeg har ingen blokkeringer.\n\n**Mohammed:** I går testet jeg betalingsmodulen og fant to feil, som jeg\nhar logget. I dag tester jeg videre på den nye versjonen. Ingen\nblokkeringer.\n\n**Taras:** I går satte jeg meg inn i databasestrukturen for\nbrukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag\nbegynner jeg på min første oppgave — å legge til et\nnytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer\nher. Dokumentasjonen sier ikke så mye, og jeg har ikke jobbet med det på to år,\nså jeg må be om hjelp senere i dag.\n\n**Silje:** Ingrid, kan du sette av tid til Taras etter standupen? Og sjekk at\nhan har tilgang til testdatabasen også.\n\n**Ingrid:** Klart det. Vi tar en prat rett etterpå.\n\n**Silje:** Bra. Da har vi ingen store blokkeringer i teamet i dag. Skal vi\nkjøre på?\n\nStandupen er ferdig på tolv minutter. Taras legger merke til at møtet ikke\nbrukes til å løse problemer i detalj — bare til å dele status og oppdage\nhvem som trenger hjelp fra hvem. Etterpå spør han Ingrid hvorfor ingen\ndiskuterte feilene i betalingsmodulen.\n\n**Ingrid:** Poenget er at alle skal ha oversikt over hva de andre gjør. Det er\nderfor detaljene tas etterpå, i mindre grupper.\n"
+          "text": "Klokka ni hver morgen samles teamet til standup — et kort møte der alle står\noppreist for å holde det effektivt. Møtet varer maks femten minutter.\n\n**Silje:** Skal vi begynne? Ingrid, vil du starte?\n\n**Ingrid:** I går jobbet jeg med å ferdigstille innloggingssiden. I dag\nfortsetter jeg med testing av den, og jeg har ingen blokkeringer.\n\n**Mohammed:** I går testet jeg betalingsmodulen og fant to feil, som jeg\nhar logget. I dag tester jeg videre på den nye versjonen. Ingen\nblokkeringer.\n\n**Taras:** I går satte jeg meg inn i databasestrukturen for\nbrukerprofiler, og utviklingsmiljøet mitt er endelig ferdig satt opp. I dag\nbegynner jeg på en ny oppgave — å legge til et\nnytt felt i API-et. Jeg er litt usikker på hvordan autentisering fungerer\nher. Dokumentasjonen sier ikke så mye, og jeg har ikke jobbet med det på to år,\nså jeg må be om hjelp senere i dag.\n\n**Silje:** Ingrid, kan du sette av tid til Taras etter standupen? Og sjekk at\nhan har tilgang til testdatabasen også.\n\n**Ingrid:** Klart det. Vi tar en prat rett etterpå.\n\n**Silje:** Bra. Da har vi ingen store blokkeringer i teamet i dag. Skal vi\nkjøre på?\n\nStandupen er ferdig på tolv minutter. Taras legger merke til at møtet ikke\nbrukes til å løse problemer i detalj — bare til å dele status og oppdage\nhvem som trenger hjelp fra hvem. Etterpå spør han Ingrid hvorfor ingen\ndiskuterte feilene i betalingsmodulen.\n\n**Ingrid:** Poenget er at alle skal ha oversikt over hva de andre gjør. Det er\nderfor detaljene tas etterpå, i mindre grupper.\n"
         },
         "columns": [
           {
@@ -13001,7 +13075,7 @@
             "id": "sa1",
             "kind": "reading",
             "prompt": "Hvor ofte har teamet sprint-planlegging?",
-            "passage": "Hver andre mandag har teamet et lengre møte: sprint-planlegging. Der blir\noppgavene for de neste to ukene bestemt sammen med Kristian."
+            "passage": "Annenhver mandag har teamet et lengre møte: sprint-planlegging. Der blir\noppgavene for de neste to ukene bestemt sammen med Kristian."
           },
           {
             "id": "sa2",
@@ -13054,17 +13128,23 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Annen mandag",
+                "label": "Annenhver",
                 "anchors": [
+                  "annenhver",
+                  "annen hver",
                   "annen mandag",
                   "andre mandag",
-                  "annenhver"
+                  "annen uke",
+                  "andre uke",
+                  "to uker",
+                  "14. dag",
+                  "fjortende dag"
                 ],
                 "required": true
               }
             ],
-            "model": "Hver andre mandag.",
-            "why": "«Hver andre mandag har teamet et lengre møte.»"
+            "model": "Annenhver mandag.",
+            "why": "«Annenhver mandag har teamet et lengre møte.»"
           },
           "sa2": {
             "elements": [
@@ -13074,6 +13154,8 @@
                 "anchors": [
                   "komplisert",
                   "kompleks",
+                  "kompleksitet",
+                  "kompleksiteten",
                   "vanskelig"
                 ],
                 "required": true
@@ -13091,7 +13173,8 @@
                   "tilbake",
                   "tilbakeblikk",
                   "evaluerer",
-                  "oppsummerer"
+                  "oppsummerer",
+                  "gikk bra"
                 ],
                 "required": true
               }
@@ -13148,7 +13231,9 @@
                 "anchors": [
                   "én",
                   "en endring",
-                  "bare en"
+                  "bare en",
+                  "1 endring",
+                  "bare 1"
                 ],
                 "required": true
               }
@@ -13169,7 +13254,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 3D — Sprint-planlegging og retrospektiv",
-          "text": "Hver andre mandag har teamet et lengre møte: sprint-planlegging. Der blir\noppgavene for de neste to ukene bestemt sammen med Kristian.\n\n**Kristian:** De viktigste sakene denne sprinten er å ferdigstille\nbetalingsmodulen og begynne på det nye API-et for brukerprofiler. Den nye\nfunksjonaliteten er viktig for kunden.\n\n**Taras:** Kravene til API-et er litt uklare for meg. Kunne vi gå gjennom dem\nfør vi estimerer?\n\n**Kristian:** Selvfølgelig — jeg legger inn en begrunnelse og noen eksempler\ni backloggen i dag.\n\n**Silje:** Ok. Mohammed, hvor mye tid tror du testingen av betalingsmodulen\ntar?\n\n**Mohammed:** Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet.\n\nTeamet diskuterer og blir enige om hvilke oppgaver som tas inn i sprinten.\nGrunnen til at betalingsmodulen prioriteres først, er at kunden har en frist i\nslutten av måneden.\nHver oppgave estimeres i «story points» — et tall som viser hvor komplisert\noppgaven er, ikke nødvendigvis hvor lang tid den tar i timer.\n\nI slutten av hver sprint holder teamet et retrospektiv-møte, der de ser\ntilbake på hvordan sprinten gikk.\n\n**Silje:** La oss starte med det som gikk bra denne sprinten.\n\n**Ingrid:** Jeg synes samarbeidet om betalingsmodulen fungerte veldig godt.\n\n**Taras:** Jeg vil si at onboardingen min har gått fint — jeg føler meg\ngodt inkludert allerede, og jeg trives i teamet.\n\n**Silje:** Bra å høre. Er det noe som kunne vært gjort bedre?\n\n**Mohammed:** Jeg synes vi oppdaget feilene i betalingsmodulen litt sent.\nKanskje testing bør startes tidligere i sprinten neste gang?\n\n**Silje:** Godt poeng. Skal vi bli enige om at testing starter så snart en\nfunksjon er klar for testing, i stedet for å vente til slutten?\n\nAlle nikker. Etter møtet legger Silje et notat i teamets wiki:\n\n> **Retrospektiv — sprint 14**\n>\n> **Dette gikk bra:** Samarbeidet om betalingsmodulen fungerte godt.\n> Begge feilene er rettet, og modulen er klar til lansering.\n>\n> **Dette kunne vært gjort bedre:** Feilene ble oppdaget sent, etter at vi hadde\n> skrevet koden.\n>\n> **Til neste sprint:** Testingen starter så snart en funksjon er klar.\n>\n> **Hvorfor bare én endring?** Vi valgte å endre én ting fordi den skal\n> følges opp. Jeg setter av tid til det i neste retrospektiv.\n>\n> Silje\n"
+          "text": "Annenhver mandag har teamet et lengre møte: sprint-planlegging. Der blir\noppgavene for de neste to ukene bestemt sammen med Kristian.\n\n**Kristian:** De viktigste sakene denne sprinten er å ferdigstille\nbetalingsmodulen og begynne på det nye API-et for brukerprofiler. Den nye\nfunksjonaliteten er viktig for kunden.\n\n**Taras:** Kravene til API-et er litt uklare for meg. Kunne vi gå gjennom dem\nfør vi estimerer?\n\n**Kristian:** Selvfølgelig — jeg legger inn en begrunnelse og noen eksempler\ni backloggen i dag.\n\n**Silje:** Ok. Mohammed, hvor mye tid tror du testingen av betalingsmodulen\ntar?\n\n**Mohammed:** Sannsynligvis tre dager, hvis det ikke dukker opp noe uventet.\n\nTeamet diskuterer og blir enige om hvilke oppgaver som tas inn i sprinten.\nGrunnen til at betalingsmodulen prioriteres først, er at kunden har en frist i\nslutten av måneden.\nHver oppgave estimeres i «story points» — et tall som viser hvor komplisert\noppgaven er, ikke nødvendigvis hvor lang tid den tar i timer.\n\nI slutten av hver sprint holder teamet et retrospektiv-møte, der de ser\ntilbake på hvordan sprinten gikk.\n\n**Silje:** La oss starte med det som gikk bra denne sprinten.\n\n**Ingrid:** Jeg synes samarbeidet om betalingsmodulen fungerte veldig godt.\n\n**Taras:** Jeg vil si at onboardingen min har gått fint — jeg føler meg\ngodt inkludert allerede, og jeg trives i teamet.\n\n**Silje:** Bra å høre. Er det noe som kunne vært gjort bedre?\n\n**Mohammed:** Jeg synes vi oppdaget feilene i betalingsmodulen litt sent.\nKanskje testing bør startes tidligere i sprinten neste gang?\n\n**Silje:** Godt poeng. Skal vi bli enige om at testing starter så snart en\nfunksjon er klar for testing, i stedet for å vente til slutten?\n\nAlle nikker. Etter møtet legger Silje et notat i teamets wiki:\n\n> **Retrospektiv — sprint 14**\n>\n> **Dette gikk bra:** Samarbeidet om betalingsmodulen fungerte godt.\n> Begge feilene er rettet, og modulen er klar til lansering.\n>\n> **Dette kunne vært gjort bedre:** Feilene ble oppdaget sent, etter at vi hadde\n> skrevet koden.\n>\n> **Til neste sprint:** Testingen starter så snart en funksjon er klar.\n>\n> **Hvorfor bare én endring?** Vi valgte å endre én ting fordi den skal\n> følges opp. Jeg setter av tid til det i neste retrospektiv.\n>\n> Silje\n"
         },
         "columns": [
           {
@@ -13186,7 +13271,7 @@
         "rows": [
           {
             "id": "1",
-            "text": "Teamet planlegger en ny sprint annenhver mandag."
+            "text": "Det går to uker mellom hver sprint-planlegging."
           },
           {
             "id": "2",
@@ -13226,8 +13311,8 @@
         "rows": {
           "1": {
             "answer": "c-riktig",
-            "why": "Annenhver mandag = hver andre mandag.",
-            "quote": "Hver andre mandag har teamet et lengre møte"
+            "why": "Annenhver mandag betyr hver fjortende dag.",
+            "quote": "Annenhver mandag har teamet et lengre møte"
           },
           "2": {
             "answer": "c-galt",
@@ -13591,8 +13676,13 @@
             "backlogen",
             "backlog"
           ],
+          "s4#2": [
+            "fullføre"
+          ],
           "s5#2": [
-            "logga"
+            "logga",
+            "registrert",
+            "notert"
           ],
           "s6#2": [
             "dukka"
@@ -13665,9 +13755,9 @@
           },
           {
             "id": "s5",
-            "text": "Dokumentasjonen må oppdateres før lansering.",
+            "text": "Før lansering må dokumentasjonen oppdateres.",
             "gaps": [
-              0
+              3
             ]
           },
           {
@@ -13713,7 +13803,7 @@
             "why": "",
             "pairs": {}
           },
-          "s5#0": {
+          "s5#3": {
             "fallback": "Слово из урока 2: «документация».",
             "why": "",
             "pairs": {}
@@ -14182,7 +14272,7 @@
           },
           {
             "id": "i2",
-            "text": "hver andre mandag, som vanlig"
+            "text": "annenhver mandag, som vanlig"
           },
           {
             "id": "i3",
@@ -14236,9 +14326,9 @@
           "i2": {
             "bucketId": "rutine",
             "also": [],
-            "why": "Fast rutine: planlegges hver andre mandag.",
+            "why": "Fast rutine: planlegges annenhver mandag.",
             "fb": {
-              "def": "Fast rutine: planlegges hver andre mandag.",
+              "def": "Fast rutine: planlegges annenhver mandag.",
               "ov": {}
             }
           },
@@ -15306,9 +15396,9 @@
           },
           {
             "id": "s6",
-            "text": "Er alle klare? Da kjører vi på!",
+            "text": "Er alle klare? Da kan vi kjøre på!",
             "gaps": [
-              4
+              6
             ]
           },
           {
@@ -15321,7 +15411,7 @@
         ],
         "distractors": [
           "koster",
-          "bygge"
+          "love"
         ],
         "settings": {
           "shuffle": true,
@@ -15359,7 +15449,7 @@
             "why": "",
             "pairs": {}
           },
-          "s6#4": {
+          "s6#6": {
             "fallback": "Нужен глагол «… på» — приступать.",
             "why": "",
             "pairs": {}
@@ -15400,7 +15490,7 @@
         {
           "atom": "3c:particle-verbs-av-opp-inn",
           "role": "focus",
-          "item": "s6#4"
+          "item": "s6#6"
         },
         {
           "atom": "2c:particle-verbs-opp-ut-av",
@@ -16511,7 +16601,7 @@
         ],
         "distractors": [
           "arbeidsflyt",
-          "ferdigstiller"
+          "dukker"
         ],
         "settings": {
           "shuffle": true,
@@ -17555,6 +17645,7 @@
                 "label": "Med en gang",
                 "anchors": [
                   "med en gang",
+                  "allerede",
                   "tidligere",
                   "tidlig",
                   "før betaling",
@@ -20256,7 +20347,7 @@
           },
           {
             "id": "s6",
-            "text": "Silje er en erfaren prosjektleder.",
+            "text": "Fjordhandel har en erfaren prosjektleder.",
             "gaps": [
               4
             ],

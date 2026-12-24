@@ -129,7 +129,7 @@ def texts():
             ('Teamet trenger [tilgang] til analysedataene.', 'Слово из урока 2: «доступ».'),
             ('Silje foreslår noen [brukerintervjuer] for å forstå kundene bedre.', 'Нужно слово «интервью с пользователями» (мн. число).'),
             ('Mange kunder [avbryter] kjøpet når de ser prisen på frakt.', 'Нужен глагол «прерывать».'),
-        ], distractors=['arbeidsflyt', 'ferdigstiller'], title='Ord fra tekst 4A'),
+        ], distractors=['arbeidsflyt', 'dukker'], title='Ord fra tekst 4A'),
     ]
     b = [
         listen('it-4b-listen', '4B', 'Lytt — kravspesifikasjonen', [
@@ -211,7 +211,7 @@ def texts():
              '«Taras retter feilen samme dag …»'),
         ]),
         sa('it-4c-sa', '4C', 'Husker du teksten? — 4C', RU_SA.format('4C'), [
-            ('Hva har Taras endret i API-et?', [['fraktkostnaden', 'fraktkostnad', 'fraktprisen', 'prisen', 'frakten'], ['med en gang', 'tidligere', 'tidlig', 'før betaling', 'ikke bare ved betaling']],
+            ('Hva har Taras endret i API-et?', [['fraktkostnaden', 'fraktkostnad', 'fraktprisen', 'prisen', 'frakten'], ['med en gang', 'allerede', 'tidligere', 'tidlig', 'før betaling', 'ikke bare ved betaling']],
              'API-et returnerer nå fraktkostnaden med en gang, ikke bare ved betaling.',
              '«… slik at det returnerer fraktkostnaden med en gang.»', 'returnerer fraktkostnaden'),
             ('Hvor i handlekurven plasserer Ingrid den nye informasjonen?', [['totalsummen', 'summen', 'totalsum', 'totalen']],
@@ -456,7 +456,7 @@ def grammar():
             ('En god [behovsanalyse] tar tid.', 'Одно слово; behov соединяется через -s-.', 'behov + s + analyse, i ett ord.', [], 'behov + analyse'),
             ('Kunden må godkjenne [kravspesifikasjonen] før vi begynner.', 'Одно слово, без -s-.', 'krav + spesifikasjon, i ett ord, i bestemt form.', [], 'krav + spesifikasjon'),
             ('Oppgaven har fire [akseptansekriterier].', 'Одно слово, без -s-, мн. число.', 'akseptanse + kriterier, i ett ord.', [], 'akseptanse + kriterier'),
-            ('Silje er en erfaren [prosjektleder].', 'Одно слово, без -s-.', 'prosjekt + leder, i ett ord.', [], 'prosjekt + leder'),
+            ('Fjordhandel har en erfaren [prosjektleder].', 'Одно слово, без -s-.', 'prosjekt + leder, i ett ord.', [], 'prosjekt + leder'),
         ], free=True, title='Skriv det sammensatte ordet',
             hint='После -ing почти всегда -s-. Всё слово пишется слитно, без дефиса.'),
         errors('it-g4c-err', 'В каждом предложении одна ошибка: раздельное написание, пропущенная -s- или неверный род. Найдите и исправьте её.',

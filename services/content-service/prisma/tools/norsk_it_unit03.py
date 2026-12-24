@@ -154,7 +154,7 @@ def choice():
             ('resultat', 'Sprinten er planlagt.', 'Det er ferdig nå: er + partisipp.'),
         ], [
             ('på møtet i går', 'hendelse', 'En hendelse i fortida: ble planlagt på møtet i går.'),
-            ('hver andre mandag, som vanlig', 'rutine', 'Fast rutine: planlegges hver andre mandag.'),
+            ('annenhver mandag, som vanlig', 'rutine', 'Fast rutine: planlegges annenhver mandag.'),
             ('Kan vi begynne nå? — Ja!', 'resultat', 'Planen er klar: er planlagt.'),
             ('alltid av hele teamet sammen', 'rutine', '«Alltid» → rutine: planlegges av hele teamet.'),
             ('Mangler det noe? — Nei.', 'resultat', 'Handlingen er ferdig: er planlagt.'),
@@ -195,9 +195,9 @@ def grammar():
             ('Det [dukker] stadig opp nye spørsmål fra kunden.', 'Нужен глагол «… opp» — возникать.'),
             ('Hvem [følger] opp saken med kunden?', 'Нужен глагол «… opp» — довести до конца.'),
             ('I dag [ser] teamet tilbake på de siste to ukene.', 'Нужен глагол «… tilbake på» — оглянуться.'),
-            ('Er alle klare? Da [kjører] vi på!', 'Нужен глагол «… på» — приступать.'),
+            ('Er alle klare? Da kan vi [kjøre] på!', 'Нужен глагол «… på» — приступать.'),
             ('Når noen [står] fast, hjelper vi hverandre.', 'Глагол из урока 2: «… fast» — застрять.'),
-        ], distractors=['koster', 'bygge'], title='Verb med av, opp, inn, tilbake og på'),
+        ], distractors=['koster', 'love'], title='Verb med av, opp, inn, tilbake og på'),
     ]
     closing = [
         mc('it-g3-rep', 'Repetisjon — leksjon 1 og 2', 'Повторение: грамматика уроков 1–2 и формы, которые легко забыть. Выберите единственно верную форму.',

@@ -200,7 +200,7 @@ def grammar():
             ('Taras vil gjerne [ta] på seg flere oppgaver.', 'Нужен глагол «… på seg» — взять на себя.'),
             ('I lunsjen kan alle [slappe] av og snakke om helgen.', 'Нужен глагол «… av» — отдохнуть.'),
             ('Silje [leste] gjennom notatene før møtet.', 'Глагол из урока 1: «… gjennom» — прочитать целиком.'),
-        ], distractors=['gir', 'hente'], title='Verb med opp, ut, av, fast og ifra'),
+        ], distractors=['gir', 'vente'], title='Verb med opp, ut, av, fast og ifra'),
     ]
     closing = [
         mc('it-g2-rep', 'Repetisjon — leksjon 1', 'Повторение грамматики урока 1: вежливые конструкции, å и at. Выберите единственно верную форму.',
