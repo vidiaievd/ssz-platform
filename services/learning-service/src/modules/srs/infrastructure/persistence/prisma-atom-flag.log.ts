@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
-import type { AtomFlagDay, AtomFlagEntry, AtomFlagSource, IAtomFlagLog } from '../../domain/repositories/atom-flag-log.interface.js';
+import type { AtomAddress, AtomFlagDay, AtomFlagEntry, AtomFlagSource, IAtomFlagLog } from '../../domain/repositories/atom-flag-log.interface.js';
 
 @Injectable()
 export class PrismaAtomFlagLog implements IAtomFlagLog {
@@ -11,6 +11,14 @@ export class PrismaAtomFlagLog implements IAtomFlagLog {
     // exactly one of them is told it recorded the flag.
     const { count } = await this.prisma.atomFlag.createMany({ data: [entry], skipDuplicates: true });
     return count === 1 ? 'recorded' : 'duplicate';
+  }
+
+  async namedOn(userId: string, attemptId: string, sources: readonly AtomFlagSource[]): Promise<AtomAddress[]> {
+    return this.prisma.atomFlag.findMany({
+      where: { userId, attemptId, source: { in: [...sources] } },
+      distinct: ['atomType', 'atomId'],
+      select: { atomType: true, atomId: true },
+    });
   }
 
   async flaggedDays(userId: string, atomType: string, atomId: string, from: Date, before: Date): Promise<number> {

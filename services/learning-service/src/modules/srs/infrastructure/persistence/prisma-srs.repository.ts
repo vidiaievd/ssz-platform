@@ -112,6 +112,14 @@ export class PrismaSrsRepository implements ISrsRepository {
     });
   }
 
+  async savePulledDue(card: ReviewCard): Promise<void> {
+    await this.prisma.srsReviewCard.updateMany({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      where: { id: card.id, dueAt: { gt: card.dueAt }, state: { not: 'SUSPENDED' as any } },
+      data: { dueAt: card.dueAt },
+    });
+  }
+
   async countNewToday(userId: string, since: Date): Promise<number> {
     return this.prisma.srsReviewCard.count({
       where: {

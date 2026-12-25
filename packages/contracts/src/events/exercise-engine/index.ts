@@ -60,6 +60,11 @@ export interface AttemptAiSuggestion {
  *   completed=false → free-form, score null, routed for review
  */
 export interface ExerciseAttemptCompletedPayload {
+  /**
+   * Additive (plan 104, К4) — the attempt itself: what ties this rating to the rules a review of the
+   * same work named (`atoms_flagged`). Absent on publishers before it.
+   */
+  attemptId?: string;
   userId: string;
   exerciseId: string;
   score: number | null;
@@ -655,7 +660,9 @@ export interface ExerciseFeedbackAtomsFlaggedPayload {
    * (plan 88, step 5c.3), a model's signal like `ai_precheck`; `ai_session` — the sounds a
    * pronunciation session heard as weak and did not rate: the diagnostic's weak families and the
    * other sounds its takes named (plan 86, step 13.5b). Never introduces a card — the next
-   * session plans the sound and rates it.
+   * session plans the sound and rates it; `ai_advisory` — the rules an advisory review named on work
+   * nobody else reviews, sent when the learner rates the work with the review before them, without
+   * the remarks they marked «I said something else» (plan 104, Р11).
    */
   source: FlaggedAtomsSource;
   /** Distinct atoms, in the order the check first named them. Never empty. */
@@ -667,7 +674,7 @@ export interface ExerciseFeedbackAtomsFlaggedPayload {
   occurredAt: string;
 }
 
-export type FlaggedAtomsSource = 'ai_precheck' | 'ai_review' | 'teacher' | 'ai_voice' | 'ai_session';
+export type FlaggedAtomsSource = 'ai_precheck' | 'ai_review' | 'teacher' | 'ai_voice' | 'ai_session' | 'ai_advisory';
 
 export interface FlaggedAtom {
   /** A string for the reason `AttemptTarget.atomType` is one: `grammar_rule_atom`, or `sound` (plan 88). */

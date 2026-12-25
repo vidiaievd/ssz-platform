@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { ExerciseAttemptedConsumer } from '../../../../src/modules/events/consumers/exercise-attempted.consumer.js';
 import { IntroduceCardCommand } from '../../../../src/modules/srs/application/commands/introduce-card.command.js';
+import { KeepFlaggedAtomsNearCommand } from '../../../../src/modules/srs/application/commands/keep-flagged-atoms-near.command.js';
 import { ReviewCardCommand } from '../../../../src/modules/srs/application/commands/review-card.command.js';
 import { UpsertProgressCommand } from '../../../../src/modules/progress/application/commands/upsert-progress.command.js';
 import { Result } from '../../../../src/shared/kernel/result.js';
@@ -2235,6 +2236,37 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
       const { consumer, commandBus } = tracedConsumer();
       await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(100)));
       expect(ratingsOf(commandBus)[`EXERCISE:${EXERCISE_ID}`]).toBe('EASY');
+    });
+  });
+
+  describe('rules the review of the same work named (plan 104, К4)', () => {
+    const commandsOf = (commandBus: { execute: { mock: { calls: unknown[][] } } }) =>
+      commandBus.execute.mock.calls.map((c) => c[0]);
+
+    it('are pulled near again once every card of the attempt is rated', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, { attemptId: 'att-1' })));
+
+      expect(commandsOf(commandBus).at(-1)).toEqual(new KeepFlaggedAtomsNearCommand(USER_ID, 'att-1'));
+    });
+
+    it('are left alone when the attempt rates no atom, or its event names no attempt', async () => {
+      for (const extra of [{ attemptId: 'att-1', targets: [], practicedAtoms: [] }, {}]) {
+        const { consumer, commandBus } = tracedConsumer();
+        await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, extra)));
+        expect(commandsOf(commandBus).some((c) => c instanceof KeepFlaggedAtomsNearCommand)).toBe(false);
+      }
+    });
+
+    it('do not fail the rating when the pull does', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      const usual = commandBus.execute.getMockImplementation();
+      commandBus.execute.mockImplementation((cmd: unknown) =>
+        cmd instanceof KeepFlaggedAtomsNearCommand ? Promise.reject(new Error('db down')) : usual(cmd),
+      );
+      const channel = makeChannel();
+      await (consumer as any).handleMessage(channel, makeMsg(selfRated(90, { attemptId: 'att-1' })));
+      expect(channel.ack).toHaveBeenCalledTimes(1);
     });
   });
 

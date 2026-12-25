@@ -104,9 +104,12 @@ export class AttemptScoredEvent implements IDomainEvent {
   readonly eventId = randomUUID();
   readonly eventType = 'exercise.attempt.completed';
   readonly occurredAt = new Date();
+  readonly payload: AttemptScoredPayload & { attemptId: string };
 
   constructor(
     readonly aggregateId: string,
-    readonly payload: AttemptScoredPayload,
-  ) {}
+    payload: AttemptScoredPayload,
+  ) {
+    this.payload = { attemptId: aggregateId, ...payload };
+  }
 }

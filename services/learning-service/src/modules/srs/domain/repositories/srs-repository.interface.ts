@@ -52,6 +52,12 @@ export interface ISrsRepository {
     track?: SrsTrack,
   ): Promise<ReviewCard[]>;
   save(card: ReviewCard): Promise<void>;
+  /**
+   * Writes a due date `ReviewCard.pullDueTo` moved, and nothing else — only if the stored one is
+   * still later and the card is not suspended. A flag arrives beside the hand-in that rates the
+   * same card: a whole-card `save` of a copy read before that rating would undo it.
+   */
+  savePulledDue(card: ReviewCard): Promise<void>;
   countNewToday(userId: string, since: Date): Promise<number>;
   countReviewedToday(userId: string, since: Date): Promise<number>;
   getStatsByUser(userId: string, now: Date): Promise<SrsStats>;

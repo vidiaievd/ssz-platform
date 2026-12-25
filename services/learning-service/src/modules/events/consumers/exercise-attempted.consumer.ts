@@ -10,6 +10,7 @@ import {
   type ExerciseOutcome,
 } from '../../progress/application/commands/upsert-progress.command.js';
 import { IntroduceCardCommand } from '../../srs/application/commands/introduce-card.command.js';
+import { KeepFlaggedAtomsNearCommand } from '../../srs/application/commands/keep-flagged-atoms-near.command.js';
 import { ReviewCardCommand } from '../../srs/application/commands/review-card.command.js';
 import { ATOM_CARD_TYPES } from '../../srs/domain/entities/review-card.entity.js';
 import type { ReviewRatingValue } from '../../srs/domain/value-objects/review-rating.vo.js';
@@ -689,6 +690,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         //     grammar atom and sound family (plan 86, step 8.3) this exercise
         //     addressed, rated by the same answer.
         await this.reviewAtomCards(p, observations);
+        await this.keepFlaggedAtomsNear(p, observations);
       }
 
       // 5. Can-do progress evaluation — recompute descriptor achievement
@@ -852,6 +854,21 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
             },
           ],
         },
+      );
+    }
+  }
+
+  /**
+   * A rule the review of this very work named comes back within a day, whatever this rating made
+   * of its card (plan 104, К4). As non-fatal as the ratings above it.
+   */
+  private async keepFlaggedAtomsNear(p: ExerciseAttemptCompletedPayload, observations: AtomObservation[]): Promise<void> {
+    if (!p.attemptId || !observations.some((o) => ATOM_CARD_TYPES[o.atomType])) return;
+    try {
+      await this.commandBus.execute(new KeepFlaggedAtomsNearCommand(p.userId, p.attemptId));
+    } catch (err) {
+      this.logger.warn(
+        `Atoms flagged on attempt ${p.attemptId} not pulled after its rating: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }

@@ -50,7 +50,13 @@ describe('SelfRateHandler', () => {
     expect(attempts.save).toHaveBeenCalledTimes(1);
     expect(published).toHaveLength(1);
     expect(published[0].type).toBe('exercise.attempt.completed');
-    expect(published[0].payload).toMatchObject({ score: 90, selfRated: true, completed: true });
+    expect(published[0].payload).toMatchObject({
+      // What ties the rating to the rules a review of this work named (plan 104, К4).
+      attemptId: attempt.id,
+      score: 90,
+      selfRated: true,
+      completed: true,
+    });
   });
 
   it('rates the prompts a read_aloud recorded, leaving a carried one out', async () => {

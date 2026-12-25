@@ -1,7 +1,7 @@
 export const ATOM_FLAG_LOG = Symbol('IAtomFlagLog');
 
 /** Who named the atom — `exercise.feedback.atoms_flagged` `source`. */
-export type AtomFlagSource = 'ai_precheck' | 'ai_review' | 'teacher' | 'ai_voice' | 'ai_session';
+export type AtomFlagSource = 'ai_precheck' | 'ai_review' | 'teacher' | 'ai_voice' | 'ai_session' | 'ai_advisory';
 
 /** What became of one flagged atom (plan 85, step 5). */
 export type AtomFlagOutcome =
@@ -36,6 +36,12 @@ export interface AtomFlagEntry {
   groupId: string | null;
 }
 
+/** An atom a check of one attempt named. */
+export interface AtomAddress {
+  atomType: string;
+  atomId: string;
+}
+
 /** One flag as the drill reads it back (plan 86, step 13.1): which atom, who named it, which day. */
 export interface AtomFlagDay {
   atomId: string;
@@ -49,6 +55,9 @@ export interface IAtomFlagLog {
    * already. `duplicate` means the signal was given today and must change nothing.
    */
   record(entry: AtomFlagEntry): Promise<'recorded' | 'duplicate'>;
+
+  /** The atoms these sources named on this attempt, distinct (plan 104, К4). */
+  namedOn(userId: string, attemptId: string, sources: readonly AtomFlagSource[]): Promise<AtomAddress[]>;
 
   /**
    * The distinct UTC days in `[from, before)` on which the learner had this atom flagged, by

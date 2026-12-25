@@ -94,10 +94,10 @@ describe('aggregateWeakRules', () => {
     expect(rules[0]).toMatchObject({
       flags: 3,
       learners: 2,
-      bySource: { ai_precheck: 2, ai_review: 0, teacher: 1, ai_voice: 0, ai_session: 0 },
+      bySource: { ai_precheck: 2, ai_review: 0, teacher: 1, ai_voice: 0, ai_session: 0, ai_advisory: 0 },
       lastFlaggedAt: at('12').toISOString(),
     });
-    expect(rules[1]!.bySource).toEqual({ ai_precheck: 0, ai_review: 1, teacher: 0, ai_voice: 1, ai_session: 1 });
+    expect(rules[1]!.bySource).toEqual({ ai_precheck: 0, ai_review: 1, teacher: 0, ai_voice: 1, ai_session: 1, ai_advisory: 0 });
   });
 
   it('is empty for no signals', () => {
