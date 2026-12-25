@@ -2,9 +2,17 @@ import { atomRefOf, type AtomCatalog } from '../../grammar-atoms/domain/atom-cat
 import type { ReviewAspect } from '../../review-draft/domain/review-aspect.js';
 import type { ReviewRemark } from '../../review-draft/domain/review-remarks.js';
 import type { RubricCriterion, RubricHint } from '../../review-draft/domain/rubric-marks.js';
+import {
+  hasBlankReason,
+  tasksSchema,
+  toSpeechTaskMarks,
+  type RawTaskMarks,
+  type SpeechSubjectTask,
+  type SpeechTaskMark,
+} from '../../speech-tasks/domain/speech-tasks.js';
 import type { ComparedWord } from './compare-hearings.js';
 import { ruleOnRemark, type RemarkRuling } from './remark-filter.js';
-import type { SpeechSubject, SpeechSubjectPrompt, SpeechSubjectTask } from './speech-subject.js';
+import type { SpeechSubject, SpeechSubjectPrompt } from './speech-subject.js';
 
 /**
  * What a remark on speech may be about. Each quotes the answer: what an answer leaves out is said
@@ -45,8 +53,6 @@ export interface SpeechReviewInput {
   leftOut: number;
 }
 
-export type SpeechTaskResult = 'yes' | 'partly' | 'no';
-
 /**
  * The review as the engine takes it (`PUT …/ai-advisory`, К1). `verdict` is null when no answer was
  * made out, so no model was asked: that is neither a «no» nor a zero (§7 rule 4).
@@ -58,7 +64,7 @@ export interface SpeechReview {
   verdict: { outcome: 'approved' | 'returned'; decisions: [] } | null;
   speech: {
     prompts: Array<{ itemId: string; status: 'reviewed' | 'unclear'; words: ComparedWord[]; marks: RubricHint[] }>;
-    speechMarks: Array<{ itemKey: string | null; taskKey: string; result: SpeechTaskResult; reason: string }>;
+    speechMarks: SpeechTaskMark[];
   };
 }
 
@@ -99,14 +105,13 @@ interface RawSpeechReview {
     atomId?: string | null;
   }>;
   marks?: Record<string, Record<string, { reason: string; mark: number }>>;
-  tasks?: Record<string, { reason: string; result: SpeechTaskResult }>;
+  tasks?: RawTaskMarks;
   outcome: 'approved' | 'returned';
   summary: string;
 }
 
 const answerKey = (n: number): string => `answer_${n}`;
 const criterionKey = (n: number): string => `criterion_${n}`;
-const taskKeyOf = (n: number): string => `task_${n}`;
 
 /**
  * The answer's shape for one work. One required property per answer, criterion and task, so that
@@ -140,16 +145,7 @@ export function speechReviewSchema(input: SpeechReviewInput, learnerNote = ''): 
     );
     properties['marks'] = object(numbered(answers, answerKey, () => marks));
   }
-  if (tasks.length > 0) {
-    properties['tasks'] = object(
-      numbered(tasks, taskKeyOf, () =>
-        object({
-          reason: { ...TEXT, description: `One short sentence to the learner: what was done, and what was missing if anything${learnerNote}` },
-          result: { type: 'string', enum: ['yes', 'partly', 'no'] },
-        }),
-      ),
-    );
-  }
+  if (tasks.length > 0) properties['tasks'] = tasksSchema(tasks, learnerNote);
   properties['outcome'] = {
     type: 'string',
     enum: ['approved', 'returned'],
@@ -180,7 +176,7 @@ function numbered<T>(of: readonly T[], key: (n: number) => string, property: (it
 export function verifySpeechReview(data: unknown): string | null {
   const { marks = {}, tasks = {} } = data as RawSpeechReview;
   const reasons = [...Object.values(marks).flatMap((byCriterion) => Object.values(byCriterion)), ...Object.values(tasks)];
-  return reasons.some(({ reason }) => reason.trim() === '') ? 'a mark has a blank reason' : null;
+  return hasBlankReason(reasons) ? 'a mark has a blank reason' : null;
 }
 
 /** The checked answer as a review: numbers resolved to ids, and only the remarks that hold. */
@@ -229,10 +225,7 @@ export function toSpeechReview(
       verdict: { outcome: raw.outcome, decisions: [] },
       speech: {
         prompts: promptsOf(heard, marksOf),
-        speechMarks: input.tasks.map(({ itemKey, taskKey }, i) => {
-          const { result, reason } = raw.tasks![taskKeyOf(i + 1)]!;
-          return { itemKey, taskKey, result, reason: reason.trim() };
-        }),
+        speechMarks: toSpeechTaskMarks(input.tasks, raw.tasks),
       },
     },
     tally,

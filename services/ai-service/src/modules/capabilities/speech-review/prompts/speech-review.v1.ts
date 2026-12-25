@@ -1,6 +1,7 @@
 import type { GatewayRequest } from '../../../gateway/application/model-router.js';
 import type { ReviewAspect } from '../../review-draft/domain/review-aspect.js';
 import { rubricOf } from '../../review-draft/prompts/writing-task.v2.js';
+import { taskRules } from '../../speech-tasks/domain/speech-tasks.js';
 import { SPEECH_ASPECTS, speechReviewSchema, verifySpeechReview, type SpeechReviewInput } from '../domain/speech-review.js';
 
 /**
@@ -81,19 +82,7 @@ export function systemPromptV1(input: SpeechReviewInput): string {
           '- Marks do not follow from the number of remarks, nor from the tasks below.',
         ]
       : []),
-    ...(tasks.length > 0
-      ? [
-          '',
-          'Tasks. `tasks.task_K` says whether the learner did with words what the situation asked. Rules:',
-          '- `yes` — what `done` describes is there, in whatever words. `partly` — what `halfDone` describes, and also',
-          '  when a part of `done` is there and `halfDone` does not name that case. `no` — not begun.',
-          '- Judge what the learner does, not how correctly: an error of language never makes a task less done.',
-          '- When you hesitate between `yes` and `partly`, check `done` part by part: `yes` needs all of it.',
-          `- \`reason\`: one short sentence in ${commentLanguage}, to the learner: what was done, and what was missing if`,
-          '  anything. Say it in your own words; do not quote `done` or `halfDone`.',
-          '- A task does not follow from the marks, nor the marks from it.',
-        ]
-      : []),
+    ...(tasks.length > 0 ? taskRules(commentLanguage) : []),
     '',
     'The work as a whole. Rules:',
     '- `outcome` is `returned` only when the learner did not attempt this task: spoke about something else, in',

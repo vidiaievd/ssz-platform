@@ -149,7 +149,7 @@ describe('review_direct — capability and versions', () => {
   it('is in the catalog with its own prompt line, on the same floor as the draft', () => {
     const capability = findCapability('review_direct');
     expect(capability?.requiredFeatures).toEqual({ structuredOutput: 'json_mode' });
-    expect(capability?.promptVersions).toEqual(['review_direct@1', 'review_direct@2']);
+    expect(capability?.promptVersions).toEqual(['review_direct@1', 'review_direct@2', 'review_direct@3']);
     expect(REVIEW_DIRECT_PROMPT_VERSIONS).not.toContain('review_draft@1');
     expect(() => directReviewRequest('review_draft@1', toDirectSubject(translate, null))).toThrow('review_draft@1');
   });
@@ -169,6 +169,56 @@ describe('review_direct — capability and versions', () => {
     const rest = (system: string) => system.slice(system.indexOf('Be right rather than thorough'));
     expect(rest(school.system)).toBe(rest(alone.system));
     expect(school.responseSchema!.name).toBe(alone.responseSchema!.name);
+  });
+
+  // Plan 104, К4: what an advisory review adds; `review_direct` passes neither.
+  describe('@3', () => {
+    const CATALOG = [{ atomId: 'nb:perfektum', status: 'in_queue' as const, ruleTitle: 'Tider', title: 'Perfektum', description: null }];
+    const task = (itemKey: string | null) => ({ itemKey, taskKey: 'be.raad', yes: 'Ber om råd.', partly: 'Bare problemet.' });
+    const NONE = { catalog: [], tasks: [] };
+    const V3 = 'review_direct@3';
+
+    it.each<[string, ReviewSubject]>([
+      ['translate', toDirectSubject(translate, 'ru')],
+      ['error_correction', toDirectSubject(errorCorrection, 'ru')],
+      ['writing_task', toDirectSubject(essay(RUBRIC), 'ru')],
+      ['short_answer', toDirectSubject(shortAnswer, 'ru')],
+    ])('asks %s as @2 does without them, and with the tasks ahead of the work when it has some', (_label, subject) => {
+      const wire = (r: ReturnType<typeof directReviewRequest>) => JSON.stringify(r);
+      const v2 = directReviewRequest('review_direct@2', subject, 'school');
+      expect(wire(directReviewRequest(V3, subject, 'school'))).toBe(wire(v2));
+      expect(wire(directReviewRequest(V3, subject, 'school', NONE))).toBe(wire(v2));
+      // @2 knows nothing of them, whoever passes them.
+      expect(wire(directReviewRequest('review_direct@2', subject, 'school', { catalog: CATALOG, tasks: [task(null)] }))).toBe(wire(v2));
+
+      const asked = directReviewRequest(V3, subject, 'school', { catalog: [], tasks: [task(null), task(subject.input.sentences[0]!.itemId)] });
+      const textOf = (r: typeof asked) => JSON.parse((r.messages[0]!.parts[0] as { text: string }).text) as Record<string, unknown>;
+      const { tasks, ...work } = textOf(asked);
+      expect(tasks).toEqual([
+        { task: 1, about: 'the whole work', done: 'Ber om råd.', halfDone: 'Bare problemet.' },
+        { task: 2, sentence: 1, done: 'Ber om råd.', halfDone: 'Bare problemet.' },
+      ]);
+      expect(work).toEqual(textOf(v2));
+      expect(asked.system!.startsWith(v2.system!)).toBe(true);
+      expect(asked.system).toContain('A task does not follow from the marks');
+      expect((asked.responseSchema!.schema as { required: string[] }).required.slice(-3)).toEqual(['tasks', 'outcome', 'summary']);
+    });
+
+    it('names the rules on grammar remarks, and refuses a task mark that says nothing', () => {
+      const subject = toDirectSubject(translate, 'ru');
+      const asked = { ...directReviewRequest(V3, subject, 'self_study', { catalog: CATALOG, tasks: [task('i1')] }), maxOutputTokens: 2_000, timeoutMs: 10_000 };
+      expect(asked.system).toContain('nb:perfektum — Tider: Perfektum');
+      const answer = (reason: string) => ({
+        items: [remark({ atomId: 'nb:perfektum' })],
+        decisions: { sentence_1: false, sentence_2: true },
+        tasks: { task_1: { reason, result: 'partly' } },
+        outcome: 'approved',
+        summary: 'Хорошо.',
+      });
+      expect(guard.check(answered(answer('Ты рассказал о проблеме.')), asked).isOk).toBe(true);
+      expect(guard.check(answered(answer('  ')), asked).isOk).toBe(false);
+      expect(toDirectReview(answer('x'), frameOf(subject), CATALOG).items[0]!.atomRef).toEqual({ atomType: 'grammar_rule_atom', atomId: 'nb:perfektum' });
+    });
   });
 
   it('leaves review_draft@1 addressed to the teacher', () => {

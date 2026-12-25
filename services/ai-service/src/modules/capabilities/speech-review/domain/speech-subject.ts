@@ -1,3 +1,4 @@
+import type { SpeechSubjectTask } from '../../speech-tasks/domain/speech-tasks.js';
 import type { RubricCriterion } from '../../review-draft/domain/rubric-marks.js';
 
 /** One prompt the learner answered in their own words (engine, plan 104 К1). */
@@ -18,15 +19,6 @@ export interface SpeechSubjectPrompt {
   /** The recording, by media id; its `speech` variant is what the recognizers hear. */
   assetId: string;
   seconds: number;
-}
-
-/** A speech task to mark, with how «done» and «half done» look here. */
-export interface SpeechSubjectTask {
-  /** The prompt it belongs to; null — the work as a whole. */
-  itemKey: string | null;
-  taskKey: string;
-  yes: string;
-  partly: string;
 }
 
 /** What exercise-engine gives to review a live answer from (`ai-review-subject?capability=speech_review`). */

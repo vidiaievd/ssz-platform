@@ -35,6 +35,7 @@ export class HttpAdvisoryAttemptsClient implements IAdvisoryAttemptsClient {
             marks: advisory.marks,
             verdict: advisory.verdict,
             ...('speech' in advisory ? { speech: advisory.speech } : {}),
+            ...('speechMarks' in advisory ? { speechMarks: advisory.speechMarks } : {}),
             ...meta,
           }
         : advisory.status === 'failed'

@@ -1,6 +1,7 @@
 import type { DraftWriteMeta, ReviewSubjectResult } from '../../../review-draft/application/ports/review-attempts.client.js';
 import type { DirectReview } from '../../../review-direct/domain/direct-review.js';
 import type { SpeechReview } from '../../../speech-review/domain/speech-review.js';
+import type { SpeechTaskMark } from '../../../speech-tasks/domain/speech-tasks.js';
 import type { SpeechSubjectResult } from '../../../speech-review/domain/speech-subject.js';
 
 export const ADVISORY_ATTEMPTS_CLIENT = Symbol('IAdvisoryAttemptsClient');
@@ -12,7 +13,8 @@ export const ADVISORY_ATTEMPTS_CLIENT = Symbol('IAdvisoryAttemptsClient');
  * stops waiting — and in every case but `ready` the learner rates the work alone, as before.
  */
 export type AdvisoryToWrite =
-  | ({ status: 'ready' } & DirectReview)
+  /** A text work; `speechMarks` when it has speech tasks (plan 104, К4). */
+  | ({ status: 'ready'; speechMarks?: SpeechTaskMark[] } & DirectReview)
   /** A live answer (plan 104): prompt by prompt, with its speech tasks marked. */
   | ({ status: 'ready' } & SpeechReview)
   | { status: 'failed'; errorCode: string }

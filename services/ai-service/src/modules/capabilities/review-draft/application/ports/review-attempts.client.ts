@@ -1,3 +1,4 @@
+import type { SpeechSubjectTask } from '../../../speech-tasks/domain/speech-tasks.js';
 import type { ReviewAspect } from '../../domain/review-aspect.js';
 import type { ReviewCaseSet } from '../../eval/domain/review-case.js';
 import type { ReviewRemark } from '../../domain/review-remarks.js';
@@ -100,6 +101,8 @@ export interface ReviewSubjectResult {
   /** `ATTEMPT_NOT_IN_REVIEW`, `NO_TEACHER_REVIEW`, `DRAFT_EXISTS`, `TEMPLATE_NOT_SUPPORTED`, `EXERCISE_GONE`. */
   skip: string | null;
   subject: EngineSubject | null;
+  /** `review_advisory` only: the speech tasks to mark beside the verdict (plan 104, К4). */
+  speechTasks?: SpeechSubjectTask[];
 }
 
 /** One write of the draft: the remarks, or the record that the model call failed. */
