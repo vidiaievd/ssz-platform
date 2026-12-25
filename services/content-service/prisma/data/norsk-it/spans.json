@@ -376,5 +376,63 @@
       "phrase": "i tvil om",
       "note": "Å være i tvil om noe — сомневаться. «Ingen er i tvil om …» — всем ясно."
     }
+  ],
+  "7A": [
+    {
+      "kind": "chunk",
+      "phrase": "Det står at",
+      "note": "Передать, что написано: «там написано, что …». Для письма, отчёта, инструкции. Дальше — обычное предложение."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Så vidt jeg vet",
+      "note": "Предупредить, что не уверен полностью: «насколько я знаю». Глагол стоит сразу после: «Så vidt jeg vet, har vi …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hva ville du ha gjort",
+      "note": "Попросить совета: «что бы ты сделал(а) на моём месте?». В разговоре ha часто пропускают: «Hva ville du gjort?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "For sikkerhets skyld",
+      "note": "Объяснить лишнюю осторожность: «на всякий случай». Глагол стоит сразу после: «For sikkerhets skyld noterer han …»."
+    }
+  ],
+  "7B": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg holder deg oppdatert",
+      "note": "Пообещать новости, когда ответа ещё нет: «буду держать тебя в курсе». Хорошо добавить срок: «Du hører fra meg innen en time»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i mellomtiden",
+      "note": "Пока что-то ещё не готово: «тем временем, пока». Может стоять и в начале: «I mellomtiden kan du …»."
+    }
+  ],
+  "7C": [
+    {
+      "kind": "chunk",
+      "phrase": "fikk jeg beskjed om at",
+      "note": "Передать то, что сообщили тебе: «мне сказали, что …». Кто именно сказал, можно не называть."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "viser det seg at",
+      "note": "Сообщить неожиданный результат проверки: «оказывается, что …». После nå, etterpå порядок слов меняется: «Nå viser det seg at …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "I så fall",
+      "note": "Сослаться на условие из прошлой фразы: «в таком случае». Глагол стоит сразу после: «I så fall kobler vi inn …»."
+    }
+  ],
+  "7D": [
+    {
+      "kind": "chunk",
+      "phrase": "lære av",
+      "note": "Å lære av noe — учиться на чём-то: av feil (на ошибках), av hendelsen (на том, что случилось). Предлог всегда av."
+    }
   ]
 }

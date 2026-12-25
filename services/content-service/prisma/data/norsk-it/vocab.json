@@ -2678,5 +2678,497 @@
         }
       }
     ]
+  },
+  "7A": {
+    "title": "7A — Feilrapporten",
+    "words": [
+      {
+        "word": "feilrapport",
+        "partOfSpeech": "NOUN",
+        "translation": "баг-репорт",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "feilrapporten",
+          "plural_form": "feilrapporter",
+          "definite_plural": "feilrapportene"
+        }
+      },
+      {
+        "word": "alvorlighetsgrad",
+        "partOfSpeech": "NOUN",
+        "translation": "степень серьёзности",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "alvorlighetsgraden",
+          "plural_form": "alvorlighetsgrader",
+          "definite_plural": "alvorlighetsgradene"
+        }
+      },
+      {
+        "word": "reprodusere (en feil)",
+        "partOfSpeech": "VERB",
+        "translation": "воспроизвести (баг)",
+        "grammaticalProperties": {
+          "present_tense": "reproduserer",
+          "past_tense": "reproduserte",
+          "perfect_tense": "reprodusert"
+        }
+      },
+      {
+        "word": "forventet resultat",
+        "partOfSpeech": "PHRASE",
+        "translation": "ожидаемый результат"
+      },
+      {
+        "word": "faktisk resultat",
+        "partOfSpeech": "PHRASE",
+        "translation": "фактический результат"
+      },
+      {
+        "word": "lagerbeholdning",
+        "partOfSpeech": "NOUN",
+        "translation": "остаток на складе",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "lagerbeholdningen",
+          "plural_form": "lagerbeholdninger",
+          "definite_plural": "lagerbeholdningene"
+        }
+      },
+      {
+        "word": "admin-panel",
+        "partOfSpeech": "NOUN",
+        "translation": "панель администратора",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "admin-panelet",
+          "plural_form": "admin-paneler",
+          "definite_plural": "admin-panelene"
+        }
+      },
+      {
+        "word": "feilsøking",
+        "partOfSpeech": "NOUN",
+        "translation": "отладка, поиск причины ошибки",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "feilsøkingen",
+          "plural_form": "feilsøkinger",
+          "definite_plural": "feilsøkingene"
+        }
+      },
+      {
+        "word": "logg",
+        "partOfSpeech": "NOUN",
+        "translation": "лог",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "loggen",
+          "plural_form": "logger",
+          "definite_plural": "loggene"
+        }
+      },
+      {
+        "word": "valideringslogikk",
+        "partOfSpeech": "NOUN",
+        "translation": "логика валидации",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "valideringslogikken"
+        }
+      },
+      {
+        "word": "funn",
+        "partOfSpeech": "NOUN",
+        "translation": "находка, обнаруженное",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "funnet",
+          "plural_form": "funn",
+          "definite_plural": "funnene"
+        }
+      },
+      {
+        "word": "rutine",
+        "partOfSpeech": "NOUN",
+        "translation": "установленный порядок, регламент",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "rutinen",
+          "plural_form": "rutiner",
+          "definite_plural": "rutinene"
+        }
+      },
+      {
+        "word": "bytte på (å)",
+        "partOfSpeech": "VERB",
+        "translation": "делать по очереди, меняться",
+        "grammaticalProperties": {
+          "present_tense": "bytter på",
+          "past_tense": "byttet på",
+          "perfect_tense": "byttet på"
+        }
+      },
+      {
+        "word": "hva ville du ha gjort?",
+        "partOfSpeech": "PHRASE",
+        "translation": "что бы ты сделал(а)?"
+      },
+      {
+        "word": "det står at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "там написано, что …"
+      },
+      {
+        "word": "så vidt jeg vet",
+        "partOfSpeech": "PHRASE",
+        "translation": "насколько я знаю"
+      },
+      {
+        "word": "for sikkerhets skyld",
+        "partOfSpeech": "PHRASE",
+        "translation": "на всякий случай"
+      }
+    ]
+  },
+  "7B": {
+    "title": "7B — Dialog med brukeren",
+    "words": [
+      {
+        "word": "kampanje",
+        "partOfSpeech": "NOUN",
+        "translation": "акция, кампания",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kampanjen",
+          "plural_form": "kampanjer",
+          "definite_plural": "kampanjene"
+        }
+      },
+      {
+        "word": "tidsestimat",
+        "partOfSpeech": "NOUN",
+        "translation": "оценка срока",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "tidsestimatet",
+          "plural_form": "tidsestimater",
+          "definite_plural": "tidsestimatene"
+        }
+      },
+      {
+        "word": "midlertidig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "временный",
+        "grammaticalProperties": {
+          "neuter_form": "midlertidig",
+          "plural_form": "midlertidige"
+        }
+      },
+      {
+        "word": "rotårsak",
+        "partOfSpeech": "NOUN",
+        "translation": "первопричина",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "rotårsaken",
+          "plural_form": "rotårsaker",
+          "definite_plural": "rotårsakene"
+        }
+      },
+      {
+        "word": "aktivert",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "включённый, активированный",
+        "grammaticalProperties": {
+          "neuter_form": "aktivert",
+          "plural_form": "aktiverte"
+        }
+      },
+      {
+        "word": "misfornøyd (med)",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "недовольный (чем-то)",
+        "grammaticalProperties": {
+          "neuter_form": "misfornøyd",
+          "plural_form": "misfornøyde"
+        }
+      },
+      {
+        "word": "si … videre",
+        "partOfSpeech": "VERB",
+        "translation": "передать дальше (то, что сказали)",
+        "grammaticalProperties": {
+          "present_tense": "sier videre",
+          "past_tense": "sa videre",
+          "perfect_tense": "sagt videre"
+        }
+      },
+      {
+        "word": "i mellomtiden",
+        "partOfSpeech": "PHRASE",
+        "translation": "тем временем, пока"
+      },
+      {
+        "word": "jeg holder deg oppdatert",
+        "partOfSpeech": "PHRASE",
+        "translation": "я буду держать тебя в курсе"
+      }
+    ]
+  },
+  "7C": {
+    "title": "7C — Prioritering og eskalering",
+    "words": [
+      {
+        "word": "prioritering",
+        "partOfSpeech": "NOUN",
+        "translation": "приоритизация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "prioriteringen",
+          "plural_form": "prioriteringer",
+          "definite_plural": "prioriteringene"
+        }
+      },
+      {
+        "word": "eskalering",
+        "partOfSpeech": "NOUN",
+        "translation": "эскалация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "eskaleringen",
+          "plural_form": "eskaleringer",
+          "definite_plural": "eskaleringene"
+        }
+      },
+      {
+        "word": "betalingsflyt",
+        "partOfSpeech": "NOUN",
+        "translation": "процесс оплаты",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "betalingsflyten"
+        }
+      },
+      {
+        "word": "anta",
+        "partOfSpeech": "VERB",
+        "translation": "предполагать",
+        "grammaticalProperties": {
+          "present_tense": "antar",
+          "past_tense": "antok",
+          "perfect_tense": "antatt"
+        }
+      },
+      {
+        "word": "mistanke",
+        "partOfSpeech": "NOUN",
+        "translation": "подозрение",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "mistanken",
+          "plural_form": "mistanker",
+          "definite_plural": "mistankene"
+        }
+      },
+      {
+        "word": "omfang",
+        "partOfSpeech": "NOUN",
+        "translation": "масштаб, охват",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "omfanget"
+        }
+      },
+      {
+        "word": "droppe",
+        "partOfSpeech": "VERB",
+        "translation": "бросить, отказаться (от чего-то)",
+        "grammaticalProperties": {
+          "present_tense": "dropper",
+          "past_tense": "droppet",
+          "perfect_tense": "droppet"
+        }
+      },
+      {
+        "word": "beløp",
+        "partOfSpeech": "NOUN",
+        "translation": "сумма (денег)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "beløpet",
+          "plural_form": "beløp",
+          "definite_plural": "beløpene"
+        }
+      },
+      {
+        "word": "rettelse",
+        "partOfSpeech": "NOUN",
+        "translation": "исправление",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "rettelsen",
+          "plural_form": "rettelser",
+          "definite_plural": "rettelsene"
+        }
+      },
+      {
+        "word": "koble inn",
+        "partOfSpeech": "VERB",
+        "translation": "подключить (кого-то к делу)",
+        "grammaticalProperties": {
+          "present_tense": "kobler inn",
+          "past_tense": "koblet inn",
+          "perfect_tense": "koblet inn"
+        }
+      },
+      {
+        "word": "ta seg av",
+        "partOfSpeech": "VERB",
+        "translation": "заняться (чем-то), взять на себя",
+        "grammaticalProperties": {
+          "present_tense": "tar seg av",
+          "past_tense": "tok seg av",
+          "perfect_tense": "tatt seg av"
+        }
+      },
+      {
+        "word": "jeg fikk beskjed om at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "мне сообщили, что …"
+      },
+      {
+        "word": "det viser seg at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "оказывается, что …"
+      },
+      {
+        "word": "i så fall",
+        "partOfSpeech": "PHRASE",
+        "translation": "в таком случае"
+      }
+    ]
+  },
+  "7D": {
+    "title": "7D — Incident-rapport og rotårsaksanalyse",
+    "words": [
+      {
+        "word": "incident-rapport",
+        "partOfSpeech": "NOUN",
+        "translation": "отчёт об инциденте",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "incident-rapporten",
+          "plural_form": "incident-rapporter",
+          "definite_plural": "incident-rapportene"
+        }
+      },
+      {
+        "word": "tidslinje",
+        "partOfSpeech": "NOUN",
+        "translation": "таймлайн, хронология",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "tidslinjen",
+          "plural_form": "tidslinjer",
+          "definite_plural": "tidslinjene"
+        }
+      },
+      {
+        "word": "identifisere",
+        "partOfSpeech": "VERB",
+        "translation": "идентифицировать",
+        "grammaticalProperties": {
+          "present_tense": "identifiserer",
+          "past_tense": "identifiserte",
+          "perfect_tense": "identifisert"
+        }
+      },
+      {
+        "word": "tiltak",
+        "partOfSpeech": "NOUN",
+        "translation": "мера (для решения проблемы)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "tiltaket",
+          "plural_form": "tiltak",
+          "definite_plural": "tiltakene"
+        }
+      },
+      {
+        "word": "dekke (et bruksområde)",
+        "partOfSpeech": "VERB",
+        "translation": "покрывать (сферу использования)",
+        "grammaticalProperties": {
+          "present_tense": "dekker",
+          "past_tense": "dekket",
+          "perfect_tense": "dekket"
+        }
+      },
+      {
+        "word": "syndebukk",
+        "partOfSpeech": "NOUN",
+        "translation": "козёл отпущения",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "syndebukken",
+          "plural_form": "syndebukker",
+          "definite_plural": "syndebukkene"
+        }
+      },
+      {
+        "word": "hendelse",
+        "partOfSpeech": "NOUN",
+        "translation": "инцидент, событие",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "hendelsen",
+          "plural_form": "hendelser",
+          "definite_plural": "hendelsene"
+        }
+      },
+      {
+        "word": "plattformteam",
+        "partOfSpeech": "NOUN",
+        "translation": "платформенная команда",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "plattformteamet",
+          "plural_form": "plattformteam",
+          "definite_plural": "plattformteamene"
+        }
+      },
+      {
+        "word": "infrastruktur",
+        "partOfSpeech": "NOUN",
+        "translation": "инфраструктура",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "infrastrukturen",
+          "plural_form": "infrastrukturer",
+          "definite_plural": "infrastrukturene"
+        }
+      },
+      {
+        "word": "melde fra (om)",
+        "partOfSpeech": "VERB",
+        "translation": "сообщить, предупредить (о чём-то)",
+        "grammaticalProperties": {
+          "present_tense": "melder fra",
+          "past_tense": "meldte fra",
+          "perfect_tense": "meldt fra"
+        }
+      },
+      {
+        "word": "lære av",
+        "partOfSpeech": "VERB",
+        "translation": "учиться на (ошибках, опыте)",
+        "grammaticalProperties": {
+          "present_tense": "lærer av",
+          "past_tense": "lærte av",
+          "perfect_tense": "lært av"
+        }
+      }
+    ]
   }
 }

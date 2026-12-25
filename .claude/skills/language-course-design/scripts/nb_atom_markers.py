@@ -72,7 +72,7 @@ MARKERS = {
     "conditional.unless-or-in-case": r"\b(?:med mindre|i tilfelle|så lenge)\b",
     "conditional.hypothetical": r"\bhvis " + SUBJ + r" (?:var|hadde|kunne|fikk|gjorde|visste)\b",
     "conditional.counterfactual": r"\bhvis (?:\w+ ){1,3}?hadde (?:\w+ )?" + PART + r"\b",
-    "conditional.verb-first": r"(?:^|[.!:»] )(?:Er|Har|Blir|Skjer|Får|Kommer|Feiler|Trenger|Hadde) \w+ [^?.!]{3,70}, (?:så |må|kan|bør|skal|blir|er|får|ville)",
+    "conditional.verb-first": r"(?:^|[.!:»] «?)(?:Er|Har|Blir|Skjer|Får|Finner|Kommer|Feiler|Trenger|Hadde) \w+ [^?.!]{3,70}, (?:så |må|kan|bør|skal|blir|er|får|ringer|ville)",
     "conditional.wish": r"\b[Ss]kulle (?:jeg )?ønske\b|\bBare (?:det|vi|jeg) (?:var|hadde|kunne)\b",
     "relative.som-omission": None,
     "relative.preposition": r"\bsom (?:\w+ ){1,4}(?:om|med|på|til|for|av|i|etter)[.,;!?]",

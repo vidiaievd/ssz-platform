@@ -266,6 +266,11 @@ const lessonMeta: Record<string, Meta> = {
   '6B': { title: '6B — Å delta og ta ordet', titleEn: '6B — Taking part and taking the floor', description: 'Dialog: å ta ordet, avbryte høflig og komme tilbake til saken.' },
   '6C': { title: '6C — Uenighet og kompromiss', titleEn: '6C — Disagreement and compromise', description: 'Dialog: to kolleger er uenige om menyen, og teamet finner en løsning for begge.' },
   '6D': { title: '6D — Referat og oppfølgingspunkter', titleEn: '6D — Minutes and action points', description: 'Et kort referat: hva som ble bestemt, hvorfor, og hvem som gjør hva.' },
+  // Leksjon 7 — Feilsøking og brukerstøtte
+  '7A': { title: '7A — Feilrapporten', titleEn: '7A — The bug report', description: 'Taras har support-vakt og får sin første feilrapport fra en kunde.' },
+  '7B': { title: '7B — Dialog med brukeren', titleEn: '7B — Talking to the user', description: 'Telefonsamtale: Ola trenger en løsning før klokka to, og Taras holder ham oppdatert.' },
+  '7C': { title: '7C — Prioritering og eskalering', titleEn: '7C — Prioritising and escalating', description: 'Dialog: feilen er større enn de først trodde, og Silje gjør saken kritisk.' },
+  '7D': { title: '7D — Incident-rapport og rotårsaksanalyse', titleEn: '7D — Incident report and root cause analysis', description: 'Rapporten etter saken: hva som skjedde, hvorfor, og hva teamet skal gjøre annerledes.' },
 };
 
 const grammarMeta: Record<
@@ -289,6 +294,9 @@ const grammarMeta: Record<
   '6': { title: 'Indirekte tale i møtereferat', titleEn: 'Reported speech in meeting minutes', topic: 'CONJUNCTIONS', subtopic: 'Indirekte tale', summary: 'Косвенная речь: at (утверждение), om (вопрос «да / нет») или вопросительное слово; подлежащее перед глаголом. Mente, foreslo, understreket. Сдвиг времён после sa: er → var, har testet → hadde testet, må → måtte. Решение и пункты протокола — кратко и безлично.' },
   '6b': { title: 'Fortelle videre: dagen etter, ba ham om å, hvem som', titleEn: 'Passing it on: dagen etter, ba ham om å, hvem som', topic: 'CONJUNCTIONS', subtopic: 'Indirekte tale', summary: 'Пересказ: jeg → han / hun, i morgen → dagen etter, i går → dagen før. Просьба: ba + человек + om å + инфинитив. Hvem som, hva som, когда вопросительное слово — подлежащее придаточного.' },
   '6c': { title: 'Ord og verb: følge opp → en oppfølging, og verb med opp, imot, med, videre og tilbake', titleEn: 'Words and verbs: følge opp → en oppfølging, and verbs with opp, imot, med, videre and tilbake', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Существительные от глаголов с частицей: частица встаёт вперёд — oppfølging, gjennomgang, innkalling. Глаголы: ta opp, ta imot, ta med, gå videre med, komme tilbake til; место den / det / dem.' },
+  '7': { title: 'Betingelser i feilrapporter: hvis, når, da, dersom', titleEn: 'Conditions in bug reports: hvis, når, da, dersom', topic: 'CONJUNCTIONS', subtopic: 'Betingelse', summary: 'Hvis + настоящее время, также о будущем; dersom — то же самое, чаще на письме. Когда: da — один раз в прошлом, når — каждый раз и в будущем. Придаточное впереди — сразу после запятой глагол: Hvis produktet har rabatt, kommer det en feilmelding.' },
+  '7b': { title: 'Hvis jeg var deg, hvis vi hadde testet, med mindre', titleEn: 'Hvis jeg var deg, hvis vi hadde testet, med mindre', topic: 'MOOD', subtopic: 'Betingelse', summary: 'Воображаемое условие: hvis jeg var … ville jeg + инфинитив. Поздно менять: hvis vi hadde testet … ville vi ha sett. Условие без hvis: Er du i tvil, …. Hvis …, så + глагол. Med mindre — «если только не», så lenge — «при условии что», i tilfelle — «на случай если».' },
+  '7c': { title: 'Ord og verb: feilmelding, misforstå, og verb med på, inn, av, fra og videre', titleEn: 'Words and verbs: feilmelding, misforstå, and verbs with på, inn, av, fra and videre', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Feil- — «об ошибке»: feilmelding, feilrapport; mis- — «неправильно, плохо»: misforstå, misfornøyd, mistanke. Глаголы: bytte på, si videre, koble inn, ta seg av, melde fra; место den / det / dem.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -415,6 +423,7 @@ const levels: LevelDef[] = [
   leksjon(4, 'Leksjon 4 — Prosjektets stadier'),
   leksjon(5, 'Leksjon 5 — Utvikling og kodearbeid'),
   leksjon(6, 'Leksjon 6 — Møter på norsk'),
+  leksjon(7, 'Leksjon 7 — Feilsøking og brukerstøtte'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

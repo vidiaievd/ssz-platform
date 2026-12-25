@@ -444,5 +444,79 @@
       "track": "LEXIS",
       "description": "ta opp et tema, ta imot verdier, ta med det viktigste, gå videre med planen, komme tilbake til saken."
     }
+  ],
+  "7": [
+    {
+      "key": "real-condition",
+      "title": "hvis + presens: det kan skje",
+      "track": "GRAMMAR",
+      "description": "Hvis feilen kommer igjen, ringer jeg deg: presens etter «hvis» også om framtiden. «Dersom» betyr det samme og er vanligst i skrift.",
+      "catalog": "nb:conditional.real"
+    },
+    {
+      "key": "nar-or-da",
+      "title": "når eller da",
+      "track": "GRAMMAR",
+      "description": "Én gang i fortiden: da vi endret koden. Hver gang, og i framtiden: når jeg klikker, når jeg vet mer.",
+      "catalog": "nb:conjunction.nar-or-da"
+    },
+    {
+      "key": "inversion-after-clause",
+      "title": "Leddsetning først → verbet rett etter kommaet",
+      "track": "GRAMMAR",
+      "description": "Hvis produktet har rabatt, kommer det en feilmelding — ikke «det kommer».",
+      "catalog": "nb:word-order.inversion-after-clause"
+    }
+  ],
+  "7b": [
+    {
+      "key": "hypothetical",
+      "title": "Hvis jeg var deg, ville jeg …",
+      "track": "GRAMMAR",
+      "description": "Bare tenkt: hvis + preteritum, ville + infinitiv. En vennlig måte å gi råd på.",
+      "catalog": "nb:conditional.hypothetical"
+    },
+    {
+      "key": "counterfactual",
+      "title": "Hvis vi hadde testet, ville vi ha sett feilen",
+      "track": "GRAMMAR",
+      "description": "For sent å endre: hvis + hadde + partisipp, ville ha + partisipp. «Ville» står bare i hovedsetningen.",
+      "catalog": "nb:conditional.counterfactual"
+    },
+    {
+      "key": "verb-first",
+      "title": "Betingelse uten hvis: Skjer det igjen, …",
+      "track": "GRAMMAR",
+      "description": "Verbet står først: Hvis du er i tvil → Er du i tvil, skal du velge den høyeste.",
+      "catalog": "nb:conditional.verb-first"
+    },
+    {
+      "key": "sa-after-clause",
+      "title": "Hvis …, så + verb",
+      "track": "GRAMMAR",
+      "description": "«Så» etter leddsetningen er valgfritt og vanlig i tale. Verbet kommer rett etter: så får vi misfornøyde kunder.",
+      "catalog": "nb:word-order.sa-after-clause"
+    },
+    {
+      "key": "unless-or-in-case",
+      "title": "med mindre, så lenge, i tilfelle",
+      "track": "GRAMMAR",
+      "description": "Med mindre = hvis ikke, så lenge = bare hvis, i tilfelle = fordi det kanskje skjer.",
+      "catalog": "nb:conditional.unless-or-in-case"
+    }
+  ],
+  "7c": [
+    {
+      "key": "prefix-feil-mis",
+      "title": "feil- og mis- først i ordet",
+      "track": "LEXIS",
+      "description": "Feil- = om en feil: feilmelding, feilrapport. Mis- = galt eller dårlig: misforstå, misfornøyd, mistanke."
+    },
+    {
+      "key": "particle-verbs-videre-inn-av-fra",
+      "title": "Verb med på, videre, inn, av og fra",
+      "track": "LEXIS",
+      "description": "bytte på å ha vakt, si det videre, koble inn teamet, ta seg av kunden, melde fra om en feil."
+    }
   ]
 }

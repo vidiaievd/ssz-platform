@@ -59,7 +59,7 @@ each seeded exercise's targets.
   `prisma/tools/norsk_it_units.py` copies them here.
 - Exercises and word forms: **this directory**, written by
   `prisma/tools/norsk_it_units.py` (helpers in `norsk_it_author.py`; from leksjon 4
-  on each unit is a file of its own, `norsk_it_unit04.py` – `norsk_it_unit06.py`; `norsk_it_unit01.py` –
+  on each unit is a file of its own, `norsk_it_unit04.py` – `norsk_it_unit07.py`; `norsk_it_unit01.py` –
   `norsk_it_unit03.py` hold what plan 102 added to leksjon 1–3). The
   course's `leksjon_NN/04_oppgaver.md` is rendered from here by the skill
   script `seed_to_md.py` — do not edit it by hand.
@@ -73,6 +73,6 @@ npx tsx prisma/seed-norsk-it.ts
 ```
 
 ## Status
-Leksjon 1–6: 24 texts, 17 grammar lessons, 212 exercises seeded (one listening
-task per text, plan 91 step 1a.6), 6 dictations waiting for a clip. Leksjoner 7–14 are added to `levels` in
+Leksjon 1–7: 28 texts, 20 grammar lessons, 248 exercises seeded (one listening
+task per text, plan 91 step 1a.6), 7 dictations waiting for a clip. Leksjoner 8–14 are added to `levels` in
 the seed as they are converted.

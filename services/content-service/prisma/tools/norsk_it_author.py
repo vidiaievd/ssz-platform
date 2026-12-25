@@ -218,9 +218,10 @@ def sort(key, title, instr_ru, instr_nb, buckets, items):
                                           for i, it in enumerate(items, 1)}}}
 
 
-def errors(key, instr_ru, hint, note, items):
+def errors(key, instr_ru, hint, note, items, check=None):
     """error_correction. items: (wrong sentence, right sentence, note[, [other accepted sentences]]).
-    One contiguous error each."""
+    One contiguous error each. Another accepted sentence may be a pattern: «(Hvis|Dersom) …, (|så )må du …».
+    `check` — the kernel's check settings that differ from its defaults."""
     content, answers = [], {}
     for i, (wrong, ref, why, *more) in enumerate(items):
         w, r = wrong.split(), ref.split()
@@ -239,7 +240,7 @@ def errors(key, instr_ru, hint, note, items):
         if more:
             answers[f's-{i}']['alts'] = list(more[0])
     return {'key': key, 'template': 'error_correction', 'instruction': instr_ru, 'hint': hint,
-            'content': {'mode': 'sentences', 'note': note, 'items': content},
+            'content': {'mode': 'sentences', 'note': note, 'items': content, **({'check': dict(check)} if check else {})},
             'expectedAnswers': {'items': answers}}
 
 

@@ -687,5 +687,114 @@
         "orphans": []
       }
     }
+  ],
+  "7D": [
+    {
+      "key": "it-7d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 7: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 7"
+        },
+        "title": "Diktat — leksjon 7",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Så vidt jeg vet, har det aldri skjedd før.",
+            "why": "vidt — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Vi undersøker saken, og jeg holder deg oppdatert.",
+            "why": "holder — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Nå viser det seg at feilen er alvorlig.",
+            "why": "alvorlig — g-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Hvis vi hadde testet det, ville vi ha sett feilen.",
+            "why": "Hvis — h-en høres ikke. Verbene: hadde testet … ville ha sett.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Kan du ta deg av kunden i mellomtiden?",
+            "why": "mellomtiden — ett ord, med dobbel l.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }
