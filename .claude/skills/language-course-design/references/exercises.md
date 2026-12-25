@@ -146,6 +146,11 @@ single word or ending can be lost. One rule is a condition: **a speech task with
    tense and ready-made phrases, not endings.** An error in one ending is not shown.
 6. **At least one monologue per two units.**
 7. **Every prompt has a model answer**, and that answer meets its own "done".
+8. **Every level of a dialogue's rubric can be reached in one answer.** Each prompt is
+   marked by itself, so "in all four answers" or "three or more set phrases" can never
+   be given to a short correct answer. Level 3 is "does what the situation asks" and "at
+   least one expression that fits, not only the listed ones"; phrases in the criterion
+   are examples ("for example …"). A monologue is one answer: there "≥ 2 …" is fine.
 
 ## 5. Essay — `writing_task`, mode `essay`
 
@@ -294,7 +299,10 @@ these before it goes to the seed:
 8. **`short_answer` keys accept a correct paraphrase.** Anchors are the facts
    (number, name, key noun), with synonyms and inflected forms; run
    `check-short-answer.ts` — it also reports anchors that the question itself
-   gives away.
+   gives away. Then grade 5–8 answers per question with the kernel's `grade`, wrong ones
+   too: the opposite of the text («de kjenner ikke systemet») must not pass, so an anchor
+   that a negation can stand in front of starts with the subject (*de kjenner systemet*).
+   Words of 4+ letters match with one letter wrong: *lære* takes *være*, *venter* takes *Enter*.
 9. **Pronunciation notes are claims about Norwegian** — stress and tone
    notes in `read_aloud` focus words are checked in NAOB before they are
    written, and flagged for the native reviewer.
@@ -302,7 +310,10 @@ these before it goes to the seed:
     prompts and the model answers.
 11. **Every correct answer is accepted.** *Slik at* and *så* both fit many result
     clauses; a corrected sentence often has a second correct form. Write
-    the other answers into the key, or change the sentence so that one remains.
+    the other answers into the key, or change the sentence so that one remains. The reverse
+    too: an accepted form must be right **in that sentence**, not only well formed.
+    In `error_correction` a mistake one letter long (*teste* → *testet*) needs
+    `check` with `'typo': False` (finding 1.8-210).
 12. **`match_pairs`: each half fits one partner only**, about 6 pairs. Read every
     left half with every right half, not only with its own.
 13. **The longest option is not the right one.** Options of one question are of

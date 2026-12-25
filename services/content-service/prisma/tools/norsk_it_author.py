@@ -218,6 +218,11 @@ def sort(key, title, instr_ru, instr_nb, buckets, items):
                                           for i, it in enumerate(items, 1)}}}
 
 
+# An answer passes when it is one of the listed sentences, wherever the learner made the change. The
+# kernel's default also wants the change in the place the key expects, and so passes none of the other answers.
+ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore'}
+
+
 def errors(key, instr_ru, hint, note, items, check=None):
     """error_correction. items: (wrong sentence, right sentence, note[, [other accepted sentences]]).
     One contiguous error each. Another accepted sentence may be a pattern: «(Hvis|Dersom) …, (|så )må du …».
@@ -283,10 +288,10 @@ CRIT = {
                       'Svaret er delvis riktig; viktig informasjon mangler.',
                       'Riktig svar, men uklart eller med en liten feil i fakta.',
                       'Riktig og fullstendig svar i en hel setning.']),
-    'content_self': ('Innhold', 'Svarer på spørsmålet med egne eksempler.',
-                     ['Svarer ikke på spørsmålet.', 'Svarer kort, uten eksempler.',
-                      'Svarer på spørsmålet med ett konkret eksempel.',
-                      'Svarer fullt, med konkrete eksempler og en naturlig avslutning.']),
+    'content_self': ('Innhold', 'Svarer på spørsmålet og forteller noe om seg selv.',
+                     ['Svarer ikke på spørsmålet.', 'Svarer bare med ett ord eller en halv setning.',
+                      'Svarer på spørsmålet, men forteller ikke noe mer.',
+                      'Svarer på spørsmålet og forteller noe konkret i tillegg.']),
     'content_plan': ('Innhold', 'Dekker punktene i planen, i en rekkefølge som er lett å følge.',
                      ['Dekker ingen av punktene.', 'Dekker ett punkt, eller bare stikkord.',
                       'Dekker de obligatoriske punktene, men kort eller ujevnt.',
@@ -302,6 +307,21 @@ CRIT = {
             ['Mange ord mangler eller er byttet ut.', 'Flere feil som endrer meningen.',
              'Én-to små feil som ikke endrer meningen.', 'Leser teksten nøyaktig som den står.']),
 }
+
+# Rubric levels of a dialogue. Each answer is marked by itself, so a level must be reachable in one
+# answer: "in all four answers" or "three set phrases" never is (finding 1.8-206).
+ANSWER_DOES_ITS_JOB = [
+    'Svarer ikke på det den andre sier.',
+    'Svarer, men gjør ikke det situasjonen ber om.',
+    'Gjør noe av det situasjonen ber om, eller alt, men uklart.',
+    'Gjør det situasjonen ber om, konkret og lett å forstå.',
+]
+ANSWER_IS_WELL_SAID = [
+    'Feilene gjør svaret vanskelig å forstå.',
+    'Bare enkeltord, eller gjennomgående feil i ordstilling.',
+    'Lett å forstå, men uten et uttrykk som passer i situasjonen, eller med feil i ordstilling etter uttrykket.',
+    'Minst ett uttrykk som passer i situasjonen, også et annet enn eksemplene, med riktig ordstilling; få andre feil.',
+]
 
 
 def speak(key, mode, title, instr_ru, instr_nb, prompts, rubric, pass_score):

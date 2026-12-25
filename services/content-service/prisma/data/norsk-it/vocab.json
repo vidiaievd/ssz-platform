@@ -3170,5 +3170,400 @@
         }
       }
     ]
+  },
+  "8A": {
+    "title": "8A — Brukervennlighet",
+    "words": [
+      {
+        "word": "brukervennlig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "удобный для пользователя",
+        "grammaticalProperties": {
+          "neuter_form": "brukervennlig",
+          "plural_form": "brukervennlige"
+        }
+      },
+      {
+        "word": "brukervennlighet",
+        "partOfSpeech": "NOUN",
+        "translation": "удобство использования, юзабилити",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukervennligheten"
+        }
+      },
+      {
+        "word": "intuitiv",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "интуитивно понятный",
+        "grammaticalProperties": {
+          "neuter_form": "intuitivt",
+          "plural_form": "intuitive"
+        }
+      },
+      {
+        "word": "effektivitet",
+        "partOfSpeech": "NOUN",
+        "translation": "эффективность",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "effektiviteten"
+        }
+      },
+      {
+        "word": "feilrate",
+        "partOfSpeech": "NOUN",
+        "translation": "доля ошибок, частота ошибок",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "feilraten",
+          "plural_form": "feilrater",
+          "definite_plural": "feilratene"
+        }
+      },
+      {
+        "word": "tilfredshet",
+        "partOfSpeech": "NOUN",
+        "translation": "удовлетворённость",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "tilfredsheten"
+        }
+      },
+      {
+        "word": "gjenkjenne",
+        "partOfSpeech": "VERB",
+        "translation": "узнавать, распознавать",
+        "grammaticalProperties": {
+          "present_tense": "gjenkjenner",
+          "past_tense": "gjenkjente",
+          "perfect_tense": "gjenkjent"
+        }
+      },
+      {
+        "word": "brukeropplevelse",
+        "partOfSpeech": "NOUN",
+        "translation": "пользовательский опыт (UX)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukeropplevelsen",
+          "plural_form": "brukeropplevelser",
+          "definite_plural": "brukeropplevelsene"
+        }
+      },
+      {
+        "word": "observere",
+        "partOfSpeech": "VERB",
+        "translation": "наблюдать",
+        "grammaticalProperties": {
+          "present_tense": "observerer",
+          "past_tense": "observerte",
+          "perfect_tense": "observert"
+        }
+      },
+      {
+        "word": "legge inn",
+        "partOfSpeech": "VERB",
+        "translation": "добавить, внести (в систему, в список)",
+        "grammaticalProperties": {
+          "present_tense": "legger inn",
+          "past_tense": "la inn",
+          "perfect_tense": "lagt inn"
+        }
+      },
+      {
+        "word": "med andre ord",
+        "partOfSpeech": "PHRASE",
+        "translation": "другими словами"
+      },
+      {
+        "word": "først og fremst",
+        "partOfSpeech": "PHRASE",
+        "translation": "прежде всего"
+      }
+    ]
+  },
+  "8B": {
+    "title": "8B — Universell utforming",
+    "words": [
+      {
+        "word": "universell utforming",
+        "partOfSpeech": "PHRASE",
+        "translation": "универсальный дизайн (доступность)"
+      },
+      {
+        "word": "innebære",
+        "partOfSpeech": "VERB",
+        "translation": "подразумевать, означать на деле",
+        "grammaticalProperties": {
+          "present_tense": "innebærer",
+          "past_tense": "innebar",
+          "perfect_tense": "innebåret"
+        }
+      },
+      {
+        "word": "funksjonsnedsettelse",
+        "partOfSpeech": "NOUN",
+        "translation": "инвалидность, ограничение по здоровью",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "funksjonsnedsettelsen",
+          "plural_form": "funksjonsnedsettelser",
+          "definite_plural": "funksjonsnedsettelsene"
+        }
+      },
+      {
+        "word": "kontrast",
+        "partOfSpeech": "NOUN",
+        "translation": "контраст",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kontrasten",
+          "plural_form": "kontraster",
+          "definite_plural": "kontrastene"
+        }
+      },
+      {
+        "word": "lovfestet",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "закреплённый законом",
+        "grammaticalProperties": {
+          "neuter_form": "lovfestet",
+          "plural_form": "lovfestede"
+        }
+      },
+      {
+        "word": "skjermleser",
+        "partOfSpeech": "NOUN",
+        "translation": "программа чтения с экрана, скринридер",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "skjermleseren",
+          "plural_form": "skjermlesere",
+          "definite_plural": "skjermleserne"
+        }
+      },
+      {
+        "word": "prikk",
+        "partOfSpeech": "NOUN",
+        "translation": "точка, кружок",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "prikken",
+          "plural_form": "prikker",
+          "definite_plural": "prikkene"
+        }
+      },
+      {
+        "word": "utsolgt",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "распродан, нет в наличии",
+        "grammaticalProperties": {
+          "neuter_form": "utsolgt",
+          "plural_form": "utsolgte"
+        }
+      },
+      {
+        "word": "fargeblind",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "не различающий цвета, дальтоник",
+        "grammaticalProperties": {
+          "neuter_form": "fargeblindt",
+          "plural_form": "fargeblinde"
+        }
+      },
+      {
+        "word": "formidle",
+        "partOfSpeech": "VERB",
+        "translation": "передавать, доносить (информацию)",
+        "grammaticalProperties": {
+          "present_tense": "formidler",
+          "past_tense": "formidlet",
+          "perfect_tense": "formidlet"
+        }
+      },
+      {
+        "word": "juridisk",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "юридический",
+        "grammaticalProperties": {
+          "neuter_form": "juridisk",
+          "plural_form": "juridiske"
+        }
+      },
+      {
+        "word": "lese opp",
+        "partOfSpeech": "VERB",
+        "translation": "читать вслух, зачитывать",
+        "grammaticalProperties": {
+          "present_tense": "leser opp",
+          "past_tense": "leste opp",
+          "perfect_tense": "lest opp"
+        }
+      },
+      {
+        "word": "jeg kommer ikke på ordet",
+        "partOfSpeech": "PHRASE",
+        "translation": "не могу вспомнить слово"
+      },
+      {
+        "word": "noe man bruker til å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "то, чем пользуются, чтобы …"
+      },
+      {
+        "word": "det jeg mener, er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я имею в виду, что …"
+      }
+    ]
+  },
+  "8C": {
+    "title": "8C — Tilbakemelding fra brukertesting",
+    "words": [
+      {
+        "word": "brukertest",
+        "partOfSpeech": "NOUN",
+        "translation": "юзабилити-тест",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukertesten",
+          "plural_form": "brukertester",
+          "definite_plural": "brukertestene"
+        }
+      },
+      {
+        "word": "av seg selv",
+        "partOfSpeech": "PHRASE",
+        "translation": "сам собой, автоматически"
+      },
+      {
+        "word": "live-søk",
+        "partOfSpeech": "NOUN",
+        "translation": "поиск «на лету»",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "live-søket",
+          "plural_form": "live-søk",
+          "definite_plural": "live-søkene"
+        }
+      },
+      {
+        "word": "gi opp",
+        "partOfSpeech": "VERB",
+        "translation": "сдаться, бросить попытки",
+        "grammaticalProperties": {
+          "present_tense": "gir opp",
+          "past_tense": "ga opp",
+          "perfect_tense": "gitt opp"
+        }
+      },
+      {
+        "word": "i gjennomsnitt",
+        "partOfSpeech": "PHRASE",
+        "translation": "в среднем"
+      },
+      {
+        "word": "få øye på",
+        "partOfSpeech": "VERB",
+        "translation": "заметить, увидеть",
+        "grammaticalProperties": {
+          "present_tense": "får øye på",
+          "past_tense": "fikk øye på",
+          "perfect_tense": "fått øye på"
+        }
+      },
+      {
+        "word": "være verdt det",
+        "partOfSpeech": "VERB",
+        "translation": "стоить того",
+        "grammaticalProperties": {
+          "present_tense": "er verdt det",
+          "past_tense": "var verdt det",
+          "perfect_tense": "vært verdt det"
+        }
+      }
+    ]
+  },
+  "8D": {
+    "title": "8D — Designdiskusjon med produkteieren",
+    "words": [
+      {
+        "word": "server",
+        "partOfSpeech": "NOUN",
+        "translation": "сервер",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "serveren",
+          "plural_form": "servere",
+          "definite_plural": "serverne"
+        }
+      },
+      {
+        "word": "gevinst",
+        "partOfSpeech": "NOUN",
+        "translation": "выгода, выигрыш",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "gevinsten",
+          "plural_form": "gevinster",
+          "definite_plural": "gevinstene"
+        }
+      },
+      {
+        "word": "isolert sett",
+        "partOfSpeech": "PHRASE",
+        "translation": "само по себе, в отрыве от остального"
+      },
+      {
+        "word": "veie (opp mot)",
+        "partOfSpeech": "VERB",
+        "translation": "взвешивать (сравнивая с чем-то)",
+        "grammaticalProperties": {
+          "present_tense": "veier",
+          "past_tense": "veide",
+          "perfect_tense": "veid"
+        }
+      },
+      {
+        "word": "brukerverdi",
+        "partOfSpeech": "NOUN",
+        "translation": "ценность для пользователя",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "brukerverdien"
+        }
+      },
+      {
+        "word": "presserende",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "срочный, неотложный",
+        "grammaticalProperties": {
+          "neuter_form": "presserende",
+          "plural_form": "presserende"
+        }
+      },
+      {
+        "word": "søkeforslag",
+        "partOfSpeech": "NOUN",
+        "translation": "поисковая подсказка",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "søkeforslaget",
+          "plural_form": "søkeforslag",
+          "definite_plural": "søkeforslagene"
+        }
+      },
+      {
+        "word": "hva heter det igjen?",
+        "partOfSpeech": "PHRASE",
+        "translation": "как же это называется?"
+      },
+      {
+        "word": "en slags …",
+        "partOfSpeech": "PHRASE",
+        "translation": "что-то вроде …, своего рода …"
+      }
+    ]
   }
 }

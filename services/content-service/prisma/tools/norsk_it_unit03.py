@@ -11,7 +11,7 @@ two missing atoms (s-or-bli, state-vaere) joined the rule `3`. This file holds t
     3c             Ord og verb — nouns in -ing and the particle verbs of the unit's texts
     3r             the repetition of leksjon 1 and 2 and the essay, which belong to no single rule
 """
-from norsk_it_author import W_LEXIS, W_STRUCT, gap, match, mc, other, sort, speak, verb, write
+from norsk_it_author import ANSWER_IS_WELL_SAID, W_LEXIS, W_STRUCT, gap, match, mc, other, sort, speak, verb, write
 
 
 def vocab_tail():
@@ -111,13 +111,12 @@ def reasons():
              'note': 'Modell: «Det kommer an på oppgaven. Hvis den er stor, deler jeg den opp i små steg. Grunnen er at jeg lett mister oversikten.» '
                      'Lytt etter: et eget svar med en grunn; gjerne «det kommer an på» + substantiv eller hv-setning.',
              'model': 'Det kommer an på oppgaven. Hvis den er stor, deler jeg den opp i små steg. Grunnen er at jeg lett mister oversikten.'},
-        ], [(('content', 'Innhold', 'Forklarer hvordan det gjøres, og begrunner det i hvert svar.',
-              ['Svarer ikke på spørsmålene.', 'Sier hva teamet gjør, men gir ingen grunn.',
-               'Gir en grunn i to–tre av svarene.', 'Gir en tydelig grunn i alle svarene, også i svaret om seg selv.']), 2),
-            (('lang', 'Språk', 'Faste uttrykk for å begrunne; ordstilling etter «derfor» og «at».',
-              ['Feilene gjør svarene vanskelige å forstå.', 'Bare «fordi»; gjennomgående feil i ordstilling.',
-               'Ett–to faste uttrykk brukt riktig; enkelte feil i ordstilling.',
-               'Tre eller flere faste uttrykk med riktig ordstilling; få andre feil.']), 2),
+        ], [(('content', 'Innhold', 'Hvert svar sier hvordan det gjøres, og hvorfor.',
+              ['Svarer ikke på spørsmålet.', 'Sier hvordan det gjøres, men gir ingen grunn.',
+               'Gir en grunn, men den er uklar eller passer ikke helt til spørsmålet.',
+               'Gir en tydelig grunn som passer til spørsmålet.']), 2),
+            (('lang', 'Språk', 'Uttrykk som passer når man forklarer hvorfor (for eksempel «Grunnen til at …, er at …», «Poenget er at …», «Det er derfor …», «Det kommer an på …»), med riktig ordstilling etter «derfor» og «at».',
+              ANSWER_IS_WELL_SAID), 2),
             ('pron', 1), ('flow', 1)], 11)
 
 

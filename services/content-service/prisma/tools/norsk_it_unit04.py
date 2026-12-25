@@ -9,7 +9,7 @@ docs/courses/norsk_it/grammatikk_atomer.md). Its closing module holds three rule
 
 and `4r`, the exercises that belong to no single rule: the mixed repetition and the essay.
 """
-from norsk_it_author import (W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun,
+from norsk_it_author import (ANSWER_IS_WELL_SAID, W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun,
                              other, rg, sa, schema, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -347,14 +347,12 @@ def texts():
                    'partner': 'Greit. Hva gjør vi videre?', 'seconds': (8, 40, 10),
                    'note': 'Modell: «Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.» Lytt etter: «da er vi enige om at», «slik at».',
                    'model': 'Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.'},
-              ], [(('content', 'Innhold', 'Svarer på det kunden sier, med fakta fra leksjonen.',
-                    ['Svarer ikke på det kunden sier.', 'Svarer på én eller to replikker, eller bare med stikkord.',
-                     'Svarer på alle replikkene, men kort eller med en feil i fakta.',
-                     'Svarer fullt på alle replikkene, med riktige fakta.']), 2),
-                  (('lang', 'Språk', 'Sjekker og bekrefter med faste uttrykk («Mener du at …?», «Da er vi enige om at …») og forklarer med «for at», «slik at» eller «så … at».',
-                    ['Språket gjør det vanskelig å forstå hva Kristian mener.', 'Svarer uten å sjekke eller bekrefte noe, i korte setninger.',
-                     'Ett fast uttrykk og én setning med «for at», «slik at» eller «så … at», med enkelte feil.',
-                     'To eller flere faste uttrykk og to slike setninger, riktig bygget.']), 1),
+              ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om, med fakta fra leksjonen: å forklare, å spørre hva kunden mener, å gjenta med egne ord eller å oppsummere avtalen.',
+                    ['Svarer ikke på det kunden sier.', 'Svarer, men gjør ikke det situasjonen ber om, eller svarer bare med stikkord.',
+                     'Gjør noe av det situasjonen ber om, eller alt, men med en feil i fakta.',
+                     'Gjør det situasjonen ber om, lett å forstå og med riktige fakta.']), 2),
+                  (('lang', 'Språk', 'Uttrykk som passer når man sjekker, bekrefter eller forklarer (for eksempel «Mener du at …?», «Hvis jeg har forstått deg riktig, …», «Da er vi enige om at …», «for at», «slik at»), med riktig ordstilling etterpå.',
+                    ANSWER_IS_WELL_SAID), 1),
                   ('pron', 2), ('flow', 1)], 11),
     ]
     return {'4A': a, '4B': b, '4C': c, '4D': d}

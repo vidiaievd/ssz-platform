@@ -518,5 +518,72 @@
       "track": "LEXIS",
       "description": "bytte på å ha vakt, si det videre, koble inn teamet, ta seg av kunden, melde fra om en feil."
     }
+  ],
+  "8": [
+    {
+      "key": "comparison",
+      "title": "-ere / -est eller mer / mest",
+      "track": "GRAMMAR",
+      "description": "Korte adjektiv: raskere, raskest (på -ig: viktigst). Lange adjektiv og former av verb: mer komplisert, mest komplisert.",
+      "catalog": "nb:adjective.comparison"
+    },
+    {
+      "key": "as-or-than",
+      "title": "like … som, men … enn",
+      "track": "GRAMMAR",
+      "description": "Likt → like rask som. Ikke likt → raskere enn. «Bedre som» og «like bra enn» er feil.",
+      "catalog": "nb:adjective.as-or-than"
+    },
+    {
+      "key": "degree-with-comparative",
+      "title": "mye bedre, men veldig bra",
+      "track": "GRAMMAR",
+      "description": "Foran komparativ: mye, litt, enda. «Veldig» passer bare til grunnformen: veldig bra.",
+      "catalog": "nb:adverb.degree-with-comparative"
+    }
+  ],
+  "8b": [
+    {
+      "key": "enough-to",
+      "title": "stor nok til å, for varm til å",
+      "track": "GRAMMAR",
+      "description": "«Nok» står etter adjektivet, «for» står foran. Etterpå: til å + infinitiv, eller til at + et nytt subjekt.",
+      "catalog": "nb:infinitive.enough-to"
+    },
+    {
+      "key": "make-someone",
+      "title": "få noen til å gjøre noe",
+      "track": "GRAMMAR",
+      "description": "Noe er årsaken til at en person gjør noe: Hva fikk henne til å vente? Med et adjektiv: gjøre søket bedre.",
+      "catalog": "nb:verb.make-someone"
+    },
+    {
+      "key": "regret",
+      "title": "Vi burde ha testet før",
+      "track": "GRAMMAR",
+      "description": "Det hadde vært lurt, men det skjedde ikke: burde eller skulle + ha + partisipp.",
+      "catalog": "nb:modal.regret"
+    },
+    {
+      "key": "wish",
+      "title": "Jeg skulle ønske vi hadde …, Bare vi hadde …!",
+      "track": "GRAMMAR",
+      "description": "Verbet går ett steg tilbake i tid: har → hadde, visste → hadde visst.",
+      "catalog": "nb:conditional.wish"
+    }
+  ],
+  "8c": [
+    {
+      "key": "suffix-vennlig-het",
+      "title": "-vennlig og -het til slutt i ordet",
+      "track": "LEXIS",
+      "description": "Bra for noen eller noe: barnevennlig, mobilvennlig. Fra adjektiv til substantiv: sikker → en sikkerhet, men effektiv → en effektivitet."
+    },
+    {
+      "key": "particle-verbs-inn-opp-pa",
+      "title": "Verb med inn, opp og på",
+      "track": "LEXIS",
+      "description": "legge inn et bilde, lese opp en tekst, fange opp en feil, gi opp, komme på et ord."
+    }
   ]
 }

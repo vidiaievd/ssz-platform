@@ -3,7 +3,7 @@
 Laid out as leksjon 5 (norsk_it_unit05.py): the unit's own topic `6` (reported speech), the B1 atoms
 `6b`, words and verbs `6c`, and `6r` for the mixed repetition and the essay.
 """
-from norsk_it_author import (W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg, sa,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg, sa,
                              schema, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -204,12 +204,10 @@ def texts():
                    'partner': 'Når det gjelder passordene, bør vi bytte løsning. Skal vi ta det nå?', 'seconds': (8, 40, 15),
                    'note': 'Modell: «Det er et viktig spørsmål, men vi rekker det ikke i dag. Kan vi komme tilbake til det på mandag? Da kan vi sette av en halv time.» Lytt etter: spørsmålet blir tatt på alvor, og Ingrid får vite når eller hvordan de tar det opp igjen.',
                    'model': 'Det er et viktig spørsmål, men vi rekker det ikke i dag. Kan vi komme tilbake til det på mandag? Da kan vi sette av en halv time.'},
-              ], [(('content', 'Innhold', 'Gjør det situasjonen ber om: tar ordet, avbryter høflig, fører samtalen tilbake til saken, utsetter et spørsmål.',
-                    ['Svarer ikke på det de andre sier.', 'Gjør det situasjonen ber om i ett av svarene.',
-                     'Gjør det situasjonen ber om i to eller tre av svarene.', 'Gjør det situasjonen ber om i alle fire svarene, tydelig og høflig.']), 2),
-                  (('lang', 'Språk', 'Faste uttrykk for å styre samtalen («Kan jeg få legge til noe?», «Unnskyld at jeg avbryter, men …», «… komme tilbake til …», «når det gjelder …»), med riktig ordstilling i setningen etterpå.',
-                    ['Feilene gjør svarene vanskelige å forstå.', 'Ingen slike uttrykk, eller gjennomgående feil i ordstilling.',
-                     'Ett eller to slike uttrykk; enkelte feil i ordstilling.', 'Tre eller flere slike uttrykk, med riktig ordstilling; få andre feil.']), 2),
+              ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om: å ta ordet, å avbryte høflig, å føre samtalen tilbake til saken eller å utsette et spørsmål.',
+                    ANSWER_DOES_ITS_JOB), 2),
+                  (('lang', 'Språk', 'Uttrykk som passer når man styrer samtalen (for eksempel «Kan jeg få legge til noe?», «Unnskyld at jeg avbryter, men …», «… komme tilbake til …», «når det gjelder …»), med riktig ordstilling i setningen etterpå.',
+                    ANSWER_IS_WELL_SAID), 2),
                   ('pron', 1), ('flow', 1)], 11),
     ]
     c = [

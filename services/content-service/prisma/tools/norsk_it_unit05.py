@@ -3,7 +3,7 @@
 Laid out as leksjon 4 (norsk_it_unit04.py): the unit's own topic `5`, the B1 atoms `5b`, words and
 verbs `5c`, and `5r` for the mixed repetition and the essay.
 """
-from norsk_it_author import (W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun, order,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun, order,
                              other, rg, sa, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -233,12 +233,10 @@ def texts():
                    'partner': 'Tusen takk! Nå vet jeg hva jeg skal endre.', 'seconds': (8, 40, 15),
                    'note': 'Modell: «Så bra! Men jeg vil også lære. Har du noen innspill til meg? Var noe uklart, eller er det noe jeg bør gjøre annerledes neste gang?» Lytt etter: et ekte spørsmål til Amina, ikke bare «ta kontakt hvis du lurer på noe».',
                    'model': 'Så bra! Men jeg vil også lære. Har du noen innspill til meg? Var noe uklart, eller er det noe jeg bør gjøre annerledes neste gang?'},
-              ], [(('content', 'Innhold', 'Gjør det situasjonen ber om: foreslår, spør om grunnen, får med Ingrid, ber om innspill.',
-                    ['Svarer ikke på det Amina sier.', 'Gjør det situasjonen ber om i ett av svarene.',
-                     'Gjør det situasjonen ber om i to eller tre av svarene.', 'Gjør det situasjonen ber om i alle fire svarene, konkret og vennlig.']), 2),
-                  (('lang', 'Språk', 'Faste uttrykk for å foreslå og spørre («Hva med å …?», «Hvorfor valgte du å …?», «Hva tenker du om …?»), med riktig ordstilling i spørsmålene.',
-                    ['Feilene gjør svarene vanskelige å forstå.', 'Bare korte setninger uten slike uttrykk; gjennomgående feil i ordstilling.',
-                     'Ett eller to slike uttrykk; enkelte feil i ordstilling.', 'Tre eller flere slike uttrykk, med riktig ordstilling; få andre feil.']), 2),
+              ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om: å foreslå noe, å spørre om grunnen, å få med Ingrid eller å be om innspill.',
+                    ANSWER_DOES_ITS_JOB), 2),
+                  (('lang', 'Språk', 'Uttrykk som passer når man foreslår noe og spør andre (for eksempel «Hva med å …?», «Hvorfor valgte du å …?», «Hva tenker du om …?»), med riktig ordstilling i spørsmålene.',
+                    ANSWER_IS_WELL_SAID), 2),
                   ('pron', 1), ('flow', 1)], 11),
     ]
     c = [

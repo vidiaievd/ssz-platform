@@ -25,6 +25,7 @@ import norsk_it_unit04
 import norsk_it_unit05
 import norsk_it_unit06
 import norsk_it_unit07
+import norsk_it_unit08
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -53,6 +54,10 @@ def patch_unit1(ex, pend):
         drop(sub, doc['key'])
         i = next(i for i, d in enumerate(ex[sub]) if d['key'] == key)
         ex[sub].insert(i + 1, doc)
+
+    def rubric(doc, criterion, desc, levels):
+        next(r for r in doc['content']['rubric'] if r['id'] == criterion)['desc'] = desc
+        doc['expectedAnswers']['rubric'][criterion]['levels'] = levels
 
     # The author allows the AI stage on every free-form task (exercises.md §7)
     for docs in ex.values():
@@ -168,13 +173,18 @@ def patch_unit1(ex, pend):
          '«god til å», «vant til å» + infinitiv, «bidra med».'),
     ):
         interview['expectedAnswers']['prompts'][pid].update(note=f'Modell: «{model}» Lytt etter: {listen_for}', model=model)
-    lang = next(r for r in interview['content']['rubric'] if r['id'] == 'lang')
-    lang['desc'] = ('Riktig verbtid (har jobbet / jobbet) og ordstilling, høflige former, faste uttrykk om egen kompetanse '
-                    '(har erfaring med, er vant til å, er god til å).')
-    interview['expectedAnswers']['rubric']['lang']['levels'] = [
-        'Mange feil som gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling; ingen faste uttrykk.',
-        'Noen feil, men de forstyrrer ikke forståelsen; ett fast uttrykk om egen kompetanse.',
-        'Få feil; to eller flere faste uttrykk og høflige former brukt naturlig.']
+    # Each answer is marked by itself, so every level must be reachable in one answer (finding 1.8-206).
+    rubric(interview, 'content',
+           'Svarer på spørsmålet med noe konkret fra egen erfaring. På det siste spørsmålet: spør Silje om noe konkret.',
+           ['Svarer ikke på det Silje spør om.', 'Svarer, men bare med ord som kunne passet for alle.',
+            'Sier noe konkret, men svarer bare på en del av spørsmålet.',
+            'Svarer på hele spørsmålet og sier noe konkret, eller spør om noe konkret når det er det situasjonen ber om.'])
+    rubric(interview, 'lang',
+           'Riktig verbtid (har jobbet / jobbet) og ordstilling, og uttrykk som passer i et intervju '
+           '(for eksempel «har erfaring med», «er vant til å», «er god til å»).',
+           ['Feilene gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling.',
+            'Lett å forstå, men uten et uttrykk som passer i et intervju, eller med enkelte feil i verbtid eller ordstilling.',
+            'Minst ett uttrykk som passer i et intervju, også et annet enn eksemplene, med riktig verbtid og ordstilling; få andre feil.'])
 
     # 1D — the dates follow the story (deadline 20 August, so the start is in the autumn)
     call = find('1D', 'it-1d-call')
@@ -184,6 +194,11 @@ def patch_unit1(ex, pend):
     call['expectedAnswers']['prompts']['p3']['note'] = (
         'Modell: «Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne '
         '1. oktober?» Lytt etter: myk avvisning («dessverre litt vanskelig») + høflig motforslag med «ville/kunne».')
+    rubric(call, 'polite',
+           'Høflige former som passer i situasjonen, for eksempel «kunne» og «ville», «jeg lurte på om» eller «jeg håpet på» når man ber om noe, og takk når man får noe.',
+           ['Direkte krav eller avvisning («Jeg vil ha …», «Nei.»).', 'Vennlig, men uten en høflig form der situasjonen krever det.',
+            'En høflig form, men med feil, eller den passer ikke helt i situasjonen.',
+            'Minst én høflig form som passer i situasjonen, også en annen enn eksemplene, brukt riktig.'])
     find('1D', 'it-1d-write')['expectedAnswers']['points']['p2']['keywords'] = [
         'takker ja', 'takker gjerne ja', 'ja til stillingen', 'aksepterer', 'tar imot tilbudet']
     # 1D — the comma stands before the name, not after it: «Hei, Silje!» (Språkrådet)
@@ -504,7 +519,7 @@ def unit2():
                   (('lang', 'Språk og verbtid', 'Perfektum om erfaring fram til nå, preteritum om avsluttet tid.',
                     ['Verbtiden gjør svaret vanskelig å forstå.', 'Blander perfektum og preteritum gjennomgående.',
                      'Riktig verbtid i de fleste setningene; noen feil i form.',
-                     'Riktig valg av perfektum og preteritum, riktig partisipp.']), 1),
+                     'Riktig verbtid for det svaret handler om, og riktig form.']), 1),
                   ('pron', 2), ('flow', 1)], 11),
     ]
     c = [
@@ -1261,7 +1276,7 @@ NO_SPEECH_TASK = {}
 
 # Units with a file of their own bring their part of the tables above.
 UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04,
-              5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07}
+              5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07, 8: norsk_it_unit08}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
                    'SPEECH_TASKS', 'NO_SPEECH_TASK'):

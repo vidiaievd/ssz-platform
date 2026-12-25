@@ -796,5 +796,114 @@
         "orphans": []
       }
     }
+  ],
+  "8D": [
+    {
+      "key": "it-8d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 8: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 8"
+        },
+        "title": "Diktat — leksjon 8",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg kommer ikke på ordet akkurat nå.",
+            "why": "ordet — t-en til slutt høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Hva fikk henne til å gi opp?",
+            "why": "Hva — h-en høres ikke. gi opp — to ord.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Det burde vi ha testet før lanseringen.",
+            "why": "burde ha testet: «ha» er kort og svakt i vanlig tale.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Den nye siden er mye enklere enn den gamle.",
+            "why": "enn — med dobbel n, for siden sammenlignes med en annen.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det tok lang tid, men det var verdt det.",
+            "why": "verdt — med dt, selv om det høres ut som «vært».",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

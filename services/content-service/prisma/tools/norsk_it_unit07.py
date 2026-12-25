@@ -3,7 +3,7 @@
 Laid out as leksjon 6 (norsk_it_unit06.py): the unit's own topic `7` (hvis, når, da), the B1 atoms
 `7b` (imagined and past conditions), words and verbs `7c`, and `7r` for the mixed repetition and the essay.
 """
-from norsk_it_author import (W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, ANY_LISTED_ANSWER, W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg,
                              sa, schema, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -15,24 +15,6 @@ NB_MC = 'Velg riktig betydning.'
 TESTED_BY_MOHAMMED = [f'{a}{name}{b}' for name in ('Mohammed', 'Muhammed', 'Mohamed') for a, b in [
     ('', ' testet'), ('', ' testa'), ('', ' har testet'), ('', ' hadde testet'), ('', ' tester'), ('', ' skulle teste'), ('', ' kontrollerte'), ('', ' prøvde'),
     ('testet ', ''), ('testa ', ''), ('testet av ', ''), ('testing av ', ''), ('kontrollerte ', '')]]
-# An answer passes when it is one of the listed sentences, wherever the learner made the change. The
-# kernel's default also wants the change in the place the key expects, and so passes none of the other answers.
-ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore'}
-
-# Rubric levels of a dialogue. Each answer is marked by itself, so a level must be reachable in one
-# answer: "in all four answers" or "three set phrases" never is (finding 1.8-206).
-ANSWER_DOES_ITS_JOB = [
-    'Svarer ikke på det den andre sier.',
-    'Svarer, men gjør ikke det situasjonen ber om.',
-    'Gjør noe av det situasjonen ber om, eller alt, men uklart.',
-    'Gjør det situasjonen ber om, konkret og lett å forstå.',
-]
-ANSWER_IS_WELL_SAID = [
-    'Feilene gjør svaret vanskelig å forstå.',
-    'Bare enkeltord, eller gjennomgående feil i ordstilling.',
-    'Lett å forstå, men uten et uttrykk som passer i situasjonen, eller med feil i ordstilling etter uttrykket.',
-    'Minst ett uttrykk som passer i situasjonen, også et annet enn eksemplene, med riktig ordstilling; få andre feil.',
-]
 
 
 def vocab():

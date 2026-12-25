@@ -10,7 +10,7 @@ is the unit's own topic (perfektum and preteritum). This file holds the rest:
     2c             Ord og verb — u- and the particle verbs of the unit's texts
     2r             the repetition of leksjon 1 and the essay, which belong to no single rule
 """
-from norsk_it_author import errors, gap, match, mc, other, speak, verb, write
+from norsk_it_author import ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, errors, gap, match, mc, other, speak, verb, write
 
 
 def vocab_tail():
@@ -103,14 +103,10 @@ def advice():
              'note': 'Modell: «Har du prøvd å logge ut og inn igjen? Hvis det ikke hjelper, anbefaler jeg deg å ta kontakt med Silje.» '
                      'Lytt etter: «har du prøvd å» eller «jeg anbefaler deg å» + infinitiv.',
              'model': 'Har du prøvd å logge ut og inn igjen? Hvis det ikke hjelper, anbefaler jeg deg å ta kontakt med Silje.'},
-        ], [(('content', 'Innhold', 'Forklarer problemet, sier hva som er prøvd, ber om råd og gir et råd.',
-              ['Svarer ikke på replikkene.', 'Sier at noe er galt, men ikke hva; ber ikke om råd.',
-               'Forklarer problemet og ber om råd, men ett av svarene mangler innhold.',
-               'Konkret problem, hva som er prøvd, et tydelig spørsmål om råd og et nyttig råd til den nye.']), 2),
-            (('lang', 'Språk', 'Faste uttrykk for å be om og gi råd; perfektum om det som er prøvd.',
-              ['Feilene gjør svarene vanskelige å forstå.', 'Ingen av de faste uttrykkene; gjennomgående feil i verbtid.',
-               'Ett fast uttrykk brukt riktig; enkelte feil i verbtid eller ordstilling.',
-               'To eller flere faste uttrykk og riktig perfektum; få andre feil.']), 2),
+        ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om: å forklare problemet, å si hva som er prøvd, å be om råd eller å gi et råd.',
+              ANSWER_DOES_ITS_JOB), 2),
+            (('lang', 'Språk', 'Uttrykk som passer når man ber om råd eller gir råd (for eksempel «Har du prøvd å …?», «Jeg anbefaler deg å …»), med riktig ordstilling etterpå, og perfektum om det som er prøvd.',
+              ANSWER_IS_WELL_SAID), 2),
             ('pron', 1), ('flow', 1)], 11)
 
 

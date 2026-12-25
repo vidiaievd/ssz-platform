@@ -271,6 +271,11 @@ const lessonMeta: Record<string, Meta> = {
   '7B': { title: '7B — Dialog med brukeren', titleEn: '7B — Talking to the user', description: 'Telefonsamtale: Ola trenger en løsning før klokka to, og Taras holder ham oppdatert.' },
   '7C': { title: '7C — Prioritering og eskalering', titleEn: '7C — Prioritising and escalating', description: 'Dialog: feilen er større enn de først trodde, og Silje gjør saken kritisk.' },
   '7D': { title: '7D — Incident-rapport og rotårsaksanalyse', titleEn: '7D — Incident report and root cause analysis', description: 'Rapporten etter saken: hva som skjedde, hvorfor, og hva teamet skal gjøre annerledes.' },
+  // Leksjon 8 — Design og brukeropplevelse
+  '8A': { title: '8A — Brukervennlighet', titleEn: '8A — Usability', description: 'Den nye UX-designeren Maja forteller hva som gjør et system brukervennlig, og hvordan man tester det.' },
+  '8B': { title: '8B — Universell utforming', titleEn: '8B — Accessibility', description: 'Dialog: alle skal kunne bruke nettbutikken, og teamet oppdager et problem med røde og grønne prikker.' },
+  '8C': { title: '8C — Tilbakemelding fra brukertesting', titleEn: '8C — Feedback from user testing', description: 'En kort rapport fra en brukertest, og samtalen om hva teamet bør gjøre med den.' },
+  '8D': { title: '8D — Designdiskusjon med produkteieren', titleEn: '8D — A design discussion with the product owner', description: 'Dialog: teamet veier brukerverdi opp mot kostnad og finner en enklere løsning.' },
 };
 
 const grammarMeta: Record<
@@ -297,6 +302,9 @@ const grammarMeta: Record<
   '7': { title: 'Betingelser i feilrapporter: hvis, når, da, dersom', titleEn: 'Conditions in bug reports: hvis, når, da, dersom', topic: 'CONJUNCTIONS', subtopic: 'Betingelse', summary: 'Hvis + настоящее время, также о будущем; dersom — то же самое, чаще на письме. Когда: da — один раз в прошлом, når — каждый раз и в будущем. Придаточное впереди — сразу после запятой глагол: Hvis produktet har rabatt, kommer det en feilmelding.' },
   '7b': { title: 'Hvis jeg var deg, hvis vi hadde testet, med mindre', titleEn: 'Hvis jeg var deg, hvis vi hadde testet, med mindre', topic: 'MOOD', subtopic: 'Betingelse', summary: 'Воображаемое условие: hvis jeg var … ville jeg + инфинитив. Поздно менять: hvis vi hadde testet … ville vi ha sett. Условие без hvis: Er du i tvil, …. Hvis …, så + глагол. Med mindre — «если только не», så lenge — «при условии что», i tilfelle — «на случай если».' },
   '7c': { title: 'Ord og verb: feilmelding, misforstå, og verb med på, inn, av, fra og videre', titleEn: 'Words and verbs: feilmelding, misforstå, and verbs with på, inn, av, fra and videre', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Feil- — «об ошибке»: feilmelding, feilrapport; mis- — «неправильно, плохо»: misforstå, misfornøyd, mistanke. Глаголы: bytte på, si videre, koble inn, ta seg av, melde fra; место den / det / dem.' },
+  '8': { title: 'Enklere, mest intuitiv, like bra som: å sammenligne løsninger', titleEn: 'Enklere, mest intuitiv, like bra som: comparing solutions', topic: 'ADJECTIVES', subtopic: 'Gradbøying', summary: 'Короткие прилагательные: enklere, enklest; длинные: mer intuitiv, mest intuitiv; особые: bedre, større, flere. Разное — raskere enn, одинаковое — like raskt som. Mye bedre, но veldig bra. После den / det / de превосходная степень с -e: den enkleste endringen.' },
+  '8b': { title: 'Stor nok til å, få noen til å, burde ha testet, skulle ønske', titleEn: 'Stor nok til å, få noen til å, burde ha testet, skulle ønske', topic: 'MOOD', subtopic: 'Vurdering og ønske', summary: 'Достаточно или слишком: stor nok til å, for varm til å; другое лицо — til at. Få noen til å — заставить, побудить. Не сделали вовремя: burde ha + причастие. Желание: jeg skulle ønske vi hadde …, bare vi hadde …!' },
+  '8c': { title: 'Ord og verb: brukervennlig, brukervennlighet, og verb med inn, opp og på', titleEn: 'Words and verbs: brukervennlig, brukervennlighet, and verbs with inn, opp and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-vennlig — «удобный, хороший для»: brukervennlig, miljøvennlig; -het — существительное от прилагательного, род en: tilgjengelighet, sikkerhet. Глаголы: legge inn, lese opp, fange opp, gi opp, komme på.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -424,6 +432,7 @@ const levels: LevelDef[] = [
   leksjon(5, 'Leksjon 5 — Utvikling og kodearbeid'),
   leksjon(6, 'Leksjon 6 — Møter på norsk'),
   leksjon(7, 'Leksjon 7 — Feilsøking og brukerstøtte'),
+  leksjon(8, 'Leksjon 8 — Design og brukeropplevelse'),
 ];
 
 // Flat list of every sub-lesson module, in course order.
