@@ -15,7 +15,7 @@ const rule = (fragment: string, suggestion: string | null, answer: string, langu
 describe('ruleOnRemark', () => {
   it('keeps a remark on words both recognizers heard, in the transcript’s own spelling', () => {
     expect(rule('i går jeg prøvde', 'i går prøvde jeg', 'I går jeg prøvde en ny versjon')).toEqual({ kind: 'kept', fragment: 'I går jeg prøvde' });
-    expect(rule('«I går, jeg»', null, 'I går jeg prøvde')).toEqual({ kind: 'kept', fragment: 'I går jeg' });
+    expect(rule('«I går, jeg»', 'I går har jeg', 'I går jeg prøvde')).toEqual({ kind: 'kept', fragment: 'I går jeg' });
   });
 
   it('drops one that touches a word heard differently, wherever in the quotation', () => {
@@ -28,8 +28,14 @@ describe('ruleOnRemark', () => {
   });
 
   it('drops a quotation the answer does not have', () => {
-    expect(rule('jeg prøvde i går', null, 'i går jeg prøvde').kind).toBe('not_in_answer');
+    expect(rule('jeg prøvde i går', 'i går prøvde jeg', 'i går jeg prøvde').kind).toBe('not_in_answer');
     expect(rule('…', null, 'i går jeg prøvde').kind).toBe('not_in_answer');
+  });
+
+  it('drops one that offers no correction', () => {
+    // Both recognizers heard «avsnitt» as «av smitt», and the model called it meaningless.
+    expect(rule('ikke lange av smitt', null, 'bruk kulepunkter ikke lange av smitt').kind).toBe('no_correction');
+    expect(rule('ikke lange av smitt', ' – ', 'bruk kulepunkter ikke lange av smitt').kind).toBe('no_correction');
   });
 
   it.each([
@@ -46,6 +52,8 @@ describe('ruleOnRemark', () => {
   it.each([
     ['og / å', 'liker og svømme', 'liker å svømme'],
     ['a compound written apart', 'kunde service', 'kundeservice'],
+    ['-tion- / -sjon-', 'relations databaser', 'relasjonsdatabaser'],
+    ['-ssion / -sjon', 'diskussion', 'diskusjon'],
     ['capitals and commas', 'i oslo', 'I Oslo,'],
     ['hver / vær', 'vær dag', 'hver dag'],
   ])('drops a correction that sounds the same: %s', (_what, fragment, suggestion) => {

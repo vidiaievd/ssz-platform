@@ -99,7 +99,7 @@ const REVIEW = {
 };
 
 const MODEL = { model: { id: 'model-1', providerId: 'provider-1', providerModelId: 'fake-1' }, provider: { code: 'fake' } };
-const BINDING = { promptVersion: 'speech_review@1' };
+const BINDING = { promptVersion: 'speech_review@3' };
 const recorded = { callId: 'call-1', cost: null, credits: '0' };
 const answered = (data: unknown): GatewayCall =>
   ({
@@ -129,7 +129,7 @@ function setup({ found = result(), hearings, calls = [answered(REVIEW)], admissi
   const gateway = {
     admits: async () => (admission ? Result.fail(admission) : Result.ok(undefined)),
     call: async (capability: string, context: CallContext, input: GatewayInput) => {
-      asked.push({ capability, context, request: typeof input === 'function' ? input('speech_review@1') : input });
+      asked.push({ capability, context, request: typeof input === 'function' ? input('speech_review@3') : input });
       const next = calls.shift();
       if (!next) throw new Error('asked once too often');
       return next;
@@ -172,7 +172,7 @@ describe('speech_review capability', () => {
   it('is bound by its own code and sold with the review of written work', () => {
     expect(findCapability('speech_review')).toBe(SPEECH_REVIEW);
     expect(featureKeyOf('speech_review')).toBe('ai.review_advisory');
-    expect(SPEECH_REVIEW.promptVersions).toEqual(['speech_review@1']);
+    expect(SPEECH_REVIEW.promptVersions).toEqual(['speech_review@1', 'speech_review@2', 'speech_review@3']);
   });
 });
 
@@ -236,7 +236,7 @@ describe('SpeechReviewHandler', () => {
             ],
           },
         },
-        meta: { aiCallId: 'call-1', providerId: 'provider-1', modelId: 'model-1', promptVersion: 'speech_review@1' },
+        meta: { aiCallId: 'call-1', providerId: 'provider-1', modelId: 'model-1', promptVersion: 'speech_review@3' },
       },
     ]);
   });
@@ -244,7 +244,7 @@ describe('SpeechReviewHandler', () => {
   it('leaves an answer nobody could make out as unclear and reviews the rest', async () => {
     const review = {
       ...REVIEW,
-      items: [{ answer: 1, aspect: 'order', fragment: 'i går jeg', comment: 'Verbet.', suggestion: null }],
+      items: [{ answer: 1, aspect: 'order', fragment: 'i går jeg', comment: 'Verbet.', suggestion: 'i går har jeg' }],
       marks: { answer_1: marksOf(3) },
       tasks: { task_1: REVIEW.tasks.task_2 },
     };
@@ -255,7 +255,7 @@ describe('SpeechReviewHandler', () => {
     expect(advisory.speech.prompts.map((p) => [p.itemId, p.status, p.marks.length])).toEqual([['p1', 'unclear', 0], ['p2', 'reviewed', 2]]);
     expect(advisory.speech.speechMarks.map((m) => m.itemKey)).toEqual(['p2']);
     // Numbered among all the prompts, not among those the model saw; no catalogue, no atom.
-    expect(advisory.items).toEqual([{ itemId: 'p2', sentenceIndex: 2, aspect: 'order', fragment: 'i går jeg', comment: 'Verbet.', suggestion: null }]);
+    expect(advisory.items).toEqual([{ itemId: 'p2', sentenceIndex: 2, aspect: 'order', fragment: 'i går jeg', comment: 'Verbet.', suggestion: 'i går har jeg' }]);
     const text = JSON.stringify(asked[0]!.request.messages);
     expect(text).toContain('Situation 2');
     expect(text).not.toContain('Situation 1');
@@ -334,13 +334,13 @@ describe('SpeechReviewHandler', () => {
   });
 });
 
-describe('speech_review@1', () => {
+describe('speech_review prompts', () => {
   const heardOf = (...marked: Array<string | null>): HeardPrompt[] =>
     marked.map((m, i) => ({ prompt: prompt(i + 1), marked: m, words: m === null ? [] : m.split(' ').map((text) => ({ text, agreed: true, other: null })) }));
   const inputOf = (over: Partial<SpeechSubject> = {}, heard = heardOf('ja det gjør vi', 'takk')) =>
     toSpeechReviewInput(subject(over), heard, { target: 'Norwegian Bokmål', comment: 'Russian' });
   const requestOf = (over?: Partial<SpeechSubject>, heard?: HeardPrompt[], catalog = EMPTY_CATALOG) =>
-    speechReviewRequest('speech_review@1', inputOf(over, heard), catalog);
+    speechReviewRequest('speech_review@3', inputOf(over, heard), catalog);
   const check = (request: GatewayRequest, data: unknown) =>
     new SchemaGuard().check({ output: { kind: 'structured', data }, stop: 'end' } as unknown as LlmResult, request as LlmRequest).isOk;
 
@@ -387,6 +387,28 @@ describe('speech_review@1', () => {
       transcript: 'ja det gjør vi',
     });
     expect(work.tasks[1]).toEqual({ task: 2, answer: 2, done: 'yes forstaa.bekrefte', halfDone: 'partly forstaa.bekrefte' });
+  });
+
+  it('says in v2 of every text to the learner what language it is in and what it is never about', () => {
+    const [v1, v2] = ['speech_review@1', 'speech_review@2'].map((v) => speechReviewRequest(v, inputOf(), EMPTY_CATALOG));
+    const added = v2!.system!.slice(v1!.system!.length);
+    expect(v2!.system!.startsWith(v1!.system!)).toBe(true);
+    expect(added).toContain('Write each of them in Russian');
+    expect(added).toContain('no word on pronunciation');
+    expect(added).toContain('Never let the learner know of the recognizers');
+    const notes = (request: GatewayRequest) => JSON.stringify(request.responseSchema!.schema).split('In Russian; nothing about pronunciation').length - 1;
+    // A comment, two criteria of two answers, two tasks and the summary.
+    expect(notes(v2!)).toBe(8);
+    expect(notes(v1!)).toBe(0);
+    expect(v2!.messages).toEqual(v1!.messages);
+  });
+
+  it('holds in v3 the reasons and the summary to the rules of the remarks', () => {
+    const [v2, v3] = ['speech_review@2', 'speech_review@3'].map((v) => speechReviewRequest(v, inputOf(), EMPTY_CATALOG));
+    expect(v3!.system!.startsWith(v2!.system!)).toBe(true);
+    expect(v3!.system!.slice(v2!.system!.length)).toContain('only when it is one of your `items`');
+    expect({ ...v3, system: null, responseSchema: null }).toEqual({ ...v2, system: null, responseSchema: null });
+    expect(v3!.responseSchema!.schema).toEqual(v2!.responseSchema!.schema);
   });
 
   it('refuses a version it does not know', () => {

@@ -186,7 +186,7 @@
   ],
   "bindings": [
     { "capability": "review_advisory", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 3000, "timeoutMs": 60000, "promptVersion": "review_direct@2" },
-    { "capability": "speech_review", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 6000, "timeoutMs": 120000, "promptVersion": "speech_review@1" },
+    { "capability": "speech_review", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 6000, "timeoutMs": 120000, "promptVersion": "speech_review@3" },
     { "capability": "speech_review_hearing", "primary": "whisper-local/nb-whisper-small-verbatim", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 240000, "promptVersion": "speech_review_hearing@1" },
     { "capability": "speech_review_second_hearing", "primary": "azure-speech/pronunciation-assessment", "fallback": null, "maxOutputTokens": 1, "timeoutMs": 180000, "promptVersion": "speech_review_second_hearing@1" },
     { "capability": "student_assist", "primary": "google/gemini-3.5-flash", "fallback": null, "maxOutputTokens": 2000, "timeoutMs": 60000, "promptVersion": "student_assist@1" },

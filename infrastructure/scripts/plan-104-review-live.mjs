@@ -5,7 +5,7 @@
 //     infrastructure-ai-service-1 node --input-type=module - < infrastructure/scripts/plan-104-review-live.mjs
 //
 // Free by default: prints the size of every request and calls nobody (SHOW=1 prints the requests).
-// PAID=1 asks the bound model: 10 cases, 2–6.5 credits (0.2–0.65 US cent) each, charged to USER_ID,
+// PAID=1 asks the bound model: 10 cases, 3.5–10.5 credits (0.35–1.05 US cent) each, charged to USER_ID,
 // who needs `ai.review_advisory` (Student+). An answer that cannot be used is not asked for again.
 //
 // clean-1…7 — the seven longest takes of correct Norwegian read aloud (§1.3): every remark on them is
@@ -21,7 +21,7 @@ const { TWO_HEARINGS } = await at(`${speech}/domain/two-hearings.fixture`);
 const { compareHearings } = await at(`${speech}/domain/compare-hearings`);
 const { ruleOnRemark } = await at(`${speech}/domain/remark-filter`);
 const { toSpeechReview, toSpeechReviewInput } = await at(`${speech}/domain/speech-review`);
-const { speechReviewRequest } = await at(`${speech}/prompts/prompts`);
+const { speechReviewRequest, SPEECH_REVIEW_PROMPT_VERSIONS } = await at(`${speech}/prompts/prompts`);
 const { AtomCatalogResolver } = await at('modules/capabilities/grammar-atoms/application/atom-catalog.resolver');
 
 const { USER_ID, PAID, ONLY, SHOW, COURSE } = process.env;
@@ -122,16 +122,17 @@ for (const c of CASES) {
   console.log(`\n── ${c.name}${c.passage ? ` · ${c.passage}` : ''}`);
   heard.forEach((h) => console.log(`   ${h.prompt.itemId}: ${h.marked}`));
   if (PAID !== '1') {
-    const request = speechReviewRequest('speech_review@1', input, atoms);
+    const request = speechReviewRequest(SPEECH_REVIEW_PROMPT_VERSIONS.at(-1), input, atoms);
     console.log(`   request: ${request.system.length + JSON.stringify(request.messages).length} characters`);
     if (SHOW === '1') console.log(request.system, '\n', request.messages[0].parts[0].text);
     continue;
   }
   const started = Date.now();
-  const call = await gateway.call('speech_review', context, (version) => speechReviewRequest(version, input, atoms));
+  let version = null;
+  const call = await gateway.call('speech_review', context, (bound) => speechReviewRequest((version = bound), input, atoms));
   asked++;
   credits += Number(call.recorded.credits);
-  console.log(`   call ${call.recorded.callId}, ${call.recorded.credits} credits, ${Date.now() - started} ms`);
+  console.log(`   call ${call.recorded.callId}, ${version}, ${call.recorded.credits} credits, ${Date.now() - started} ms`);
   if (call.routed.isFail) {
     const error = call.routed.error.error ?? { code: call.routed.error.kind };
     console.log('   ✘', JSON.stringify(error));

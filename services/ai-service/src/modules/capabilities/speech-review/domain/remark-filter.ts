@@ -14,7 +14,9 @@ export type RemarkRuling =
   /** Touches a word the two recognizers heard differently. */
   | { kind: 'contested' }
   /** The correction sounds the same: a spelling is the recognizer's, not something the learner said. */
-  | { kind: 'sounds_the_same' };
+  | { kind: 'sounds_the_same' }
+  /** Offers no correction: in practice, words the recognizers misheard alike, called meaningless. */
+  | { kind: 'no_correction' };
 
 /** Words a listener cannot tell apart, under one of them. The recognizer picks the spelling, not the learner. */
 const HOMOPHONES: Readonly<Record<string, ReadonlyMap<string, string>>> = {
@@ -24,6 +26,11 @@ const HOMOPHONES: Readonly<Record<string, ReadonlyMap<string, string>>> = {
     ['vært', 'hvert'],
     ['verdt', 'hvert'],
   ]),
+};
+
+/** Endings spelled in more than one way and said in one: the recognizer writes *relations*, the language *relasjons*. */
+const SPELLINGS: Readonly<Record<string, ReadonlyArray<readonly [RegExp, string]>>> = {
+  nb: [[/s?[st]ion/g, 'sjon']],
 };
 
 /**
@@ -40,11 +47,12 @@ export function ruleOnRemark(
   if (/[{|}]/.test(remark.fragment)) return { kind: 'contested' };
   const quoted = keysOf(remark.fragment);
   if (quoted.length === 0) return { kind: 'not_in_answer' };
-  const suggested = remark.suggestion === null ? null : keysOf(remark.suggestion);
-  if (suggested !== null && soundOf(suggested, language) === soundOf(quoted, language)) return { kind: 'sounds_the_same' };
+  const suggested = keysOf(remark.suggestion ?? '');
+  if (suggested.length === 0) return { kind: 'no_correction' };
+  if (soundOf(suggested, language) === soundOf(quoted, language)) return { kind: 'sounds_the_same' };
 
   const keys = words.map((w) => wordKey(w.text));
-  const adds = suggested !== null && suggested.length > quoted.length;
+  const adds = suggested.length > quoted.length;
   const before = adds && quoted.every((key, i) => key === suggested.at(i - quoted.length));
   const after = adds && quoted.every((key, i) => key === suggested[i]);
 
@@ -66,5 +74,6 @@ const keysOf = (text: string): string[] => text.split(/\s+/).map(wordKey).filter
 /** Words run together: a compound written apart is the recognizer's too. */
 function soundOf(keys: readonly string[], language: string): string {
   const alike = HOMOPHONES[language];
-  return keys.map((key) => alike?.get(key) ?? key).join('');
+  const joined = keys.map((key) => alike?.get(key) ?? key).join('');
+  return (SPELLINGS[language] ?? []).reduce((sound, [spelled, said]) => sound.replace(spelled, said), joined);
 }

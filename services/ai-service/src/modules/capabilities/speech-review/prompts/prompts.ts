@@ -2,10 +2,14 @@ import type { GatewayRequest } from '../../../gateway/application/model-router.j
 import { withAtomCatalog, type AtomCatalog } from '../../grammar-atoms/domain/atom-catalog.js';
 import type { SpeechReviewInput } from '../domain/speech-review.js';
 import { speechReviewRequestV1 } from './speech-review.v1.js';
+import { speechReviewRequestV2 } from './speech-review.v2.js';
+import { speechReviewRequestV3 } from './speech-review.v3.js';
 
 /** Prompt versions of `speech_review`, as an admin names them on the binding. */
 const VERSIONS: Record<string, (input: SpeechReviewInput) => GatewayRequest> = {
   'speech_review@1': speechReviewRequestV1,
+  'speech_review@2': speechReviewRequestV2,
+  'speech_review@3': speechReviewRequestV3,
 };
 
 export const SPEECH_REVIEW_PROMPT_VERSIONS: readonly string[] = Object.keys(VERSIONS);

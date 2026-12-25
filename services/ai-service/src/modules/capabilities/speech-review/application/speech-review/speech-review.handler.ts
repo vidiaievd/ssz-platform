@@ -111,7 +111,7 @@ export class SpeechReviewHandler implements ICommandHandler<SpeechReviewCommand,
       const { review, tally } = toSpeechReview(data, input, heard, catalog);
       this.logger.log(
         `Attempt ${attemptId}: ${tally.kept} remark(s) kept; dropped ${tally.contested} on words heard differently, ` +
-          `${tally.not_in_answer} not in the answer, ${tally.sounds_the_same} that sound the same`,
+          `${tally.not_in_answer} not in the answer, ${tally.sounds_the_same} that sound the same, ${tally.no_correction} without a correction`,
       );
       return { status: 'ready', ...review };
     });

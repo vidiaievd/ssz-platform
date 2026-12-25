@@ -112,9 +112,9 @@ const taskKeyOf = (n: number): string => `task_${n}`;
  * The answer's shape for one work. One required property per answer, criterion and task, so that
  * «each exactly once» is the schema's to enforce; the reason stands before the mark, so a model
  * writing front to back has said why before it decides. `items` keeps the name and the shape
- * `withAtomCatalog` extends.
+ * `withAtomCatalog` extends. `learnerNote` ends the description of every text the learner reads.
  */
-export function speechReviewSchema(input: SpeechReviewInput): Record<string, unknown> {
+export function speechReviewSchema(input: SpeechReviewInput, learnerNote = ''): Record<string, unknown> {
   const { answers, criteria, tasks } = input;
   const properties: Record<string, unknown> = {
     items: {
@@ -124,7 +124,7 @@ export function speechReviewSchema(input: SpeechReviewInput): Record<string, unk
         answer: { type: 'integer', minimum: 1, maximum: answers.length, description: 'Number of the answer the remark is about' },
         aspect: { type: 'string', enum: [...SPEECH_ASPECTS] },
         fragment: { ...TEXT, description: "Words of that answer's transcript, copied exactly, none of them from a {…} stretch" },
-        comment: { ...TEXT, description: 'Explanation of the error, for the learner' },
+        comment: { ...TEXT, description: `Explanation of the error, for the learner${learnerNote}` },
         suggestion: { type: ['string', 'null'], description: 'What replaces the fragment; null when there is no single fix' },
       }),
     },
@@ -133,7 +133,7 @@ export function speechReviewSchema(input: SpeechReviewInput): Record<string, unk
     const marks = object(
       numbered(criteria, criterionKey, (c) =>
         object({
-          reason: { ...TEXT, description: 'One short sentence to the learner: what in this answer decides the level' },
+          reason: { ...TEXT, description: `One short sentence to the learner: what in this answer decides the level${learnerNote}` },
           mark: { type: 'integer', enum: [0, 1, 2, 3], description: `The level of "${c.name}" that fits this answer` },
         }),
       ),
@@ -144,7 +144,7 @@ export function speechReviewSchema(input: SpeechReviewInput): Record<string, unk
     properties['tasks'] = object(
       numbered(tasks, taskKeyOf, () =>
         object({
-          reason: { ...TEXT, description: 'One short sentence to the learner: what was done, and what was missing if anything' },
+          reason: { ...TEXT, description: `One short sentence to the learner: what was done, and what was missing if anything${learnerNote}` },
           result: { type: 'string', enum: ['yes', 'partly', 'no'] },
         }),
       ),
@@ -155,7 +155,7 @@ export function speechReviewSchema(input: SpeechReviewInput): Record<string, unk
     enum: ['approved', 'returned'],
     description: 'returned only when the learner did not attempt this task at all; approved otherwise',
   };
-  properties['summary'] = { ...TEXT, description: 'Two sentences to the learner on the work as a whole' };
+  properties['summary'] = { ...TEXT, description: `Two sentences to the learner on the work as a whole${learnerNote}` };
   return object(properties);
 }
 
@@ -191,7 +191,7 @@ export function toSpeechReview(
   catalog: AtomCatalog,
 ): { review: SpeechReview; tally: RemarkTally } {
   const raw = data as RawSpeechReview;
-  const tally: RemarkTally = { kept: 0, contested: 0, not_in_answer: 0, sounds_the_same: 0 };
+  const tally: RemarkTally = { kept: 0, contested: 0, not_in_answer: 0, sounds_the_same: 0, no_correction: 0 };
   const items = raw.items.flatMap((remark): ReviewRemark[] => {
     const { prompt, words, position } = input.answers[remark.answer - 1]!;
     const suggestion = remark.suggestion?.trim() || null;
