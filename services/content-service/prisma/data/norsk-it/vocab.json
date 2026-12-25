@@ -2317,5 +2317,366 @@
         }
       }
     ]
+  },
+  "6A": {
+    "title": "6A — Å innkalle til møte",
+    "words": [
+      {
+        "word": "innkalle (til møte)",
+        "partOfSpeech": "VERB",
+        "translation": "созывать (собрание)",
+        "grammaticalProperties": {
+          "present_tense": "innkaller",
+          "past_tense": "innkalte",
+          "perfect_tense": "innkalt"
+        }
+      },
+      {
+        "word": "møteinnkalling",
+        "partOfSpeech": "NOUN",
+        "translation": "приглашение на встречу",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "møteinnkallingen",
+          "plural_form": "møteinnkallinger",
+          "definite_plural": "møteinnkallingene"
+        }
+      },
+      {
+        "word": "agenda",
+        "partOfSpeech": "NOUN",
+        "translation": "повестка встречи",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "agendaen",
+          "plural_form": "agendaer",
+          "definite_plural": "agendaene"
+        }
+      },
+      {
+        "word": "oppsummering",
+        "partOfSpeech": "NOUN",
+        "translation": "резюме, краткий обзор",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "oppsummeringen",
+          "plural_form": "oppsummeringer",
+          "definite_plural": "oppsummeringene"
+        }
+      },
+      {
+        "word": "passe (om tid)",
+        "partOfSpeech": "VERB",
+        "translation": "подходить (о времени)",
+        "grammaticalProperties": {
+          "present_tense": "passer",
+          "past_tense": "passet",
+          "perfect_tense": "passet"
+        }
+      },
+      {
+        "word": "sammendrag",
+        "partOfSpeech": "NOUN",
+        "translation": "краткое содержание",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "sammendraget",
+          "plural_form": "sammendrag",
+          "definite_plural": "sammendragene"
+        }
+      },
+      {
+        "word": "i forkant (av)",
+        "partOfSpeech": "PHRASE",
+        "translation": "заранее, до (события)"
+      },
+      {
+        "word": "ta opp",
+        "partOfSpeech": "VERB",
+        "translation": "поднять (тему, вопрос)",
+        "grammaticalProperties": {
+          "present_tense": "tar opp",
+          "past_tense": "tok opp",
+          "perfect_tense": "tatt opp"
+        }
+      },
+      {
+        "word": "i god tid",
+        "partOfSpeech": "PHRASE",
+        "translation": "заблаговременно, заранее"
+      },
+      {
+        "word": "når det gjelder …",
+        "partOfSpeech": "PHRASE",
+        "translation": "что касается …"
+      }
+    ]
+  },
+  "6B": {
+    "title": "6B — Å delta og ta ordet",
+    "words": [
+      {
+        "word": "brukergrensesnitt",
+        "partOfSpeech": "NOUN",
+        "translation": "пользовательский интерфейс",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "brukergrensesnittet",
+          "plural_form": "brukergrensesnitt",
+          "definite_plural": "brukergrensesnittene"
+        }
+      },
+      {
+        "word": "rotete",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "беспорядочный",
+        "grammaticalProperties": {
+          "neuter_form": "rotete",
+          "plural_form": "rotete"
+        }
+      },
+      {
+        "word": "avkrysningsboks",
+        "partOfSpeech": "NOUN",
+        "translation": "чекбокс",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "avkrysningsboksen",
+          "plural_form": "avkrysningsbokser",
+          "definite_plural": "avkrysningsboksene"
+        }
+      },
+      {
+        "word": "grensesnitt",
+        "partOfSpeech": "NOUN",
+        "translation": "интерфейс",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "grensesnittet",
+          "plural_form": "grensesnitt",
+          "definite_plural": "grensesnittene"
+        }
+      },
+      {
+        "word": "ta imot",
+        "partOfSpeech": "VERB",
+        "translation": "принимать (значения, гостей)",
+        "grammaticalProperties": {
+          "present_tense": "tar imot",
+          "past_tense": "tok imot",
+          "perfect_tense": "tatt imot"
+        }
+      },
+      {
+        "word": "jeg vil gjerne si noe",
+        "partOfSpeech": "PHRASE",
+        "translation": "я хотел(а) бы кое-что сказать"
+      },
+      {
+        "word": "unnskyld at jeg avbryter, men …",
+        "partOfSpeech": "PHRASE",
+        "translation": "извини(те), что перебиваю, но …"
+      },
+      {
+        "word": "komme tilbake til …",
+        "partOfSpeech": "VERB",
+        "translation": "вернуться к … (теме, вопросу)",
+        "grammaticalProperties": {
+          "present_tense": "kommer tilbake til",
+          "past_tense": "kom tilbake til",
+          "perfect_tense": "kommet tilbake til"
+        }
+      },
+      {
+        "word": "kan jeg få legge til noe?",
+        "partOfSpeech": "PHRASE",
+        "translation": "можно я кое-что добавлю?"
+      }
+    ]
+  },
+  "6C": {
+    "title": "6C — Uenighet og kompromiss",
+    "words": [
+      {
+        "word": "nedtrekksmeny",
+        "partOfSpeech": "NOUN",
+        "translation": "выпадающее меню",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "nedtrekksmenyen",
+          "plural_form": "nedtrekksmenyer",
+          "definite_plural": "nedtrekksmenyene"
+        }
+      },
+      {
+        "word": "flervalg",
+        "partOfSpeech": "NOUN",
+        "translation": "множественный выбор",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "flervalget",
+          "plural_form": "flervalg",
+          "definite_plural": "flervalgene"
+        }
+      },
+      {
+        "word": "plattform",
+        "partOfSpeech": "NOUN",
+        "translation": "платформа",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "plattformen",
+          "plural_form": "plattformer",
+          "definite_plural": "plattformene"
+        }
+      },
+      {
+        "word": "separat",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "отдельный, отдельно",
+        "grammaticalProperties": {
+          "neuter_form": "separat",
+          "plural_form": "separate"
+        }
+      },
+      {
+        "word": "heve stemmen",
+        "partOfSpeech": "VERB",
+        "translation": "повышать голос",
+        "grammaticalProperties": {
+          "present_tense": "hever stemmen",
+          "past_tense": "hevet stemmen",
+          "perfect_tense": "hevet stemmen"
+        }
+      },
+      {
+        "word": "insistere (på)",
+        "partOfSpeech": "VERB",
+        "translation": "настаивать (на)",
+        "grammaticalProperties": {
+          "present_tense": "insisterer",
+          "past_tense": "insisterte",
+          "perfect_tense": "insistert"
+        }
+      },
+      {
+        "word": "skisse",
+        "partOfSpeech": "NOUN",
+        "translation": "набросок, эскиз",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "skissen",
+          "plural_form": "skisser",
+          "definite_plural": "skissene"
+        }
+      },
+      {
+        "word": "jeg ser poenget ditt, men …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я понимаю твою мысль, но …"
+      },
+      {
+        "word": "forresten",
+        "partOfSpeech": "ADVERB",
+        "translation": "кстати"
+      },
+      {
+        "word": "derimot",
+        "partOfSpeech": "ADVERB",
+        "translation": "напротив, а вот"
+      },
+      {
+        "word": "ta hensyn til",
+        "partOfSpeech": "VERB",
+        "translation": "учитывать, принимать во внимание",
+        "grammaticalProperties": {
+          "present_tense": "tar hensyn til",
+          "past_tense": "tok hensyn til",
+          "perfect_tense": "tatt hensyn til"
+        }
+      }
+    ]
+  },
+  "6D": {
+    "title": "6D — Referat og oppfølgingspunkter",
+    "words": [
+      {
+        "word": "referat",
+        "partOfSpeech": "NOUN",
+        "translation": "протокол встречи",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "referatet",
+          "plural_form": "referater",
+          "definite_plural": "referatene"
+        }
+      },
+      {
+        "word": "oppfølgingspunkt",
+        "partOfSpeech": "NOUN",
+        "translation": "пункт для дальнейших действий",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "oppfølgingspunktet",
+          "plural_form": "oppfølgingspunkter",
+          "definite_plural": "oppfølgingspunktene"
+        }
+      },
+      {
+        "word": "implementere",
+        "partOfSpeech": "VERB",
+        "translation": "реализовать",
+        "grammaticalProperties": {
+          "present_tense": "implementerer",
+          "past_tense": "implementerte",
+          "perfect_tense": "implementert"
+        }
+      },
+      {
+        "word": "gjengi",
+        "partOfSpeech": "VERB",
+        "translation": "пересказывать, воспроизводить",
+        "grammaticalProperties": {
+          "present_tense": "gjengir",
+          "past_tense": "gjenga",
+          "perfect_tense": "gjengitt"
+        }
+      },
+      {
+        "word": "understreke",
+        "partOfSpeech": "VERB",
+        "translation": "подчёркивать, выделять как важное",
+        "grammaticalProperties": {
+          "present_tense": "understreker",
+          "past_tense": "understreket",
+          "perfect_tense": "understreket"
+        }
+      },
+      {
+        "word": "neste steg",
+        "partOfSpeech": "PHRASE",
+        "translation": "следующий шаг"
+      },
+      {
+        "word": "ta med",
+        "partOfSpeech": "VERB",
+        "translation": "включить (во что-то), взять с собой",
+        "grammaticalProperties": {
+          "present_tense": "tar med",
+          "past_tense": "tok med",
+          "perfect_tense": "tatt med"
+        }
+      },
+      {
+        "word": "være i tvil (om)",
+        "partOfSpeech": "VERB",
+        "translation": "сомневаться (в чём-то)",
+        "grammaticalProperties": {
+          "present_tense": "er i tvil",
+          "past_tense": "var i tvil",
+          "perfect_tense": "vært i tvil"
+        }
+      }
+    ]
   }
 }

@@ -261,6 +261,11 @@ const lessonMeta: Record<string, Meta> = {
   '5B': { title: '5B — Code review', titleEn: '5B — Code review', description: 'Kommentarer til den første store pull requesten, og hvordan man svarer på dem.' },
   '5C': { title: '5C — Teknisk dokumentasjon', titleEn: '5C — Technical documentation', description: 'Beskrivelsen av søke-API-et, og innspill fra teamet.' },
   '5D': { title: '5D — Automatisering og testing', titleEn: '5D — Automation and testing', description: 'Dialog: automatiske tester, kontinuerlig integrasjon og en idé til en ny test.' },
+  // Leksjon 6 — Møter på norsk
+  '6A': { title: '6A — Å innkalle til møte', titleEn: '6A — Calling a meeting', description: 'Taras innkaller til sitt første møte og sender forslagene på forhånd.' },
+  '6B': { title: '6B — Å delta og ta ordet', titleEn: '6B — Taking part and taking the floor', description: 'Dialog: å ta ordet, avbryte høflig og komme tilbake til saken.' },
+  '6C': { title: '6C — Uenighet og kompromiss', titleEn: '6C — Disagreement and compromise', description: 'Dialog: to kolleger er uenige om menyen, og teamet finner en løsning for begge.' },
+  '6D': { title: '6D — Referat og oppfølgingspunkter', titleEn: '6D — Minutes and action points', description: 'Et kort referat: hva som ble bestemt, hvorfor, og hvem som gjør hva.' },
 };
 
 const grammarMeta: Record<
@@ -281,6 +286,9 @@ const grammarMeta: Record<
   '5': { title: 'Nominalisering og upersonlige konstruksjoner (man/en)', titleEn: 'Nominalisation and impersonal constructions (man/en)', topic: 'NOUNS', subtopic: 'Nominalisering', summary: 'Существительное вместо глагола в техническом стиле: testing av koden, dokumentasjonen av API-et. Безличное man: только подлежащее; в роли дополнения — en, принадлежность — sin / si / sitt / sine. Когда vi, а когда man.' },
   '5b': { title: 'Årsak og ordstilling: fordi, siden, for, på grunn av, jo … desto, slå den sammen', titleEn: 'Cause and word order: fordi, siden, for, på grunn av, jo … desto, slå den sammen', topic: 'CONJUNCTIONS', subtopic: 'Årsak', summary: 'Причина: fordi, siden, ettersom + предложение, for + главное предложение, på grunn av + существительное; selv om и til tross for. «Чем … тем»: jo … desto. Gjøre koden bedre: прилагательное после дополнения. Местоимение между глаголом и частицей: slå den sammen.' },
   '5c': { title: 'Ord og verb: begrensning, beskrivelse, dokumentasjon, og verb med sammen, opp og inn', titleEn: 'Words and verbs: begrensning, beskrivelse, dokumentasjon, and verbs with sammen, opp and inn', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Существительные от глаголов на -ning, -else, -sjon: begrensning, beskrivelse, dokumentasjon — все рода en. Глаголы с частицей: slå sammen, dele opp, sende inn, se over, fange opp, bygge videre på.' },
+  '6': { title: 'Indirekte tale i møtereferat', titleEn: 'Reported speech in meeting minutes', topic: 'CONJUNCTIONS', subtopic: 'Indirekte tale', summary: 'Косвенная речь: at (утверждение), om (вопрос «да / нет») или вопросительное слово; подлежащее перед глаголом. Mente, foreslo, understreket. Сдвиг времён после sa: er → var, har testet → hadde testet, må → måtte. Решение и пункты протокола — кратко и безлично.' },
+  '6b': { title: 'Fortelle videre: dagen etter, ba ham om å, hvem som', titleEn: 'Passing it on: dagen etter, ba ham om å, hvem som', topic: 'CONJUNCTIONS', subtopic: 'Indirekte tale', summary: 'Пересказ: jeg → han / hun, i morgen → dagen etter, i går → dagen før. Просьба: ba + человек + om å + инфинитив. Hvem som, hva som, когда вопросительное слово — подлежащее придаточного.' },
+  '6c': { title: 'Ord og verb: følge opp → en oppfølging, og verb med opp, imot, med, videre og tilbake', titleEn: 'Words and verbs: følge opp → en oppfølging, and verbs with opp, imot, med, videre and tilbake', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Существительные от глаголов с частицей: частица встаёт вперёд — oppfølging, gjennomgang, innkalling. Глаголы: ta opp, ta imot, ta med, gå videre med, komme tilbake til; место den / det / dem.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -406,6 +414,7 @@ const levels: LevelDef[] = [
   leksjon(3, 'Leksjon 3 — Prosjektledelse og metodikk'),
   leksjon(4, 'Leksjon 4 — Prosjektets stadier'),
   leksjon(5, 'Leksjon 5 — Utvikling og kodearbeid'),
+  leksjon(6, 'Leksjon 6 — Møter på norsk'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

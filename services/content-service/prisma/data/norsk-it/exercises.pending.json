@@ -578,5 +578,114 @@
         "orphans": []
       }
     }
+  ],
+  "6D": [
+    {
+      "key": "it-6d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 6: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 6"
+        },
+        "title": "Diktat — leksjon 6",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Unnskyld at jeg avbryter, men jeg har et spørsmål.",
+            "why": "Unnskyld — dobbel n, og d-en på slutten høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Når det gjelder mobil, er vi ikke ferdige ennå.",
+            "why": "gjelder — j-lyden skrives «gj».",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Mohammed spurte om de kunne flytte møtet.",
+            "why": "flytte — dobbel t.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Silje ba ham om å skrive et referat.",
+            "why": "«ba ham om å» — fire ord; «ham» har én m.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Nå vet alle hvem som gjør hva.",
+            "why": "hvem — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

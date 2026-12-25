@@ -67,7 +67,7 @@ MARKERS = {
     "reported.at-omission": r"\b(?:tror|synes|tenker|mener|vet|håper|husker|antar) (?:jeg|vi|du|det|den|samarbeidet|live-søk) \w+",
     "reported.hv-som": r"\b(?:hvem|hva|hvilke[nt]? \w+|hvilke \w+) som\b",
     "reported.backshift": r"\b(?:sa|mente|spurte|foreslo|svarte|nevnte|påpekte|lovet|trodde|antok|tenkte)\b[^.?!]{0,40}?\b(?:at|om)?\b[^.?!]{0,40}?\b(?:hadde|var|skulle|kunne|måtte|ville|startet|skjønte|ga|gikk)\b",
-    "reported.person-and-time": r"\b(?:sa|spurte|lovet)\b[^.?!]{0,60}\b(?:dagen etter|dagen før|uka etter|samme dag)\b",
+    "reported.person-and-time": r"\b(?:sa|sagt|spurte|lovet)\b[^.?!]{0,60}\b(?:dagen etter|dagen før|uka etter|samme dag)\b",
     "reported.command": r"\b(?:ber|ba|bedt) (?:\w+ ){1,2}(?:om å|løse)\b",
     "conditional.unless-or-in-case": r"\b(?:med mindre|i tilfelle|så lenge)\b",
     "conditional.hypothetical": r"\bhvis " + SUBJ + r" (?:var|hadde|kunne|fikk|gjorde|visste)\b",

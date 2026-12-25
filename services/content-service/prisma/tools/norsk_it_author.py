@@ -355,11 +355,11 @@ W_LEXIS = ['Svært begrenset ordforråd, mange skrivefeil.', 'Enkelt ordforråd,
 
 
 def write(key, mode, instr_ru, instr_nb, prompt, points, phrases, rubric, words, pass_score, model,
-          recipient='', register='formal'):
-    """writing_task. points: (text, [keywords]); rubric: (name, desc, weight, metric, levels 0–3) × 4."""
+          recipient='', register='formal', source=''):
+    """writing_task. `source` — the text to retell (mode `retell`). points: (text, [keywords]); rubric: (name, desc, weight, metric, levels 0–3) × 4."""
     lo, hi = words
     return {'key': key, 'template': 'writing_task', 'instruction': instr_ru,
-            'content': {'mode': mode, 'instruction': instr_nb, 'prompt': prompt, 'source': '',
+            'content': {'mode': mode, 'instruction': instr_nb, 'prompt': prompt, 'source': source,
                         'image': {'caption': '', 'alt': ''},
                         'letter': {'register': register, 'recipient': recipient},
                         'points': [{'id': f'p{i}', 'text': p[0], 'required': True} for i, p in enumerate(points, 1)],

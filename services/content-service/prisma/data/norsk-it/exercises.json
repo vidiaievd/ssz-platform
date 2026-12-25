@@ -26786,5 +26786,5756 @@
         }
       ]
     }
+  ],
+  "6A": [
+    {
+      "key": "it-6a-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 6A (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — å innkalle til møte",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skal møtet handle om?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hvordan kundene betaler",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hvordan man filtrerer i søket",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hvem som skal teste søket",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor lenge skal møtet vare?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ti minutter",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "En time",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "En halv time",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor ville Mohammed flytte møtet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Han hadde et annet møte først",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Han hadde ikke lest forslagene",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Han var ikke på jobb den dagen",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "6A",
+          "title": "Lytt — å innkalle til møte",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "«Jeg vil gjerne ha et kort møte om hvordan vi bør utvide kategorifiltreringen …»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "c",
+            "why": "Møtet er satt til kl. 13:00–13:30. Ti minutter er hvor mye Mohammed ville flytte det.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "«… siden han kanskje ble forsinket fra et annet møte.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6a-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 6A своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 6A",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva trengte Taras fra kollegene sine?",
+            "passage": "Flere kunder hadde tatt opp det samme med Kristian: De ønsket å filtrere på\nflere kategorier i søket. Det fantes ingen brukerhistorie for det ennå, og\nTaras trengte innspill fra flere personer. Derfor bestemte han seg for å\ninnkalle til et kort møte selv. Det hadde han aldri gjort hos Nordly Tech før.\nHan var usikker på hvem som burde være med, så han spurte Silje om råd."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva var Taras usikker på da han snakket med Silje?",
+            "passage": "Flere kunder hadde tatt opp det samme med Kristian: De ønsket å filtrere på\nflere kategorier i søket. Det fantes ingen brukerhistorie for det ennå, og\nTaras trengte innspill fra flere personer. Derfor bestemte han seg for å\ninnkalle til et kort møte selv. Det hadde han aldri gjort hos Nordly Tech før.\nHan var usikker på hvem som burde være med, så han spurte Silje om råd."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva bør møtetiden brukes til, ifølge Silje?",
+            "passage": "**Silje:** Kristian, Ingrid og Mohammed er nok. Send agendaen i god tid, og\ndel forslagene dine før møtet, slik at dere kan bruke møtetiden til å\ndiskutere."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva hadde Taras ikke noen god løsning for ennå?",
+            "passage": "**Taras (Slack):** Her er forslagene mine. Dere kan ta utgangspunkt i dem når\ndere forbereder dere. Når det gjelder mobil, har jeg ingen god løsning ennå.\nKom gjerne med innspill i forkant av møtet!"
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvorfor var det fint for Mohammed å få alt på forhånd?",
+            "passage": "**Mohammed (Slack):** Takk for at du sender dette på forhånd! Da rekker jeg å\ntenke litt før tirsdag."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Innspill",
+                "anchors": [
+                  "innspill",
+                  "innspillene",
+                  "forslag",
+                  "meninger",
+                  "mening",
+                  "meningen",
+                  "ideer",
+                  "idéer",
+                  "synspunkter",
+                  "tanker",
+                  "tilbakemelding",
+                  "tilbakemeldinger",
+                  "hjelp",
+                  "råd",
+                  "hva de tenker",
+                  "hva de tenkte",
+                  "hva de mener",
+                  "hva de mente",
+                  "hva de synes",
+                  "hva de syntes",
+                  "hva de andre",
+                  "hva kollegene",
+                  "svar"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han trengte innspill fra flere personer.",
+            "why": "«… Taras trengte innspill fra flere personer.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Hvem",
+                "anchors": [
+                  "hvem",
+                  "deltakere",
+                  "deltakerne",
+                  "deltagere",
+                  "deltagerne",
+                  "hvilke kolleger",
+                  "hvilke kollegaer",
+                  "hvilke personer"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han var usikker på hvem som burde være med på møtet.",
+            "why": "«Han var usikker på hvem som burde være med …»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Diskutere",
+                "anchors": [
+                  "diskutere",
+                  "diskuterer",
+                  "diskusjon",
+                  "diskusjonen",
+                  "diskusjoner",
+                  "drøfte",
+                  "drøfter",
+                  "drøfting",
+                  "snakke om",
+                  "snakke sammen",
+                  "snakker om",
+                  "snakker sammen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Den bør brukes til å diskutere.",
+            "why": "«… slik at dere kan bruke møtetiden til å diskutere.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Mobil",
+                "anchors": [
+                  "mobil",
+                  "mobilen",
+                  "mobiler",
+                  "mobiltelefon",
+                  "mobiltelefoner",
+                  "telefon",
+                  "telefonen",
+                  "telefoner",
+                  "mobilversjonen",
+                  "mobilløsningen",
+                  "mobilbrukere",
+                  "mobilbrukerne"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han hadde ingen god løsning for mobil.",
+            "why": "«Når det gjelder mobil, har jeg ingen god løsning ennå.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tenke",
+                "anchors": [
+                  "tenke",
+                  "tenker",
+                  "tenkt",
+                  "forberede",
+                  "forbereder",
+                  "forberedt",
+                  "lese",
+                  "leser",
+                  "lest",
+                  "se på",
+                  "god tid",
+                  "bedre tid",
+                  "mer tid",
+                  "nok tid",
+                  "får tid",
+                  "fikk tid",
+                  "hadde tid"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Da rakk han å tenke litt før møtet.",
+            "why": "«Da rekker jeg å tenke litt før tirsdag.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6a-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 6A.",
+      "content": {
+        "title": "Riktig eller galt — tekst 6A",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 6A — Å innkalle til møte",
+          "text": "Flere kunder hadde tatt opp det samme med Kristian: De ønsket å filtrere på\nflere kategorier i søket. Det fantes ingen brukerhistorie for det ennå, og\nTaras trengte innspill fra flere personer. Derfor bestemte han seg for å\ninnkalle til et kort møte selv. Det hadde han aldri gjort hos Nordly Tech før.\nHan var usikker på hvem som burde være med, så han spurte Silje om råd.\n\n**Silje:** Kristian, Ingrid og Mohammed er nok. Send agendaen i god tid, og\ndel forslagene dine før møtet, slik at dere kan bruke møtetiden til å\ndiskutere.\n\nTaras åpnet kalenderen og skrev en møteinnkalling:\n\n> **Emne:** Utvidet kategorifiltrering i søk — kort avklaring\n> **Tid:** Tirsdag kl. 13:00–13:30\n> **Deltakere:** Kristian, Ingrid, Mohammed\n>\n> Hei alle sammen,\n>\n> Jeg vil gjerne ha et kort møte om hvordan vi bør utvide\n> kategorifiltreringen i søkefunksjonen. Jeg har kartlagt dagens løsning og\n> har et par forslag, men vil gjerne høre hva dere tenker før jeg går videre.\n>\n> Agenda:\n> 1. Kort oppsummering av dagens løsning (5 min)\n> 2. Gjennomgang av forslagene (10 min)\n> 3. Diskusjon og beslutning (15 min)\n>\n> Si ifra hvis tidspunktet ikke passer!\n>\n> Mvh Taras\n\nIngrid svarte raskt at tidspunktet passet bra. Mohammed spurte om de kunne\nflytte møtet ti minutter, siden han kanskje ble forsinket fra et annet møte.\nTaras flyttet møtet uten problemer.\n\nSilje hadde bedt ham om å dele forslagene før møtet, så dagen etter sendte han\net kort sammendrag på Slack.\n\n**Taras (Slack):** Her er forslagene mine. Dere kan ta utgangspunkt i dem når\ndere forbereder dere. Når det gjelder mobil, har jeg ingen god løsning ennå.\nKom gjerne med innspill i forkant av møtet!\n\n**Mohammed (Slack):** Takk for at du sender dette på forhånd! Da rekker jeg å\ntenke litt før tirsdag.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Kundene ville kunne filtrere på mer enn én kategori."
+          },
+          {
+            "id": "2",
+            "text": "Kristian hadde allerede skrevet en brukerhistorie."
+          },
+          {
+            "id": "3",
+            "text": "Taras var vant til å innkalle til møter hos Nordly Tech."
+          },
+          {
+            "id": "4",
+            "text": "Silje mente at tre kolleger var nok."
+          },
+          {
+            "id": "5",
+            "text": "Ingrid ba om et annet tidspunkt."
+          },
+          {
+            "id": "6",
+            "text": "Taras delte forslagene før møtet."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-riktig",
+            "why": "Flere kunder hadde tatt opp dette.",
+            "quote": "De ønsket å filtrere på flere kategorier i søket"
+          },
+          "2": {
+            "answer": "c-galt",
+            "why": "Den fantes ikke ennå.",
+            "quote": "Det fantes ingen brukerhistorie for det ennå"
+          },
+          "3": {
+            "answer": "c-galt",
+            "why": "Dette var første gang.",
+            "quote": "Det hadde han aldri gjort hos Nordly Tech før"
+          },
+          "4": {
+            "answer": "c-riktig",
+            "why": "Hun nevnte Kristian, Ingrid og Mohammed.",
+            "quote": "Kristian, Ingrid og Mohammed er nok"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Tidspunktet passet for henne. Det var Mohammed som ville flytte møtet.",
+            "quote": "Ingrid svarte raskt at tidspunktet passet bra"
+          },
+          "6": {
+            "answer": "c-riktig",
+            "why": "Han gjorde som Silje hadde bedt ham om.",
+            "quote": "dagen etter sendte han et kort sammendrag på Slack"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6a-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 6A.",
+      "content": {
+        "title": "Hva betyr ordet? — 6A",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "innkalle til et kort møte selv",
+            "stem": "å innkalle til møte",
+            "options": [
+              {
+                "id": "a",
+                "text": "å avlyse et møte som er planlagt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å be folk om å komme på et møte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å skrive ned det som blir sagt",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "Flere kunder hadde tatt opp det samme",
+            "stem": "å ta opp noe",
+            "options": [
+              {
+                "id": "a",
+                "text": "å begynne å snakke om noe",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å slutte å tenke på noe",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å være enig i noe",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "Send agendaen i god tid",
+            "stem": "i god tid",
+            "options": [
+              {
+                "id": "a",
+                "text": "når alle har det travelt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "akkurat når møtet starter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en god stund på forhånd",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "Når det gjelder mobil, har jeg ingen god løsning",
+            "stem": "når det gjelder mobil",
+            "options": [
+              {
+                "id": "a",
+                "text": "på grunn av mobil",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "hvis vi snakker om mobil",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hver gang noen bruker mobil",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "sendte han et kort sammendrag på Slack",
+            "stem": "et sammendrag",
+            "options": [
+              {
+                "id": "a",
+                "text": "en kort tekst med det viktigste",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en liste over deltakerne",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en avtale om et nytt møte",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Den som innkaller, sender ut tid, sted og agenda.",
+            "options": {
+              "c": "Det er å skrive referat."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "På et møte tar man opp et tema, et spørsmål eller et problem.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "I god tid = så tidlig at alle rekker å forberede seg.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "«Når det gjelder» sier hvilket tema man snakker om. Det handler ikke om tid.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "I et sammendrag står bare hovedpunktene.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6a-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Silje innkaller til møte hver gang planen blir endret.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Det første punktet på agendaen er budsjettet.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Når passer det for deg å møtes?",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Møtet begynner med en kort oppsummering av det vi gjorde sist.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Hun leste ikke hele rapporten, bare et sammendrag på én side.",
+            "gaps": [
+              7
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Alle bør lese forslagene i forkant av møtet.",
+            "gaps": [
+              5
+            ]
+          }
+        ],
+        "distractors": [
+          "varsler",
+          "prøvetid"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 6A"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#1": {
+            "fallback": "Нужен глагол «созывать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Нужно слово «повестка» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#1": {
+            "fallback": "Нужен глагол «подходить» (о времени).",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#5": {
+            "fallback": "Нужно слово «краткий обзор», род en.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#7": {
+            "fallback": "Нужно слово «краткое содержание», род et.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#5": {
+            "fallback": "Нужно слово из оборота «до, заранее»: i … av.",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "6A:i forkant (av)",
+          "role": "focus",
+          "item": "s6#5"
+        }
+      ]
+    }
+  ],
+  "6B": [
+    {
+      "key": "it-6b-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 6B (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — å delta og ta ordet",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvor mange kategorier kan man filtrere på i dag?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Bare én",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "To eller tre",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Så mange man vil",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva gjør Taras når Mohammed avbryter?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Han sier at temaet er uviktig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Han lar Ingrid snakke ferdig",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Han avslutter møtet",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når skal de ta opp saken igjen?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Dagen etter",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Om en uke",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Om to uker",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "6B",
+          "title": "Lytt — å delta og ta ordet",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«I dag kan man bare filtrere på én kategori om gangen.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "«Kan vi komme tilbake til det når Ingrid er ferdig?»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "«Vi tar det opp igjen om to uker …»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6b-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 6B своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 6B",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva svarte Taras da Kristian spurte om data?",
+            "passage": "**Taras:** Ikke konkrete tall ennå, men flere henvendelser til support nevner\ndet."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hvorfor var Mohammed skeptisk til mange avkrysningsbokser på mobil?",
+            "passage": "**Mohammed:** Unnskyld at jeg avbryter, men hva med brukergrensesnittet på\nmobil? Det kan fort bli rotete med for mange avkrysningsbokser."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hvorfor er mobil så viktig for Fjordhandel?",
+            "passage": "**Kristian:** Kan jeg få legge til noe? Over halvparten av kundene til\nFjordhandel handler på mobil. Dette er viktig for dem."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hvordan delte de opp arbeidet?",
+            "passage": "**Taras:** Da deler vi det opp: Ingrid ser på den tekniske løsningen, mens\nMohammed og jeg ser på grensesnittet."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hvorfor syntes Taras at møtet gikk bra?",
+            "passage": "**Taras:** Bra! Alle tok ordet, og alle fikk sagt sitt. Kristian spurte om vi\nhadde data, og jeg måtte svare at vi ikke hadde konkrete tall ennå. Ingrid mente\nat det ikke var vanskelig teknisk sett."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Ingen konkrete",
+                "anchors": [
+                  "ingen konkrete",
+                  "ikke konkrete",
+                  "ikke noen konkrete",
+                  "ingen tall",
+                  "ikke tall",
+                  "ikke noen tall",
+                  "ingen data",
+                  "ikke data",
+                  "ikke noen data",
+                  "ikke hadde",
+                  "hadde ikke",
+                  "ikke har",
+                  "har ikke",
+                  "ikke fantes",
+                  "fantes ikke",
+                  "ikke finnes",
+                  "finnes ikke",
+                  "ikke ennå",
+                  "manglet",
+                  "mangler",
+                  "henvendelser",
+                  "henvendelsene",
+                  "henvendelse"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han svarte at de ikke hadde konkrete tall ennå.",
+            "why": "«Ikke konkrete tall ennå, men flere henvendelser til support nevner det.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Rotete",
+                "anchors": [
+                  "rotete",
+                  "rot",
+                  "rotet",
+                  "uoversiktlig",
+                  "uoversiktelig",
+                  "oversikt",
+                  "oversikten",
+                  "oversiktlig",
+                  "plass",
+                  "plassen",
+                  "liten skjerm",
+                  "små skjermer",
+                  "skjermen er liten",
+                  "trangt",
+                  "vanskelig å bruke",
+                  "vanskelig å se",
+                  "vanskelig å trykke",
+                  "for liten",
+                  "for små",
+                  "små knapper",
+                  "for mye",
+                  "kaos",
+                  "kaotisk"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi grensesnittet fort kan bli rotete.",
+            "why": "«Det kan fort bli rotete med for mange avkrysningsbokser.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Halvparten",
+                "anchors": [
+                  "halvparten",
+                  "halvdelen",
+                  "de fleste",
+                  "flertallet",
+                  "handler på mobil",
+                  "handler på mobilen",
+                  "kjøper på mobil",
+                  "kjøper på mobilen",
+                  "bruker mobil",
+                  "bruker mobilen",
+                  "handler med mobil",
+                  "handler med mobilen",
+                  "handler via mobil",
+                  "handler fra mobil",
+                  "handler fra mobilen",
+                  "handler der",
+                  "50 prosent",
+                  "femti prosent"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi over halvparten av kundene handler på mobil.",
+            "why": "«Over halvparten av kundene til Fjordhandel handler på mobil.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tekniske",
+                "anchors": [
+                  "tekniske",
+                  "teknisk",
+                  "teknikken",
+                  "databasen",
+                  "parameteren",
+                  "spørringen",
+                  "koden",
+                  "kode",
+                  "backend"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Grensesnittet",
+                "anchors": [
+                  "grensesnittet",
+                  "grensesnitt",
+                  "brukergrensesnittet",
+                  "brukergrensesnitt",
+                  "designet",
+                  "design",
+                  "utseendet",
+                  "med mobil",
+                  "tok mobil",
+                  "tar mobil",
+                  "mobilen",
+                  "mobildelen",
+                  "mobilversjonen",
+                  "mobilløsningen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Ingrid ser på den tekniske løsningen, mens Taras og Mohammed ser på grensesnittet.",
+            "why": "«Ingrid ser på den tekniske løsningen, mens Mohammed og jeg ser på grensesnittet.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tok ordet",
+                "anchors": [
+                  "tok ordet",
+                  "sagt sitt",
+                  "si sitt",
+                  "alle fikk",
+                  "alle sa",
+                  "alle snakket",
+                  "alle deltok",
+                  "alle var med",
+                  "alle var aktive",
+                  "alle kunne",
+                  "enige",
+                  "enig",
+                  "hver deltaker",
+                  "ingen var stille"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi alle tok ordet og fikk sagt sitt.",
+            "why": "«Alle tok ordet, og alle fikk sagt sitt.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6b-match",
+      "template": "match_pairs",
+      "instruction": "Соедините начало и конец предложения по тексту 6B.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Før dette møtet hadde Taras aldri",
+            "right": "ledet et møte.",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Kristian ville vite hvor mange",
+            "right": "brukere som ønsket funksjonen.",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Mohammed avbrøt Ingrid fordi",
+            "right": "han tenkte på brukerne på mobil.",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Taras ba Mohammed om",
+            "right": "å vente til Ingrid var ferdig.",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Parameteren må endres slik at",
+            "right": "den kan ta imot flere verdier.",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Etter møtet visste alle hvem",
+            "right": "som skulle gjøre hva.",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "halves",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Derfor var han litt nervøs."
+          },
+          "p2": {
+            "def": "«Har vi noen data på hvor mange brukere som ønsker dette?»"
+          },
+          "p3": {
+            "def": "«… hva med brukergrensesnittet på mobil?»"
+          },
+          "p4": {
+            "def": "«Kan vi komme tilbake til det når Ingrid er ferdig?»"
+          },
+          "p5": {
+            "def": "Det forklarte Ingrid."
+          },
+          "p6": {
+            "def": "Det ble de enige om til slutt."
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6b-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Skrivebordet hans er så rotete at han aldri finner noe.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Appen har et enkelt brukergrensesnitt med bare to knapper.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Sett et kryss i avkrysningsboksen hvis du vil ha nyhetsbrev.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Resepsjonisten tar imot gjestene og viser dem veien.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Unnskyld at jeg avbryter, men du har en viktig telefon.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Kan jeg få legge til noe før vi går videre?",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Vi har dårlig tid nå, så vi kommer tilbake til spørsmålet på torsdag.",
+            "gaps": [
+              8
+            ]
+          }
+        ],
+        "distractors": [
+          "unntak",
+          "kobler"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 6B"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Нужно слово «беспорядочный».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Нужно слово «пользовательский интерфейс».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#4": {
+            "fallback": "Нужно слово «чекбокс» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Маленькое слово из глагола «принимать (гостей)».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Нужен глагол «перебивать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Нужен глагол «… til» — добавить.",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#8": {
+            "fallback": "Маленькое слово из глагола «вернуться к (теме)».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "6B:unnskyld at jeg avbryter, men …",
+          "role": "focus",
+          "item": "s5#3"
+        },
+        {
+          "word": "6B:kan jeg få legge til noe?",
+          "role": "focus",
+          "item": "s6#3"
+        },
+        {
+          "word": "6B:komme tilbake til …",
+          "role": "focus",
+          "item": "s7#8"
+        }
+      ]
+    },
+    {
+      "key": "it-6b-read",
+      "template": "read_aloud",
+      "instruction": "Прочитайте вслух два отрывка из текста 6B. Можно записать до трёх дублей.",
+      "content": {
+        "title": "Les høyt — på møtet",
+        "instruction": "Les teksten høyt og tydelig. Du kan ta opp inntil tre ganger.",
+        "language": "nb",
+        "mode": "read",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Taras åpner møtet",
+            "text": "Takk for at dere kom. I dag kan man bare filtrere på én kategori om gangen. Vi skal bestemme hvordan vi kan utvide det. Skal vi ta punktene i samme rekkefølge som i agendaen?",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 12,
+            "maxSeconds": 50,
+            "prepSeconds": 20
+          },
+          {
+            "id": "p2",
+            "label": "Mohammed avbryter",
+            "text": "Unnskyld at jeg avbryter, men hva med brukergrensesnittet på mobil? Det kan fort bli rotete med for mange avkrysningsbokser.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 7,
+            "maxSeconds": 40,
+            "prepSeconds": 20
+          }
+        ],
+        "rubric": [
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "acc",
+            "name": "Nøyaktighet",
+            "desc": "Leser det som står: ingen ord hoppet over, lagt til eller byttet.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 7,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Teksten er modellsvaret. Lytt etter trykk på «én» og en tydelig spørsmålstone i den siste setningen.",
+            "focus": [
+              {
+                "id": "p1-f1",
+                "word": "kategori",
+                "note": "Trykk på siste staving: kate-go-RI."
+              },
+              {
+                "id": "p1-f2",
+                "word": "utvide",
+                "note": "Trykk på første staving: UT-vide."
+              },
+              {
+                "id": "p1-f3",
+                "word": "agendaen",
+                "note": "Trykk på andre staving: a-GEN-daen."
+              }
+            ]
+          },
+          "p2": {
+            "note": "Teksten er modellsvaret. Lytt etter en vennlig tone i «unnskyld at jeg avbryter» og en kort pause ved kommaet.",
+            "focus": [
+              {
+                "id": "p2-f1",
+                "word": "avbryter",
+                "note": "Trykk på første staving: AV-bryter."
+              },
+              {
+                "id": "p2-f2",
+                "word": "brukergrensesnittet",
+                "note": "Hovedtrykk på første del: BRU-kergrensesnittet."
+              },
+              {
+                "id": "p2-f3",
+                "word": "rotete",
+                "note": "Trykk på første staving, med lang o som i «bok»: RO-tete."
+              }
+            ]
+          }
+        },
+        "rubric": {
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          },
+          "acc": {
+            "levels": [
+              "Mange ord mangler eller er byttet ut.",
+              "Flere feil som endrer meningen.",
+              "Én-to små feil som ikke endrer meningen.",
+              "Leser teksten nøyaktig som den står."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6b-ordet",
+      "template": "read_aloud",
+      "instruction": "Вы — Taras на встрече о новой главной странице магазина. Ответьте на четыре реплики (8–40 секунд каждая): возьмите слово, вежливо перебейте, верните разговор к теме, отложите вопрос. Помогут фразы «Jeg vil gjerne si noe», «Kan jeg få legge til noe?», «Unnskyld at jeg avbryter, men …», «For å komme tilbake til …», «Kan vi komme tilbake til det …?».",
+      "content": {
+        "title": "Ta ordet på møtet",
+        "instruction": "Du er Taras. Dere har møte om den nye forsiden i nettbutikken. Svar med to eller tre setninger hver gang.",
+        "language": "nb",
+        "mode": "dialogue",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Ta ordet",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Kristian har snakket lenge. Du vet noe som de andre ikke vet: Flere kunder finner ikke søkefeltet. Be om ordet og fortell det.",
+              "partner": "Øverst på forsiden vil vi ha et stort bilde. Under bildet kommer tilbudene, og helt nederst …"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p2",
+            "label": "Avbryt høflig",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Mohammed har begynt på en lang forklaring, men han bruker en gammel rapport. Den nye rapporten viser noe helt annet. Stopp ham med en gang, på en høflig måte.",
+              "partner": "Ifølge denne rapporten er det nesten ingen som handler på mobil. Derfor kan vi vente med mobilversjonen, og da …"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p3",
+            "label": "Tilbake til saken",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Møtet er snart slutt, og dere har ikke bestemt når kunden skal få se forsiden. Kristian begynner å snakke om noe annet. Få samtalen tilbake til saken.",
+              "partner": "Forresten, har dere prøvd den nye kaffemaskinen? Kaffen er mye bedre nå!"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          },
+          {
+            "id": "p4",
+            "label": "Utsett et spørsmål",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "Ingrid tar opp noe viktig, men det står ikke på agendaen, og dere har dårlig tid. Utsett spørsmålet uten å avvise henne.",
+              "partner": "Når det gjelder passordene, bør vi bytte løsning. Skal vi ta det nå?"
+            },
+            "minSeconds": 8,
+            "maxSeconds": 40,
+            "prepSeconds": 15
+          }
+        ],
+        "rubric": [
+          {
+            "id": "content",
+            "name": "Innhold",
+            "desc": "Gjør det situasjonen ber om: tar ordet, avbryter høflig, fører samtalen tilbake til saken, utsetter et spørsmål.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "lang",
+            "name": "Språk",
+            "desc": "Faste uttrykk for å styre samtalen («Kan jeg få legge til noe?», «Unnskyld at jeg avbryter, men …», «… komme tilbake til …», «når det gjelder …»), med riktig ordstilling i setningen etterpå.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 11,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Modell: «Kan jeg få legge til noe? Flere kunder har skrevet til support fordi de ikke finner søkefeltet. Jeg tror det bør stå øverst, over bildet.» Lytt etter: Taras ber om ordet først og sier så hva han vet om kundene.",
+            "model": "Kan jeg få legge til noe? Flere kunder har skrevet til support fordi de ikke finner søkefeltet. Jeg tror det bør stå øverst, over bildet.",
+            "focus": []
+          },
+          "p2": {
+            "note": "Modell: «Unnskyld at jeg avbryter, men den rapporten er gammel. Den nye viser at de fleste kundene handler på mobil. Jeg kan sende den til deg med en gang.» Lytt etter: en høflig innledning, og så hva som er galt.",
+            "model": "Unnskyld at jeg avbryter, men den rapporten er gammel. Den nye viser at de fleste kundene handler på mobil. Jeg kan sende den til deg med en gang.",
+            "focus": []
+          },
+          "p3": {
+            "note": "Modell: «Ja, den er kjempegod! Men for å komme tilbake til forsiden: Vi må bestemme når kunden skal få se den. Hva med torsdag?» Lytt etter: Taras sier tydelig hvilken sak de skal tilbake til.",
+            "model": "Ja, den er kjempegod! Men for å komme tilbake til forsiden: Vi må bestemme når kunden skal få se den. Hva med torsdag?",
+            "focus": []
+          },
+          "p4": {
+            "note": "Modell: «Det er et viktig spørsmål, men vi rekker det ikke i dag. Kan vi komme tilbake til det på mandag? Da kan vi sette av en halv time.» Lytt etter: spørsmålet blir tatt på alvor, og Ingrid får vite når eller hvordan de tar det opp igjen.",
+            "model": "Det er et viktig spørsmål, men vi rekker det ikke i dag. Kan vi komme tilbake til det på mandag? Da kan vi sette av en halv time.",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "content": {
+            "levels": [
+              "Svarer ikke på det de andre sier.",
+              "Gjør det situasjonen ber om i ett av svarene.",
+              "Gjør det situasjonen ber om i to eller tre av svarene.",
+              "Gjør det situasjonen ber om i alle fire svarene, tydelig og høflig."
+            ]
+          },
+          "lang": {
+            "levels": [
+              "Feilene gjør svarene vanskelige å forstå.",
+              "Ingen slike uttrykk, eller gjennomgående feil i ordstilling.",
+              "Ett eller to slike uttrykk; enkelte feil i ordstilling.",
+              "Tre eller flere slike uttrykk, med riktig ordstilling; få andre feil."
+            ]
+          },
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          }
+        }
+      },
+      "authoring": {
+        "words": [
+          "jeg vil gjerne si noe",
+          "kan jeg få legge til noe?",
+          "unnskyld at jeg avbryter, men …",
+          "komme tilbake til …",
+          "når det gjelder …",
+          "ta opp"
+        ],
+        "grammar": "порядок слов после вводной фразы: «Når det gjelder …, er …»; вопрос с kan"
+      },
+      "speechTasks": [
+        {
+          "task": "ordet.ta",
+          "item": "p1",
+          "yes": "Ber om ordet eller viser at Taras vil si noe, og forteller så at kundene har problemer med å finne søkefeltet.",
+          "partly": "Ber om ordet, men sier ikke noe om kundene, eller forteller om kundene uten å be om ordet."
+        },
+        {
+          "task": "ordet.ta",
+          "item": "p2",
+          "yes": "Avbryter på en høflig måte og sier hva som er galt med det Mohammed bygger på.",
+          "partly": "Avbryter høflig, men sier ikke hva som er galt, eller sier hva som er galt, men brått og uten noen høflig innledning."
+        },
+        {
+          "task": "ordet.ta",
+          "item": "p3",
+          "yes": "Fører samtalen tilbake til forsiden eller til det de må bestemme, slik at de andre vet hva de skal snakke om nå.",
+          "partly": "Viser at de må slutte å snakke om kaffen, men sier ikke hva de skal tilbake til."
+        },
+        {
+          "task": "ordet.ta",
+          "item": "p4",
+          "yes": "Utsetter spørsmålet og sier når eller hvordan de skal ta det opp igjen.",
+          "partly": "Sier bare at det ikke passer nå, uten å si noe om når eller hvordan de skal ta det opp igjen."
+        }
+      ]
+    }
+  ],
+  "6C": [
+    {
+      "key": "it-6c-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 6C (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — uenighet og kompromiss",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor var Ingrid skeptisk til en nedtrekksmeny?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Den skjuler valgene",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Den er dyr å lage",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Den tar for mye plass",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva ble de enige om til slutt?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Samme løsning på PC og mobil",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Å vente med hele oppgaven",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ulike løsninger på PC og mobil",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når skal PC-løsningen være ferdig?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Samme dag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Innen fredag",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "I neste sprint",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "6C",
+          "title": "Lytt — uenighet og kompromiss",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«… en nedtrekksmeny skjuler valgene.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "c",
+            "why": "«Hva om vi bruker avkrysningsbokser på PC og en nedtrekksmeny på mobil?»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "«… jeg blir ferdig med PC-løsningen innen fredag.» Mobilløsningen kommer i neste sprint.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6c-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 6C своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 6C",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hva var Mohammed bekymret for?",
+            "passage": "**Mohammed:** Jeg ser poenget ditt, men jeg er litt bekymret for at det blir for\nmye på mobil. Mange sliter allerede med små knapper der. Hva med å bruke en\nnedtrekksmeny med flervalg i stedet?"
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva foreslo Taras å bruke på mobil?",
+            "passage": "**Taras:** Kan vi ta det til slutt? For å komme tilbake til menyen: Hva om vi\nbruker avkrysningsbokser på PC og en nedtrekksmeny på mobil?"
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva ville Fjordhandel vite?",
+            "passage": "**Kristian:** Forresten, Fjordhandel spør når dette er ferdig. Hva skal jeg\nsvare?"
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Hva lovet Mohammed å sende dagen etter?",
+            "passage": "**Mohammed:** Og jeg sender dere en skisse av mobilløsningen i morgen. Selve\nløsningen kan vi lage i neste sprint."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hva gjorde Kristian før de gikk?",
+            "passage": "Ingen hadde hevet stemmen, og ingen hadde insistert på sin egen løsning. I\nstedet hadde de funnet et kompromiss som tok hensyn til begge bekymringene. Før\nde gikk, oppsummerte Kristian kort: Han sa at de skulle gå videre med forslaget\ntil Taras, og spurte om alle var enige. Det var de."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "For mye",
+                "anchors": [
+                  "for mye",
+                  "for mange",
+                  "små knapper",
+                  "knappene",
+                  "plass",
+                  "plassen",
+                  "rotete",
+                  "rot",
+                  "trangt",
+                  "for liten",
+                  "liten skjerm",
+                  "små skjermer",
+                  "vanskelig å bruke",
+                  "sliter",
+                  "komplisert",
+                  "for vanskelig",
+                  "uoversiktlig"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han var bekymret for at det ble for mye på mobil.",
+            "why": "«… jeg er litt bekymret for at det blir for mye på mobil.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Nedtrekksmeny",
+                "anchors": [
+                  "nedtrekksmeny",
+                  "nedtrekksmenyen",
+                  "nedtrekksmenyer",
+                  "nedtreksmeny",
+                  "meny",
+                  "menyen"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han foreslo en nedtrekksmeny på mobil.",
+            "why": "«Hva om vi bruker avkrysningsbokser på PC og en nedtrekksmeny på mobil?»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Når",
+                "anchors": [
+                  "når",
+                  "ferdig",
+                  "ferdige",
+                  "tidspunkt",
+                  "tidspunktet",
+                  "dato",
+                  "datoen",
+                  "hvor lang tid",
+                  "hvor lenge"
+                ],
+                "required": true
+              }
+            ],
+            "model": "De ville vite når løsningen var ferdig.",
+            "why": "«… Fjordhandel spør når dette er ferdig.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Skisse",
+                "anchors": [
+                  "skisse",
+                  "skissen",
+                  "skisser",
+                  "tegning",
+                  "tegningen",
+                  "utkast",
+                  "utkastet"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han lovet å sende en skisse av mobilløsningen.",
+            "why": "«Og jeg sender dere en skisse av mobilløsningen i morgen.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Oppsummerte",
+                "anchors": [
+                  "oppsummerte",
+                  "oppsummere",
+                  "oppsummering",
+                  "oppsummeringen",
+                  "summerte opp",
+                  "sammendrag",
+                  "enige",
+                  "enig",
+                  "gå videre",
+                  "gikk videre",
+                  "videre med",
+                  "hadde bestemt",
+                  "hva de bestemte",
+                  "ble bestemt"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Han oppsummerte og spurte om alle var enige.",
+            "why": "«Før de gikk, oppsummerte Kristian kort …»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6c-rg",
+      "template": "multiple_choice_group",
+      "instruction": "Верно или неверно? Отвечайте по тексту 6C.",
+      "content": {
+        "title": "Riktig eller galt — tekst 6C",
+        "instruction": "Er påstandene riktige eller gale? Svar ut fra teksten.",
+        "source": {
+          "mode": "inline",
+          "label": "Tekst 6C — Uenighet og kompromiss",
+          "text": "To uker senere møttes de igjen for å ta en beslutning om grensesnittet. Denne\ngangen var Ingrid og Mohammed uenige.\n\n**Ingrid:** Jeg tenker vi bør ha en avkrysningsboks for hver kategori. Det er\nmest fleksibelt for brukeren.\n\n**Mohammed:** Jeg ser poenget ditt, men jeg er litt bekymret for at det blir for\nmye på mobil. Mange sliter allerede med små knapper der. Hva med å bruke en\nnedtrekksmeny med flervalg i stedet?\n\n**Ingrid:** Hmm, jeg forstår bekymringen, men en nedtrekksmeny skjuler valgene.\nBrukeren ser ikke alle alternativene på en gang.\n\n**Kristian:** Forresten, Fjordhandel spør når dette er ferdig. Hva skal jeg\nsvare?\n\n**Taras:** Kan vi ta det til slutt? For å komme tilbake til menyen: Hva om vi\nbruker avkrysningsbokser på PC og en nedtrekksmeny på mobil?\n\n**Mohammed:** Det er faktisk en god idé. På PC er det plass til alle valgene. På\nmobil, derimot, må vi vise mindre. Da blir det ikke for komplisert på noen av\nplattformene.\n\n**Ingrid:** Ja, det kan jeg være med på. Vi løser mobil separat, og jeg blir\nferdig med PC-løsningen innen fredag.\n\n**Mohammed:** Og jeg sender dere en skisse av mobilløsningen i morgen. Selve\nløsningen kan vi lage i neste sprint.\n\n**Kristian:** Bra jobbet, dere. Da vet jeg hva jeg skal svare kunden. Men søket\npå mobil må være like raskt som i dag. Kan du teste det, Mohammed?\n\n**Mohammed:** Ja, det skal jeg gjøre.\n\nIngen hadde hevet stemmen, og ingen hadde insistert på sin egen løsning. I\nstedet hadde de funnet et kompromiss som tok hensyn til begge bekymringene. Før\nde gikk, oppsummerte Kristian kort: Han sa at de skulle gå videre med forslaget\ntil Taras, og spurte om alle var enige. Det var de.\n"
+        },
+        "columns": [
+          {
+            "id": "c-riktig",
+            "label": "Riktig",
+            "short": "R"
+          },
+          {
+            "id": "c-galt",
+            "label": "Galt",
+            "short": "G"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "text": "Dette var første gang de møttes om filtreringen."
+          },
+          {
+            "id": "2",
+            "text": "Ingrid ville la brukeren se alle valgene på en gang."
+          },
+          {
+            "id": "3",
+            "text": "Kristian skiftet tema midt i diskusjonen."
+          },
+          {
+            "id": "4",
+            "text": "Taras svarte på spørsmålet fra Kristian med en gang."
+          },
+          {
+            "id": "5",
+            "text": "Mobilløsningen skulle være ferdig innen fredag."
+          },
+          {
+            "id": "6",
+            "text": "Diskusjonen var rolig, selv om de var uenige."
+          }
+        ],
+        "settings": {
+          "numbering": true,
+          "shuffleRows": false,
+          "layout": "auto",
+          "showText": true,
+          "retry": "one",
+          "lockCorrect": true,
+          "showWhy": "wrong",
+          "revealKey": true,
+          "passThreshold": 70,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "1": {
+            "answer": "c-galt",
+            "why": "De hadde et møte to uker før.",
+            "quote": "To uker senere møttes de igjen"
+          },
+          "2": {
+            "answer": "c-riktig",
+            "why": "Derfor ville hun ha avkrysningsbokser.",
+            "quote": "Brukeren ser ikke alle alternativene på en gang"
+          },
+          "3": {
+            "answer": "c-riktig",
+            "why": "Han sa «forresten» og spurte om noe annet.",
+            "quote": "Forresten, Fjordhandel spør når dette er ferdig"
+          },
+          "4": {
+            "answer": "c-galt",
+            "why": "Han utsatte det og gikk tilbake til menyen.",
+            "quote": "Kan vi ta det til slutt?"
+          },
+          "5": {
+            "answer": "c-galt",
+            "why": "Det gjaldt PC-løsningen.",
+            "quote": "Selve løsningen kan vi lage i neste sprint"
+          },
+          "6": {
+            "answer": "c-riktig",
+            "why": "Ingen ble sinte.",
+            "quote": "Ingen hadde hevet stemmen"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6c-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите значение слова из текста 6C.",
+      "content": {
+        "title": "Hva betyr ordet? — 6C",
+        "instruction": "Velg riktig betydning.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "jeg sender dere en skisse av mobilløsningen",
+            "stem": "en skisse",
+            "options": [
+              {
+                "id": "a",
+                "text": "en ferdig løsning som kunden har godkjent",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "en enkel tegning som viser en idé",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "en kort tekst om en feil i systemet",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "På mobil, derimot, må vi vise mindre",
+            "stem": "derimot",
+            "options": [
+              {
+                "id": "a",
+                "text": "i motsetning til det",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "på grunn av det",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "på samme måte",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "Forresten, Fjordhandel spør når dette er ferdig",
+            "stem": "Når sier man «forresten»?",
+            "options": [
+              {
+                "id": "a",
+                "text": "når man er uenig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "når man oppsummerer",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "når man skifter tema",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "vocab",
+            "context": "ingen hadde insistert på sin egen løsning",
+            "stem": "å insistere på noe",
+            "options": [
+              {
+                "id": "a",
+                "text": "å holde fast ved det man vil",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å spørre hva andre synes",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å glemme noe viktig",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "vocab",
+            "context": "Ingen hadde hevet stemmen",
+            "stem": "å heve stemmen",
+            "options": [
+              {
+                "id": "a",
+                "text": "å stemme over et forslag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å snakke høyere, ofte i sinne",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å be om ordet på et møte",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "vocab",
+            "context": "et kompromiss som tok hensyn til begge bekymringene",
+            "stem": "å ta hensyn til noe",
+            "options": [
+              {
+                "id": "a",
+                "text": "å snakke lenge om noe",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "å la være å bry seg om noe",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "å tenke på noe når man velger",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "En skisse lager man før man bygger selve løsningen.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "PC har god plass, mobil har liten plass: «derimot» viser motsetningen.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "«Forresten» viser at man kom på noe annet.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "Den som insisterer, gir seg ikke.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "«Stemmen» er her lyden når man snakker, ikke en stemme i et valg.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "c",
+            "why": "Løsningen passet både for Ingrid og for Mohammed.",
+            "options": {
+              "b": "Det er det motsatte."
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6c-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Arkitekten viste oss en skisse av det nye kontoret.",
+            "gaps": [
+              4
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Velg språk i nedtrekksmenyen øverst på siden.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Hun insisterte på å betale for alle sammen.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Han ble sint, men han hevet aldri stemmen.",
+            "gaps": [
+              5
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Vi må ta hensyn til dem som ikke kan møte så tidlig.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Broren min elsker lange møter. Jeg, derimot, blir fort trøtt.",
+            "gaps": [
+              6
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Spillet finnes på flere plattformer, både mobil og PC.",
+            "gaps": [
+              4
+            ]
+          }
+        ],
+        "distractors": [
+          "fordelt",
+          "tilgang"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 6C"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Нужно слово «набросок, эскиз».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#3": {
+            "fallback": "Нужно слово «выпадающее меню» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#1": {
+            "fallback": "Нужен глагол «настаивать» в прошедшем времени.",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#5": {
+            "fallback": "Нужен глагол «повышать (голос)» в прошедшем времени.",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Нужно слово из оборота «учитывать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#6": {
+            "fallback": "Нужно слово «а вот, напротив».",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#4": {
+            "fallback": "Нужно слово «платформы» (мн. число).",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "6C:heve stemmen",
+          "role": "focus",
+          "item": "s4#5"
+        },
+        {
+          "word": "6C:ta hensyn til",
+          "role": "focus",
+          "item": "s5#3"
+        }
+      ]
+    },
+    {
+      "key": "it-6c-uttrykk",
+      "template": "match_pairs",
+      "instruction": "Что вы скажете на встрече? Соедините ситуацию с подходящей репликой.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Kollegaen sier noe som er helt feil, og snakker videre. Du må stoppe henne nå.",
+            "right": "«Unnskyld at jeg avbryter, men det stemmer ikke.»",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Kollegaen har forklart alt riktig, men har glemt en detalj.",
+            "right": "«Kan jeg få legge til noe? Vi trenger også en testplan.»",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "En kollega tar opp en ny sak, men møtet er slutt om ett minutt.",
+            "right": "«Kan vi komme tilbake til det på neste møte?»",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Alle har begynt å snakke om ferien. Dere må bestemme en pris.",
+            "right": "«For å komme tilbake til prisen: Hva sier vi til kunden?»",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Du forstår hva kollegaen mener, men du er uenig.",
+            "right": "«Jeg ser poenget ditt, men jeg tror det blir for dyrt.»",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "Dere er ferdige med saken. Du kommer på noe helt annet.",
+            "right": "«Forresten, har du fått den nye PC-en din?»",
+            "rightId": "r6"
+          },
+          {
+            "id": "p7",
+            "left": "Sjefen spør hvordan det går med prosjektet. Bare testene mangler.",
+            "right": "«Når det gjelder testene, er vi ikke helt ferdige.»",
+            "rightId": "r7"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Først unnskylder du deg, så sier du hva som er galt."
+          },
+          "p2": {
+            "def": "Du er enig og vil bare si litt mer."
+          },
+          "p3": {
+            "def": "Du utsetter saken uten å si nei."
+          },
+          "p4": {
+            "def": "Slik får du samtalen tilbake til saken."
+          },
+          "p5": {
+            "def": "Først viser du at du forstår, så sier du din mening."
+          },
+          "p6": {
+            "def": "«Forresten» innleder et nytt tema."
+          },
+          "p7": {
+            "def": "«Når det gjelder …» sier hvilken del du snakker om."
+          }
+        }
+      }
+    }
+  ],
+  "6D": [
+    {
+      "key": "it-6d-listen",
+      "template": "multiple_choice",
+      "instruction": "Послушайте текст 6D (без опоры на текст) и ответьте на вопросы.",
+      "content": {
+        "title": "Lytt — referat og oppfølgingspunkter",
+        "instruction": "Lytt til teksten uten å lese, og svar på spørsmålene.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva manglet i den første versjonen av referatet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hvem som skulle gjøre hva",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hva de hadde bestemt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hvorfor de valgte to løsninger",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvem skal informere Fjordhandel?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kristian",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Silje",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Taras",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Når kom skissen fra Mohammed?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Samme ettermiddag",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Neste morgen",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Uka etter",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "lesson",
+          "lessonKey": "6D",
+          "title": "Lytt — referat og oppfølgingspunkter",
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "«Men hvorfor valgte dere å lage to løsninger?» — «Det glemte jeg å skrive.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Kristian: Informere Fjordhandel og skrive en brukerhistorie …»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "«Klokka ni neste morgen lå den på Slack.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6d-sa",
+      "template": "short_answer",
+      "instruction": "Ответьте на вопросы по тексту 6D своими словами.",
+      "content": {
+        "title": "Husker du teksten? — 6D",
+        "instruction": "Svar med egne ord, i hele setninger.",
+        "questions": [
+          {
+            "id": "sa1",
+            "kind": "reading",
+            "prompt": "Hvorfor visste ikke Silje hva de hadde snakket om på møtet?",
+            "passage": "Samme ettermiddag skrev Taras et kort referat og viste det til Silje, som ikke\nhadde vært med på møtet."
+          },
+          {
+            "id": "sa2",
+            "kind": "reading",
+            "prompt": "Hva bør stå i et referat, ifølge Silje?",
+            "passage": "**Silje:** Nei, ta bare med det viktigste. De som ikke var der, må forstå\nhvorfor."
+          },
+          {
+            "id": "sa3",
+            "kind": "reading",
+            "prompt": "Hva skulle testes, ifølge referatet?",
+            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. oktober · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. oktober. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
+          },
+          {
+            "id": "sa4",
+            "kind": "reading",
+            "prompt": "Når skal mobilløsningen implementeres, og hvem skal gjøre det?",
+            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. oktober · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. oktober. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
+          },
+          {
+            "id": "sa5",
+            "kind": "reading",
+            "prompt": "Hva var bra med referatet, ifølge Kristian?",
+            "passage": "**Kristian (Slack):** Takk, Taras! Nå er ingen i tvil om hva som er neste steg."
+          }
+        ],
+        "settings": {
+          "passRule": "all",
+          "passN": 2,
+          "typos": true,
+          "caseless": true,
+          "minWords": 2,
+          "showBreakdown": true,
+          "showModel": "onClose",
+          "aiStage": false,
+          "aiGrammar": true,
+          "teacherReview": "flagged",
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "sa1": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Ikke var",
+                "anchors": [
+                  "ikke var",
+                  "var ikke",
+                  "ikke hadde vært",
+                  "hadde ikke vært",
+                  "ikke vært",
+                  "ikke deltok",
+                  "deltok ikke",
+                  "ikke deltatt",
+                  "ikke hadde deltatt",
+                  "ikke med",
+                  "ikke der",
+                  "ikke til stede",
+                  "ikke kom",
+                  "borte",
+                  "fraværende"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Fordi hun ikke hadde vært med på møtet.",
+            "why": "«… Silje, som ikke hadde vært med på møtet.»"
+          },
+          "sa2": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Viktigste",
+                "anchors": [
+                  "viktigste",
+                  "viktige",
+                  "viktig",
+                  "hvorfor",
+                  "begrunnelse",
+                  "begrunnelsen",
+                  "grunnen",
+                  "grunner",
+                  "hovedpunktene",
+                  "ikke alt"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Bare det viktigste, og hvorfor man bestemte det.",
+            "why": "«Nei, ta bare med det viktigste.»"
+          },
+          "sa3": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Søket",
+                "anchors": [
+                  "søket",
+                  "søk",
+                  "søkefunksjonen",
+                  "raskt",
+                  "rask",
+                  "like raskt",
+                  "hastigheten",
+                  "farten",
+                  "hvor fort"
+                ],
+                "required": true
+              }
+            ],
+            "model": "De skulle teste at søket på mobil var like raskt som før.",
+            "why": "«… at søket på mobil måtte være like raskt som før, og ba Mohammed om å teste det.»"
+          },
+          "sa4": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Neste sprint",
+                "anchors": [
+                  "neste sprint",
+                  "sprint",
+                  "sprinten"
+                ],
+                "required": true
+              },
+              {
+                "id": "e2",
+                "label": "Taras",
+                "anchors": [
+                  "Taras"
+                ],
+                "required": true
+              },
+              {
+                "id": "e3",
+                "label": "Mohammed",
+                "anchors": [
+                  "Mohammed",
+                  "Muhammed",
+                  "Mohamed"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Taras og Mohammed skal gjøre det i neste sprint.",
+            "why": "«Taras og Mohammed: Implementere mobilløsningen i neste sprint.»"
+          },
+          "sa5": {
+            "elements": [
+              {
+                "id": "e1",
+                "label": "Tvil",
+                "anchors": [
+                  "tvil",
+                  "neste steg",
+                  "vet",
+                  "klart",
+                  "tydelig",
+                  "forstår",
+                  "forsto",
+                  "forstod",
+                  "hva de skal gjøre",
+                  "hva de skulle gjøre",
+                  "hvem som"
+                ],
+                "required": true
+              }
+            ],
+            "model": "Ingen var i tvil om hva som var neste steg.",
+            "why": "«Nå er ingen i tvil om hva som er neste steg.»"
+          }
+        }
+      }
+    },
+    {
+      "key": "it-6d-order",
+      "template": "text_order",
+      "instruction": "Как протокол дошёл до команды? Расставьте предложения по порядку.",
+      "content": {
+        "kind": "sentences",
+        "context": "Referatet fra møtet om kategorifiltrering",
+        "items": [
+          {
+            "id": "a",
+            "text": "På møtet ble alle enige om en egen løsning for hver plattform."
+          },
+          {
+            "id": "b",
+            "text": "Samme ettermiddag skrev Taras et referat og viste det til Silje."
+          },
+          {
+            "id": "c",
+            "text": "Hun så hva som var bestemt, men ikke hvorfor."
+          },
+          {
+            "id": "d",
+            "text": "Derfor la Taras til en kort begrunnelse."
+          },
+          {
+            "id": "e",
+            "text": "Så sendte han den nye versjonen til hele teamet på Slack."
+          },
+          {
+            "id": "f",
+            "text": "Ingrid svarte der at referatet stemte med det hun husket."
+          },
+          {
+            "id": "g",
+            "text": "Morgenen etter kom også skissen fra Mohammed, som han hadde lovet."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "order": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ],
+        "explanation": "Se på ordene som binder setningene sammen: samme ettermiddag, hun, derfor, den nye versjonen, der, morgenen etter. Ingrid kan ikke svare før referatet er sendt."
+      }
+    },
+    {
+      "key": "it-6d-gap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте подходящее слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Var du syk i går? Da kan du lese referatet fra møtet.",
+            "gaps": [
+              9
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Firmaet skal implementere det nye systemet i løpet av høsten.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Sjefen ville understreke at fristen er viktig.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Kan du gjengi samtalen med kunden så nøyaktig som mulig?",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Er du i tvil, kan du alltid spørre en kollega.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Hvert oppfølgingspunkt må ha en frist og en ansvarlig person.",
+            "gaps": [
+              1
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Skal vi ta med budsjettet i rapporten også?",
+            "gaps": [
+              2
+            ]
+          }
+        ],
+        "distractors": [
+          "avslappet",
+          "kodebase"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Ord fra tekst 6D"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#9": {
+            "fallback": "Нужно слово «протокол» в определённой форме.",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Нужен глагол «реализовать, внедрить».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "Нужен глагол «подчеркнуть».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Нужен глагол «пересказать, воспроизвести».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#3": {
+            "fallback": "Нужно слово «сомнение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#1": {
+            "fallback": "Нужно слово «пункт для дальнейших действий».",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#2": {
+            "fallback": "Нужен глагол «… med» — включить.",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "6D:være i tvil (om)",
+          "role": "focus",
+          "item": "s5#3"
+        },
+        {
+          "word": "6D:ta med",
+          "role": "focus",
+          "item": "s7#2"
+        }
+      ]
+    },
+    {
+      "key": "it-6d-recall",
+      "template": "word_bank_gap_fill",
+      "instruction": "Впишите слово сами — банка слов нет. Подсказка — перевод под предложением.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Send agendaen i god tid, så rekker alle å lese den.",
+            "gaps": [
+              4
+            ],
+            "hint": "заблаговременно: i god …"
+          },
+          {
+            "id": "s2",
+            "text": "Når det gjelder prisen, har vi ikke bestemt noe ennå.",
+            "gaps": [
+              2
+            ],
+            "hint": "что касается (цены)"
+          },
+          {
+            "id": "s3",
+            "text": "Unnskyld at jeg avbryter, men vi har bare fem minutter igjen.",
+            "gaps": [
+              3
+            ],
+            "hint": "перебиваю"
+          },
+          {
+            "id": "s4",
+            "text": "Jeg vil gjerne si noe om budsjettet.",
+            "gaps": [
+              2
+            ],
+            "hint": "вежливо: я хотел бы сказать …"
+          },
+          {
+            "id": "s5",
+            "text": "Jeg ser poenget ditt, men jeg er ikke helt enig.",
+            "gaps": [
+              2
+            ],
+            "hint": "я понимаю твою мысль (букв. «вижу суть»)"
+          },
+          {
+            "id": "s6",
+            "text": "Ingrid vil begynne nå. Mohammed, derimot, vil vente.",
+            "gaps": [
+              5
+            ],
+            "hint": "а вот, напротив"
+          },
+          {
+            "id": "s7",
+            "text": "Forresten, har du hørt noe fra Fjordhandel?",
+            "gaps": [
+              0
+            ],
+            "hint": "кстати"
+          },
+          {
+            "id": "s8",
+            "text": "Vi må ta hensyn til at mange kunder bruker mobil.",
+            "gaps": [
+              3
+            ],
+            "hint": "учитывать"
+          },
+          {
+            "id": "s9",
+            "text": "På møtet ville Kristian understreke hvor viktig mobil er.",
+            "gaps": [
+              4
+            ],
+            "hint": "подчеркнуть"
+          },
+          {
+            "id": "s10",
+            "text": "Nå har vi en skisse. Hva er neste steg?",
+            "gaps": [
+              7
+            ],
+            "hint": "следующий"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Ord og uttrykk fra leksjon 6 — skriv selv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Оборот из 6A.",
+            "why": "i god tid = en god stund på forhånd.",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Оборот из 6A.",
+            "why": "Når det gjelder + tema, og så verbet: har vi …",
+            "pairs": {}
+          },
+          "s3#3": {
+            "fallback": "Реплика из 6B.",
+            "why": "å avbryte — avbrøt — har avbrutt.",
+            "pairs": {}
+          },
+          "s4#2": {
+            "fallback": "Реплика из 6B.",
+            "why": "Jeg vil gjerne … = høflig måte å si hva man vil.",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Реплика из 6C.",
+            "why": "et poeng — poenget.",
+            "pairs": {}
+          },
+          "s6#5": {
+            "fallback": "Связка из 6C: противопоставление.",
+            "why": "derimot viser en motsetning mellom to personer eller ting.",
+            "pairs": {}
+          },
+          "s7#0": {
+            "fallback": "Слово из 6C: смена темы.",
+            "why": "Forresten = nå kommer noe annet.",
+            "pairs": {}
+          },
+          "s8#3": {
+            "fallback": "Оборот из 6C.",
+            "why": "å ta hensyn til noe.",
+            "pairs": {}
+          },
+          "s9#4": {
+            "fallback": "Глагол из 6D.",
+            "why": "å understreke — understreket. Også riktig: poengtere, framheve, betone.",
+            "pairs": {}
+          },
+          "s10#7": {
+            "fallback": "Оборот из 6D.",
+            "why": "neste steg = det man gjør etterpå. «Neste» får ingen artikkel her.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s6#5": [
+            "imidlertid"
+          ],
+          "s7#0": [
+            "apropos",
+            "for øvrig"
+          ],
+          "s9#4": [
+            "poengtere",
+            "framheve",
+            "fremheve",
+            "betone",
+            "vektlegge"
+          ]
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "6A:i god tid",
+          "role": "focus",
+          "item": "s1#4"
+        },
+        {
+          "word": "6A:når det gjelder …",
+          "role": "focus",
+          "item": "s2#2"
+        },
+        {
+          "word": "6B:unnskyld at jeg avbryter, men …",
+          "role": "focus",
+          "item": "s3#3"
+        },
+        {
+          "word": "6B:jeg vil gjerne si noe",
+          "role": "focus",
+          "item": "s4#2"
+        },
+        {
+          "word": "6C:jeg ser poenget ditt, men …",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "word": "6C:derimot",
+          "role": "focus",
+          "item": "s6#5"
+        },
+        {
+          "word": "6C:forresten",
+          "role": "focus",
+          "item": "s7#0"
+        },
+        {
+          "word": "6C:ta hensyn til",
+          "role": "focus",
+          "item": "s8#3"
+        },
+        {
+          "word": "6D:neste steg",
+          "role": "focus",
+          "item": "s10#7"
+        }
+      ]
+    },
+    {
+      "key": "it-6d-rep",
+      "template": "word_bank_gap_fill",
+      "instruction": "Повторение слов уроков 2–5: вставьте слово из банка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Hvor lang tid tar oppgaven? Vi må estimere den før sprinten.",
+            "gaps": [
+              7
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Systemet skal varsle oss når noe går galt.",
+            "gaps": [
+              2
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Når kan man bruke KI på jobben? Vi trenger klare retningslinjer.",
+            "gaps": [
+              10
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Testene kjører automatisk, så ingen trenger å teste manuelt lenger.",
+            "gaps": [
+              8
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Vi har diskutert lenge nok. Nå må vi ta en beslutning.",
+            "gaps": [
+              10
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Vi starter ikke fra null. Vi tar utgangspunkt i den gamle løsningen.",
+            "gaps": [
+              7
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Har du et problem, må du si ifra med en gang.",
+            "gaps": [
+              7
+            ]
+          }
+        ],
+        "distractors": [
+          "nyansatt",
+          "kolonne"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "Repetisjon — ord fra leksjon 2–5"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#7": {
+            "fallback": "Глагол из урока 3: «оценить (объём)».",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#2": {
+            "fallback": "Глагол из урока 4: «оповещать».",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#10": {
+            "fallback": "Слово из урока 5: «правила, гайдлайны».",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#8": {
+            "fallback": "Слово из урока 5: «вручную».",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#10": {
+            "fallback": "Слово из урока 3: «решение».",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#7": {
+            "fallback": "Слово из урока 5: «за основу».",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#7": {
+            "fallback": "Слово из урока 2: «сообщить, дать знать».",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "лексика leksjon 2–5"
+      }
+    },
+    {
+      "key": "it-6d-write",
+      "template": "writing_task",
+      "instruction": "Напишите короткий протокол встречи (70–110 слов) по разговору ниже: о чём говорили, кто что сказал, что решили, кто что делает дальше. Пересказывайте косвенной речью.",
+      "content": {
+        "mode": "retell",
+        "instruction": "Skriv et kort referat av møtet (70–110 ord).",
+        "prompt": "Du er Taras, og du var på dette møtet. Skriv et referat til en kollega som ikke kunne komme. Fortell kort hva Amina og Mohammed mente, med indirekte tale («sa at», «mente at», «spurte om»). Skriv så hva som ble bestemt, og til slutt oppfølgingspunktene. Ta bare med det viktigste.",
+        "source": "Møte 4. november. Til stede: Silje, Amina, Mohammed og du.\n\nSilje: Kunden vil ha bedre hjelpetekster i nettbutikken. Hvordan løser vi det?\nAmina: Jeg kan skrive nye tekster. Men jeg trenger hjelp, for jeg kjenner ikke butikken så godt ennå.\nMohammed: Kan vi lage korte videoer i stedet? Mange leser ikke lange tekster.\nAmina: Det tar for lang tid.\nSilje: Hva med å begynne med tekstene nå og lage en video senere?\nMohammed: Det er jeg med på.\nAmina: Jeg også.\nSilje: Fint. Amina, kan du skrive de tre første tekstene innen fredag? Og Mohammed, kan du hjelpe henne?\nMohammed: Ja, det skal jeg gjøre.",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "Hva saken gjaldt",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Hva Amina og Mohammed mente, i indirekte tale",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Hva som ble bestemt",
+            "required": true
+          },
+          {
+            "id": "p4",
+            "text": "Oppfølgingspunkter: hvem gjør hva, og når",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "Til stede: …",
+          "… sa at …",
+          "… mente at …",
+          "… spurte om …",
+          "Det ble bestemt at …",
+          "Oppfølgingspunkter:"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Saken, meningene, beslutningen og oppfølgingspunktene. Fakta stemmer med samtalen.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Fast rekkefølge: sak, diskusjon, beslutning, oppfølgingspunkter. Bare det viktigste.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "Indirekte tale: at eller om, subjektet før verbet, preteritum etter «sa» og «mente», «han» og «hun» i stedet for «jeg».",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Ord som passer i et referat (beslutning, foreslå, mene, bli enige om, innen), riktig stavet.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 70,
+          "maxWords": 110,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 9,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "kunden",
+              "hjelpetekster",
+              "nettbutikken",
+              "tekster"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "sa at",
+              "mente at",
+              "spurte om",
+              "foreslo at",
+              "videoer"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "beslutning",
+              "bestemt",
+              "enige om",
+              "tekster",
+              "video"
+            ]
+          },
+          "p4": {
+            "keywords": [
+              "Amina",
+              "Mohammed",
+              "fredag"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Ikke et referat av denne samtalen.",
+              "Ett eller to av punktene, eller flere feil i fakta.",
+              "Tre punkter, eller alle fire med en feil i fakta.",
+              "Alle fire punktene, og alt stemmer med samtalen."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen struktur.",
+              "Samtalen er skrevet av, replikk for replikk.",
+              "Delene er med, men rekkefølgen er uklar, eller det er for mange detaljer.",
+              "Tydelige deler i riktig rekkefølge, uten unødvendige detaljer."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Bare direkte tale, eller språket er vanskelig å forstå.",
+              "Ett forsøk på indirekte tale, eller gjennomgående feil i tid eller ordstilling.",
+              "To eller flere setninger med indirekte tale og enkelte feil.",
+              "Tre eller flere setninger med indirekte tale, med riktig bindeord, tid og ordstilling."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Svært begrenset ordforråd, mange skrivefeil.",
+              "Enkelt ordforråd, flere skrivefeil.",
+              "Passende ordforråd, enkelte skrivefeil.",
+              "Presist ordforråd fra leksjonen, nesten ingen skrivefeil."
+            ]
+          }
+        },
+        "model": "Referat: hjelpetekster i nettbutikken\n\nDato: 4. november. Til stede: Silje, Amina, Mohammed og Taras.\n\nKunden ønsket bedre hjelpetekster i nettbutikken. Amina sa at hun kunne skrive nye tekster, men at hun trengte hjelp. Mohammed spurte om de kunne lage korte videoer i stedet. Amina mente at det tok for lang tid. Silje foreslo at de skulle begynne med tekstene, og det ble alle enige om.\n\nBeslutning: Tekstene skrives nå. En video lages senere.\n\nOppfølgingspunkter:\n- Amina: Skrive de tre første tekstene innen fredag.\n- Mohammed: Hjelpe Amina med tekstene."
+      },
+      "authoring": {
+        "words": [
+          "referat",
+          "oppfølgingspunkt",
+          "bli enige om",
+          "ta en beslutning",
+          "ta med"
+        ],
+        "grammar": "G6 — косвенная речь: at / om, сдвиг времён; G20 — han / hun вместо jeg, ba … om å; решение — s-пассив (G3)"
+      },
+      "targets": [
+        {
+          "atom": "6:backshift",
+          "role": "context"
+        },
+        {
+          "atom": "6:reporting-verbs",
+          "role": "context"
+        },
+        {
+          "atom": "6b:person-and-time",
+          "role": "context"
+        }
+      ],
+      "speechTasks": [
+        {
+          "task": "formidle.informasjon",
+          "yes": "En kollega som ikke var på møtet, får vite hva som ble bestemt, og hvem som skal gjøre hva.",
+          "partly": "Forteller om samtalen, men leseren får ikke vite hva som ble bestemt, eller hvem som skal gjøre hva."
+        }
+      ]
+    }
+  ],
+  "6": [
+    {
+      "key": "it-g6-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верный вариант: союз, порядок слов, время и глагол в косвенной речи.",
+      "content": {
+        "title": "at, om eller spørreord — og riktig verb",
+        "instruction": "Velg det som er riktig i indirekte tale.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "«Kan vi flytte møtet?»",
+            "stem": "Mohammed spurte ___ de kunne flytte møtet.",
+            "options": [
+              {
+                "id": "a",
+                "text": "at",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "om",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hva",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "«Menyen skjuler valgene.»",
+            "stem": "Ingrid mente ___ menyen skjulte valgene.",
+            "options": [
+              {
+                "id": "a",
+                "text": "om",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "hva",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "at",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "«Når er løsningen ferdig?»",
+            "stem": "Kunden spurte når ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "løsningen var ferdig",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "var løsningen ferdig",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ferdig var løsningen",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "«Hvorfor vil ikke kunden vente?»",
+            "stem": "Silje spurte hvorfor kunden ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "ville ikke vente",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "ikke ville vente",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ikke vente ville",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "«Jeg har sendt skissen.»",
+            "stem": "Mohammed sa at han ___ skissen.",
+            "options": [
+              {
+                "id": "a",
+                "text": "hadde sende",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "har sendte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hadde sendt",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "«Hva om vi lager to løsninger?»",
+            "stem": "Taras ___ at de kunne lage to løsninger.",
+            "options": [
+              {
+                "id": "a",
+                "text": "foreslo",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "spurte",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "ba",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q7",
+            "kind": "grammar",
+            "context": "Alle bestemte det sammen",
+            "stem": "De ble enige ___ bruke begge løsningene.",
+            "options": [
+              {
+                "id": "a",
+                "text": "at å",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "om å",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "for å",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Et ja/nei-spørsmål får «om».",
+            "options": {
+              "a": "«At» står foran en påstand, ikke foran et spørsmål."
+            }
+          },
+          "q2": {
+            "correctOptionId": "c",
+            "why": "En påstand får «at».",
+            "options": {
+              "a": "«Om» brukes etter spørsmål som kan besvares med ja eller nei."
+            }
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "I indirekte spørsmål står subjektet før verbet: når løsningen var ferdig.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "Leddsetning: «ikke» står foran verbet.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "c",
+            "why": "har sendt → hadde sendt: hadde + partisipp.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "a",
+            "why": "Et forslag: foreslo at …",
+            "options": {
+              "b": "Etter «spurte» kommer «om» eller et spørreord, ikke «at».",
+              "c": "«Ba» får «om å»: ba dem om å lage to løsninger."
+            }
+          },
+          "q7": {
+            "correctOptionId": "b",
+            "why": "å bli enige om å + infinitiv.",
+            "options": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6:backshift",
+          "role": "focus"
+        },
+        {
+          "atom": "6:reporting-verbs",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g6-ss",
+      "template": "sentence_schema",
+      "instruction": "Превратите прямой вопрос в косвенный: разложите слова по полям. Одно слово или сочетание лишнее.",
+      "hint": "После spurte / lurte på — порядок придаточного: om или вопросительное слово, подлежащее, ikke / alltid, глагол, остальное.",
+      "content": {
+        "title": "Hva spurte de om? — bygg leddsetningen",
+        "instruction": "Gjør spørsmålet om til indirekte tale og legg bitene i skjemaet. Én bit passer ikke.",
+        "presetId": "blank",
+        "clauses": [
+          "sub"
+        ],
+        "schema": {
+          "sub": [
+            {
+              "id": "subjunksjon",
+              "short": "sub",
+              "label": "Subjunksjon",
+              "hint": "om eller spørreordet",
+              "optional": false
+            },
+            {
+              "id": "subjekt",
+              "short": "n",
+              "label": "Subjekt",
+              "hint": "",
+              "optional": false
+            },
+            {
+              "id": "adverbial",
+              "short": "a",
+              "label": "Adverbial",
+              "hint": "ikke, alltid, ofte — foran verbet",
+              "optional": true
+            },
+            {
+              "id": "verbal",
+              "short": "v",
+              "label": "Verbal",
+              "hint": "Finitt verb først, så infinitiv eller partisipp",
+              "optional": false
+            },
+            {
+              "id": "sluttfelt",
+              "short": "N",
+              "label": "Sluttfelt",
+              "hint": "Objekt og andre utfyllinger",
+              "optional": true
+            }
+          ]
+        },
+        "rows": [
+          {
+            "id": "r1",
+            "clause": "sub",
+            "source": "«Er møtet flyttet?» Mohammed spurte …",
+            "chunks": [
+              {
+                "id": "r1c1",
+                "text": "om"
+              },
+              {
+                "id": "r1c2",
+                "text": "møtet"
+              },
+              {
+                "id": "r1c3",
+                "text": "var"
+              },
+              {
+                "id": "r1c4",
+                "text": "flyttet"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r1x1",
+                "text": "at"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "clause": "sub",
+            "source": "«Når kan vi få en skisse?» Ingrid spurte …",
+            "chunks": [
+              {
+                "id": "r2c1",
+                "text": "når"
+              },
+              {
+                "id": "r2c2",
+                "text": "de"
+              },
+              {
+                "id": "r2c3",
+                "text": "kunne"
+              },
+              {
+                "id": "r2c4",
+                "text": "få"
+              },
+              {
+                "id": "r2c5",
+                "text": "en skisse"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r2x1",
+                "text": "om"
+              }
+            ]
+          },
+          {
+            "id": "r3",
+            "clause": "sub",
+            "source": "«Har dere ikke testet dette?» Kristian spurte …",
+            "chunks": [
+              {
+                "id": "r3c1",
+                "text": "om"
+              },
+              {
+                "id": "r3c2",
+                "text": "de"
+              },
+              {
+                "id": "r3c3",
+                "text": "ikke"
+              },
+              {
+                "id": "r3c4",
+                "text": "hadde"
+              },
+              {
+                "id": "r3c5",
+                "text": "testet"
+              },
+              {
+                "id": "r3c6",
+                "text": "dette"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r3x1",
+                "text": "at"
+              }
+            ]
+          },
+          {
+            "id": "r4",
+            "clause": "sub",
+            "source": "«Hvor langt har dere kommet?» Silje spurte …",
+            "chunks": [
+              {
+                "id": "r4c1",
+                "text": "hvor langt"
+              },
+              {
+                "id": "r4c2",
+                "text": "de"
+              },
+              {
+                "id": "r4c3",
+                "text": "hadde"
+              },
+              {
+                "id": "r4c4",
+                "text": "kommet"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r4x1",
+                "text": "hvor lenge"
+              }
+            ]
+          },
+          {
+            "id": "r5",
+            "clause": "sub",
+            "source": "«Hvorfor starter appen alltid så sakte?» Kunden lurte på …",
+            "chunks": [
+              {
+                "id": "r5c1",
+                "text": "hvorfor"
+              },
+              {
+                "id": "r5c2",
+                "text": "appen"
+              },
+              {
+                "id": "r5c3",
+                "text": "alltid"
+              },
+              {
+                "id": "r5c4",
+                "text": "startet"
+              },
+              {
+                "id": "r5c5",
+                "text": "så sakte"
+              }
+            ],
+            "extras": [
+              {
+                "id": "r5x1",
+                "text": "om"
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "labels": true,
+          "hints": true,
+          "counts": false,
+          "prefill": "none",
+          "markEmpty": false,
+          "perField": true,
+          "hintAfterMistake": true,
+          "shuffle": true,
+          "extras": true,
+          "order": "strict"
+        }
+      },
+      "expectedAnswers": {
+        "rows": {
+          "r1": {
+            "text": "om møtet var flyttet",
+            "why": "Ja/nei-spørsmål → om. Er → var, og subjektet står før verbet.",
+            "fields": {
+              "r1c1": "subjunksjon",
+              "r1c2": "subjekt",
+              "r1c3": "verbal",
+              "r1c4": "verbal"
+            },
+            "alt": {},
+            "fb": {
+              "r1c0": "Ja/nei-spørsmål → om, ikke at."
+            }
+          },
+          "r2": {
+            "text": "når de kunne få en skisse",
+            "why": "Spørreordet binder setningen, uten «om». Kan → kunne.",
+            "fields": {
+              "r2c1": "subjunksjon",
+              "r2c2": "subjekt",
+              "r2c3": "verbal",
+              "r2c4": "verbal",
+              "r2c5": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r2c2": "Subjektet «de» står før verbet."
+            }
+          },
+          "r3": {
+            "text": "om de ikke hadde testet dette",
+            "why": "Ja/nei-spørsmål → om. «Ikke» står foran «hadde».",
+            "fields": {
+              "r3c1": "subjunksjon",
+              "r3c2": "subjekt",
+              "r3c3": "adverbial",
+              "r3c4": "verbal",
+              "r3c5": "verbal",
+              "r3c6": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r3c2": "I leddsetning står «ikke» foran verbet."
+            }
+          },
+          "r4": {
+            "text": "hvor langt de hadde kommet",
+            "why": "Hvor langt = hvor mye de har gjort. «Hvor lenge» spør om tid.",
+            "fields": {
+              "r4c1": "subjunksjon",
+              "r4c2": "subjekt",
+              "r4c3": "verbal",
+              "r4c4": "verbal"
+            },
+            "alt": {},
+            "fb": {
+              "r4c0": "Å komme langt handler om framgang, ikke om tid."
+            }
+          },
+          "r5": {
+            "text": "hvorfor appen alltid startet så sakte",
+            "why": "Spørreordet binder setningen. «Alltid» står foran verbet.",
+            "fields": {
+              "r5c1": "subjunksjon",
+              "r5c2": "subjekt",
+              "r5c3": "adverbial",
+              "r5c4": "verbal",
+              "r5c5": "sluttfelt"
+            },
+            "alt": {},
+            "fb": {
+              "r5c2": "I leddsetning står «alltid» foran verbet."
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6:backshift",
+          "role": "focus"
+        },
+        {
+          "atom": "1:lurte-pa-om",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g6-form",
+      "template": "word_bank_gap_fill",
+      "instruction": "Перескажите реплику: поставьте глагол на шаг назад во времени. В подсказке — форма из прямой речи.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "«Det er en god idé.» Kristian sa at det var en god idé.",
+            "gaps": [
+              9
+            ],
+            "hint": "er → ?"
+          },
+          {
+            "id": "s2",
+            "text": "«Søket virker ikke.» Kunden sa at søket ikke virket.",
+            "gaps": [
+              8
+            ],
+            "hint": "virker → ?"
+          },
+          {
+            "id": "s3",
+            "text": "«Vi må vente.» Ingrid sa at de måtte vente.",
+            "gaps": [
+              7
+            ],
+            "hint": "må → ?"
+          },
+          {
+            "id": "s4",
+            "text": "«Skal vi dele opp arbeidet?» Taras spurte om de skulle dele opp arbeidet.",
+            "gaps": [
+              9
+            ],
+            "hint": "skal → ?"
+          },
+          {
+            "id": "s5",
+            "text": "«Jeg har skrevet referatet.» Taras sa at han hadde skrevet referatet.",
+            "gaps": [
+              8,
+              9
+            ],
+            "hint": "har skrevet → ?"
+          },
+          {
+            "id": "s6",
+            "text": "«Jeg ringte kunden.» Kristian sa at han hadde ringt kunden.",
+            "gaps": [
+              7,
+              8
+            ],
+            "hint": "ringte → ? (два слова)"
+          },
+          {
+            "id": "s7",
+            "text": "«Hva har dere bestemt?» Silje spurte hva de hadde bestemt.",
+            "gaps": [
+              8,
+              9
+            ],
+            "hint": "har bestemt → ?"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Ett steg tilbake i tid"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#9": {
+            "fallback": "Настоящее → прошедшее (preteritum).",
+            "why": "er → var.",
+            "pairs": {}
+          },
+          "s2#8": {
+            "fallback": "Настоящее → прошедшее (preteritum).",
+            "why": "virker → virket.",
+            "pairs": {}
+          },
+          "s3#7": {
+            "fallback": "Модальный глагол в прошедшем времени.",
+            "why": "må → måtte.",
+            "pairs": {}
+          },
+          "s4#9": {
+            "fallback": "Модальный глагол в прошедшем времени.",
+            "why": "skal → skulle.",
+            "pairs": {}
+          },
+          "s5#8": {
+            "fallback": "Har + причастие → hadde + причастие.",
+            "why": "har skrevet → hadde skrevet.",
+            "pairs": {}
+          },
+          "s5#9": {
+            "fallback": "Har + причастие → hadde + причастие.",
+            "why": "har skrevet → hadde skrevet.",
+            "pairs": {}
+          },
+          "s6#7": {
+            "fallback": "Прошедшее → hadde + причастие.",
+            "why": "ringte → hadde ringt.",
+            "pairs": {}
+          },
+          "s6#8": {
+            "fallback": "Прошедшее → hadde + причастие.",
+            "why": "ringte → hadde ringt.",
+            "pairs": {}
+          },
+          "s7#8": {
+            "fallback": "Har + причастие → hadde + причастие.",
+            "why": "har bestemt → hadde bestemt.",
+            "pairs": {}
+          },
+          "s7#9": {
+            "fallback": "Har + причастие → hadde + причастие.",
+            "why": "har bestemt → hadde bestemt.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s2#8": [
+            "virka"
+          ]
+        }
+      },
+      "hint": "er → var, må → måtte, har testet → hadde testet, testet → hadde testet.",
+      "targets": [
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s1#9"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s2#8"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s3#7"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s4#9"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s5#8"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s5#9"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s6#7"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s6#8"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s7#8"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus",
+          "item": "s7#9"
+        }
+      ]
+    }
+  ],
+  "6b": [
+    {
+      "key": "it-g6b-mc",
+      "template": "multiple_choice",
+      "instruction": "Выберите единственно верный вариант: слово времени, местоимение, просьба, hvem som / hva som.",
+      "content": {
+        "title": "dagen etter, ba ham om å, hvem som",
+        "instruction": "Velg det som er riktig når du forteller videre.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "I forrige uke sa Mohammed: «Skissen kommer i morgen.»",
+            "stem": "Mohammed sa at skissen skulle komme ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "i morgen",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "dagen etter",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "dagen før",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "I forrige uke sa Ingrid: «Jeg var syk i går.»",
+            "stem": "Ingrid sa at hun hadde vært syk ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "dagen før",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "i går",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "dagen etter",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Du var ikke på møtet. Kristian spurte: «Kan vi bytte rom?»",
+            "stem": "Kristian spurte om ___ kunne bytte rom.",
+            "options": [
+              {
+                "id": "a",
+                "text": "vi",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "jeg",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "de",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Silje sa: «Skriv et referat, Taras!»",
+            "stem": "Silje ba Taras ___ et referat.",
+            "options": [
+              {
+                "id": "a",
+                "text": "at han skrev",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "om å skrive",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "om skrive",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Kristian sa: «Test søket, Mohammed!»",
+            "stem": "Kristian ___ Mohammed om å teste søket.",
+            "options": [
+              {
+                "id": "a",
+                "text": "ba",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "sa",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "foreslo",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "Spørreordet er subjekt",
+            "stem": "Vet du ___ skal lede møtet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "hvem",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "som",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hvem som",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q7",
+            "kind": "grammar",
+            "context": "Setningen har et annet subjekt: vi",
+            "stem": "Jeg husker ikke hva ___ om.",
+            "options": [
+              {
+                "id": "a",
+                "text": "vi snakket",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "som vi snakket",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "snakket vi",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q8",
+            "kind": "grammar",
+            "context": "Spørreordet er subjekt",
+            "stem": "I referatet står det ___ ble bestemt.",
+            "options": [
+              {
+                "id": "a",
+                "text": "hva",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "hva som",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hva det",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Du forteller det senere: i morgen → dagen etter.",
+            "options": {
+              "a": "«I morgen» er riktig bare hvis du forteller det samme dag."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "i går → dagen før.",
+            "options": {
+              "b": "«I går» betyr nå noe annet: dagen før i dag."
+            }
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Du var ikke med: vi → de.",
+            "options": {
+              "a": "«Vi» er riktig bare hvis du selv var med."
+            }
+          },
+          "q4": {
+            "correctOptionId": "b",
+            "why": "ba + person + om å + infinitiv.",
+            "options": {
+              "a": "Etter «ba Taras» kommer «om å», ikke «at»."
+            }
+          },
+          "q5": {
+            "correctOptionId": "a",
+            "why": "En oppfordring: ba noen om å gjøre noe. å be — ba — har bedt.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "c",
+            "why": "Verbet kommer rett etter spørreordet → hvem som.",
+            "options": {
+              "a": "Her er «hvem» subjekt i leddsetningen. Da må «som» være med."
+            }
+          },
+          "q7": {
+            "correctOptionId": "a",
+            "why": "Subjektet er «vi», derfor ingen «som».",
+            "options": {
+              "c": "I leddsetning står subjektet før verbet."
+            }
+          },
+          "q8": {
+            "correctOptionId": "b",
+            "why": "Verbet kommer rett etter spørreordet → hva som.",
+            "options": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6b:person-and-time",
+          "role": "focus"
+        },
+        {
+          "atom": "6b:command",
+          "role": "focus"
+        },
+        {
+          "atom": "6b:hv-som",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g6b-build",
+      "template": "word_bank_gap_fill",
+      "instruction": "Допишите предложения. Если в начале стоит реплика, перескажите её. Под предложением — подсказка.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "«Kan du hjelpe meg?» Ingrid ba Taras om å hjelpe henne.",
+            "gaps": [
+              7,
+              8
+            ],
+            "hint": "просьба: ba noen … … + глагол"
+          },
+          {
+            "id": "s2",
+            "text": "«Ring kunden!» Silje ba Kristian om å ringe kunden.",
+            "gaps": [
+              3
+            ],
+            "hint": "å be, прошедшее"
+          },
+          {
+            "id": "s3",
+            "text": "Har du bedt Mohammed om å komme på møtet?",
+            "gaps": [
+              2
+            ],
+            "hint": "å be, после har"
+          },
+          {
+            "id": "s4",
+            "text": "I forrige uke: «Jeg kommer i morgen.» Hun sa at hun skulle komme dagen etter.",
+            "gaps": [
+              14
+            ],
+            "hint": "i morgen → dagen …"
+          },
+          {
+            "id": "s5",
+            "text": "I forrige uke: «Jeg ble ferdig i går.» Han sa at han hadde blitt ferdig dagen før.",
+            "gaps": [
+              16
+            ],
+            "hint": "i går → dagen …"
+          },
+          {
+            "id": "s6",
+            "text": "«Vi trenger mer tid.» Ingrid og Mohammed sa at de trengte mer tid.",
+            "gaps": [
+              9
+            ],
+            "hint": "vi → ?"
+          },
+          {
+            "id": "s7",
+            "text": "«Jeg har en idé.» Ingrid sa at hun hadde en idé.",
+            "gaps": [
+              7
+            ],
+            "hint": "jeg → ?"
+          },
+          {
+            "id": "s8",
+            "text": "Jeg vet ikke hvem som har skrevet dette.",
+            "gaps": [
+              4
+            ],
+            "hint": "hvem — подлежащее"
+          },
+          {
+            "id": "s9",
+            "text": "Spør Silje hva som står på agendaen.",
+            "gaps": [
+              3
+            ],
+            "hint": "hva — подлежащее"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Fortell videre — skriv selv"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#7": {
+            "fallback": "Два маленьких слова после ba + человек.",
+            "why": "ba + person + om å + infinitiv.",
+            "pairs": {}
+          },
+          "s1#8": {
+            "fallback": "Два маленьких слова после ba + человек.",
+            "why": "ba + person + om å + infinitiv.",
+            "pairs": {}
+          },
+          "s2#3": {
+            "fallback": "Прошедшее время глагола å be.",
+            "why": "å be — ber — ba — har bedt.",
+            "pairs": {}
+          },
+          "s3#2": {
+            "fallback": "После har — причастие глагола å be.",
+            "why": "å be — ber — ba — har bedt.",
+            "pairs": {}
+          },
+          "s4#14": {
+            "fallback": "Завтра → на следующий день.",
+            "why": "i morgen → dagen etter.",
+            "pairs": {}
+          },
+          "s5#16": {
+            "fallback": "Вчера → накануне.",
+            "why": "i går → dagen før.",
+            "pairs": {}
+          },
+          "s6#9": {
+            "fallback": "Вы пересказываете чужие слова: vi → …",
+            "why": "vi → de.",
+            "pairs": {}
+          },
+          "s7#7": {
+            "fallback": "Вы пересказываете чужие слова: jeg → …",
+            "why": "jeg → hun.",
+            "pairs": {}
+          },
+          "s8#4": {
+            "fallback": "Hvem здесь — подлежащее: нужно ещё одно слово.",
+            "why": "hvem + som når spørreordet er subjekt.",
+            "pairs": {}
+          },
+          "s9#3": {
+            "fallback": "Hva здесь — подлежащее: нужно ещё одно слово.",
+            "why": "hva + som når spørreordet er subjekt.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s4#14": [
+            "derpå"
+          ]
+        }
+      },
+      "hint": "Приказ или просьба → ba … om å. Завтра → dagen etter, вчера → dagen før. Глагол сразу после hvem / hva → нужно som.",
+      "targets": [
+        {
+          "atom": "6b:command",
+          "role": "focus",
+          "item": "s1#7"
+        },
+        {
+          "atom": "6b:command",
+          "role": "focus",
+          "item": "s1#8"
+        },
+        {
+          "atom": "6b:command",
+          "role": "focus",
+          "item": "s2#3"
+        },
+        {
+          "atom": "6b:command",
+          "role": "focus",
+          "item": "s3#2"
+        },
+        {
+          "atom": "6b:person-and-time",
+          "role": "focus",
+          "item": "s4#14"
+        },
+        {
+          "atom": "6b:person-and-time",
+          "role": "focus",
+          "item": "s5#16"
+        },
+        {
+          "atom": "6b:person-and-time",
+          "role": "focus",
+          "item": "s6#9"
+        },
+        {
+          "atom": "6b:person-and-time",
+          "role": "focus",
+          "item": "s7#7"
+        },
+        {
+          "atom": "6b:hv-som",
+          "role": "focus",
+          "item": "s8#4"
+        },
+        {
+          "atom": "6b:hv-som",
+          "role": "focus",
+          "item": "s9#3"
+        }
+      ]
+    },
+    {
+      "key": "it-g6b-err",
+      "template": "error_correction",
+      "instruction": "В каждом предложении одна ошибка: союз, порядок слов, форма глагола, просьба или som. Найдите и исправьте её.",
+      "hint": "Утверждение — at, вопрос «да / нет» — om; подлежащее стоит перед глаголом, ikke — перед глаголом; просьба — ba … om å.",
+      "content": {
+        "mode": "sentences",
+        "note": "Indirekte tale — finn feilen.",
+        "items": [
+          {
+            "id": "s-0",
+            "wrong": "Kristian spurte om hadde Taras sendt referatet."
+          },
+          {
+            "id": "s-1",
+            "wrong": "Taras foreslo om de kunne lage to løsninger."
+          },
+          {
+            "id": "s-2",
+            "wrong": "Silje lurte på hvem skulle lede møtet."
+          },
+          {
+            "id": "s-3",
+            "wrong": "Kunden spurte hvorfor søket virket ikke på mobil."
+          },
+          {
+            "id": "s-4",
+            "wrong": "Ingrid ba Mohammed at han testet søket."
+          },
+          {
+            "id": "s-5",
+            "wrong": "Taras sa at han hadde snakker med kunden."
+          },
+          {
+            "id": "s-6",
+            "wrong": "Jeg forstår ikke hva som du mener."
+          }
+        ]
+      },
+      "expectedAnswers": {
+        "items": {
+          "s-0": {
+            "ref": "Kristian spurte om Taras hadde sendt referatet.",
+            "meta": {
+              "3:5:Taras hadde": {
+                "note": "Subjektet står før verbet: om Taras hadde …"
+              }
+            }
+          },
+          "s-1": {
+            "ref": "Taras foreslo at de kunne lage to løsninger.",
+            "meta": {
+              "2:3:at": {
+                "note": "foreslo at …"
+              }
+            },
+            "alts": [
+              "Taras spurte om de kunne lage to løsninger.",
+              "Taras lurte på om de kunne lage to løsninger.",
+              "Taras foreslo å lage to løsninger."
+            ]
+          },
+          "s-2": {
+            "ref": "Silje lurte på hvem som skulle lede møtet.",
+            "meta": {
+              "4:4:som": {
+                "note": "«Hvem» er subjekt → hvem som."
+              }
+            }
+          },
+          "s-3": {
+            "ref": "Kunden spurte hvorfor søket ikke virket på mobil.",
+            "meta": {
+              "4:6:ikke virket": {
+                "note": "Leddsetning: «ikke» foran verbet."
+              }
+            },
+            "alts": [
+              "Kunden spurte hvorfor ikke søket virket på mobil."
+            ]
+          },
+          "s-4": {
+            "ref": "Ingrid ba Mohammed om å teste søket.",
+            "meta": {
+              "3:6:om å teste": {
+                "note": "ba + person + om å + infinitiv."
+              }
+            },
+            "alts": [
+              "Ingrid ba Mohammed teste søket.",
+              "Ingrid ba om at Mohammed testet søket."
+            ]
+          },
+          "s-5": {
+            "ref": "Taras sa at han hadde snakket med kunden.",
+            "meta": {
+              "5:6:snakket": {
+                "note": "hadde + partisipp: hadde snakket."
+              }
+            },
+            "alts": [
+              "Taras sa at han hadde snakka med kunden.",
+              "Taras sa at han snakker med kunden.",
+              "Taras sa at han snakket med kunden.",
+              "Taras sa at han har snakket med kunden.",
+              "Taras sa at han har snakka med kunden."
+            ]
+          },
+          "s-6": {
+            "ref": "Jeg forstår ikke hva du mener.",
+            "meta": {
+              "4:5:": {
+                "note": "Subjektet er «du», derfor ingen «som»."
+              }
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6b:command",
+          "role": "focus"
+        },
+        {
+          "atom": "6b:hv-som",
+          "role": "focus"
+        },
+        {
+          "atom": "6:backshift",
+          "role": "focus"
+        },
+        {
+          "atom": "6:reporting-verbs",
+          "role": "focus"
+        },
+        {
+          "atom": "1:indirect-question-order",
+          "role": "focus"
+        },
+        {
+          "atom": "1:subordinate-adverb",
+          "role": "focus"
+        }
+      ]
+    }
+  ],
+  "6c": [
+    {
+      "key": "it-g6c-noun",
+      "template": "word_bank_gap_fill",
+      "instruction": "Образуйте существительное от глагола в подсказке: маленькое слово переходит вперёд. Поставьте его в нужную форму.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Kristian har ansvaret for oppfølgingen av saken.",
+            "gaps": [
+              4
+            ],
+            "hint": "å følge opp"
+          },
+          {
+            "id": "s2",
+            "text": "Møtet begynte med en gjennomgang av forslagene.",
+            "gaps": [
+              4
+            ],
+            "hint": "å gå gjennom"
+          },
+          {
+            "id": "s3",
+            "text": "Har du fått innkallingen til møtet på tirsdag?",
+            "gaps": [
+              3
+            ],
+            "hint": "å kalle inn"
+          },
+          {
+            "id": "s4",
+            "text": "Teamet følger med på tallene etter utrullingen.",
+            "gaps": [
+              6
+            ],
+            "hint": "å rulle ut"
+          },
+          {
+            "id": "s5",
+            "text": "En god oppdeling av arbeidet sparer tid.",
+            "gaps": [
+              2
+            ],
+            "hint": "å dele opp"
+          },
+          {
+            "id": "s6",
+            "text": "Kan du skrive en kort oppsummering av møtet?",
+            "gaps": [
+              5
+            ],
+            "hint": "å summere opp"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "følge opp → en oppfølging"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#4": {
+            "fallback": "Определённая форма: слово opp впереди.",
+            "why": "å følge opp → en oppfølging.",
+            "pairs": {}
+          },
+          "s2#4": {
+            "fallback": "Глагол gå даёт -gang.",
+            "why": "å gå gjennom → en gjennomgang.",
+            "pairs": {}
+          },
+          "s3#3": {
+            "fallback": "Определённая форма: слово inn впереди.",
+            "why": "å kalle inn → en innkalling.",
+            "pairs": {}
+          },
+          "s4#6": {
+            "fallback": "Определённая форма: слово ut впереди.",
+            "why": "å rulle ut → en utrulling.",
+            "pairs": {}
+          },
+          "s5#2": {
+            "fallback": "Слово opp впереди, суффикс -ing.",
+            "why": "å dele opp → en oppdeling.",
+            "pairs": {}
+          },
+          "s6#5": {
+            "fallback": "Слово opp впереди, суффикс -ing.",
+            "why": "å summere opp → en oppsummering.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#4": [
+            "oppfølging",
+            "oppfølginga"
+          ],
+          "s2#4": [
+            "gjennomgåelse"
+          ],
+          "s3#3": [
+            "innkalling",
+            "innkallinga",
+            "innkallelsen",
+            "innkallelse",
+            "møteinnkallingen",
+            "møteinnkalling",
+            "møteinnkallinga"
+          ],
+          "s4#6": [
+            "utrulling",
+            "utrullinga"
+          ]
+        }
+      },
+      "hint": "Маленькое слово ставится вперёд, всё пишется слитно: å følge opp → en oppfølging. Глагол gå даёт -gang.",
+      "targets": [
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s1#4"
+        },
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s2#4"
+        },
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s3#3"
+        },
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s4#6"
+        },
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s5#2"
+        },
+        {
+          "atom": "6c:noun-particle-first",
+          "role": "focus",
+          "item": "s6#5"
+        }
+      ]
+    },
+    {
+      "key": "it-g6c-verbs",
+      "template": "match_pairs",
+      "instruction": "Соедините глагол с его значением.",
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "å ta opp",
+            "right": "å begynne å snakke om et tema",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "å ta imot",
+            "right": "å få noe som kommer til en",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "å ta med",
+            "right": "å la noe være en del av noe",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "å gå videre med",
+            "right": "å fortsette med noe",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "å komme tilbake til",
+            "right": "å snakke om noe igjen senere",
+            "rightId": "r5"
+          },
+          {
+            "id": "p6",
+            "left": "å følge opp",
+            "right": "å sjekke senere hvordan det går",
+            "rightId": "r6"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Kunden tok opp et problem."
+          },
+          "p2": {
+            "def": "Parameteren tar imot flere verdier."
+          },
+          "p3": {
+            "def": "Taras tar med det viktigste i referatet."
+          },
+          "p4": {
+            "def": "De går videre med forslaget til Taras."
+          },
+          "p5": {
+            "def": "Vi kommer tilbake til det på neste møte."
+          },
+          "p6": {
+            "def": "Silje følger opp saken etter en uke."
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g6c-verbgap",
+      "template": "word_bank_gap_fill",
+      "instruction": "Вставьте маленькое слово, которое образует с глаголом нужное значение.",
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Har du tid? Jeg må ta opp en sak med deg.",
+            "gaps": [
+              6
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Serveren kan ta imot tusen forespørsler i sekundet.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "Husk å ta med datoen i referatet.",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s4",
+            "text": "Vi er ferdige med punkt én, så nå går vi videre med punkt to.",
+            "gaps": [
+              10
+            ]
+          },
+          {
+            "id": "s5",
+            "text": "Vi rekker ikke dette nå, men vi kommer tilbake til det i morgen.",
+            "gaps": [
+              8
+            ]
+          },
+          {
+            "id": "s6",
+            "text": "Kan du legge til et punkt på agendaen?",
+            "gaps": [
+              3
+            ]
+          },
+          {
+            "id": "s7",
+            "text": "Mohammed må finne ut hvorfor testen feilet.",
+            "gaps": [
+              3
+            ]
+          }
+        ],
+        "distractors": [
+          "fast",
+          "av"
+        ],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "bank"
+        },
+        "title": "opp, imot, med, videre eller tilbake?"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#6": {
+            "fallback": "Поднять тему: ta …",
+            "why": "",
+            "pairs": {}
+          },
+          "s2#3": {
+            "fallback": "Принимать: ta …",
+            "why": "",
+            "pairs": {}
+          },
+          "s3#3": {
+            "fallback": "Включить: ta …",
+            "why": "",
+            "pairs": {}
+          },
+          "s4#10": {
+            "fallback": "Продолжить: gå …",
+            "why": "",
+            "pairs": {}
+          },
+          "s5#8": {
+            "fallback": "Вернуться к теме: komme … til.",
+            "why": "",
+            "pairs": {}
+          },
+          "s6#3": {
+            "fallback": "Глагол из урока 4: добавить — legge …",
+            "why": "",
+            "pairs": {}
+          },
+          "s7#3": {
+            "fallback": "Глагол из урока 4: выяснить — finne …",
+            "why": "",
+            "pairs": {}
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus",
+          "item": "s1#6"
+        },
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus",
+          "item": "s2#3"
+        },
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus",
+          "item": "s3#3"
+        },
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus",
+          "item": "s4#10"
+        },
+        {
+          "atom": "6c:particle-verbs-imot-med-videre",
+          "role": "focus",
+          "item": "s5#8"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s6#3"
+        },
+        {
+          "atom": "4c:particle-verbs",
+          "role": "focus",
+          "item": "s7#3"
+        }
+      ]
+    }
+  ],
+  "6r": [
+    {
+      "key": "it-g6-rep",
+      "template": "multiple_choice",
+      "instruction": "Повторение: lang / lenge / langt и грамматика уроков 1–5. Выберите единственно верную форму.",
+      "content": {
+        "title": "Repetisjon — lang, lenge, langt, og leksjon 1–5",
+        "instruction": "Velg formen som er riktig i setningen.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "Tid",
+            "stem": "Møtet varte ikke så ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "langt",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "lang",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "lenge",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "Framgang",
+            "stem": "Hvor ___ har dere kommet med arbeidet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "lenge",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "langt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "lang",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "Foran et substantiv",
+            "stem": "Det ble en ___ diskusjon.",
+            "options": [
+              {
+                "id": "a",
+                "text": "lang",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "langt",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "lenge",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q4",
+            "kind": "grammar",
+            "context": "Et substantiv etterpå",
+            "stem": "Møtet ble flyttet ___ sykdom.",
+            "options": [
+              {
+                "id": "a",
+                "text": "fordi",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "siden",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "på grunn av",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q5",
+            "kind": "grammar",
+            "context": "Pronomen + partikkelverb",
+            "stem": "Oppgaven er for stor. Vi må ___.",
+            "options": [
+              {
+                "id": "a",
+                "text": "dele opp den",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "dele den opp",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "den dele opp",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q6",
+            "kind": "grammar",
+            "context": "Takk + setning",
+            "stem": "Takk ___ dere sendte agendaen i god tid.",
+            "options": [
+              {
+                "id": "a",
+                "text": "for at",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "for å",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "for det",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q7",
+            "kind": "grammar",
+            "context": "Hva skjedde først?",
+            "stem": "Da møtet begynte, ___ Taras allerede sendt forslagene.",
+            "options": [
+              {
+                "id": "a",
+                "text": "har",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "var",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "hadde",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q8",
+            "kind": "grammar",
+            "context": "Fast rutine",
+            "stem": "Referatet ___ alltid samme dag.",
+            "options": [
+              {
+                "id": "a",
+                "text": "sende",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "sendes",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "blir sende",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "Hvor lenge? Tid → lenge.",
+            "options": {
+              "a": "«Langt» handler om avstand eller framgang."
+            }
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Å komme langt = å gjøre mye av arbeidet.",
+            "options": {
+              "a": "«Lenge» handler om tid."
+            }
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Adjektiv foran en-ord: en lang diskusjon.",
+            "options": {}
+          },
+          "q4": {
+            "correctOptionId": "c",
+            "why": "Bare et substantiv etterpå → på grunn av.",
+            "options": {
+              "a": "«Fordi» må ha en hel setning etter seg: fordi Ingrid var syk."
+            }
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "Pronomenet står i midten: dele den opp.",
+            "options": {}
+          },
+          "q6": {
+            "correctOptionId": "a",
+            "why": "Takk for at + setning.",
+            "options": {
+              "b": "«For å» + infinitiv kan ikke ha et eget subjekt."
+            }
+          },
+          "q7": {
+            "correctOptionId": "c",
+            "why": "Han sendte dem før møtet → hadde sendt.",
+            "options": {}
+          },
+          "q8": {
+            "correctOptionId": "b",
+            "why": "Rutine → s-passiv: sendes.",
+            "options": {}
+          }
+        }
+      },
+      "authoring": {
+        "repeat": "A2: lang / lenge / langt; грамматика leksjon 1–5 (G16 — takk for at, G17 — hadde sendt, G3 — sendes, G18 — på grunn av, G19 — dele den opp)"
+      },
+      "targets": [
+        {
+          "atom": "5b:cause-pa-grunn-av",
+          "role": "focus"
+        },
+        {
+          "atom": "5b:pronoun-particle",
+          "role": "focus"
+        },
+        {
+          "atom": "1b:preposition-at",
+          "role": "focus"
+        },
+        {
+          "atom": "2b:pluperfect",
+          "role": "focus"
+        },
+        {
+          "atom": "3:s-passive",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "it-g6-essay",
+      "template": "writing_task",
+      "instruction": "Эссе по теме урока (120–180 слов): встреча или обсуждение, где люди были не согласны. Перескажите, кто что говорил и чем всё кончилось.",
+      "content": {
+        "mode": "essay",
+        "instruction": "Skriv en kort tekst (120–180 ord) i tre avsnitt.",
+        "prompt": "Fortell om et møte eller en diskusjon der folk var uenige — på jobben, på studiet eller hjemme. Hva handlet det om, og hvem var med? Hva sa de forskjellige personene? Hvordan endte det? Skriv til slutt hva du mener et godt møte trenger, og hvorfor. Gjengi minst tre utsagn med indirekte tale (sa at, mente at, spurte om, foreslo at, ba … om å). Bruk minst seks ord eller uttrykk fra leksjonen (for eksempel agenda, ta opp, i god tid, referat, understreke, ta hensyn til, være i tvil, komme tilbake til, neste steg, avbryte). Bind teksten sammen med minst to bindeord, for eksempel derimot, dessuten, derfor eller likevel.",
+        "source": "",
+        "image": {
+          "caption": "",
+          "alt": ""
+        },
+        "letter": {
+          "register": "formal",
+          "recipient": ""
+        },
+        "points": [
+          {
+            "id": "p1",
+            "text": "Hva møtet handlet om, og hvem som var med",
+            "required": true
+          },
+          {
+            "id": "p2",
+            "text": "Hva de forskjellige personene sa",
+            "required": true
+          },
+          {
+            "id": "p3",
+            "text": "Hvordan det endte",
+            "required": true
+          },
+          {
+            "id": "p4",
+            "text": "Hva et godt møte trenger, og hvorfor",
+            "required": true
+          }
+        ],
+        "phrases": [
+          "Møtet handlet om …",
+          "… sa at …",
+          "… spurte om …",
+          "…, derimot, mente at …",
+          "Til slutt ble vi enige om å …",
+          "Jeg mener at et godt møte …"
+        ],
+        "rubric": [
+          {
+            "id": "c1",
+            "name": "Oppgaveløsning",
+            "desc": "Alle fire punktene: tema og deltakere, hva folk sa, hvordan det endte, egen mening med grunn.",
+            "weight": 2,
+            "metric": "points"
+          },
+          {
+            "id": "c2",
+            "name": "Struktur og sammenheng",
+            "desc": "Tre avsnitt og minst to bindeord som derimot, dessuten, derfor, likevel.",
+            "weight": 1,
+            "metric": "paragraphs"
+          },
+          {
+            "id": "c3",
+            "name": "Språklig korrekthet",
+            "desc": "Minst tre setninger med indirekte tale: riktig bindeord, tid og ordstilling.",
+            "weight": 1,
+            "metric": "language"
+          },
+          {
+            "id": "c4",
+            "name": "Ordforråd og rettskriving",
+            "desc": "Minst seks ord eller uttrykk fra leksjonen brukt riktig.",
+            "weight": 1,
+            "metric": "lexis"
+          }
+        ],
+        "settings": {
+          "minWords": 120,
+          "maxWords": 180,
+          "timer": 0,
+          "blockPaste": true,
+          "autosave": true,
+          "showWordCount": true,
+          "showPlan": true,
+          "showPhrases": true,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "passScore": 10,
+          "aiStage": true,
+          "ai": {
+            "grammar": true,
+            "task": true,
+            "structure": true,
+            "lexis": true,
+            "draft": true
+          },
+          "aiVisibility": "teacher",
+          "aiSelfLimit": 0,
+          "revision": "return"
+        }
+      },
+      "expectedAnswers": {
+        "points": {
+          "p1": {
+            "keywords": [
+              "møte",
+              "møtet",
+              "diskusjon",
+              "handlet om",
+              "var med"
+            ]
+          },
+          "p2": {
+            "keywords": [
+              "sa at",
+              "mente at",
+              "spurte om",
+              "foreslo at",
+              "ba"
+            ]
+          },
+          "p3": {
+            "keywords": [
+              "til slutt",
+              "ble enige",
+              "kompromiss",
+              "bestemte",
+              "løsning"
+            ]
+          },
+          "p4": {
+            "keywords": [
+              "jeg mener",
+              "jeg synes",
+              "godt møte",
+              "fordi",
+              "bør"
+            ]
+          }
+        },
+        "rubric": {
+          "c1": {
+            "levels": [
+              "Svarer ikke på oppgaven.",
+              "Ett eller to punkter.",
+              "Tre punkter, eller fire uten en grunn for meningen.",
+              "Alle fire punktene, konkret, og meningen er begrunnet."
+            ]
+          },
+          "c2": {
+            "levels": [
+              "Ingen avsnitt; setningene henger ikke sammen.",
+              "Ett eller to avsnitt; bare «og», «men», «så» mellom setningene.",
+              "Tre avsnitt og ett slikt bindeord, riktig brukt.",
+              "Tre tydelige avsnitt og minst to slike bindeord, med riktig ordstilling."
+            ]
+          },
+          "c3": {
+            "levels": [
+              "Ingen indirekte tale; mange feil.",
+              "Én slik setning, eller flere med feil bindeord, tid eller ordstilling.",
+              "To slike setninger, riktig bygget; enkelte andre feil.",
+              "Tre eller flere, riktig bygget og med ulike verb; få andre feil."
+            ]
+          },
+          "c4": {
+            "levels": [
+              "Under tre ord fra leksjonen; mange skrivefeil.",
+              "Tre eller fire ord fra leksjonen; flere skrivefeil.",
+              "Fem ord fra leksjonen, eller flere med enkelte skrivefeil.",
+              "Seks eller flere ord fra leksjonen, presist brukt; nesten ingen skrivefeil."
+            ]
+          }
+        },
+        "model": "I fjor var jeg med på et møte om arbeidstid i det forrige firmaet mitt. Vi var åtte personer, og lederen hadde sendt agendaen i god tid.\n\nFørst sa lederen at alle burde begynne klokka åtte, og spurte om det passet for oss. En kollega mente at det var for tidlig for dem som hadde små barn. En annen var derimot bekymret for at kundene ikke fikk svar om morgenen. Flere avbrøt hverandre, og jeg var i tvil om hva jeg skulle si. Da ba lederen oss om å snakke én om gangen. Til slutt fant vi en løsning som tok hensyn til alle: To personer begynte tidlig hver dag, og vi byttet på det.\n\nJeg mener at et godt møte trenger en klar agenda og en leder som lar alle ta ordet, fordi de stille ofte har gode ideer. Dessuten bør noen skrive et referat. Da vet alle hva som er neste steg."
+      },
+      "authoring": {
+        "words": [
+          "≥ 6 из: agenda",
+          "ta opp",
+          "i god tid",
+          "referat",
+          "understreke",
+          "ta hensyn til",
+          "være i tvil",
+          "komme tilbake til",
+          "neste steg",
+          "avbryte"
+        ],
+        "grammar": "G6 — минимум три фразы косвенной речи (sa at, mente at, spurte om, foreslo at); G20 — ba … om å; минимум две связки (derimot, dessuten, derfor, likevel)"
+      },
+      "targets": [
+        {
+          "atom": "6:backshift",
+          "role": "focus"
+        },
+        {
+          "atom": "6:reporting-verbs",
+          "role": "focus"
+        },
+        {
+          "atom": "6b:command",
+          "role": "focus"
+        }
+      ],
+      "speechTasks": [
+        {
+          "task": "fortelle.erfaringer",
+          "yes": "Forteller om ett bestemt møte eller én diskusjon slik at leseren forstår hva folk var uenige om, og hvordan det endte.",
+          "partly": "Møtet er med, men leseren får ikke vite hva uenigheten gjaldt, eller hvordan det endte."
+        }
+      ]
+    }
   ]
 }

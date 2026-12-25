@@ -392,5 +392,57 @@
       "track": "LEXIS",
       "description": "slå sammen, dele opp, sende inn, se over, fange opp, bygge videre på: det lille ordet er en del av verbet."
     }
+  ],
+  "6": [
+    {
+      "key": "backshift",
+      "title": "Tiden flyttes ett steg tilbake: sa at det var",
+      "track": "GRAMMAR",
+      "description": "Etter «sa», «mente», «spurte»: er → var, har testet → hadde testet, må → måtte. Etter presens («sier») flyttes ingenting.",
+      "catalog": "nb:reported.backshift"
+    },
+    {
+      "key": "reporting-verbs",
+      "title": "mente, foreslo, understreket, ble enige om",
+      "track": "LEXIS",
+      "description": "Mente at = mening, foreslo at = forslag, understreket at = ekstra viktig, ble enige om å = felles beslutning."
+    }
+  ],
+  "6b": [
+    {
+      "key": "person-and-time",
+      "title": "jeg → han, i morgen → dagen etter",
+      "track": "GRAMMAR",
+      "description": "«Jeg sender den i morgen» → Han sa at han skulle sende den dagen etter. Samme dag: «i morgen» er fortsatt riktig.",
+      "catalog": "nb:reported.person-and-time"
+    },
+    {
+      "key": "command",
+      "title": "ba ham om å + infinitiv",
+      "track": "GRAMMAR",
+      "description": "En oppfordring: «Test det!» → Kristian ba Mohammed om å teste det. å be — ber — ba — har bedt.",
+      "catalog": "nb:reported.command"
+    },
+    {
+      "key": "hv-som",
+      "title": "hvem som, hva som",
+      "track": "GRAMMAR",
+      "description": "Er spørreordet subjekt i leddsetningen, må «som» være med: Vet alle hvem som gjør hva? Men: Jeg vet hva jeg skal svare.",
+      "catalog": "nb:reported.hv-som"
+    }
+  ],
+  "6c": [
+    {
+      "key": "noun-particle-first",
+      "title": "følge opp → en oppfølging",
+      "track": "LEXIS",
+      "description": "Det lille ordet står først i substantivet, og alt skrives i ett ord: gå gjennom → en gjennomgang, kalle inn → en innkalling."
+    },
+    {
+      "key": "particle-verbs-imot-med-videre",
+      "title": "Verb med opp, imot, med, videre og tilbake",
+      "track": "LEXIS",
+      "description": "ta opp et tema, ta imot verdier, ta med det viktigste, gå videre med planen, komme tilbake til saken."
+    }
   ]
 }
