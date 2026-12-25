@@ -1,0 +1,352 @@
+[
+ {
+  "id": "S001",
+  "exercise": "it-1c-interview",
+  "item": "p1",
+  "task": "fortelle.kompetanse",
+  "text": "Ja, takk. Eh, jeg har jobbet tre år i et firma som lager nettbutikker, mest med PHP. Og jeg søkte her fordi dere jobber med helse, det synes jeg er viktig."
+ },
+ {
+  "id": "S002",
+  "exercise": "it-1c-interview",
+  "item": "p1",
+  "task": "fortelle.kompetanse",
+  "text": "Takk for at jeg fikk komme. Det var lett å finne fram, jeg tok bussen rett hit. Fint kontor dere har, det må jeg si."
+ },
+ {
+  "id": "S003",
+  "exercise": "it-1c-interview",
+  "item": "p2",
+  "task": "fortelle.kompetanse",
+  "text": "Det liker jeg. Da jeg begynte i forrige jobb kunne jeg ikke Docker, men jeg lærte det på to måneder, så skytjenester tror jeg også at jeg klarer."
+ },
+ {
+  "id": "S004",
+  "exercise": "it-1c-interview",
+  "item": "p2",
+  "task": "fortelle.kompetanse",
+  "text": "Å lære nye ting er bra, synes jeg. Det er veldig interessant. I IT må man jo lære hele tiden, så det er helt greit for meg."
+ },
+ {
+  "id": "S005",
+  "exercise": "it-1c-interview",
+  "item": "p3",
+  "task": "fortelle.kompetanse",
+  "text": "Eh, det er et vanskelig spørsmål. Jeg vet ikke helt. Kan vi kanskje komme tilbake til det senere?"
+ },
+ {
+  "id": "S006",
+  "exercise": "it-1c-interview",
+  "item": "p3",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg er god til å forklare tekniske ting til folk som ikke er tekniske. I supporten var det ofte meg som ringte de vanskelige kundene."
+ },
+ {
+  "id": "S007",
+  "exercise": "it-1c-interview",
+  "item": "p4",
+  "task": "be.hoflig",
+  "text": "Ja, jeg lurer på en ting. Hvordan gjør dere code review i teamet, og hvor lang tid tar det vanligvis, hvis jeg kan spørre?"
+ },
+ {
+  "id": "S008",
+  "exercise": "it-1c-interview",
+  "item": "p4",
+  "task": "be.hoflig",
+  "text": "Ja. Eh, kan du si litt om firmaet? Altså, bare sånn generelt, hvordan det er."
+ },
+ {
+  "id": "S009",
+  "exercise": "it-1d-call",
+  "item": "p1",
+  "task": "be.hoflig",
+  "text": "Tusen takk, det høres kjempebra ut. Jeg er veldig fornøyd og gleder meg til å begynne hos dere."
+ },
+ {
+  "id": "S010",
+  "exercise": "it-1d-call",
+  "item": "p1",
+  "task": "be.hoflig",
+  "text": "Takk for det. Jeg må si at seks hundre og tjue tusen er litt lavt. Jeg hadde tenkt meg noe annet, egentlig."
+ },
+ {
+  "id": "S011",
+  "exercise": "it-1d-call",
+  "item": "p3",
+  "task": "avtale.sporre",
+  "text": "Åh, det blir vanskelig. Jeg har tre måneders oppsigelse der jeg er nå, så jeg kan dessverre ikke det."
+ },
+ {
+  "id": "S012",
+  "exercise": "it-1d-call",
+  "item": "p3",
+  "task": "avtale.sporre",
+  "text": "Første september går dessverre ikke, for jeg har oppsigelsestid. Men jeg kan begynne femtende september hvis jeg får fri noen dager. Hadde det passet?"
+ },
+ {
+  "id": "S013",
+  "exercise": "it-2b-speak",
+  "item": "p1",
+  "task": "kontakt.samtale",
+  "text": "Fra Ukraina."
+ },
+ {
+  "id": "S014",
+  "exercise": "it-2b-speak",
+  "item": "p1",
+  "task": "kontakt.samtale",
+  "text": "Jeg er fra Ukraina, fra Lviv. Det er en gammel by med veldig god kaffe. Har du vært der?"
+ },
+ {
+  "id": "S015",
+  "exercise": "it-2b-speak",
+  "item": "p2",
+  "task": "kontakt.samtale",
+  "text": "Eh, ja. Jeg bor i Lillestrøm nå, og jeg har bodd der siden i fjor."
+ },
+ {
+  "id": "S016",
+  "exercise": "it-2b-speak",
+  "item": "p2",
+  "task": "kontakt.samtale",
+  "text": "Det er roligere her. Hjemme var butikkene åpne hele natta, men her stenger alt tidlig på søndag, det må jeg venne meg til."
+ },
+ {
+  "id": "S017",
+  "exercise": "it-2b-speak",
+  "item": "p3",
+  "task": "kontakt.samtale",
+  "text": "Jeg var på tur i Østmarka på lørdag, det regnet litt men det var fint. Og så laget jeg borsjtsj på søndag. Hva gjorde du?"
+ },
+ {
+  "id": "S018",
+  "exercise": "it-2b-speak",
+  "item": "p3",
+  "task": "kontakt.samtale",
+  "text": "Ikke så mye. Jeg slappet av hjemme, egentlig."
+ },
+ {
+  "id": "S019",
+  "exercise": "it-2b-speak",
+  "item": "p4",
+  "task": "kontakt.samtale",
+  "text": "Unnskyld, jeg må bare hente en gaffel, jeg kommer straks."
+ },
+ {
+  "id": "S020",
+  "exercise": "it-2b-speak",
+  "item": "p4",
+  "task": "kontakt.samtale",
+  "text": "Nei, ikke ennå. Men jeg har kjempelyst, kanskje i vinter hvis noen inviterer meg."
+ },
+ {
+  "id": "S021",
+  "exercise": "it-2c-raad",
+  "item": "p1",
+  "task": "be.raad",
+  "text": "Hei! Jo, jeg skal bare hente en kaffe først. Vil du ha en kopp, du også?"
+ },
+ {
+  "id": "S022",
+  "exercise": "it-2c-raad",
+  "item": "p1",
+  "task": "be.raad",
+  "text": "Nei, det går ikke så bra i dag. Jeg er ganske lei nå, faktisk. Alt tar så lang tid."
+ },
+ {
+  "id": "S023",
+  "exercise": "it-2c-raad",
+  "item": "p2",
+  "task": "be.raad",
+  "text": "Jeg har lest loggen og så har jeg økt timeouten til tretti sekunder, men den feiler fortsatt på samme sted."
+ },
+ {
+  "id": "S024",
+  "exercise": "it-2c-raad",
+  "item": "p2",
+  "task": "be.raad",
+  "text": "Jeg har prøvd mange ting. Forskjellige ting, altså. Jeg har holdt på lenge med det."
+ },
+ {
+  "id": "S025",
+  "exercise": "it-2c-raad",
+  "item": "p3",
+  "task": "be.raad",
+  "text": "Bare ett spørsmål: har du noen tips til hvor jeg bør lete?"
+ },
+ {
+  "id": "S026",
+  "exercise": "it-2c-raad",
+  "item": "p3",
+  "task": "be.raad",
+  "text": "Å, møte nå? Ja, de møtene, det er så mange av dem her. Lykke til med møtet da!"
+ },
+ {
+  "id": "S027",
+  "exercise": "it-2d-talk",
+  "item": "p1",
+  "task": "fortelle.erfaringer",
+  "text": "Det har gått veldig bra. Jeg har lært masse, om koden og om hvordan teamet jobber. Alle er hyggelige og hjelpsomme. Jeg føler at jeg er kommet godt i gang nå, og jeg trives, og jeg gleder meg til fortsettelsen her hos dere."
+ },
+ {
+  "id": "S028",
+  "exercise": "it-2d-talk",
+  "item": "p1",
+  "task": "fortelle.erfaringer",
+  "text": "De første ukene har vært, eh, travle men fine. Jeg har lært hvordan vi deployer, og jeg har fikset noen feil i skjemaet. Forrige tirsdag tok jeg ned testserveren ved en feil, og Ingrid hjalp meg å få den opp igjen. Det var litt flaut, men jeg lærte mye. Nå vil jeg prøve en større oppgave."
+ },
+ {
+  "id": "S029",
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse",
+  "text": "Unnskyld, jeg kom litt sent i dag, det var kø på motorveien. Kan noen andre begynne, så tar jeg det etterpå?"
+ },
+ {
+  "id": "S030",
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse",
+  "text": "Alt går bra med meg. Jeg holder på som planlagt og fortsetter med det jeg gjør. Ingen problemer, så det går fint."
+ },
+ {
+  "id": "S031",
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse",
+  "text": "I dag skal jeg skrive tester til registreringsskjemaet, og kanskje se litt på designet. Ingen blokkeringer."
+ },
+ {
+  "id": "S032",
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad",
+  "text": "I går jobbet jeg med importen, og i dag er jeg blokkert fordi jeg mangler tilgang til filserveren. Så det står litt stille."
+ },
+ {
+  "id": "S033",
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad",
+  "text": "I går jobbet jeg med importen. Den er nesten ferdig. I dag skal jeg teste den og så begynne på neste oppgave."
+ },
+ {
+  "id": "S034",
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad",
+  "text": "I går så jeg på importjobben. Den stopper fordi jeg ikke har tilgang til filserveren. Kristian, kan du ordne det for meg i dag?"
+ },
+ {
+  "id": "S035",
+  "exercise": "it-3d-hvorfor",
+  "item": "p1",
+  "task": "begrunne.handling",
+  "text": "Vi har sprinter på to uker. Vi planlegger på mandag, og så har vi standup hver dag og demo til slutt."
+ },
+ {
+  "id": "S036",
+  "exercise": "it-3d-hvorfor",
+  "item": "p1",
+  "task": "begrunne.handling",
+  "text": "Fordi kunden ofte ombestemmer seg. Med to uker om gangen kan vi endre retning uten å kaste alt vi har gjort."
+ },
+ {
+  "id": "S037",
+  "exercise": "it-3d-hvorfor",
+  "item": "p2",
+  "task": "begrunne.handling",
+  "text": "Support-teamet sitter i andre etasje. De er fire stykker, og Mohammed er leder der."
+ },
+ {
+  "id": "S038",
+  "exercise": "it-3d-hvorfor",
+  "item": "p2",
+  "task": "begrunne.handling",
+  "text": "Fordi de ikke vet hva som kommer. Kundene ringer når noe skjer, så en plan for to uker hadde ikke holdt en dag."
+ },
+ {
+  "id": "S039",
+  "exercise": "it-3d-hvorfor",
+  "item": "p3",
+  "task": "begrunne.handling",
+  "text": "Nei da, det er bare et kort møte. Et kvarter. Det er veldig viktig for oss."
+ },
+ {
+  "id": "S040",
+  "exercise": "it-3d-hvorfor",
+  "item": "p3",
+  "task": "begrunne.handling",
+  "text": "Møtet er klokka ni ved tavla. Du kan stå ved siden av meg i morgen hvis du vil."
+ },
+ {
+  "id": "S041",
+  "exercise": "it-3d-hvorfor",
+  "item": "p4",
+  "task": "begrunne.handling",
+  "text": "Det kommer an på. Noen ganger ja, noen ganger nei."
+ },
+ {
+  "id": "S042",
+  "exercise": "it-3d-hvorfor",
+  "item": "p4",
+  "task": "begrunne.handling",
+  "text": "Jeg har ikke gjort så mye stort. Jeg liker best små oppgaver, de er koseligere."
+ },
+ {
+  "id": "S043",
+  "exercise": "it-4d-status",
+  "item": "p1",
+  "task": "begrunne.handling",
+  "text": "Hei! Takk for sist. Hvordan har helgen din vært? Her har det vært strålende vær."
+ },
+ {
+  "id": "S044",
+  "exercise": "it-4d-status",
+  "item": "p1",
+  "task": "begrunne.handling",
+  "text": "Nei, ikke alle. Noen få kunder fikk den på fredag, og resten fikk den på lørdag."
+ },
+ {
+  "id": "S045",
+  "exercise": "it-4d-status",
+  "item": "p2",
+  "task": "forstaa.bekrefte",
+  "text": "Tenker du at vi kan avslutte prosjektet nå? Jeg synes vi bør vente litt, for tre dager er for kort til å vite noe sikkert."
+ },
+ {
+  "id": "S046",
+  "exercise": "it-4d-status",
+  "item": "p2",
+  "task": "forstaa.bekrefte",
+  "text": "Jo, så bra! Da er vi ferdige, da. Jeg lukker saken i dag."
+ },
+ {
+  "id": "S047",
+  "exercise": "it-4d-status",
+  "item": "p3",
+  "task": "forstaa.bekrefte",
+  "text": "Ja, det skjønner jeg. Mange spør om når varen kommer. Det er jo et kjent problem."
+ },
+ {
+  "id": "S048",
+  "exercise": "it-4d-status",
+  "item": "p3",
+  "task": "forstaa.bekrefte",
+  "text": "Support har telefontid fra åtte til fire, så kundene kan bare ringe dit."
+ },
+ {
+  "id": "S049",
+  "exercise": "it-4d-status",
+  "item": "p4",
+  "task": "forstaa.bekrefte",
+  "text": "Takk for praten, Nina. Ha en riktig fin dag videre. Ha det!"
+ },
+ {
+  "id": "S050",
+  "exercise": "it-4d-status",
+  "item": "p4",
+  "task": "forstaa.bekrefte",
+  "text": "Da har vi avtalt at vi ser på tallene i to uker, og så ringer jeg deg den femtende. Stemmer det?"
+ }
+]
