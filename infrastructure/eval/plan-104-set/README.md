@@ -19,3 +19,20 @@
 
 Ответы выдуманы. Норвежский носитель их не вычитывал; часть ошибок в них сделана нарочно.
 Голоса здесь нет: синтез делается в Н4 (платный, с согласия), живые записи в git не попадают.
+
+## Живые записи (сессия З)
+
+1. Записываться со свободного аккаунта без школы и без Student+ (на dev — например `live-91-a5@example.test`): сдача тогда бесплатна и без разбора.
+   Курс — «Norsk på jobb — IT» из каталога. Говорящим лучше по своему аккаунту.
+2. Идти по `intended/cards.md`: заходы одного задания — по порядку номеров.
+3. Выгрузить и расшифровать:
+
+   ```bash
+   docker compose -f infrastructure/docker-compose.base.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev up -d whisper
+   node infrastructure/scripts/plan-104-live-export.mjs --as live-91-a5@example.test=Дмитрий
+   ```
+
+4. Поправить `../plan-104-live/transcripts.md` (папка рядом с репозиторием), отметить `[x]`, запустить скрипт ещё раз — появится `texts.json`.
+   Неудачный заход или перепутанный порядок правятся в `passes.json` (0 — не брать).
+
+Разметчик (Н2, Н3) берёт живые ответы только из `../plan-104-live/texts.json`.
