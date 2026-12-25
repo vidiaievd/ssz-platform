@@ -99,7 +99,9 @@ export function ruleOnSpeech(
       })),
       prompts,
     },
-    speechMarks: marksOnTasks(tasks, proposed.speechMarks, reviewed, reviewedIds.length === recordedIds.length),
+    speechMarks: marksOnTasks(tasks, proposed.speechMarks, (itemKey) =>
+      itemKey === null ? reviewedIds.length === recordedIds.length : reviewed.has(itemKey),
+    ),
   });
 }
 
@@ -110,16 +112,17 @@ function ratingOf(outcome: SpeechRuling['outcome'], percent: number | null): Spe
   return percent === null ? null : suggestedRatingOf('approved', percent);
 }
 
-/** The attempt's own tasks, in its order, each with the mark sent for it; one without stays unmarked. */
-function marksOnTasks(
+/**
+ * The attempt's own tasks with criteria, in its order, each with the mark sent for it; one without
+ * stays unmarked. `readable` — whether the piece a task belongs to was there to be judged.
+ */
+export function marksOnTasks(
   tasks: readonly AttemptSpeechTask[],
   sent: readonly SpeechMark[],
-  reviewed: ReadonlySet<string>,
-  whole: boolean,
+  readable: (itemKey: string | null) => boolean = () => true,
 ): SpeechMark[] {
   return tasks.flatMap(({ itemKey, taskKey, criteria }) => {
-    if (criteria === null) return [];
-    if (itemKey === null ? !whole : !reviewed.has(itemKey)) return [];
+    if (criteria === null || !readable(itemKey)) return [];
     const mark = sent.find((m) => m.taskKey === taskKey && m.itemKey === itemKey);
     return mark ? [{ itemKey, taskKey, result: mark.result, reason: mark.reason }] : [];
   });

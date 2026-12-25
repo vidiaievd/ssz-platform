@@ -14,6 +14,8 @@ export type AdvisoryWrite =
       verdict: AiVerdict | null;
       /** A live answer (plan 104): every prompt recorded, reviewed or `unclear`. Absent on a text work. */
       speech?: { prompts: ProposedSpeechPrompt[]; speechMarks: SpeechMark[] } | null;
+      /** A text work's speech tasks (plan 104, К4). A live answer's travel inside `speech`. */
+      speechMarks?: SpeechMark[];
     }
   | { status: 'failed'; errorCode: string }
   /** `availableAt` — when the month's pool is refilled, if that is why. */

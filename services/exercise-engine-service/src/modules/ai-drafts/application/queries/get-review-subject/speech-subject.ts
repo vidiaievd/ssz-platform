@@ -65,6 +65,13 @@ export interface SpeechSubject {
   carriedItemIds: string[];
 }
 
+/** The tasks a model can mark: those whose author said what «done» and «half done» look like (Р13). */
+export function tasksToMark(tasks: readonly AttemptSpeechTask[]): SpeechSubjectTask[] {
+  return tasks.flatMap(({ itemKey, taskKey, criteria }) =>
+    criteria === null ? [] : [{ itemKey, taskKey, ...criteria }],
+  );
+}
+
 /** The live answers beside what they answer; null for reading aloud, which has its own check. */
 export function speechSubject(
   exercise: { content: unknown; expectedAnswers: unknown },
@@ -114,9 +121,7 @@ export function speechSubject(
     criteria: (attempt.rubricSnapshot?.criteria ?? [])
       .filter((c) => !isByEar(c))
       .map(({ id, name, desc, weight, levels }) => ({ id, name, desc, weight, levels })),
-    tasks: attempt.speechTasks.flatMap(({ itemKey, taskKey, criteria }) =>
-      criteria !== null && (itemKey === null || recorded.has(itemKey)) ? [{ itemKey, taskKey, ...criteria }] : [],
-    ),
+    tasks: tasksToMark(attempt.speechTasks).filter(({ itemKey }) => itemKey === null || recorded.has(itemKey)),
     carriedItemIds,
   };
 }

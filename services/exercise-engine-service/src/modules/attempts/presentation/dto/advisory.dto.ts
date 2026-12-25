@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean } from 'class-validator';
 import { LearnerAiMarkDto, LearnerAiRemarkDto } from '../../../ai-drafts/presentation/dto/learner-ai-review.dto.js';
 
 export class AdvisorySpeechWordDto {
@@ -76,6 +77,23 @@ export class SpeechMarkResponseDto {
 
   @ApiProperty({ example: 'Du spurte hva kunden mente før du svarte.', description: 'One sentence: why.' })
   reason!: string;
+
+  @ApiProperty({ example: false, description: 'The learner disagrees with this mark (`PUT …/advisory/speech-marks/:index`). The mark stands.' })
+  disputed!: boolean;
+}
+
+export class AdvisoryRemarkDto extends LearnerAiRemarkDto {
+  @ApiProperty({
+    example: false,
+    description: 'The learner withdrew this remark (`PUT …/advisory/remarks/:index`): its rule is not brought back sooner.',
+  })
+  disputed!: boolean;
+}
+
+export class DisputeAdvisoryRequestDto {
+  @ApiProperty({ example: true, description: '`true` — I disagree; `false` — take it back.' })
+  @IsBoolean()
+  disputed!: boolean;
 }
 
 /**
@@ -105,8 +123,8 @@ export class AdvisoryDto {
   @ApiPropertyOptional({ nullable: true, description: 'The model\'s summary, written to the learner; `ready` only.' })
   comment!: string | null;
 
-  @ApiProperty({ type: [LearnerAiRemarkDto], description: 'The model\'s remarks; empty unless `ready`.' })
-  remarks!: LearnerAiRemarkDto[];
+  @ApiProperty({ type: [AdvisoryRemarkDto], description: 'The model\'s remarks; empty unless `ready`.' })
+  remarks!: AdvisoryRemarkDto[];
 
   @ApiPropertyOptional({
     type: [LearnerAiMarkDto],
@@ -118,7 +136,7 @@ export class AdvisoryDto {
   @ApiPropertyOptional({ type: AdvisorySpeechDto, nullable: true, description: 'A live answer only; null on a text work and unless `ready`.' })
   speech!: AdvisorySpeechDto | null;
 
-  @ApiProperty({ type: [SpeechMarkResponseDto], description: 'Speech tasks AI marked, apart from the points; a task without a mark is absent.' })
+  @ApiProperty({ type: [SpeechMarkResponseDto], description: 'Speech tasks AI marked, on a live answer or a text work, apart from the points; a task without a mark is absent.' })
   speechMarks!: SpeechMarkResponseDto[];
 
   @ApiPropertyOptional({

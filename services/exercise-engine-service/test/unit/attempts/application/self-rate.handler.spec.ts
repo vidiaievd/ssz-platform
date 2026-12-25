@@ -23,7 +23,7 @@ const closed = (templateCode = 'writing_task', submitted: unknown = {}) => {
 
 function makeHandler(attempt: Attempt | null) {
   const attempts = {
-    findById: jest.fn(() => Promise.resolve(attempt)),
+    findById: jest.fn((): Promise<Attempt | null> => Promise.resolve(attempt)),
     save: jest.fn(() => Promise.resolve()),
   };
   const published: Array<{ type: string; payload: Record<string, unknown> }> = [];
@@ -56,6 +56,93 @@ describe('SelfRateHandler', () => {
       score: 90,
       selfRated: true,
       completed: true,
+    });
+  });
+
+  describe('the rules of the advisory review (plan 104, К4)', () => {
+    const rule = (atomId: string) => ({ atomType: 'grammar_rule_atom' as const, atomId });
+    const remark = (atomId: string | null, disputedAt: string | null = null) => ({
+      itemId: 'text',
+      sentenceIndex: 0,
+      aspect: 'grammar',
+      fragment: 'bor',
+      comment: 'c',
+      suggestion: 's',
+      ...(atomId ? { atomRef: rule(atomId) } : {}),
+      disputedAt,
+    });
+    const reviewed = (items: ReturnType<typeof remark>[], status: 'ready' | 'pending' = 'ready') => {
+      const attempt = Attempt.create({
+        userId: 'user-1',
+        exerciseId: 'ex-1',
+        templateCode: 'writing_task',
+        targetLanguage: 'nb',
+        difficultyLevel: 'B1',
+        checkMode: 'PRACTICE',
+        practicedAtoms: [],
+        axes: { skills: [], focus: [] },
+      });
+      attempt.submit({}, 'h');
+      attempt.closeForAdvisory();
+      if (status === 'ready') {
+        attempt.settleAdvisory({
+          status: 'ready', outcome: null, score: null, suggestedRating: null, summary: null, items,
+          marks: null, speech: null, speechMarks: [], availableAt: null, errorCode: null,
+          aiCallId: null, providerId: null, modelId: null, promptVersion: null,
+        });
+      }
+      attempt.clearDomainEvents();
+      return attempt;
+    };
+    const FLAGGED = 'exercise.feedback.atoms_flagged';
+
+    it.each(['GOOD', 'HARD', 'AGAIN'] as const)('go out after the rating %s, each once, without the withdrawn ones', async (rating) => {
+      const attempt = reviewed([
+        remark('nb:perfektum'),
+        remark('nb:perfektum'),
+        remark('nb:inversjon', '2026-12-25T10:00:00.000Z'),
+        remark(null),
+        remark('nb:passive.s-form'),
+      ]);
+      const { handler, published } = makeHandler(attempt);
+
+      await handler.execute(new SelfRateCommand(attempt.id, 'user-1', rating));
+
+      expect(published.map((p) => p.type)).toEqual(['exercise.attempt.completed', FLAGGED]);
+      expect(published[1].payload).toMatchObject({ source: 'ai_advisory', attemptId: attempt.id, userId: 'user-1' });
+      expect((published[1].payload.atoms as Array<{ atomId: string }>).map((a) => a.atomId)).toEqual([
+        'nb:perfektum',
+        'nb:passive.s-form',
+      ]);
+    });
+
+    it('are read after the save, so a remark withdrawn meanwhile is not sent', async () => {
+      const attempt = reviewed([remark('nb:perfektum')]);
+      const { handler, attempts, published } = makeHandler(attempt);
+      attempts.findById
+        .mockResolvedValueOnce(attempt)
+        .mockResolvedValueOnce(reviewed([remark('nb:perfektum', '2026-12-25T10:00:00.000Z')]));
+
+      await handler.execute(new SelfRateCommand(attempt.id, 'user-1', 'GOOD'));
+      expect(published.map((p) => p.type)).toEqual(['exercise.attempt.completed']);
+    });
+
+    it('stay behind when the learner rated before the review came, even if it lands during the save', async () => {
+      const attempt = reviewed([], 'pending');
+      const { handler, attempts, published } = makeHandler(attempt);
+      attempts.findById.mockResolvedValueOnce(attempt).mockResolvedValueOnce(reviewed([remark('nb:perfektum')]));
+
+      await handler.execute(new SelfRateCommand(attempt.id, 'user-1', 'GOOD'));
+      expect(published.map((p) => p.type)).toEqual(['exercise.attempt.completed']);
+    });
+
+    it('do not fail the rating when they cannot be read', async () => {
+      const attempt = reviewed([remark('nb:perfektum')]);
+      const { handler, attempts } = makeHandler(attempt);
+      attempts.findById.mockResolvedValueOnce(attempt).mockRejectedValueOnce(new Error('db down'));
+
+      const result = await handler.execute(new SelfRateCommand(attempt.id, 'user-1', 'GOOD'));
+      expect(result.isOk).toBe(true);
     });
   });
 

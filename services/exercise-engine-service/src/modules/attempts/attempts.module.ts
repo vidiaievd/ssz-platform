@@ -8,6 +8,7 @@ import { AbandonAttemptHandler } from './application/commands/abandon-attempt/ab
 import { SaveDraftHandler } from './application/commands/save-draft/save-draft.handler.js';
 import { RevealAnswersHandler } from './application/commands/reveal-answers/reveal-answers.handler.js';
 import { SelfCheckHandler } from './application/commands/self-check/self-check.handler.js';
+import { DisputeAdvisoryHandler } from './application/commands/dispute-advisory/dispute-advisory.handler.js';
 import { SelfRateHandler } from './application/commands/self-rate/self-rate.handler.js';
 import { SentenceCheckHandler } from './application/commands/sentence-check/sentence-check.handler.js';
 import { CheckAttemptHandler } from './application/commands/check-attempt/check-attempt.handler.js';
@@ -53,6 +54,7 @@ const CommandHandlers = [
   RevealAnswersHandler,
   SelfCheckHandler,
   SelfRateHandler,
+  DisputeAdvisoryHandler,
   CheckAttemptHandler,
   SentenceCheckHandler,
   AnswerQuestionHandler,

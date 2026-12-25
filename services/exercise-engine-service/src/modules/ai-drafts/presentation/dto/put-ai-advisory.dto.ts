@@ -145,6 +145,14 @@ export class PutAiAdvisoryDto {
   @Type(() => SpeechReviewDto)
   speech?: SpeechReviewDto | null;
 
+  /** `ready`, a text work only: its speech tasks (plan 104, К4). A live answer's are in `speech`. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(24)
+  @ValidateNested({ each: true })
+  @Type(() => SpeechMarkDto)
+  speechMarks?: SpeechMarkDto[] | null;
+
   /** `failed` only. */
   @ValidateIf((o: PutAiAdvisoryDto) => o.status === 'failed')
   @IsString()
@@ -212,16 +220,15 @@ export function toAdvisoryWrite(dto: PutAiAdvisoryDto): AdvisoryWrite {
               words: p.words.map(({ text, agreed, other }) => ({ text, agreed, other: other ?? null })),
               marks: toMarks(p.marks ?? []),
             })),
-            speechMarks: (speech.speechMarks ?? []).map(({ itemKey, taskKey, result, reason }) => ({
-              itemKey,
-              taskKey,
-              result,
-              reason,
-            })),
+            speechMarks: toSpeechMarks(speech.speechMarks),
           },
         }
-      : {}),
+      : { speechMarks: toSpeechMarks(dto.speechMarks) }),
   };
+}
+
+function toSpeechMarks(marks: SpeechMarkDto[] | null | undefined) {
+  return (marks ?? []).map(({ itemKey, taskKey, result, reason }) => ({ itemKey, taskKey, result, reason }));
 }
 
 function toMarks(marks: AiDraftMarkDto[]) {

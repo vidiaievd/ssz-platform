@@ -15,7 +15,7 @@ import {
 } from '../../../../attempts/domain/repositories/attempt.repository.js';
 import { decisionsUnderMachine, marksOf, type AiVerdict } from '../../../domain/ai-verdict.js';
 import type { AiDraftMark } from '../../../domain/entities/attempt-ai-draft.entity.js';
-import { ruleOnSpeech } from '../../../domain/speech-verdict.js';
+import { marksOnTasks, ruleOnSpeech } from '../../../domain/speech-verdict.js';
 import { advisoryReads } from '../../queries/get-review-subject/review-subject.js';
 import { PutAiAdvisoryCommand, type AdvisoryWrite, type AdvisoryWriteMeta } from './put-ai-advisory.command.js';
 
@@ -44,6 +44,9 @@ export type PutAiAdvisoryError =
  * The verdict is scored as a model's verdict is (`PutAiReviewHandler.rule`): the machine
  * decides every item it closed, the model the rest; an essay by its marks against the rubric
  * frozen at hand-in. The score only places the suggestion (`suggestedRatingOf`).
+ *
+ * A text work's speech tasks are marked beside the verdict (plan 104, К4) and move neither the
+ * score nor the suggestion.
  *
  * A live answer (plan 104) is ruled by `ruleOnSpeech`: prompt by prompt, on the criteria a
  * transcript shows, with its speech tasks marked beside.
@@ -99,6 +102,8 @@ export class PutAiAdvisoryHandler implements ICommandHandler<PutAiAdvisoryComman
       summary: summaryOf(write),
       items: write.items,
       marks: write.marks,
+      // The whole answer was in front of the model: nothing here goes unread as speech can.
+      speechMarks: marksOnTasks(attempt.speechTasks, write.speechMarks ?? []),
     });
   }
 

@@ -53,6 +53,18 @@ export interface SpeechReview {
   prompts: SpeechPromptReview[];
 }
 
+/** A remark of the advisory review, with the learner's word on it. */
+export interface AdvisoryRemark extends AiDraftRemark {
+  /**
+   * When the learner withdrew it — «I said something else», «not my mistake» (plan 104, Р11), ISO 8601.
+   * Its rule then goes to no card. Settable until the work is rated: the rules leave with the rating.
+   */
+  disputedAt?: string | null;
+}
+
+/** What the learner can disagree with: a remark, or the mark on a speech task. */
+export type AdvisoryRow = 'remark' | 'speech_mark';
+
 export interface AiAdvisory {
   status: AiAdvisoryStatus;
   requestedAt: Date;
@@ -66,7 +78,7 @@ export interface AiAdvisory {
   suggestedRating: SelfRating | null;
   /** The model's summary, written to the learner. */
   summary: string | null;
-  items: AiDraftRemark[];
+  items: AdvisoryRemark[];
   /** An essay with a rubric: the model's mark per criterion. */
   marks: AiDraftMark[] | null;
   /** A live answer: what was heard and marked, prompt by prompt; null on a text work. */
@@ -120,11 +132,13 @@ export interface AdvisoryView {
   suggestedRating: SelfRating | null;
   /** The model's summary; null unless ready. */
   comment: string | null;
-  remarks: AiDraftRemark[];
+  /** Addressed by position when the learner disputes one: a settled record never reorders. */
+  remarks: Array<AiDraftRemark & { disputed: boolean }>;
   marks: AiDraftMark[] | null;
   /** A live answer (plan 104); null on a text work and unless ready. */
   speech: SpeechReviewView | null;
-  speechMarks: SpeechMark[];
+  /** Addressed by position, as the remarks are. */
+  speechMarks: Array<Omit<SpeechMark, 'disputedAt'> & { disputed: boolean }>;
   /** `unavailable` because the month's reviews are spent: ISO 8601, when they come back. */
   availableAt: string | null;
 }
@@ -149,6 +163,13 @@ function speechView(speech: SpeechReview | null): SpeechReviewView | null {
   };
 }
 
+function withDisputed<T extends { disputedAt?: string | null }>({
+  disputedAt,
+  ...row
+}: T): Omit<T, 'disputedAt'> & { disputed: boolean } {
+  return { ...row, disputed: Boolean(disputedAt) };
+}
+
 /** Null when no advisory was asked for the attempt. */
 export function advisoryView(advisory: AiAdvisory | null, now: Date = new Date()): AdvisoryView | null {
   if (advisory === null) return null;
@@ -157,10 +178,10 @@ export function advisoryView(advisory: AiAdvisory | null, now: Date = new Date()
       status: 'ready',
       suggestedRating: advisory.suggestedRating,
       comment: advisory.summary,
-      remarks: advisory.items,
+      remarks: advisory.items.map(withDisputed),
       marks: advisory.marks,
       speech: speechView(advisory.speech),
-      speechMarks: advisory.speechMarks,
+      speechMarks: advisory.speechMarks.map(withDisputed),
       availableAt: null,
     };
   }
@@ -197,7 +218,7 @@ export function readAiAdvisory(value: unknown): AiAdvisory | null {
     score: typeof v['score'] === 'number' ? v['score'] : null,
     suggestedRating: rating,
     summary: typeof v['summary'] === 'string' ? v['summary'] : null,
-    items: Array.isArray(v['items']) ? (v['items'] as AiDraftRemark[]) : [],
+    items: Array.isArray(v['items']) ? (v['items'] as AdvisoryRemark[]) : [],
     marks: Array.isArray(v['marks']) ? (v['marks'] as AiDraftMark[]) : null,
     speech: readSpeech(v['speech']),
     speechMarks: Array.isArray(v['speechMarks'])

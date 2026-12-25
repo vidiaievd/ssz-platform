@@ -16,7 +16,7 @@ import {
 } from '../../../domain/repositories/attempt-ai-draft.repository.js';
 import { GetReviewSubjectQuery } from './get-review-subject.query.js';
 import { advisoryReads, capabilityReads, reviewSubject, type ReviewSubject } from './review-subject.js';
-import { speechSubject, type SpeechSubject } from './speech-subject.js';
+import { speechSubject, tasksToMark, type SpeechSubject, type SpeechSubjectTask } from './speech-subject.js';
 
 /** Why there is nothing to review — answered as a 200, since none of these is a fault. */
 export type ReviewSubjectSkip =
@@ -54,6 +54,12 @@ export interface ReviewSubjectResult {
   skip: ReviewSubjectSkip | null;
   /** Null exactly when `skip` is set. */
   subject: ReviewSubject | SpeechSubject | null;
+  /**
+   * `review_advisory` only: the speech tasks of the text work to mark beside the verdict (plan 104,
+   * К4). Beside the subject, not in it — the subject is also what a rehearsal reads, and a task's
+   * criteria are a hint to the answer. A live answer's are its subject's own `tasks`.
+   */
+  speechTasks?: SpeechSubjectTask[];
 }
 
 export type GetReviewSubjectError =
@@ -122,6 +128,12 @@ export class GetReviewSubjectHandler implements IQueryHandler<GetReviewSubjectQu
       query.capability === 'speech_review'
         ? speechSubject(exercise.value.exercise, attempt)
         : reviewSubject(attempt.templateCode, exercise.value.exercise, attempt);
-    return subject === null ? skip('TEMPLATE_NOT_SUPPORTED') : Result.ok({ ...base, skip: null, subject });
+    if (subject === null) return skip('TEMPLATE_NOT_SUPPORTED');
+    return Result.ok({
+      ...base,
+      skip: null,
+      subject,
+      ...(query.capability === 'review_advisory' ? { speechTasks: tasksToMark(attempt.speechTasks) } : {}),
+    });
   }
 }

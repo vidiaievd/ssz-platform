@@ -27,6 +27,11 @@ export interface SpeechMark {
   result: SpeechTaskResult;
   /** One sentence to the learner: why this mark. */
   reason: string;
+  /**
+   * When the learner said they disagree (plan 104, К4), ISO 8601. The mark stands: what it feeds
+   * is the count of how often learners dispute a model's marks.
+   */
+  disputedAt?: string | null;
 }
 
 /** The column, or what content-service answered: anything that is not a task is dropped. */
