@@ -440,6 +440,9 @@ Catalogue address changes (plan 101, G5): table `atom_aliases (from_id, to_id, c
 `processed_events`) moves cards and `atom_flags` to the new key; a merge sets the loser `SUSPENDED` with `merged_into` and `state_before_pause`
 (unlink restores that state). Rules shared with analytics: `packages/contracts/src/utils/grammar-atom-address.ts`. A failed event is retried every
 5 s, never dropped. Writes that name an old id resolve it on entry, before the observation is merged.
+`atoms_flagged` with source `ai_advisory` (plan 104, К4) is treated as the other model sources. It and the `attempt.completed` of the same work come on
+two queues: the pull writes `dueAt` alone (`savePulledDue`), and once an attempt has rated its atoms `KeepFlaggedAtomsNearCommand` pulls again the
+rules `ai_review` / `ai_advisory` named on it (`attemptId` of `attempt.completed`), so the order does not matter.
 Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRated` + `aiSuggestion` is rated by `clampByEvidence(rating,
 ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
 and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
@@ -585,6 +588,12 @@ Learner without a school (plan 91, phase 1a):
   points; marks by ear and `pronunciation` remarks are dropped; no suggestion when under half the prompts were made out; task marks and
   points never move each other. The learner's `advisory` adds `speech` (points, max, criteria with `marked`, prompts; hidden criteria left
   out), `speechMarks`, `availableAt`; `ready` may carry `suggestedRating: null`.
+- After the advice (plan 104, К4), text works and live speech alike. Self-rating (any of the three) sends the rules of the remarks as `atoms_flagged`
+  with source `ai_advisory` — only when the review was `ready` before the rating. `PUT …/attempts/:id/advisory/remarks/:index { disputed }` («Я сказал
+  другое») withdraws a remark: its rule is not sent; 409 `ALREADY_RATED` once rated. `PUT …/advisory/speech-marks/:index { disputed }` («Не согласен»)
+  only records, at any time. Index = place in the answer's list; both answer the `advisory`, rows carry `disputed`; 404 `NO_ADVISORY_REVIEW` /
+  `ROW_NOT_FOUND`. Stored as `disputedAt` inside `ai_advisory` by one `jsonb_set`; the points, the mark and the suggestion never change. Text works have
+  task marks too: `speechTasks` beside the subject of `review_advisory` (tasks with criteria only), top-level `speechMarks` in the write.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -928,12 +937,15 @@ Sound families `l` and `h` (plan 91, pronunciation phase 5, F5; `nb-sounds.data.
 (`assess.word` 80, `fluent: null` — not judged in a phrase), atoms `nb:l` / `nb:h`. Both thresholds come from synthesised voices; a
 native speaker's recordings are to check them (plan 91-pronunciation, phase 7).
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
-`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
+`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@3` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
 prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from the engine, calls the gateway with the learner as payer
 and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
 gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
 plain self-check.
+Prompt `review_direct@3` (plan 104, К4) = `@2` + the learner's grammar atoms (`atomRef` on remarks) and the work's speech tasks; `review_direct` itself passes
+neither, so for it `@3` is `@2`. Task rules, schema and reading are one module for text and speech: `capabilities/speech-tasks` — a change of wording there
+changes `speech_review` too, so it needs a new version of both.
 Live speech, two hearings (plan 104, К2; module `capabilities/speech-review`): `LiveSpeechHearing.hear(context,
 language, wav)` has a take of a monologue or dialogue heard at once by `speech_review_hearing` (NB-Whisper, the whole take: cut close it makes up endings)
 and `speech_review_second_hearing` (Azure, plain recognition, `trimTake`, times put back). Both are sold under `ai.review_advisory` (`SOLD_UNDER`) and must
