@@ -3565,5 +3565,295 @@
         "translation": "что-то вроде …, своего рода …"
       }
     ]
+  },
+  "9A": {
+    "title": "9A — E-post: formelt og uformelt",
+    "words": [
+      {
+        "word": "leverandør",
+        "partOfSpeech": "NOUN",
+        "translation": "поставщик",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "leverandøren",
+          "plural_form": "leverandører",
+          "definite_plural": "leverandørene"
+        }
+      },
+      {
+        "word": "utkast",
+        "partOfSpeech": "NOUN",
+        "translation": "черновик",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "utkastet",
+          "plural_form": "utkast",
+          "definite_plural": "utkastene"
+        }
+      },
+      {
+        "word": "sanntidsdata",
+        "partOfSpeech": "PHRASE",
+        "translation": "данные в реальном времени"
+      },
+      {
+        "word": "analyseverktøy",
+        "partOfSpeech": "NOUN",
+        "translation": "инструмент аналитики",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "analyseverktøyet",
+          "plural_form": "analyseverktøy",
+          "definite_plural": "analyseverktøyene"
+        }
+      },
+      {
+        "word": "kollidere (om tidspunkt)",
+        "partOfSpeech": "VERB",
+        "translation": "накладываться, совпадать (по времени)",
+        "grammaticalProperties": {
+          "present_tense": "kolliderer",
+          "past_tense": "kolliderte",
+          "perfect_tense": "kollidert"
+        }
+      },
+      {
+        "word": "ekstern",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "внешний, сторонний",
+        "grammaticalProperties": {
+          "neuter_form": "eksternt",
+          "plural_form": "eksterne"
+        }
+      },
+      {
+        "word": "høflighetsfrase",
+        "partOfSpeech": "NOUN",
+        "translation": "этикетная фраза",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "høflighetsfrasen",
+          "plural_form": "høflighetsfraser",
+          "definite_plural": "høflighetsfrasene"
+        }
+      },
+      {
+        "word": "se etter",
+        "partOfSpeech": "VERB",
+        "translation": "искать, подыскивать",
+        "grammaticalProperties": {
+          "present_tense": "ser etter",
+          "past_tense": "så etter",
+          "perfect_tense": "sett etter"
+        }
+      },
+      {
+        "word": "ta ut (ferie)",
+        "partOfSpeech": "VERB",
+        "translation": "взять (отпуск)",
+        "grammaticalProperties": {
+          "present_tense": "tar ut",
+          "past_tense": "tok ut",
+          "perfect_tense": "tatt ut"
+        }
+      },
+      {
+        "word": "være opptatt av",
+        "partOfSpeech": "VERB",
+        "translation": "придавать большое значение, интересоваться",
+        "grammaticalProperties": {
+          "present_tense": "er opptatt av",
+          "past_tense": "var opptatt av",
+          "perfect_tense": "vært opptatt av"
+        }
+      },
+      {
+        "word": "til sammenligning",
+        "partOfSpeech": "PHRASE",
+        "translation": "для сравнения"
+      }
+    ]
+  },
+  "9B": {
+    "title": "9B — Slack-språk og forkortelser",
+    "words": [
+      {
+        "word": "haste",
+        "partOfSpeech": "VERB",
+        "translation": "быть срочным, не терпеть отлагательства",
+        "grammaticalProperties": {
+          "present_tense": "haster",
+          "past_tense": "hastet",
+          "perfect_tense": "hastet"
+        }
+      },
+      {
+        "word": "ta en titt (på)",
+        "partOfSpeech": "VERB",
+        "translation": "взглянуть (на)",
+        "grammaticalProperties": {
+          "present_tense": "tar en titt",
+          "past_tense": "tok en titt",
+          "perfect_tense": "tatt en titt"
+        }
+      },
+      {
+        "word": "i forbindelse med",
+        "partOfSpeech": "PHRASE",
+        "translation": "в связи с"
+      },
+      {
+        "word": "eventuelt (ev.)",
+        "partOfSpeech": "PHRASE",
+        "translation": "возможно, если понадобится (не «в конце концов»)"
+      },
+      {
+        "word": "med tanke på (mtp.)",
+        "partOfSpeech": "PHRASE",
+        "translation": "с учётом, имея в виду"
+      },
+      {
+        "word": "til orientering",
+        "partOfSpeech": "PHRASE",
+        "translation": "для сведения"
+      },
+      {
+        "word": "ufullstendig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "неполный, незаконченный",
+        "grammaticalProperties": {
+          "neuter_form": "ufullstendig",
+          "plural_form": "ufullstendige"
+        }
+      },
+      {
+        "word": "ta en kikk (på)",
+        "partOfSpeech": "VERB",
+        "translation": "взглянуть, посмотреть мельком (на)",
+        "grammaticalProperties": {
+          "present_tense": "tar en kikk",
+          "past_tense": "tok en kikk",
+          "perfect_tense": "tatt en kikk"
+        }
+      },
+      {
+        "word": "uhøflig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "невежливый, невежливо",
+        "grammaticalProperties": {
+          "neuter_form": "uhøflig",
+          "plural_form": "uhøflige"
+        }
+      },
+      {
+        "word": "etter min mening",
+        "partOfSpeech": "PHRASE",
+        "translation": "по моему мнению"
+      },
+      {
+        "word": "tvert imot",
+        "partOfSpeech": "PHRASE",
+        "translation": "наоборот, напротив"
+      }
+    ]
+  },
+  "9C": {
+    "title": "9C — Å si nei og være uenig høflig",
+    "words": [
+      {
+        "word": "kapasitet",
+        "partOfSpeech": "NOUN",
+        "translation": "ресурс, свободное время и силы (на задачу)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "kapasiteten",
+          "plural_form": "kapasiteter",
+          "definite_plural": "kapasitetene"
+        }
+      },
+      {
+        "word": "fristende",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "заманчивый",
+        "grammaticalProperties": {
+          "neuter_form": "fristende",
+          "plural_form": "fristende"
+        }
+      },
+      {
+        "word": "gjenbruke",
+        "partOfSpeech": "VERB",
+        "translation": "использовать повторно",
+        "grammaticalProperties": {
+          "present_tense": "gjenbruker",
+          "past_tense": "gjenbrukte",
+          "perfect_tense": "gjenbrukt"
+        }
+      },
+      {
+        "word": "avvise",
+        "partOfSpeech": "VERB",
+        "translation": "отклонять, отвергать",
+        "grammaticalProperties": {
+          "present_tense": "avviser",
+          "past_tense": "avviste",
+          "perfect_tense": "avvist"
+        }
+      },
+      {
+        "word": "for det første … for det andre",
+        "partOfSpeech": "PHRASE",
+        "translation": "во-первых … во-вторых"
+      },
+      {
+        "word": "jeg er enig i at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я согласен (согласна), что …"
+      },
+      {
+        "word": "jeg ser det litt annerledes",
+        "partOfSpeech": "PHRASE",
+        "translation": "я смотрю на это немного иначе"
+      },
+      {
+        "word": "det har du rett i",
+        "partOfSpeech": "PHRASE",
+        "translation": "в этом ты прав(а)"
+      }
+    ]
+  },
+  "9D": {
+    "title": "9D — Small talk ved kaffemaskinen",
+    "words": [
+      {
+        "word": "blande seg inn (i)",
+        "partOfSpeech": "VERB",
+        "translation": "вмешаться, вклиниться (в разговор)",
+        "grammaticalProperties": {
+          "present_tense": "blander seg inn",
+          "past_tense": "blandet seg inn",
+          "perfect_tense": "blandet seg inn"
+        }
+      },
+      {
+        "word": "bortkastet",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "потраченный впустую",
+        "grammaticalProperties": {
+          "neuter_form": "bortkastet",
+          "plural_form": "bortkastede"
+        }
+      },
+      {
+        "word": "i like måte",
+        "partOfSpeech": "PHRASE",
+        "translation": "и тебе того же, взаимно"
+      },
+      {
+        "word": "vi ses",
+        "partOfSpeech": "PHRASE",
+        "translation": "увидимся, до встречи"
+      }
+    ]
   }
 }

@@ -276,6 +276,10 @@ const lessonMeta: Record<string, Meta> = {
   '8B': { title: '8B — Universell utforming', titleEn: '8B — Accessibility', description: 'Dialog: alle skal kunne bruke nettbutikken, og teamet oppdager et problem med røde og grønne prikker.' },
   '8C': { title: '8C — Tilbakemelding fra brukertesting', titleEn: '8C — Feedback from user testing', description: 'En kort rapport fra en brukertest, og samtalen om hva teamet bør gjøre med den.' },
   '8D': { title: '8D — Designdiskusjon med produkteieren', titleEn: '8D — A design discussion with the product owner', description: 'Dialog: teamet veier brukerverdi opp mot kostnad og finner en enklere løsning.' },
+  '9A': { title: '9A — E-post: formelt og uformelt', titleEn: '9A — E-mail: formal and informal', description: 'Taras skriver sin første e-post til en ekstern leverandør, og Ingrid viser hvordan hun skriver til sjefen.' },
+  '9B': { title: '9B — Slack-språk og forkortelser', titleEn: '9B — Slack language and abbreviations', description: 'En melding full av forkortelser, og samtalen om når det er nok å svare med en emoji.' },
+  '9C': { title: '9C — Å si nei og være uenig høflig', titleEn: '9C — Saying no and disagreeing politely', description: 'Dialog: Taras sier nei til en oppgave og er uenig i et forslag — uten å være uhøflig.' },
+  '9D': { title: '9D — Small talk ved kaffemaskinen', titleEn: '9D — Small talk at the coffee machine', description: 'Dialog: fredagsprat om helgen, hytter og hvorfor det ikke er bortkastet tid.' },
 };
 
 const grammarMeta: Record<
@@ -305,6 +309,9 @@ const grammarMeta: Record<
   '8': { title: 'Enklere, mest intuitiv, like bra som: å sammenligne løsninger', titleEn: 'Enklere, mest intuitiv, like bra som: comparing solutions', topic: 'ADJECTIVES', subtopic: 'Gradbøying', summary: 'Короткие прилагательные: enklere, enklest; длинные: mer intuitiv, mest intuitiv; особые: bedre, større, flere. Разное — raskere enn, одинаковое — like raskt som. Mye bedre, но veldig bra. После den / det / de превосходная степень с -e: den enkleste endringen.' },
   '8b': { title: 'Stor nok til å, få noen til å, burde ha testet, skulle ønske', titleEn: 'Stor nok til å, få noen til å, burde ha testet, skulle ønske', topic: 'MOOD', subtopic: 'Vurdering og ønske', summary: 'Достаточно или слишком: stor nok til å, for varm til å; другое лицо — til at. Få noen til å — заставить, побудить. Не сделали вовремя: burde ha + причастие. Желание: jeg skulle ønske vi hadde …, bare vi hadde …!' },
   '8c': { title: 'Ord og verb: brukervennlig, brukervennlighet, og verb med inn, opp og på', titleEn: 'Words and verbs: brukervennlig, brukervennlighet, and verbs with inn, opp and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-vennlig — «удобный, хороший для»: brukervennlig, miljøvennlig; -het — существительное от прилагательного, род en: tilgjengelighet, sikkerhet. Глаголы: legge inn, lese opp, fange opp, gi opp, komme på.' },
+  '9': { title: 'Nettopp, nja, ja vel: å vise at du lytter, og å være uenig', titleEn: 'Nettopp, nja, ja vel: showing that you listen, and disagreeing', topic: 'MOOD', subtopic: 'Samtale', summary: 'Реакции: skjønner, akkurat — понимаю; nettopp — согласен; jaha — вот как; nja — не совсем. Короткий ответ: Ja, det gjør jeg; Nei, det er jeg ikke; после вопроса с ikke — jo. Enig med — с человеком, enig i — с мыслью. Мягкое несогласие. Маленькие слова jo и nok.' },
+  '9b': { title: 'Jeg forstår det ikke, ikke alle, For en uke!, vi ses', titleEn: 'Jeg forstår det ikke, ikke alle, For en uke!, vi ses', topic: 'WORD_ORDER', subtopic: 'Plassen til «ikke»', summary: 'Один глагол — местоимение перед ikke: jeg forstår det ikke; два глагола — в конце: jeg har ikke lest den. I dag er jeg ikke her. Ikke alle — «не все», ikke bare … men også, heller ikke — «тоже не». Восклицания: for en uke!, så fint du snakker! Vi møtes, vi ses, vi snakkes — «друг с другом».' },
+  '9c': { title: 'Ord og verb: høflig, uhøflig, høflighet, og verb med ut, etter, av, inn og på', titleEn: 'Words and verbs: høflig, uhøflig, høflighet, and verbs with ut, etter, av, inn and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-lig делает прилагательное: vennlig, daglig, skriftlig — без -t в среднем роде; u- — противоположное: uhøflig, utydelig; -het — существительное рода en: høflighet. Глаголы: se etter, ta ut, ta på seg, koble av, blande seg inn i.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -433,6 +440,7 @@ const levels: LevelDef[] = [
   leksjon(6, 'Leksjon 6 — Møter på norsk'),
   leksjon(7, 'Leksjon 7 — Feilsøking og brukerstøtte'),
   leksjon(8, 'Leksjon 8 — Design og brukeropplevelse'),
+  leksjon(9, 'Leksjon 9 — Kommunikasjon på jobb'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

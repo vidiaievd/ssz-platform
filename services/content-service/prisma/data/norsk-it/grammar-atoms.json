@@ -585,5 +585,97 @@
       "track": "LEXIS",
       "description": "legge inn et bilde, lese opp en tekst, fange opp en feil, gi opp, komme på et ord."
     }
+  ],
+  "9": [
+    {
+      "key": "reaction-words",
+      "title": "Nettopp, jaha, ja vel, nja",
+      "track": "LEXIS",
+      "description": "Vis at du lytter: skjønner, akkurat; enig: nettopp; nytt: jaha; i tvil: nja."
+    },
+    {
+      "key": "short-answer",
+      "title": "Korte svar: Ja, det gjør jeg",
+      "track": "GRAMMAR",
+      "description": "det + verb + subjekt. Er, har og modalverb gjentar du, andre verb blir til gjøre: Ja, det er jeg. Nei, det gjør vi ikke.",
+      "catalog": "nb:sentence.short-answer"
+    },
+    {
+      "key": "jo-answer",
+      "title": "jo etter et spørsmål med ikke",
+      "track": "GRAMMAR",
+      "description": "Kommer du ikke? – Jo, jeg kommer.",
+      "catalog": "nb:negation.jo-answer"
+    },
+    {
+      "key": "agree-i-med",
+      "title": "enig i en sak, enig med en person",
+      "track": "LEXIS",
+      "description": "Jeg er enig i forslaget. Jeg er enig i at det haster. Jeg er enig med Taras."
+    },
+    {
+      "key": "small-words",
+      "title": "Små ord: jo, nok",
+      "track": "LEXIS",
+      "description": "jo = det vet du også; nok = jeg tror det. De står på samme plass som «ikke»."
+    }
+  ],
+  "9b": [
+    {
+      "key": "pronoun-before-ikke",
+      "title": "Jeg forstår det ikke",
+      "track": "GRAMMAR",
+      "description": "Ett verb: pronomenet står foran «ikke». To verb: pronomenet kommer sist: Jeg har ikke lest den.",
+      "catalog": "nb:word-order.pronoun-before-ikke"
+    },
+    {
+      "key": "subject-and-ikke",
+      "title": "I dag er jeg ikke her",
+      "track": "GRAMMAR",
+      "description": "Står noe annet først, kommer pronomenet rett etter verbet og foran «ikke».",
+      "catalog": "nb:word-order.subject-and-ikke"
+    },
+    {
+      "key": "negation-one-part",
+      "title": "ikke alle, ikke bare … men også",
+      "track": "GRAMMAR",
+      "description": "«Ikke» står foran det du sier nei til: Ikke alle liker det.",
+      "catalog": "nb:negation.one-part"
+    },
+    {
+      "key": "heller-ikke",
+      "title": "også + ikke → heller ikke",
+      "track": "GRAMMAR",
+      "description": "Jeg forstår det ikke. – Jeg forstår det heller ikke.",
+      "catalog": "nb:negation.heller-ikke"
+    },
+    {
+      "key": "exclamation",
+      "title": "For en uke! Så fint du snakker!",
+      "track": "GRAMMAR",
+      "description": "For en / For et + substantiv, så + adjektiv. Subjektet står foran verbet.",
+      "catalog": "nb:sentence.exclamation"
+    },
+    {
+      "key": "reciprocal-s",
+      "title": "Vi møtes, vi ses, vi snakkes",
+      "track": "GRAMMAR",
+      "description": "-s betyr «hverandre»: Vi møtes = Vi møter hverandre. Preteritum: møttes.",
+      "catalog": "nb:verb.reciprocal-s"
+    }
+  ],
+  "9c": [
+    {
+      "key": "lig-u-het",
+      "title": "-lig, u- og -het",
+      "track": "LEXIS",
+      "description": "en venn → vennlig; høflig → uhøflig; høflig → en høflighet. Ord på -lig får ikke -t."
+    },
+    {
+      "key": "particle-verbs-ut-etter-av-inn-pa",
+      "title": "Verb med ut, etter, av, inn og på",
+      "track": "LEXIS",
+      "description": "se etter et verktøy, ta ut ferie, ta på seg en oppgave, koble av, blande seg inn i en samtale."
+    }
   ]
 }

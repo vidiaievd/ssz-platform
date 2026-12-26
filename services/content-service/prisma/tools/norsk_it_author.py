@@ -258,22 +258,32 @@ SUB_SCHEMA = [
 ]
 
 
-def schema(key, title, instr_ru, instr_nb, hint, rows, sub_hint=None):
-    """sentence_schema, subordinate clause. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback}).
+# Weak pronouns stand with the subject, before «ikke»: Jeg kjenner dem ikke. Dessverre rekker jeg det ikke.
+MAIN_SCHEMA = [
+    {'id': 'forfelt', 'short': 'F', 'label': 'Forfelt', 'hint': 'Bare ett ledd', 'optional': False},
+    {'id': 'verbal', 'short': 'v', 'label': 'Verbal', 'hint': 'Verbet med tid', 'optional': False},
+    {'id': 'subjekt', 'short': 'n', 'label': 'Subjekt og små pronomen', 'hint': 'jeg, vi … og det, den, dem', 'optional': True},
+    {'id': 'adverbial', 'short': 'a', 'label': 'Adverbial', 'hint': 'ikke, aldri', 'optional': True},
+    {'id': 'sluttfelt', 'short': 'N', 'label': 'Sluttfelt', 'hint': 'Det andre verbet og resten', 'optional': True},
+]
+
+
+def schema(key, title, instr_ru, instr_nb, hint, rows, sub_hint=None, clause='sub'):
+    """sentence_schema, one kind of clause: `sub` or `main`. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback}).
     `sub_hint` — the hint of the first field when the clause is not an indirect question."""
-    fields = [{**f, 'hint': sub_hint} if sub_hint and f['id'] == 'subjunksjon' else f for f in SUB_SCHEMA]
+    fields = [{**f, 'hint': sub_hint} if sub_hint and f['id'] == 'subjunksjon' else f for f in (SUB_SCHEMA if clause == 'sub' else MAIN_SCHEMA)]
     crows, answers = [], {}
     for i, (source, chunks, extras, why, fb) in enumerate(rows, 1):
         rid = f'r{i}'
-        crows.append({'id': rid, 'clause': 'sub', 'source': source,
+        crows.append({'id': rid, 'clause': clause, 'source': source,
                       'chunks': [{'id': f'{rid}c{j}', 'text': c[0]} for j, c in enumerate(chunks, 1)],
                       'extras': [{'id': f'{rid}x{j}', 'text': e} for j, e in enumerate(extras, 1)]})
         answers[rid] = {'text': ' '.join(c[0] for c in chunks), 'why': why,
                         'fields': {f'{rid}c{j}': c[1] for j, c in enumerate(chunks, 1)},
                         'alt': {}, 'fb': {f'{rid}c{j}': t for j, t in fb.items()}}
     return {'key': key, 'template': 'sentence_schema', 'instruction': instr_ru, 'hint': hint,
-            'content': {'title': title, 'instruction': instr_nb, 'presetId': 'blank', 'clauses': ['sub'],
-                        'schema': {'sub': fields}, 'rows': crows,
+            'content': {'title': title, 'instruction': instr_nb, 'presetId': 'blank', 'clauses': [clause],
+                        'schema': {clause: fields}, 'rows': crows,
                         'settings': {'labels': True, 'hints': True, 'counts': False, 'prefill': 'none',
                                      'markEmpty': False, 'perField': True, 'hintAfterMistake': True,
                                      'shuffle': True, 'extras': True, 'order': 'strict'}},

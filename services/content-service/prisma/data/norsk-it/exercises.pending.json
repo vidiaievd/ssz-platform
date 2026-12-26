@@ -905,5 +905,114 @@
         "orphans": []
       }
     }
+  ],
+  "9D": [
+    {
+      "key": "it-9d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 9: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 9"
+        },
+        "title": "Diktat — leksjon 9",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg rekker det ikke denne uka.",
+            "why": "det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Etter min mening er det helt greit.",
+            "why": "mening — lang e, derfor bare én n.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Ikke alle er enige i det.",
+            "why": "enige — med -e, for det gjelder flere.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Kan du ta en titt på teksten min?",
+            "why": "titt — dobbel t etter kort i.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Takk for praten, vi ses på mandag!",
+            "why": "ses — med én e: vi ses.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }
