@@ -185,7 +185,7 @@ def patch_unit1(ex, pend):
            '(for eksempel «har erfaring med», «er vant til å», «er god til å»).',
            ['Feilene gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling.',
             'Lett å forstå, men uten et uttrykk som passer i et intervju, eller med enkelte feil i verbtid eller ordstilling.',
-            'Minst ett uttrykk som passer i et intervju, også et annet enn eksemplene, med riktig verbtid og ordstilling; få andre feil.'])
+            'Minst ett uttrykk som passer i et intervju, med riktig verbtid og ordstilling; få andre feil. Andre uttrykk enn eksemplene teller også.'])
 
     # 1D — the dates follow the story (deadline 20 August, so the start is in the autumn)
     call = find('1D', 'it-1d-call')

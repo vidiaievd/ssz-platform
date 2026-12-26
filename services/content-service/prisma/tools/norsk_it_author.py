@@ -330,7 +330,7 @@ ANSWER_IS_WELL_SAID = [
     'Feilene gjør svaret vanskelig å forstå.',
     'Bare enkeltord, eller gjennomgående feil i ordstilling.',
     'Lett å forstå, men uten et uttrykk som passer i situasjonen, eller med feil i ordstilling etter uttrykket.',
-    'Minst ett uttrykk som passer i situasjonen, også et annet enn eksemplene, med riktig ordstilling; få andre feil.',
+    'Minst ett uttrykk som passer i situasjonen, med riktig ordstilling; få andre feil. Andre uttrykk enn eksemplene teller også.',
 ]
 
 

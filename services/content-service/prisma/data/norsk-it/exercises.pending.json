@@ -1000,8 +1000,8 @@
             ]
           },
           "d5": {
-            "text": "Takk for praten, vi ses på mandag!",
-            "why": "ses — med én e: vi ses.",
+            "text": "Takk for praten, vi snakkes på mandag!",
+            "why": "snakkes — med -s til slutt: Vi snakker med hverandre.",
             "focus": [
               {
                 "id": "d5-f1",
