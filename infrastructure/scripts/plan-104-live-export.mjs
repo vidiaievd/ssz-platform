@@ -47,6 +47,8 @@ const internal = { 'x-internal-token': TOKEN };
 
 const set = path.join(repo, 'infrastructure/eval/plan-104-set');
 const cards = JSON.parse(fs.readFileSync(path.join(set, 'live.json'), 'utf8'));
+// Texts the speaker reads out: the words are known, only slips of the tongue are left to correct.
+const scripts = JSON.parse(fs.readFileSync(path.join(set, 'intended/scripts.json'), 'utf8'));
 const exerciseData = Object.values(
   JSON.parse(fs.readFileSync(path.join(repo, 'services/content-service/prisma/data/norsk-it/exercises.json'), 'utf8')),
 ).flat();
@@ -166,9 +168,11 @@ async function transcribe(wav) {
 
 const found = new Map();
 for (const attempt of attempts) {
-  const { pass, speaker } = passes[attempt.id];
+  // `only` in passes.json: a later hand-in made to redo one prompt replaces just that one.
+  const { pass, speaker, only } = passes[attempt.id];
   if (!pass) continue;
   for (const recording of attempt.recordings) {
+    if (only && !only.includes(recording.itemId)) continue;
     const card = cards.find((c) => c.pass === pass && c.exercise === keyOfId.get(attempt.exercise_id) && c.item === recording.itemId);
     if (card) found.set(card.id, { card, speaker, recording });
   }
@@ -194,7 +198,7 @@ for (const card of cards) {
     }
     if (!kept) {
       const heard = await transcribe(fs.readFileSync(file));
-      kept = { checked: false, text: heard, heard };
+      kept = { checked: false, text: scripts[card.id]?.text ?? heard, heard };
     }
   } catch (error) {
     failed += 1;
@@ -209,6 +213,7 @@ for (const card of cards) {
       '',
       `Услышал Whisper: ${kept.heard}`,
       '',
+      ...(scripts[card.id] ? ['Ниже — текст, который надо было прочитать. Исправьте места, где сказано иначе.', ''] : []),
       `> ${kept.text}`,
       '',
       `Проверено: [${kept.checked ? 'x' : ' '}]`,
