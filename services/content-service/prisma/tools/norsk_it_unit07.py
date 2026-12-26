@@ -3,7 +3,7 @@
 Laid out as leksjon 6 (norsk_it_unit06.py): the unit's own topic `7` (hvis, når, da), the B1 atoms
 `7b` (imagined and past conditions), words and verbs `7c`, and `7r` for the mixed repetition and the essay.
 """
-from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, ANY_LISTED_ANSWER, W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, adj, dictation, errors, gap, listen, match, mc, noun, order, other, rg,
                              sa, schema, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -93,9 +93,14 @@ def texts():
         ]),
         sa('it-7a-sa', '7A', 'Husker du teksten? — 7A', RU_SA.format('7A'), [
             ('Når må den som har vakt, la de vanlige oppgavene ligge?',
-             [['feilrapport', 'feilrapporten', 'feilrapporter', 'rapport', 'rapporten', 'rapporter', 'melder en feil', 'melder om en feil', 'melder fra om en feil', 'finner en feil',
-               'oppdager en feil', 'får en feil', 'kommer en feil', 'er en feil', 'skjer en feil', 'oppstår en feil', 'feil i systemet', 'om feil', 'finner feil',
-               'om et problem', 'melder et problem', 'ny sak', 'noe er galt', 'noe galt']],
+             [['det kommer inn', 'feilrapport kom', 'feilrapport kommer', 'skjedd en feil', 'oppstått en feil', 'dukker opp', 'det kommer en', 'det kommer feilrapporter', 'det har kommet', 'det er kommet', 'det kom', 'det blir meldt', 'det er en feil', 'det er en feilrapport',
+               'det er feil', 'det skjer en feil', 'det oppstår en feil', 'det oppstår feil', 'det oppstår et problem', 'det er et problem', 'det blir en feil', 'det finnes en feil',
+               'når en feilrapport', 'hvis en feilrapport', 'dersom en feilrapport', 'om en feilrapport', 'ved en feilrapport', 'ved feilrapport', 'ved feilrapporter',
+               'når feilrapporten', 'hvis feilrapporten', 'når feilrapporter', 'hvis feilrapporter', 'på grunn av en feilrapport', 'får en feilrapport', 'får en rapport',
+               'får feilrapporter', 'får inn', 'får en feil', 'får et problem', 'får en ny sak', 'får en sak', 'har en feilrapport', 'sender en feilrapport', 'sender en rapport',
+               'skriver en feilrapport', 'leverer en feilrapport', 'melder en feil', 'melder feil', 'melder om', 'melder fra', 'melder et problem', 'rapporterer', 'finner en feil',
+               'finner feil', 'oppdager en feil', 'oppdager feil', 'har et problem', 'har en feil', 'feilen er', 'noe er galt', 'noe galt', 'noe går galt', 'med en feilrapport',
+               'av en feilrapport', 'svare på en feilrapport', 'kommer en ny sak']],
              'Når det kommer inn en feilrapport.', '«Den som har vakt, jobber med de vanlige oppgavene sine, med mindre det kommer inn en feilrapport.»', 'med mindre det kommer inn en feilrapport'),
             ('Hva prøvde Ola å gjøre da feilmeldingen kom?',
              [['lager', 'lageret', 'lagerbeholdningen', 'lagerbeholdning', 'antall', 'antallet', 'lagre', 'endringen', 'endring', 'oppdatere', 'oppdaterte', 'fra 10 til 25']],
@@ -555,7 +560,7 @@ def grammar():
                     ['Er du i tvil, så skal du spørre en kollega.', 'Er du i tvil, spør en kollega.', 'Hvis du er i tvil, skal du spørre en kollega.',
                      'Du skal spørre en kollega hvis du er i tvil.', 'Er du i tvil, så spør en kollega.',
                      '(Hvis|Når|Dersom|Om) du er i tvil, (|så )(skal du spørre|spør) en kollega.', 'Du skal spørre en kollega (når|dersom|om) du er i tvil.']),
-               ], check=ANY_LISTED_ANSWER),
+               ]),
     ]
     words = [
         sort('it-g7c-sort', 'feil- eller mis-?', 'Какая приставка нужна: feil- («об ошибке») или mis- («неправильно», «плохо»)? Разложите карточки по группам: … + melding → feilmelding.',

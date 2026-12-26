@@ -4,7 +4,7 @@ Laid out as leksjon 7 (norsk_it_unit07.py): the unit's own topic `8` (comparison
 (nok til å, få noen til å, burde ha, skulle ønske), words and verbs `8c`, and `8r` for the mixed
 repetition and the essay.
 """
-from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, ANY_LISTED_ANSWER, W_LEXIS, adj, dictation,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, adj, dictation,
                              errors, gap, listen, match, mc, noun, order, other, rg, sa, schema, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -487,7 +487,7 @@ def grammar():
         gap('it-g8b-build', 'Допишите предложения. Под предложением — подсказка: глагол или перевод.', [
             ('Er du sterk nok [til] [å] løfte denne sofaen?', 'Достаточно, чтобы … — два слова.', 'adjektiv + nok til å.', [], 'достаточно …, чтобы — два слова'),
             ('Det er [for] kaldt til å bade i dag.', 'Слишком.', 'for + adjektiv + til å.', ['altfor'], 'слишком'),
-            ('Det kraftige regnet [fikk] oss til å gå hjem.', 'Глагол причины в прошедшем.', 'å få noen til å: fikk oss til å.', [], 'å få'),
+            ('Det kraftige regnet [fikk] oss til å gå hjem.', 'Глагол причины в прошедшем.', 'å få noen til å: fikk oss til å.', [], 'å få, прошедшее'),
             ('Du er flink! Du kan få alle [til] [å] le.', 'Два слова после «få noen».', 'å få noen til å + infinitiv.', [], 'заставить смеяться — два слова'),
             ('Jeg [burde] ha ringt deg i går, men jeg glemte det.', 'Следовало, но не сделано.', 'burde ha + partisipp: Nå er det for sent.', ['skulle'], 'å burde'),
             ('Vi burde [ha] [sett] feilen før. Nå er det for sent.', 'После burde — два слова.', 'burde ha + partisipp: ha sett.', [], 'å se — два слова'),
@@ -529,7 +529,7 @@ def grammar():
                     ['Denne løsningen er enklest.', 'Denne løsningen er den enkleste.', 'Dette er den enkleste av løsningene.',
                      '(Denne løsningen|Løsningen) er (enklest|den enkleste).', 'Dette er den (aller enkleste|mest enkle|enklere|enkle) løsningen.']),
                    # `typo` off: two of the mistakes are one letter long (teste, enklest), and the kernel would take them for slips.
-               ], check={**ANY_LISTED_ANSWER, 'typo': False}),
+               ]),
     ]
     words = [
         gap('it-g8c-noun', 'Образуйте слово: существительное на -het или прилагательное на -vennlig. Под предложением — слово, от которого его надо образовать, или объяснение.', [

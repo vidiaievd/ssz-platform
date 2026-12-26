@@ -4193,7 +4193,13 @@
             "id": "s-4",
             "wrong": "Jeg lurte på om han hadde ikke fått e-posten."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -4698,7 +4704,13 @@
             "id": "s-4",
             "wrong": "Prøv å snakke ikke for fort på intervjuet."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -9325,7 +9337,13 @@
             "id": "s-4",
             "wrong": "Har du jobbe med Git fra før?"
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -9916,7 +9934,13 @@
             "id": "s-5",
             "wrong": "Mohammed ble ferdig med alle testene for en time."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -15106,7 +15130,13 @@
             "id": "s-6",
             "wrong": "Siden er testes akkurat nå, så du må vente litt."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -20132,7 +20162,13 @@
             "id": "s-4",
             "wrong": "Taras har endret koden slik siden lastes raskere."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -20608,7 +20644,13 @@
             "id": "s-4",
             "wrong": "Prosjektet startet med en kort behovanalyse."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -21535,7 +21577,9 @@
                   "forklaringen",
                   "forklarer",
                   "formålet",
-                  "hensikten"
+                  "hensikten",
+                  "målet",
+                  "poenget"
                 ],
                 "required": true
               }
@@ -21566,7 +21610,14 @@
                   "de fleste",
                   "bransjen",
                   "pleier",
-                  "standard"
+                  "standard",
+                  "firmaer",
+                  "firmaene",
+                  "bedrifter",
+                  "bedriftene",
+                  "alle gjør",
+                  "alle bruker",
+                  "alle skriver"
                 ],
                 "required": true
               }
@@ -22127,7 +22178,7 @@
           {
             "id": "sa4",
             "kind": "reading",
-            "prompt": "Hva er KI-assistenten god til, og hva er den ikke så god til?",
+            "prompt": "Hva er problemet med KI-assistenten?",
             "passage": "**Ingrid:** Vi bruker den som et hjelpemiddel, ikke i stedet for en kollega. Den\ner god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår.\nDet er fortsatt et menneske som godkjenner en pull request hos oss."
           },
           {
@@ -22169,7 +22220,13 @@
                   "splittes",
                   "to mindre",
                   "to funksjoner",
-                  "mindre funksjoner"
+                  "mindre funksjoner",
+                  "flere funksjoner",
+                  "små funksjoner",
+                  "to små",
+                  "to deler",
+                  "flere deler",
+                  "mindre deler"
                 ],
                 "required": true
               }
@@ -22181,20 +22238,55 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Person",
+                "label": "Om koden",
                 "anchors": [
-                  "person",
-                  "personen",
-                  "personlig",
-                  "om ham",
-                  "om seg selv",
-                  "om deg",
+                  "om koden",
+                  "gjelder koden",
+                  "gjelder bare koden",
+                  "bare koden",
+                  "av koden",
+                  "til koden",
+                  "ikke personlig",
+                  "ikke noe personlig",
+                  "ikke personlige",
+                  "ikke ta det personlig",
+                  "ikke ta dem personlig",
+                  "ikke ta den personlig",
+                  "ikke ta de personlig",
+                  "ikke ta kommentarer personlig",
+                  "ikke ta kommentarene personlig",
+                  "ikke ta kritikk personlig",
+                  "ikke ta kritikken personlig",
+                  "ikke ta noe personlig",
+                  "ikke tar det personlig",
+                  "ikke tar dem personlig",
+                  "ikke bli tatt personlig",
+                  "ikke er personlig",
+                  "ikke er personlige",
+                  "mindre personlig",
+                  "ikke om ham",
+                  "ikke om personen",
+                  "ikke om deg",
+                  "ikke om Taras",
+                  "ikke om seg selv",
+                  "ikke er om ham",
+                  "ikke er om deg",
+                  "ikke handler om ham",
+                  "ikke handler om deg",
+                  "ikke handler om personen",
+                  "handler ikke om ham",
+                  "handler ikke om deg",
+                  "handler ikke om personen",
+                  "ikke gjelder ham",
+                  "gjelder ikke ham",
+                  "ikke kritikk av ham",
+                  "ikke kritikk mot ham",
+                  "ikke er kritikk av ham",
                   "bedre",
                   "forbedre",
                   "forbedrer",
-                  "om koden",
-                  "gjelder koden",
                   "hjelp",
+                  "hjelpe",
                   "hjelper"
                 ],
                 "required": true
@@ -22221,7 +22313,14 @@
                   "ikke brukes andre steder",
                   "ikke brukt andre steder",
                   "ikke bruker den andre steder",
-                  "ikke noe annet sted"
+                  "ikke noe annet sted",
+                  "ikke flere steder",
+                  "ikke på flere steder",
+                  "ikke brukes flere steder",
+                  "ingen andre deler",
+                  "ingen andre funksjoner",
+                  "ingen andre bruker",
+                  "bare her"
                 ],
                 "required": true
               }
@@ -22233,20 +22332,6 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Åpenbare",
-                "anchors": [
-                  "åpenbare",
-                  "åpenbar",
-                  "opplagte",
-                  "enkle",
-                  "tydelige",
-                  "lette",
-                  "vanlige"
-                ],
-                "required": true
-              },
-              {
-                "id": "e2",
                 "label": "Konteksten",
                 "anchors": [
                   "konteksten",
@@ -22264,7 +22349,7 @@
                 "required": true
               }
             ],
-            "model": "Den fanger opp åpenbare ting, men den kjenner ikke konteksten.",
+            "model": "Den kjenner ikke konteksten.",
             "why": "«Den er god til å fange opp åpenbare ting, men den kjenner ikke konteksten vår.»"
           },
           "sa5": {
@@ -23212,7 +23297,7 @@
           {
             "id": "sa5",
             "kind": "reading",
-            "prompt": "Hvorfor bør man skrive ned hver begrensning, ifølge Taras?",
+            "prompt": "Hvorfor bør man skrive ned begrensningene, ifølge Taras?",
             "passage": "**Taras:** Jeg tenkte at hvis noen andre skal bygge videre på dette senere,\ner det greit å vite hva som ikke er løst ennå."
           }
         ],
@@ -23247,7 +23332,12 @@
                   "slitt",
                   "slet",
                   "sliter",
-                  "problemer"
+                  "problemer",
+                  "ikke var oppdatert",
+                  "ikke er oppdatert",
+                  "ikke ble oppdatert",
+                  "var ikke oppdatert",
+                  "ikke stemte"
                 ],
                 "required": true
               }
@@ -23278,10 +23368,57 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Ikke",
+                "label": "Finner ikke",
                 "anchors": [
-                  "ikke",
-                  "ingen",
+                  "finner ikke",
+                  "ikke finner",
+                  "ikke finne",
+                  "kan ikke",
+                  "kan kunden ikke",
+                  "kan han ikke",
+                  "kan man ikke",
+                  "klarer det ikke",
+                  "ikke produktet",
+                  "ikke varen",
+                  "ikke riktig",
+                  "ikke det riktige",
+                  "får ikke",
+                  "ikke får",
+                  "får kunden ikke",
+                  "får han ikke",
+                  "får hun ikke",
+                  "får man ikke",
+                  "virker ikke",
+                  "ikke virker",
+                  "virker søket ikke",
+                  "fungerer ikke",
+                  "ikke fungerer",
+                  "fungerer søket ikke",
+                  "støtter ikke",
+                  "ikke støtter",
+                  "forstår ikke",
+                  "ikke forstår",
+                  "klarer ikke",
+                  "ikke klarer",
+                  "kommer ikke",
+                  "ikke kommer",
+                  "viser ikke",
+                  "ikke viser",
+                  "gir ikke",
+                  "ikke gir",
+                  "ikke treff",
+                  "ikke noe treff",
+                  "ikke noen treff",
+                  "retter ikke",
+                  "ikke retter",
+                  "blir ikke",
+                  "ikke blir",
+                  "ingen treff",
+                  "ingen produkter",
+                  "ingen varer",
+                  "ingen resultat",
+                  "ingen resultater",
+                  "ingen liste",
                   "ingenting",
                   "uten treff",
                   "null treff",
@@ -23322,15 +23459,19 @@
                 "label": "Andre",
                 "anchors": [
                   "andre",
-                  "noen",
                   "neste",
-                  "bygge videre",
-                  "bygger videre",
+                  "videre",
                   "senere",
                   "ikke er løst",
+                  "ikke løst",
                   "ikke er ferdig",
+                  "ikke ferdig",
                   "mangler",
-                  "nye utviklere"
+                  "gjenstår",
+                  "nye utviklere",
+                  "nye kolleger",
+                  "overta",
+                  "tar over"
                 ],
                 "required": true
               }
@@ -24006,10 +24147,23 @@
                 "anchors": [
                   "slå sammen",
                   "slår sammen",
-                  "slå koden sammen",
+                  "slått sammen",
                   "slås sammen",
-                  "sammen",
-                  "merge"
+                  "sammenslåing",
+                  "koden sammen",
+                  "grenen sammen",
+                  "grenene sammen",
+                  "den sammen",
+                  "dem sammen",
+                  "det sammen",
+                  "sammen koden",
+                  "sammen grenen",
+                  "sammen grenene",
+                  "flette",
+                  "flettes",
+                  "merge",
+                  "merges",
+                  "merget"
                 ],
                 "required": true
               }
@@ -24038,7 +24192,17 @@
                   "hele løsningen",
                   "ikke kan automatiseres",
                   "ikke kan automatisere",
-                  "ikke lar seg automatisere"
+                  "ikke lar seg automatisere",
+                  "uvanlige",
+                  "uvanlig",
+                  "sjeldne",
+                  "spesielle",
+                  "ingen venter",
+                  "ingen forventer",
+                  "ikke venter",
+                  "ikke forventer",
+                  "ingen har tenkt",
+                  "ikke har tenkt"
                 ],
                 "required": true
               }
@@ -24068,16 +24232,31 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Tid",
+                "label": "Sparer",
                 "anchors": [
-                  "tid",
-                  "mindre",
-                  "manuelt",
-                  "manuell",
+                  "sparer",
+                  "spare",
+                  "spart",
+                  "mer tid",
+                  "bedre tid",
+                  "vinner tid",
+                  "kortere tid",
+                  "mindre tid",
+                  "mindre manuelt",
+                  "mindre manuell",
+                  "mindre arbeid",
+                  "mindre jobb",
+                  "mindre å gjøre",
+                  "mindre testing",
                   "slipper",
+                  "slippe",
                   "raskere",
                   "fortere",
-                  "tryggere"
+                  "tryggere",
+                  "ikke trenger å",
+                  "trenger ikke å",
+                  "ikke teste manuelt",
+                  "ikke teste alt"
                 ],
                 "required": true
               }
@@ -24103,7 +24282,11 @@
                   "melder",
                   "oppdager",
                   "oppdage",
-                  "følger med"
+                  "følger med",
+                  "passer på",
+                  "holder øye",
+                  "melding",
+                  "alarm"
                 ],
                 "required": true
               }
@@ -24362,7 +24545,7 @@
         "feedback": {
           "s1#6": {
             "fallback": "Глагол из 5A: «… sammen» — слить.",
-            "why": "å slå sammen — slo sammen — har slått sammen.",
+            "why": "å slå sammen — slo sammen — har slått sammen. Også riktig: flette.",
             "pairs": {}
           },
           "s2#2": {
@@ -24407,6 +24590,9 @@
           }
         },
         "alternatives": {
+          "s1#6": [
+            "flette"
+          ],
           "s2#2": [
             "lage"
           ],
@@ -25715,7 +25901,13 @@
             "id": "s-6",
             "wrong": "Til tross for det var sent, svarte Ingrid med en gang."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -25727,9 +25919,10 @@
               }
             },
             "alts": [
-              "Siden testen feilet, kan vi ikke lansere i dag.",
-              "Ettersom testen feilet, kan vi ikke lansere i dag.",
-              "På grunn av at testen feilet, kan vi ikke lansere i dag."
+              "(Fordi|Siden|Ettersom|På grunn av at) testen (feilet|feila|har feilet), (|så )kan vi ikke lansere i dag.",
+              "Vi kan ikke lansere i dag (fordi|siden|ettersom|på grunn av at) testen (feilet|feila|har feilet).",
+              "På grunn av testen kan vi ikke lansere i dag.",
+              "Testen feilet, (så vi kan|derfor kan vi) ikke lansere i dag."
             ]
           },
           "s-1": {
@@ -25738,7 +25931,10 @@
               "9:11:dem inn.": {
                 "note": "Pronomenet står i midten: sender dem inn."
               }
-            }
+            },
+            "alts": [
+              "Taras har skrevet to tester, og (han sender dem inn nå|nå sender han inn testene|nå sender han inn begge)."
+            ]
           },
           "s-2": {
             "ref": "Et godt navn gjør koden lettere å lese.",
@@ -25748,7 +25944,10 @@
               }
             },
             "alts": [
-              "Et godt navn gjør det lettere å lese koden."
+              "Et godt navn gjør koden (lettere|enklere|lett) å lese.",
+              "Et godt navn gjør det (lettere|enklere|lett) å lese koden.",
+              "Et godt navn gjør (|det slik )at koden (er|blir) (lettere|enklere|lett) å lese.",
+              "Koden blir (lettere|enklere) å lese med et godt navn."
             ]
           },
           "s-3": {
@@ -25760,7 +25959,9 @@
             },
             "alts": [
               "Jo større prosjektet blir, jo flere tester trenger vi.",
-              "Jo større prosjektet blir, dess flere tester trenger vi."
+              "Jo større prosjektet blir, dess flere tester trenger vi.",
+              "Vi trenger flere tester jo større prosjektet blir.",
+              "Når prosjektet blir større, trenger vi flere tester."
             ]
           },
           "s-4": {
@@ -25771,10 +25972,8 @@
               }
             },
             "alts": [
-              "Taras er nervøs, fordi han ikke er vant til code review.",
-              "Taras er nervøs fordi han ikke er vant til code review.",
-              "Taras er nervøs, siden han ikke er vant til code review.",
-              "Taras er nervøs siden han ikke er vant til code review."
+              "Taras er nervøs(,|) (fordi|siden|ettersom|da) han ikke er vant til code review.",
+              "(Fordi|Siden|Ettersom) han ikke er vant til code review, er Taras nervøs."
             ]
           },
           "s-5": {
@@ -25785,7 +25984,8 @@
               }
             },
             "alts": [
-              "Korte meldinger gjør historikken tydeligere."
+              "Korte meldinger gjør historikken (tydeligere|mer tydelig).",
+              "Korte meldinger gjør at historikken (er|blir) (tydelig|tydeligere)."
             ]
           },
           "s-6": {
@@ -25796,7 +25996,9 @@
               }
             },
             "alts": [
-              "Til tross for at det var sent, svarte Ingrid med en gang."
+              "(Selv om|Til tross for at|På tross av at|Enda) det var sent, (|så )svarte Ingrid med en gang.",
+              "Ingrid svarte med en gang (selv om|til tross for at|på tross av at|enda) det var sent.",
+              "Det var sent, men Ingrid svarte med en gang."
             ]
           }
         }
@@ -27635,7 +27837,7 @@
           {
             "id": "sa4",
             "kind": "reading",
-            "prompt": "Hvordan delte de opp arbeidet?",
+            "prompt": "Hvilken del av arbeidet tok Ingrid?",
             "passage": "**Taras:** Da deler vi det opp: Ingrid ser på den tekniske løsningen, mens\nMohammed og jeg ser på grensesnittet."
           },
           {
@@ -27755,6 +27957,10 @@
                   "handler fra mobil",
                   "handler fra mobilen",
                   "handler der",
+                  "mange kunder",
+                  "mange av kundene",
+                  "mange handler",
+                  "mange kjøper",
                   "50 prosent",
                   "femti prosent"
                 ],
@@ -27781,30 +27987,9 @@
                   "backend"
                 ],
                 "required": true
-              },
-              {
-                "id": "e2",
-                "label": "Grensesnittet",
-                "anchors": [
-                  "grensesnittet",
-                  "grensesnitt",
-                  "brukergrensesnittet",
-                  "brukergrensesnitt",
-                  "designet",
-                  "design",
-                  "utseendet",
-                  "med mobil",
-                  "tok mobil",
-                  "tar mobil",
-                  "mobilen",
-                  "mobildelen",
-                  "mobilversjonen",
-                  "mobilløsningen"
-                ],
-                "required": true
               }
             ],
-            "model": "Ingrid ser på den tekniske løsningen, mens Taras og Mohammed ser på grensesnittet.",
+            "model": "Hun skulle se på den tekniske løsningen.",
             "why": "«Ingrid ser på den tekniske løsningen, mens Mohammed og jeg ser på grensesnittet.»"
           },
           "sa5": {
@@ -28727,6 +28912,8 @@
                   "gå videre",
                   "gikk videre",
                   "videre med",
+                  "gjøre videre",
+                  "skje videre",
                   "hadde bestemt",
                   "hva de bestemte",
                   "ble bestemt"
@@ -31410,7 +31597,7 @@
           },
           "s2#3": {
             "fallback": "Прошедшее время глагола å be.",
-            "why": "å be — ber — ba — har bedt.",
+            "why": "å be — ber — ba (også: bad) — har bedt.",
             "pairs": {}
           },
           "s3#2": {
@@ -31450,6 +31637,9 @@
           }
         },
         "alternatives": {
+          "s2#3": [
+            "bad"
+          ],
           "s4#14": [
             "derpå"
           ]
@@ -31546,7 +31736,13 @@
             "id": "s-6",
             "wrong": "Jeg forstår ikke hva som du mener."
           }
-        ]
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
+        }
       },
       "expectedAnswers": {
         "items": {
@@ -31556,7 +31752,11 @@
               "3:5:Taras hadde": {
                 "note": "Subjektet står før verbet: om Taras hadde …"
               }
-            }
+            },
+            "alts": [
+              "Kristian spurte om Taras (har sendt|sendte|skulle sende) referatet.",
+              "Kristian spurte Taras om han (hadde sendt|har sendt) referatet."
+            ]
           },
           "s-1": {
             "ref": "Taras foreslo at de kunne lage to løsninger.",
@@ -31566,9 +31766,11 @@
               }
             },
             "alts": [
-              "Taras spurte om de kunne lage to løsninger.",
-              "Taras lurte på om de kunne lage to løsninger.",
-              "Taras foreslo å lage to løsninger."
+              "Taras (spurte|lurte på) om de kunne lage to løsninger.",
+              "Taras foreslo å lage to løsninger.",
+              "Taras foreslo at de (skulle|burde|kan) lage to løsninger.",
+              "Taras foreslo at (de|man) (lager|laget) to løsninger.",
+              "Taras foreslo at man (kunne|skulle|burde) lage to løsninger."
             ]
           },
           "s-2": {
@@ -31577,7 +31779,10 @@
               "4:4:som": {
                 "note": "«Hvem» er subjekt → hvem som."
               }
-            }
+            },
+            "alts": [
+              "Silje (lurte på|spurte) hvem som (skulle|skal) lede møtet."
+            ]
           },
           "s-3": {
             "ref": "Kunden spurte hvorfor søket ikke virket på mobil.",
@@ -31587,7 +31792,7 @@
               }
             },
             "alts": [
-              "Kunden spurte hvorfor ikke søket virket på mobil."
+              "Kunden (spurte|lurte på) hvorfor (søket ikke|ikke søket) (virket|virka|virker) på (mobil|mobilen)."
             ]
           },
           "s-4": {
@@ -31598,8 +31803,11 @@
               }
             },
             "alts": [
-              "Ingrid ba Mohammed teste søket.",
-              "Ingrid ba om at Mohammed testet søket."
+              "Ingrid (ba|bad) Mohammed (|om å )teste søket.",
+              "Ingrid (ba|bad) om at Mohammed (testet|testa|skulle teste|måtte teste) søket.",
+              "Ingrid (ba|bad) Mohammed om at han skulle teste søket.",
+              "Ingrid sa til Mohammed at han (skulle|måtte) teste søket.",
+              "Ingrid sa at Mohammed (skulle|måtte) teste søket."
             ]
           },
           "s-5": {
@@ -31614,7 +31822,8 @@
               "Taras sa at han snakker med kunden.",
               "Taras sa at han snakket med kunden.",
               "Taras sa at han har snakket med kunden.",
-              "Taras sa at han har snakka med kunden."
+              "Taras sa at han har snakka med kunden.",
+              "Taras sa at han (snakka|skulle snakke|skal snakke|ville snakke|måtte snakke) med kunden."
             ]
           },
           "s-6": {
@@ -31623,7 +31832,10 @@
               "4:5:": {
                 "note": "Subjektet er «du», derfor ingen «som»."
               }
-            }
+            },
+            "alts": [
+              "Jeg forstår ikke (hva det er|det|det som) du mener."
+            ]
           }
         }
       },
@@ -32723,32 +32935,75 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "Feilrapport",
+                "label": "Det kommer inn",
                 "anchors": [
-                  "feilrapport",
-                  "feilrapporten",
-                  "feilrapporter",
-                  "rapport",
-                  "rapporten",
-                  "rapporter",
-                  "melder en feil",
-                  "melder om en feil",
-                  "melder fra om en feil",
-                  "finner en feil",
-                  "oppdager en feil",
+                  "det kommer inn",
+                  "feilrapport kom",
+                  "feilrapport kommer",
+                  "skjedd en feil",
+                  "oppstått en feil",
+                  "dukker opp",
+                  "det kommer en",
+                  "det kommer feilrapporter",
+                  "det har kommet",
+                  "det er kommet",
+                  "det kom",
+                  "det blir meldt",
+                  "det er en feil",
+                  "det er en feilrapport",
+                  "det er feil",
+                  "det skjer en feil",
+                  "det oppstår en feil",
+                  "det oppstår feil",
+                  "det oppstår et problem",
+                  "det er et problem",
+                  "det blir en feil",
+                  "det finnes en feil",
+                  "når en feilrapport",
+                  "hvis en feilrapport",
+                  "dersom en feilrapport",
+                  "om en feilrapport",
+                  "ved en feilrapport",
+                  "ved feilrapport",
+                  "ved feilrapporter",
+                  "når feilrapporten",
+                  "hvis feilrapporten",
+                  "når feilrapporter",
+                  "hvis feilrapporter",
+                  "på grunn av en feilrapport",
+                  "får en feilrapport",
+                  "får en rapport",
+                  "får feilrapporter",
+                  "får inn",
                   "får en feil",
-                  "kommer en feil",
-                  "er en feil",
-                  "skjer en feil",
-                  "oppstår en feil",
-                  "feil i systemet",
-                  "om feil",
-                  "finner feil",
-                  "om et problem",
+                  "får et problem",
+                  "får en ny sak",
+                  "får en sak",
+                  "har en feilrapport",
+                  "sender en feilrapport",
+                  "sender en rapport",
+                  "skriver en feilrapport",
+                  "leverer en feilrapport",
+                  "melder en feil",
+                  "melder feil",
+                  "melder om",
+                  "melder fra",
                   "melder et problem",
-                  "ny sak",
+                  "rapporterer",
+                  "finner en feil",
+                  "finner feil",
+                  "oppdager en feil",
+                  "oppdager feil",
+                  "har et problem",
+                  "har en feil",
+                  "feilen er",
                   "noe er galt",
-                  "noe galt"
+                  "noe galt",
+                  "noe går galt",
+                  "med en feilrapport",
+                  "av en feilrapport",
+                  "svare på en feilrapport",
+                  "kommer en ny sak"
                 ],
                 "required": true
               }
@@ -37716,7 +37971,9 @@
         ],
         "check": {
           "requireAllSpans": false,
-          "strayEdits": "ignore"
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true
         }
       },
       "expectedAnswers": {
@@ -43600,7 +43857,7 @@
             "gaps": [
               3
             ],
-            "hint": "å få"
+            "hint": "å få, прошедшее"
           },
           {
             "id": "s4",
@@ -43847,7 +44104,8 @@
         "check": {
           "requireAllSpans": false,
           "strayEdits": "ignore",
-          "typo": false
+          "typo": false,
+          "ignorePunct": true
         }
       },
       "expectedAnswers": {
@@ -46817,7 +47075,9 @@
                   "fem arbeidsdager",
                   "5 arbeidsdager",
                   "en uke",
+                  "hel uke",
                   "en arbeidsuke",
+                  "hel arbeidsuke",
                   "hele uka",
                   "hele uken",
                   "1 uke"
@@ -47806,6 +48066,11 @@
                   "få ro",
                   "finner ro",
                   "finne ro",
+                  "man ro",
+                  "der ro",
+                  "for ro",
+                  "trenger ro",
+                  "bare ro",
                   "i ro",
                   "roen",
                   "rolig",

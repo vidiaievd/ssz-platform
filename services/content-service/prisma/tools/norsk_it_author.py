@@ -219,11 +219,13 @@ def sort(key, title, instr_ru, instr_nb, buckets, items):
 
 
 # An answer passes when it is one of the listed sentences, wherever the learner made the change. The
-# kernel's default also wants the change in the place the key expects, and so passes none of the other answers.
-ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore'}
+# kernel's default also wants the change in the place the key expects, and so passes almost none of the
+# other answers (1.8-208). `typo`: otherwise a one-letter mistake counts as corrected when the word is only
+# marked (1.8-210). `ignorePunct`: a word put in after the last one lands behind the full stop.
+ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore', 'typo': False, 'ignorePunct': True}
 
 
-def errors(key, instr_ru, hint, note, items, check=None):
+def errors(key, instr_ru, hint, note, items, check=ANY_LISTED_ANSWER):
     """error_correction. items: (wrong sentence, right sentence, note[, [other accepted sentences]]).
     One contiguous error each. Another accepted sentence may be a pattern: «(Hvis|Dersom) …, (|så )må du …».
     `check` — the kernel's check settings that differ from its defaults."""

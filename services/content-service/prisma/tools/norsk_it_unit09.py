@@ -4,7 +4,7 @@ Laid out as leksjon 8 (norsk_it_unit08.py): the unit's own topic `9` (short answ
 the B1 atoms `9b` (the place of «ikke», ikke alle, exclamations, vi møtes), words and verbs `9c`, and `9r` for
 the mixed repetition and the essay.
 """
-from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, ANY_LISTED_ANSWER, W_LEXIS, adj, dictation,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, adj, dictation,
                              errors, gap, listen, match, mc, noun, order, other, rg, sa, schema, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -220,7 +220,7 @@ def texts():
         ]),
         sa('it-9c-sa', '9C', 'Husker du teksten? — 9C', RU_SA.format('9C'), [
             ('Hvor lang tid trenger Taras til filtreringen på mobil?',
-             [['fem dager', '5 dager', 'fem arbeidsdager', '5 arbeidsdager', 'en uke', 'en arbeidsuke', 'hele uka', 'hele uken', '1 uke']],
+             [['fem dager', '5 dager', 'fem arbeidsdager', '5 arbeidsdager', 'en uke', 'hel uke', 'en arbeidsuke', 'hel arbeidsuke', 'hele uka', 'hele uken', '1 uke']],
              'Han trenger fem dager.', '«For det første har jeg estimert filtreringen på mobil til fem dager.»', 'estimert filtreringen på mobil til fem dager'),
             ('Hva er Taras bekymret for?',
              [['ikke blir gjort', 'ikke blir gode', 'ikke blir godt', 'ikke blir bra', 'ikke blir ferdig', 'ikke blir ferdige', 'ikke er gode', 'ikke er bra', 'blir ikke gjort', 'blir ikke gode', 'blir ikke bra', 'blir ikke ferdig', 'ingen av dem', 'ingen oppgaver', 'ingenting blir', 'ikke gjør', 'ikke får gjort', 'han ikke får tid', 'han ikke har tid', 'ikke klarer', 'dårlig', 'dårligere', 'dårlige', 'ikke rekker', 'kvaliteten', 'kvalitet', 'ingen av oppgavene', 'samtidig', 'på en gang', 'blir for mye', 'for mye å gjøre', 'for mye arbeid']],
@@ -318,7 +318,7 @@ def texts():
              [['hjemme', 'koble av', 'kobler av', 'slappe av', 'slapper av', 'hvile', 'hviler', 'tur', 'i skogen', 'ikke noe spesielt', 'ingenting spesielt', 'ikke gjøre noe spesielt', 'ingen planer', 'ingen spesielle planer', 'ikke planer', 'ikke noen planer', 'ikke noen spesielle planer', 'ikke store planer']],
              'Han skal være hjemme og koble av, og kanskje gå en tur.', '«Jeg blir nok hjemme og kobler av.»', 'Jeg blir nok hjemme og kobler av'),
             ('Hvorfor er hytta viktig for nordmenn, ifølge Silje?',
-             [['natur', 'naturen', 'om ro', 'det ro', 'er ro', 'mer ro', 'litt ro', 'og ro', 'ha ro', 'har ro', 'får ro', 'få ro', 'finner ro', 'finne ro', 'i ro', 'roen', 'rolig', 'stille', 'stillheten', 'fred', 'slipper', 'slippe', 'vekk fra', 'bort fra', 'komme seg ut', 'kommer seg ut', 'kobler av', 'koble av', 'slapper av', 'slappe av', 'ikke må gjøre', 'må ikke gjøre', 'ikke trenger å', 'trenger ikke å']],
+             [['natur', 'naturen', 'om ro', 'det ro', 'er ro', 'mer ro', 'litt ro', 'og ro', 'ha ro', 'har ro', 'får ro', 'få ro', 'finner ro', 'finne ro', 'man ro', 'der ro', 'for ro', 'trenger ro', 'bare ro', 'i ro', 'roen', 'rolig', 'stille', 'stillheten', 'fred', 'slipper', 'slippe', 'vekk fra', 'bort fra', 'komme seg ut', 'kommer seg ut', 'kobler av', 'koble av', 'slapper av', 'slappe av', 'ikke må gjøre', 'må ikke gjøre', 'ikke trenger å', 'trenger ikke å']],
              'Der har man både natur og ro, og man slipper å gjøre noe spesielt.', '«Det handler ikke bare om naturen, men også om ro.»', 'Det handler ikke bare om naturen'),
             ('Hvor lenge har Mohammed bodd i Norge?',
              [['fem år', '5 år']],
@@ -498,7 +498,7 @@ def grammar():
                     ['Sjefen er enig med oss i at vi må vente.', 'Sjefen er også enig i at vi må vente.', 'Sjefen mener også at vi må vente.']),
                    # `typo` off: «møttes» for «møtte» is one letter, and the kernel would take the mistake for a slip.
                    # `ignorePunct`: a word moved to the end lands after the full stop — «Jeg kan ikke forklare. det».
-               ], check={**ANY_LISTED_ANSWER, 'typo': False, 'ignorePunct': True}),
+               ]),
     ]
     words = [
         gap('it-g9c-form', 'Образуйте слово: прилагательное на -lig, слово с противоположным значением на u- или существительное на -het. Под предложением — слово, от которого его надо образовать.', [

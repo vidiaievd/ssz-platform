@@ -312,8 +312,10 @@ these before it goes to the seed:
     clauses; a corrected sentence often has a second correct form. Write
     the other answers into the key, or change the sentence so that one remains. The reverse
     too: an accepted form must be right **in that sentence**, not only well formed.
-    In `error_correction` a mistake one letter long (*teste* → *testet*) needs
-    `check` with `'typo': False` (finding 1.8-210).
+    In `error_correction` the other answers pass only with the `check` settings
+    `errors()` puts in by default (`ANY_LISTED_ANSWER`, findings 1.8-208, 1.8-210).
+    In `short_answer` do not ask for two things that can be swapped (*what is it good
+    at, and what not?*, *who did what?*): the key cannot see that they are.
 12. **`match_pairs`: each half fits one partner only**, about 6 pairs. Read every
     left half with every right half, not only with its own.
 13. **The longest option is not the right one.** Options of one question are of
