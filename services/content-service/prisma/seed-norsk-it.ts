@@ -284,6 +284,10 @@ const lessonMeta: Record<string, Meta> = {
   '10B': { title: '10B — Å presentere prosjektet', titleEn: '10B — Presenting the project', description: 'Taras legger fram resultatene for ledelsen, svarer på spørsmål underveis og forteller hva som er vanskelig.' },
   '10C': { title: '10C — Data og tall på norsk', titleEn: '10C — Data and figures in Norwegian', description: 'Dialog: prosent, brøk og gjennomsnitt — og et estimat som ikke er helt sikkert.' },
   '10D': { title: '10D — Spørsmål og svar etter presentasjonen', titleEn: '10D — Questions and answers after the presentation', description: 'Dialog: ledelsen spør om forsinkelsen, og Taras må velge mellom en ny utvikler og mer tid.' },
+  '11A': { title: '11A — Arbeidskontrakt og rettigheter', titleEn: '11A — Employment contract and rights', description: 'Dialog: Taras og Erik leser arbeidskontrakten og finner noe som både Taras og Silje har glemt.' },
+  '11B': { title: '11B — Ferie, sykmelding og fri', titleEn: '11B — Holiday, sick leave and time off', description: 'Taras blir syk: meldingen til lederen, et brev fra Nav og reglene for ferie.' },
+  '11C': { title: '11C — Fagforening og medarbeidersamtale', titleEn: '11C — Trade union and performance review', description: 'Berit forteller hva en fagforening gjør, og Taras tar opp lønnen med Silje.' },
+  '11D': { title: '11D — Lønn, skatt og «flat struktur» i praksis', titleEn: '11D — Pay, tax and “flat structure” in practice', description: 'Dialog: skattemeldingen, hvor mye man betaler i skatt, og hvem som kan se hva du tjener.' },
 };
 
 const grammarMeta: Record<
@@ -319,6 +323,9 @@ const grammarMeta: Record<
   '10': { title: 'Derfor, dermed, imidlertid: å binde sammen setninger', titleEn: 'Derfor, dermed, imidlertid: linking sentences', topic: 'WORD_ORDER', subtopic: 'Bindeord', summary: 'Derfor — «по этой причине», dermed — «и тем самым», dessuten — «кроме того», likevel — «всё-таки»: после них сразу глагол — derfor må vi vente. После og, men, for и så — сначала подлежащее. Imidlertid — письменное «однако», стоит на месте ikke. Фразы выступления: jeg skal si litt om, la meg begynne med, da går vi over til, for å oppsummere.' },
   '10b': { title: 'Komma, enten … eller, en tredjedel', titleEn: 'Commas, enten … eller, en tredjedel', topic: 'CONJUNCTIONS', subtopic: 'Komma, par og brøk', summary: 'Запятая — между предложениями с разными подлежащими, перед men и после придаточного в начале; перед at, om и fordi её обычно нет. Både … og — оба, enten … eller — один из двух, verken … eller — ни один, без ikke. Дроби: halvparten, en tredjedel, to femdeler, halvannen uke; 22,5 — komma.' },
   '10c': { title: 'Ord og verb: meningsfull, meningsløs, månedlig, og verb med fram, gjennom, ned, over og om', titleEn: 'Words and verbs: meningsfull, meningsløs, månedlig, and verbs with fram, gjennom, ned, over and om', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-full — «с этим», -løs — «без этого»: verdifull, meningsløs; -lig о времени и числах: ukentlig, månedlig, årlig, gjennomsnittlig — без -t в среднем роде. Глаголы: legge fram, se gjennom, gå ned med / til, gå over til, tenke seg om.' },
+  '11': { title: 'Har rett til, skal, må ikke, trenger ikke: rettigheter og plikter', titleEn: 'Har rett til, skal, må ikke, trenger ikke: rights and duties', topic: 'VERBS', subtopic: 'Rettigheter og plikter', summary: 'Ha rett til и ha krav på — «иметь право», ha lov til — «разрешено», ha plikt til — «обязан»; ha rett i — «быть правым». Skal — так решено, må — нужно, må ikke — нельзя, trenger ikke å — не обязательно. Извинение: jeg beklager at jeg ikke har …; ответ — det gjør ingenting. На er det i orden at …? отвечают ja, det går fint.' },
+  '11b': { title: 'Ingen har sagt noe, de ansatte, den som, det som, når som helst', titleEn: 'Ingen har sagt noe, de ansatte, den som, det som, når som helst', topic: 'PRONOUNS', subtopic: 'Hvem og hva', summary: 'Один глагол — ingen или ikke noen, два глагола — только ikke … noen: jeg har ikke møtt noen. Прилагательное без существительного: de ansatte, det viktigste. О людях — den som, de som; о вещах — det som, alt som; не hvem и не hva. Som helst — «угодно»: når som helst, hvem som helst.' },
+  '11c': { title: 'Ord og verb: arbeidsgiver, arbeidstaker, nødvendigvis, og verb med opp, inn og galt', titleEn: 'Words and verbs: arbeidsgiver, arbeidstaker, nødvendigvis, and verbs with opp, inn and galt', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-giver — тот, кто даёт: arbeidsgiver, rådgiver; -taker — тот, кто берёт или участвует: arbeidstaker, deltaker. -vis — отношение к сказанному: vanligvis, heldigvis, ikke nødvendigvis. Глаголы: si opp, melde seg inn / ut, tjene opp, ta opp, gå galt.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -449,6 +456,7 @@ const levels: LevelDef[] = [
   leksjon(8, 'Leksjon 8 — Design og brukeropplevelse'),
   leksjon(9, 'Leksjon 9 — Kommunikasjon på jobb'),
   leksjon(10, 'Leksjon 10 — Rapporter og presentasjoner'),
+  leksjon(11, 'Leksjon 11 — Norsk arbeidsliv og rettigheter'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

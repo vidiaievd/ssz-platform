@@ -225,7 +225,10 @@ def sort(key, title, instr_ru, instr_nb, buckets, items):
 # kernel's default also wants the change in the place the key expects, and so passes almost none of the
 # other answers (1.8-208). `typo`: otherwise a one-letter mistake counts as corrected when the word is only
 # marked (1.8-210). `ignorePunct`: a word put in after the last one lands behind the full stop.
-ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore', 'typo': False, 'ignorePunct': True}
+# `caseInsensitive`: a new or moved first word is typed small («den som kommer …», «å Skrive …»); an item about
+# capital letters needs a `check` of its own.
+ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore', 'typo': False, 'ignorePunct': True,
+                     'caseInsensitive': True}
 
 
 def errors(key, instr_ru, hint, note, items, check=ANY_LISTED_ANSWER):

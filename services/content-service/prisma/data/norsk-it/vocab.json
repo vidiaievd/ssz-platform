@@ -4183,5 +4183,384 @@
         "translation": "давно; с burde ha — давно пора было"
       }
     ]
+  },
+  "11A": {
+    "title": "11A — Arbeidskontrakt og rettigheter",
+    "words": [
+      {
+        "word": "arbeidskontrakt",
+        "partOfSpeech": "NOUN",
+        "translation": "трудовой договор",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "arbeidskontrakten",
+          "plural_form": "arbeidskontrakter",
+          "definite_plural": "arbeidskontraktene"
+        }
+      },
+      {
+        "word": "oppsigelsestid",
+        "partOfSpeech": "NOUN",
+        "translation": "срок предупреждения об увольнении",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "oppsigelsestiden",
+          "plural_form": "oppsigelsestider",
+          "definite_plural": "oppsigelsestidene"
+        }
+      },
+      {
+        "word": "si opp",
+        "partOfSpeech": "VERB",
+        "translation": "уволиться; уволить (кого-то)",
+        "grammaticalProperties": {
+          "present_tense": "sier opp",
+          "past_tense": "sa opp",
+          "perfect_tense": "sagt opp"
+        }
+      },
+      {
+        "word": "saklig grunn",
+        "partOfSpeech": "NOUN",
+        "translation": "обоснованная, законная причина",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "den saklige grunnen",
+          "plural_form": "saklige grunner",
+          "definite_plural": "de saklige grunnene"
+        }
+      },
+      {
+        "word": "beskytte",
+        "partOfSpeech": "VERB",
+        "translation": "защищать",
+        "grammaticalProperties": {
+          "present_tense": "beskytter",
+          "past_tense": "beskyttet",
+          "perfect_tense": "beskyttet"
+        }
+      },
+      {
+        "word": "arbeidstaker",
+        "partOfSpeech": "NOUN",
+        "translation": "работник (по найму)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "arbeidstakeren",
+          "plural_form": "arbeidstakere",
+          "definite_plural": "arbeidstakerne"
+        }
+      },
+      {
+        "word": "Arbeidstilsynet",
+        "partOfSpeech": "PHRASE",
+        "translation": "Трудовая инспекция Норвегии"
+      },
+      {
+        "word": "grue seg (til)",
+        "partOfSpeech": "VERB",
+        "translation": "заранее бояться, с тревогой ждать (чего-то)",
+        "grammaticalProperties": {
+          "present_tense": "gruer seg",
+          "past_tense": "gruet seg",
+          "perfect_tense": "gruet seg"
+        }
+      },
+      {
+        "word": "i utgangspunktet",
+        "partOfSpeech": "PHRASE",
+        "translation": "в принципе, изначально"
+      },
+      {
+        "word": "ha krav på",
+        "partOfSpeech": "VERB",
+        "translation": "иметь законное право на (что-то); «мне положено»",
+        "grammaticalProperties": {
+          "present_tense": "har krav på",
+          "past_tense": "hadde krav på",
+          "perfect_tense": "hatt krav på"
+        }
+      },
+      {
+        "word": "som regel",
+        "partOfSpeech": "PHRASE",
+        "translation": "как правило"
+      }
+    ]
+  },
+  "11B": {
+    "title": "11B — Ferie, sykmelding og fri",
+    "words": [
+      {
+        "word": "sykmelding",
+        "partOfSpeech": "NOUN",
+        "translation": "больничный лист (от врача)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "sykmeldingen",
+          "plural_form": "sykmeldinger",
+          "definite_plural": "sykmeldingene"
+        }
+      },
+      {
+        "word": "sykmeldt",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "на больничном",
+        "grammaticalProperties": {
+          "neuter_form": "sykmeldt",
+          "plural_form": "sykmeldte"
+        }
+      },
+      {
+        "word": "egenmelding",
+        "partOfSpeech": "NOUN",
+        "translation": "заявление о болезни от самого работника (без врача)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "egenmeldingen",
+          "plural_form": "egenmeldinger",
+          "definite_plural": "egenmeldingene"
+        }
+      },
+      {
+        "word": "Nav",
+        "partOfSpeech": "PHRASE",
+        "translation": "норвежское ведомство труда и соцобеспечения"
+      },
+      {
+        "word": "sykepenger",
+        "partOfSpeech": "NOUN",
+        "translation": "оплата больничного, пособие по болезни"
+      },
+      {
+        "word": "sammenhengende",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "непрерывный, подряд",
+        "grammaticalProperties": {
+          "neuter_form": "sammenhengende",
+          "plural_form": "sammenhengende"
+        }
+      },
+      {
+        "word": "tjene opp",
+        "partOfSpeech": "VERB",
+        "translation": "накопить, заработать (отпускные, право на что-то)",
+        "grammaticalProperties": {
+          "present_tense": "tjener opp",
+          "past_tense": "tjente opp",
+          "perfect_tense": "tjent opp"
+        }
+      },
+      {
+        "word": "ut uka",
+        "partOfSpeech": "PHRASE",
+        "translation": "до конца недели"
+      },
+      {
+        "word": "feriepenger",
+        "partOfSpeech": "NOUN",
+        "translation": "отпускные"
+      },
+      {
+        "word": "jeg beklager at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "мне жаль, что …; извините, что …"
+      },
+      {
+        "word": "er det i orden at …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "ничего, если …?"
+      },
+      {
+        "word": "ta det med ro",
+        "partOfSpeech": "PHRASE",
+        "translation": "не спешить, отдыхать, не волноваться"
+      },
+      {
+        "word": "god bedring!",
+        "partOfSpeech": "PHRASE",
+        "translation": "выздоравливай(те)!"
+      }
+    ]
+  },
+  "11C": {
+    "title": "11C — Fagforening og medarbeidersamtale",
+    "words": [
+      {
+        "word": "vilkår",
+        "partOfSpeech": "NOUN",
+        "translation": "условие",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "vilkåret",
+          "plural_form": "vilkår",
+          "definite_plural": "vilkårene"
+        }
+      },
+      {
+        "word": "melde seg inn (i)",
+        "partOfSpeech": "VERB",
+        "translation": "вступить (в организацию)",
+        "grammaticalProperties": {
+          "present_tense": "melder seg inn",
+          "past_tense": "meldte seg inn",
+          "perfect_tense": "meldt seg inn"
+        }
+      },
+      {
+        "word": "nedbemanning",
+        "partOfSpeech": "NOUN",
+        "translation": "сокращение штата",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "nedbemanningen",
+          "plural_form": "nedbemanninger",
+          "definite_plural": "nedbemanningene"
+        }
+      },
+      {
+        "word": "medarbeidersamtale",
+        "partOfSpeech": "NOUN",
+        "translation": "беседа сотрудника с руководителем (раз в год)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "medarbeidersamtalen",
+          "plural_form": "medarbeidersamtaler",
+          "definite_plural": "medarbeidersamtalene"
+        }
+      },
+      {
+        "word": "systemarkitektur",
+        "partOfSpeech": "NOUN",
+        "translation": "архитектура системы",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "systemarkitekturen",
+          "plural_form": "systemarkitekturer",
+          "definite_plural": "systemarkitekturene"
+        }
+      },
+      {
+        "word": "lønnsøkning",
+        "partOfSpeech": "NOUN",
+        "translation": "повышение зарплаты",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "lønnsøkningen",
+          "plural_form": "lønnsøkninger",
+          "definite_plural": "lønnsøkningene"
+        }
+      },
+      {
+        "word": "på vegne av",
+        "partOfSpeech": "PHRASE",
+        "translation": "от имени, от лица (кого-то)"
+      },
+      {
+        "word": "det gjør ingenting",
+        "partOfSpeech": "PHRASE",
+        "translation": "ничего страшного (ответ на извинение)"
+      }
+    ]
+  },
+  "11D": {
+    "title": "11D — Lønn, skatt og «flat struktur» i praksis",
+    "words": [
+      {
+        "word": "skattemelding",
+        "partOfSpeech": "NOUN",
+        "translation": "налоговая декларация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "skattemeldingen",
+          "plural_form": "skattemeldinger",
+          "definite_plural": "skattemeldingene"
+        }
+      },
+      {
+        "word": "godta",
+        "partOfSpeech": "VERB",
+        "translation": "принять, согласиться (с чем-то)",
+        "grammaticalProperties": {
+          "present_tense": "godtar",
+          "past_tense": "godtok",
+          "perfect_tense": "godtatt"
+        }
+      },
+      {
+        "word": "fylle ut",
+        "partOfSpeech": "VERB",
+        "translation": "заполнить (форму, документ)",
+        "grammaticalProperties": {
+          "present_tense": "fyller ut",
+          "past_tense": "fylte ut",
+          "perfect_tense": "fylt ut"
+        }
+      },
+      {
+        "word": "fradrag",
+        "partOfSpeech": "NOUN",
+        "translation": "налоговый вычет",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "fradraget",
+          "plural_form": "fradrag",
+          "definite_plural": "fradragene"
+        }
+      },
+      {
+        "word": "skatteprosent",
+        "partOfSpeech": "NOUN",
+        "translation": "ставка налога (в процентах)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "skatteprosenten",
+          "plural_form": "skatteprosenter",
+          "definite_plural": "skatteprosentene"
+        }
+      },
+      {
+        "word": "grense",
+        "partOfSpeech": "NOUN",
+        "translation": "граница, предел",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "grensen",
+          "plural_form": "grenser",
+          "definite_plural": "grensene"
+        }
+      },
+      {
+        "word": "lønnsforskjell",
+        "partOfSpeech": "NOUN",
+        "translation": "разница в зарплате",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "lønnsforskjellen",
+          "plural_form": "lønnsforskjeller",
+          "definite_plural": "lønnsforskjellene"
+        }
+      },
+      {
+        "word": "ikke engang",
+        "partOfSpeech": "PHRASE",
+        "translation": "даже не"
+      },
+      {
+        "word": "skattelister",
+        "partOfSpeech": "NOUN",
+        "translation": "открытые налоговые списки (доходы и налоги жителей)"
+      },
+      {
+        "word": "gå glipp av",
+        "partOfSpeech": "VERB",
+        "translation": "упустить, лишиться (возможности)",
+        "grammaticalProperties": {
+          "present_tense": "går glipp av",
+          "past_tense": "gikk glipp av",
+          "perfect_tense": "gått glipp av"
+        }
+      }
+    ]
   }
 }

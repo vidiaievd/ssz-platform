@@ -763,5 +763,90 @@
       "track": "LEXIS",
       "description": "legge fram en rapport, se gjennom et utkast, gå ned med 12 prosent, gå over til noe, tenke seg om."
     }
+  ],
+  "11": [
+    {
+      "key": "right-phrases",
+      "title": "ha rett til, ha krav på, ha lov til",
+      "track": "LEXIS",
+      "description": "Rettighet: ha rett til noe, ha krav på noe; tillatt: ha lov til å gjøre noe; «ha rett i» = det du sier, stemmer."
+    },
+    {
+      "key": "must-not",
+      "title": "må ikke eller trenger ikke",
+      "track": "GRAMMAR",
+      "description": "må ikke = ikke gjør det: Du må ikke svømme her. trenger ikke å = det er ikke nødvendig: Du trenger ikke å ta med mat.",
+      "catalog": "nb:modal.must-not"
+    },
+    {
+      "key": "duty-verbs",
+      "title": "skal, må, har plikt til",
+      "track": "LEXIS",
+      "description": "skal = det er bestemt eller avtalt; må = det er nødvendig; ha plikt til = loven eller avtalen krever det."
+    },
+    {
+      "key": "apology",
+      "title": "Å beklage og å svare",
+      "track": "LEXIS",
+      "description": "Jeg beklager at jeg ikke har svart. – Det gjør ingenting. Er det i orden at …? – Ja, det går fint."
+    }
+  ],
+  "11b": [
+    {
+      "key": "ingen-or-ikke-noen",
+      "title": "ingen eller ikke … noen",
+      "track": "GRAMMAR",
+      "description": "Med to verb bare ikke … noen: Jeg har ikke møtt noen. Først i setningen: Ingen vet det.",
+      "catalog": "nb:pronoun.ingen-or-ikke-noen"
+    },
+    {
+      "key": "noen-or-noe",
+      "title": "noen eller noe",
+      "track": "GRAMMAR",
+      "description": "Det du kan telle: noen regler. Det du ikke kan telle: noe tid.",
+      "catalog": "nb:pronoun.noen-or-noe"
+    },
+    {
+      "key": "adjective-as-noun",
+      "title": "de ansatte, det viktigste",
+      "track": "GRAMMAR",
+      "description": "Adjektivet står alene: de syke = syke mennesker, det viktigste = det som er viktigst.",
+      "catalog": "nb:adjective.as-noun"
+    },
+    {
+      "key": "den-som",
+      "title": "den som, de som",
+      "track": "GRAMMAR",
+      "description": "Om personer: Den som kommer først, får den beste plassen. De som er ferdige, kan gå.",
+      "catalog": "nb:relative.den-som"
+    },
+    {
+      "key": "det-som",
+      "title": "det som, alt som",
+      "track": "GRAMMAR",
+      "description": "Om ting: Det som er feil, må du rette selv. Han husker alt som står i boka.",
+      "catalog": "nb:relative.det-som"
+    },
+    {
+      "key": "som-helst",
+      "title": "hvem / hva / når som helst",
+      "track": "GRAMMAR",
+      "description": "Fritt valg: Du kan ringe når som helst. Hvem som helst kan bake dette brødet.",
+      "catalog": "nb:determiner.som-helst"
+    }
+  ],
+  "11c": [
+    {
+      "key": "giver-taker-vis",
+      "title": "-giver, -taker og -vis",
+      "track": "LEXIS",
+      "description": "et arbeid → en arbeidsgiver, en arbeidstaker; en del → en deltaker; heldig → heldigvis, nødvendig → nødvendigvis."
+    },
+    {
+      "key": "particle-verbs-opp-inn-ut-fra",
+      "title": "Verb med opp, inn, ut, fra og galt",
+      "track": "LEXIS",
+      "description": "si opp, tjene opp, ta opp, melde seg inn i, melde seg ut av, melde fra, gå galt."
+    }
   ]
 }

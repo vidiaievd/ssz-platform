@@ -608,5 +608,63 @@
       "phrase": "for lenge siden",
       "note": "Сказать, что это было давно. С burde ha — «давно пора было»: «Vi burde ha gjort dette for lenge siden»."
     }
+  ],
+  "11A": [
+    {
+      "kind": "chunk",
+      "phrase": "I utgangspunktet",
+      "note": "Сказать, что так по правилу, но бывают исключения: «в принципе». Часто дальше идёт men: «I utgangspunktet, ja. Men …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "har krav på",
+      "note": "Сказать, что вам это положено по закону или договору. Дальше существительное или å: «Du har krav på en forklaring»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "som regel",
+      "note": "Сказать, что так бывает почти всегда: «как правило»."
+    }
+  ],
+  "11B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg beklager at",
+      "note": "Извиниться и назвать, за что. Подходит и коллеге, и клиенту. Если есть ikke, оно стоит перед глаголом: «Jeg beklager at jeg ikke har svart»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Er det i orden at",
+      "note": "Вежливо спросить, можно ли так сделать: «ничего, если …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Ta det med ro",
+      "note": "Сказать, что спешить и волноваться не надо. Больному — «отдыхай»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "god bedring",
+      "note": "Пожелать больному выздоровления. Так можно и закончить сообщение: «God bedring!»."
+    }
+  ],
+  "11C": [
+    {
+      "kind": "chunk",
+      "phrase": "på vegne av",
+      "note": "Сказать, что вы говорите или действуете за другого: «от имени». «Jeg skriver på vegne av teamet»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det gjør ingenting",
+      "note": "Ответить на извинение: «ничего страшного». На просьбу «Er det i orden at …?» так не отвечают — там «Det går fint»."
+    }
+  ],
+  "11D": [
+    {
+      "kind": "chunk",
+      "phrase": "gå glipp av",
+      "note": "Сказать, что вы упустили что-то хорошее: шанс, деньги, встречу. «Jeg gikk glipp av møtet»."
+    }
   ]
 }

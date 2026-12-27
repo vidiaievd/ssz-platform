@@ -1123,5 +1123,119 @@
         "orphans": []
       }
     }
+  ],
+  "11D": [
+    {
+      "key": "it-11d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 11: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 11"
+        },
+        "title": "Diktat — leksjon 11",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg beklager at jeg er sen.",
+            "why": "beklager — ett ord, med a i midten.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Du trenger ikke å gå til legen.",
+            "why": "trenger — «ng» er én lyd.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Alle ansatte har rett til ferie.",
+            "why": "rett — kort e, derfor to t-er.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "De som er syke, skal være hjemme.",
+            "why": "hjemme — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det gjør ingenting.",
+            "why": "gjør — g-en høres ikke; ingenting — ett ord.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d5-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }
