@@ -280,6 +280,10 @@ const lessonMeta: Record<string, Meta> = {
   '9B': { title: '9B — Slack-språk og forkortelser', titleEn: '9B — Slack language and abbreviations', description: 'En melding full av forkortelser, og samtalen om når det er nok å svare med en emoji.' },
   '9C': { title: '9C — Å si nei og være uenig høflig', titleEn: '9C — Saying no and disagreeing politely', description: 'Dialog: Taras sier nei til en oppgave og er uenig i et forslag — uten å være uhøflig.' },
   '9D': { title: '9D — Small talk ved kaffemaskinen', titleEn: '9D — Small talk at the coffee machine', description: 'Dialog: fredagsprat om helgen, hytter og hvorfor det ikke er bortkastet tid.' },
+  '10A': { title: '10A — Statusrapporten til ledelsen', titleEn: '10A — The status report to management', description: 'Taras skriver en statusrapport på én side og lærer at et tall må forklares.' },
+  '10B': { title: '10B — Å presentere prosjektet', titleEn: '10B — Presenting the project', description: 'Taras legger fram resultatene for ledelsen, svarer på spørsmål underveis og forteller hva som er vanskelig.' },
+  '10C': { title: '10C — Data og tall på norsk', titleEn: '10C — Data and figures in Norwegian', description: 'Dialog: prosent, brøk og gjennomsnitt — og et estimat som ikke er helt sikkert.' },
+  '10D': { title: '10D — Spørsmål og svar etter presentasjonen', titleEn: '10D — Questions and answers after the presentation', description: 'Dialog: ledelsen spør om forsinkelsen, og Taras må velge mellom en ny utvikler og mer tid.' },
 };
 
 const grammarMeta: Record<
@@ -312,6 +316,9 @@ const grammarMeta: Record<
   '9': { title: 'Nettopp, nja, ja vel: å vise at du lytter, og å være uenig', titleEn: 'Nettopp, nja, ja vel: showing that you listen, and disagreeing', topic: 'MOOD', subtopic: 'Samtale', summary: 'Реакции: skjønner, akkurat — понимаю; nettopp — согласен; jaha — вот как; nja — не совсем. Короткий ответ: Ja, det gjør jeg; Nei, det er jeg ikke; после вопроса с ikke — jo. Enig med — с человеком, enig i — с мыслью. Мягкое несогласие. Маленькие слова jo и nok.' },
   '9b': { title: 'Jeg forstår det ikke, ikke alle, For en uke!, vi ses', titleEn: 'Jeg forstår det ikke, ikke alle, For en uke!, vi ses', topic: 'WORD_ORDER', subtopic: 'Plassen til «ikke»', summary: 'Один глагол — местоимение перед ikke: jeg forstår det ikke; два глагола — в конце: jeg har ikke lest den. I dag er jeg ikke her. Ikke alle — «не все», ikke bare … men også, heller ikke — «тоже не». Восклицания: for en uke!, så fint du snakker! Vi møtes, vi ses, vi snakkes — «друг с другом».' },
   '9c': { title: 'Ord og verb: høflig, uhøflig, høflighet, og verb med ut, etter, av, inn og på', titleEn: 'Words and verbs: høflig, uhøflig, høflighet, and verbs with ut, etter, av, inn and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-lig делает прилагательное: vennlig, daglig, skriftlig — без -t в среднем роде; u- — противоположное: uhøflig, utydelig; -het — существительное рода en: høflighet. Глаголы: se etter, ta ut, ta på seg, koble av, blande seg inn i.' },
+  '10': { title: 'Derfor, dermed, imidlertid: å binde sammen setninger', titleEn: 'Derfor, dermed, imidlertid: linking sentences', topic: 'WORD_ORDER', subtopic: 'Bindeord', summary: 'Derfor — «по этой причине», dermed — «и тем самым», dessuten — «кроме того», likevel — «всё-таки»: после них сразу глагол — derfor må vi vente. После og, men, for и så — сначала подлежащее. Imidlertid — письменное «однако», стоит на месте ikke. Фразы выступления: jeg skal si litt om, la meg begynne med, da går vi over til, for å oppsummere.' },
+  '10b': { title: 'Komma, enten … eller, en tredjedel', titleEn: 'Commas, enten … eller, en tredjedel', topic: 'CONJUNCTIONS', subtopic: 'Komma, par og brøk', summary: 'Запятая — между предложениями с разными подлежащими, перед men и после придаточного в начале; перед at, om и fordi её обычно нет. Både … og — оба, enten … eller — один из двух, verken … eller — ни один, без ikke. Дроби: halvparten, en tredjedel, to femdeler, halvannen uke; 22,5 — komma.' },
+  '10c': { title: 'Ord og verb: meningsfull, meningsløs, månedlig, og verb med fram, gjennom, ned, over og om', titleEn: 'Words and verbs: meningsfull, meningsløs, månedlig, and verbs with fram, gjennom, ned, over and om', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-full — «с этим», -løs — «без этого»: verdifull, meningsløs; -lig о времени и числах: ukentlig, månedlig, årlig, gjennomsnittlig — без -t в среднем роде. Глаголы: legge fram, se gjennom, gå ned med / til, gå over til, tenke seg om.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -441,6 +448,7 @@ const levels: LevelDef[] = [
   leksjon(7, 'Leksjon 7 — Feilsøking og brukerstøtte'),
   leksjon(8, 'Leksjon 8 — Design og brukeropplevelse'),
   leksjon(9, 'Leksjon 9 — Kommunikasjon på jobb'),
+  leksjon(10, 'Leksjon 10 — Rapporter og presentasjoner'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

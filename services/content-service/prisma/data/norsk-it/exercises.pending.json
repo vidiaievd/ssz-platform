@@ -1014,5 +1014,114 @@
         "orphans": []
       }
     }
+  ],
+  "10D": [
+    {
+      "key": "it-10d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 10: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 10"
+        },
+        "title": "Diktat — leksjon 10",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Nesten alt er i rute.",
+            "why": "rute — lang u, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Halvparten av kundene handler på mobil.",
+            "why": "halvparten — v-en høres ikke.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Som dere ser, har tallet gått ned.",
+            "why": "gått — dobbel t.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Jeg må tenke meg om litt.",
+            "why": "meg — uttales «mei».",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det burde vi ha gjort for lenge siden.",
+            "why": "gjort — g-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

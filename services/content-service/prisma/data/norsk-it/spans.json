@@ -550,5 +550,63 @@
       "phrase": "Vi ses",
       "note": "Попрощаться, если скоро встретитесь: «увидимся». О разговоре — Vi snakkes."
     }
+  ],
+  "10A": [
+    {
+      "kind": "chunk",
+      "phrase": "i rute",
+      "note": "Сказать, что всё идёт по графику: «Vi er i rute med prosjektet». Если отстаёте — «Vi er forsinket»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kort oppsummert",
+      "note": "Дать главное в начале отчёта: «вкратце». Дальше двоеточие или сразу глагол: «Kort oppsummert er vi i rute»."
+    }
+  ],
+  "10B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg skal si litt om",
+      "note": "Открыть выступление и назвать тему: «я немного расскажу о …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "La meg begynne med",
+      "note": "Перейти к первой части: «начну с …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Da går vi over til",
+      "note": "Закончить одну часть и начать другую: «теперь перейдём к …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "For å oppsummere",
+      "note": "Подвести итог в конце. Дальше двоеточие и самое главное, одно-два предложения."
+    }
+  ],
+  "10C": [
+    {
+      "kind": "chunk",
+      "phrase": "Som dere ser",
+      "note": "Обратить внимание на слайд или число: «как видите». Дальше запятая и сразу глагол: «Som dere ser, har vi …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "La meg gi et eksempel",
+      "note": "Объяснить на примере, когда мысль звучит слишком общо: «приведу пример»."
+    }
+  ],
+  "10D": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg må tenke meg om litt",
+      "note": "Попросить паузу перед ответом: «мне надо подумать». Так говорят и в разговоре с руководством."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "for lenge siden",
+      "note": "Сказать, что это было давно. С burde ha — «давно пора было»: «Vi burde ha gjort dette for lenge siden»."
+    }
   ]
 }

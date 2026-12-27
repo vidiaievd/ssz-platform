@@ -677,5 +677,91 @@
       "track": "LEXIS",
       "description": "se etter et verktøy, ta ut ferie, ta på seg en oppgave, koble av, blande seg inn i en samtale."
     }
+  ],
+  "10": [
+    {
+      "key": "connector-meaning",
+      "title": "dermed, dessuten, imidlertid, likevel",
+      "track": "LEXIS",
+      "description": "Resultat: dermed; noe mer: dessuten, i tillegg; motsetning: imidlertid; mot forventning: likevel."
+    },
+    {
+      "key": "derfor-or-fordi",
+      "title": "derfor eller fordi",
+      "track": "GRAMMAR",
+      "description": "«Fordi» står foran grunnen, «derfor» kommer etter den: Barna sover. Derfor hvisker vi.",
+      "catalog": "nb:conjunction.conjunction-or-adverb"
+    },
+    {
+      "key": "presentation-phrases",
+      "title": "Veien gjennom en presentasjon",
+      "track": "LEXIS",
+      "description": "Jeg skal si litt om …, La meg begynne med …, Da går vi over til …, Som dere ser, …, For å oppsummere: …"
+    }
+  ],
+  "10b": [
+    {
+      "key": "comma-main-clauses",
+      "title": "Komma mellom to helsetninger",
+      "track": "GRAMMAR",
+      "description": "Når begge har sitt eget subjekt: Sola skinner, og barna leker ute. Foran «men» alltid.",
+      "catalog": "nb:writing.comma-main-clauses"
+    },
+    {
+      "key": "comma-after-clause",
+      "title": "Komma etter en leddsetning som står først",
+      "track": "GRAMMAR",
+      "description": "Hvis det regner, blir vi hjemme.",
+      "catalog": "nb:writing.comma-after-clause"
+    },
+    {
+      "key": "no-comma",
+      "title": "Ikke komma foran at og om",
+      "track": "GRAMMAR",
+      "description": "Leddsetningen står sist: Vi tror at det går bra. Heller ikke etter tid og sted: I helgen skal vi på hytta.",
+      "catalog": "nb:writing.no-comma"
+    },
+    {
+      "key": "shared-part",
+      "title": "Samme subjekt: si det bare én gang",
+      "track": "GRAMMAR",
+      "description": "Hun drakk kaffe og leste avisen. Uten nytt subjekt er det ikke komma foran «og».",
+      "catalog": "nb:sentence.shared-part"
+    },
+    {
+      "key": "pairs",
+      "title": "både … og, enten … eller, verken … eller",
+      "track": "GRAMMAR",
+      "description": "både … og = begge; enten … eller = én av dem; verken … eller = ingen av dem.",
+      "catalog": "nb:conjunction.pairs"
+    },
+    {
+      "key": "fraction",
+      "title": "en tredjedel, halvparten, halvannen",
+      "track": "GRAMMAR",
+      "description": "1/3 = en tredjedel, 2/3 = to tredjedeler, 1 ½ = halvannen + entall: halvannen uke.",
+      "catalog": "nb:numeral.fraction"
+    },
+    {
+      "key": "written-numbers",
+      "title": "22,5 prosent og 15 000",
+      "track": "GRAMMAR",
+      "description": "Komma foran desimalene (tjueto komma fem) og mellomrom i tusener.",
+      "catalog": "nb:numeral.written-numbers"
+    }
+  ],
+  "10c": [
+    {
+      "key": "full-los-lig",
+      "title": "-full, -løs og -lig",
+      "track": "LEXIS",
+      "description": "en verdi → verdifull; en mening → meningsløs; en måned → månedlig. Ord på -lig får ikke -t, de andre får det."
+    },
+    {
+      "key": "particle-verbs-fram-gjennom-ned-om",
+      "title": "Verb med fram, gjennom, ned, over og om",
+      "track": "LEXIS",
+      "description": "legge fram en rapport, se gjennom et utkast, gå ned med 12 prosent, gå over til noe, tenke seg om."
+    }
   ]
 }

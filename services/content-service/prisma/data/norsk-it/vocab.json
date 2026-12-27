@@ -3855,5 +3855,333 @@
         "translation": "увидимся, до встречи"
       }
     ]
+  },
+  "10A": {
+    "title": "10A — Statusrapporten til ledelsen",
+    "words": [
+      {
+        "word": "statusrapport",
+        "partOfSpeech": "NOUN",
+        "translation": "отчёт о статусе",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "statusrapporten",
+          "plural_form": "statusrapporter",
+          "definite_plural": "statusrapportene"
+        }
+      },
+      {
+        "word": "ledelse",
+        "partOfSpeech": "NOUN",
+        "translation": "руководство (компании)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "ledelsen",
+          "plural_form": "ledelser",
+          "definite_plural": "ledelsene"
+        }
+      },
+      {
+        "word": "daglig leder",
+        "partOfSpeech": "NOUN",
+        "translation": "генеральный директор, управляющий",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "den daglige lederen",
+          "plural_form": "daglige ledere",
+          "definite_plural": "de daglige lederne"
+        }
+      },
+      {
+        "word": "kvartal",
+        "partOfSpeech": "NOUN",
+        "translation": "квартал (три месяца)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "kvartalet",
+          "plural_form": "kvartaler",
+          "definite_plural": "kvartalene"
+        }
+      },
+      {
+        "word": "legge fram",
+        "partOfSpeech": "VERB",
+        "translation": "представить, изложить (отчёт, результаты)",
+        "grammaticalProperties": {
+          "present_tense": "legger fram",
+          "past_tense": "la fram",
+          "perfect_tense": "lagt fram"
+        }
+      },
+      {
+        "word": "se gjennom",
+        "partOfSpeech": "VERB",
+        "translation": "просмотреть, проверить",
+        "grammaticalProperties": {
+          "present_tense": "ser gjennom",
+          "past_tense": "så gjennom",
+          "perfect_tense": "sett gjennom"
+        }
+      },
+      {
+        "word": "gå ned (med)",
+        "partOfSpeech": "VERB",
+        "translation": "снизиться (на)",
+        "grammaticalProperties": {
+          "present_tense": "går ned",
+          "past_tense": "gikk ned",
+          "perfect_tense": "gått ned"
+        }
+      },
+      {
+        "word": "imidlertid",
+        "partOfSpeech": "PHRASE",
+        "translation": "однако (письменное)"
+      },
+      {
+        "word": "meningsfull",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "значимый, осмысленный",
+        "grammaticalProperties": {
+          "neuter_form": "meningsfullt",
+          "plural_form": "meningsfulle"
+        }
+      },
+      {
+        "word": "omsetning",
+        "partOfSpeech": "NOUN",
+        "translation": "оборот, выручка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "omsetningen",
+          "plural_form": "omsetninger",
+          "definite_plural": "omsetningene"
+        }
+      },
+      {
+        "word": "trolig",
+        "partOfSpeech": "PHRASE",
+        "translation": "вероятно"
+      },
+      {
+        "word": "være i rute",
+        "partOfSpeech": "VERB",
+        "translation": "идти по графику",
+        "grammaticalProperties": {
+          "present_tense": "er i rute",
+          "past_tense": "var i rute",
+          "perfect_tense": "vært i rute"
+        }
+      },
+      {
+        "word": "kort oppsummert",
+        "partOfSpeech": "PHRASE",
+        "translation": "вкратце, резюмируя"
+      }
+    ]
+  },
+  "10B": {
+    "title": "10B — Å presentere prosjektet",
+    "words": [
+      {
+        "word": "økonomisjef",
+        "partOfSpeech": "NOUN",
+        "translation": "финансовый директор",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "økonomisjefen",
+          "plural_form": "økonomisjefer",
+          "definite_plural": "økonomisjefene"
+        }
+      },
+      {
+        "word": "hovedsakelig",
+        "partOfSpeech": "PHRASE",
+        "translation": "в основном"
+      },
+      {
+        "word": "lysbilde",
+        "partOfSpeech": "NOUN",
+        "translation": "слайд",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "lysbildet",
+          "plural_form": "lysbilder",
+          "definite_plural": "lysbildene"
+        }
+      },
+      {
+        "word": "udokumentert",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "недокументированный",
+        "grammaticalProperties": {
+          "neuter_form": "udokumentert",
+          "plural_form": "udokumenterte"
+        }
+      },
+      {
+        "word": "forsinkelse",
+        "partOfSpeech": "NOUN",
+        "translation": "задержка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "forsinkelsen",
+          "plural_form": "forsinkelser",
+          "definite_plural": "forsinkelsene"
+        }
+      },
+      {
+        "word": "jeg skal si litt om …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я немного расскажу о …"
+      },
+      {
+        "word": "la meg begynne med …",
+        "partOfSpeech": "PHRASE",
+        "translation": "начну с …"
+      },
+      {
+        "word": "da går vi over til …",
+        "partOfSpeech": "PHRASE",
+        "translation": "теперь перейдём к …"
+      },
+      {
+        "word": "for å oppsummere",
+        "partOfSpeech": "PHRASE",
+        "translation": "подведём итог"
+      }
+    ]
+  },
+  "10C": {
+    "title": "10C — Data og tall på norsk",
+    "words": [
+      {
+        "word": "gjennomsnittlig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "средний, в среднем",
+        "grammaticalProperties": {
+          "neuter_form": "gjennomsnittlig",
+          "plural_form": "gjennomsnittlige"
+        }
+      },
+      {
+        "word": "snitt (i snitt)",
+        "partOfSpeech": "NOUN",
+        "translation": "среднее (в среднем)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "snittet",
+          "plural_form": "snitt",
+          "definite_plural": "snittene"
+        }
+      },
+      {
+        "word": "besøkende",
+        "partOfSpeech": "NOUN",
+        "translation": "посетитель",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "den besøkende",
+          "plural_form": "besøkende",
+          "definite_plural": "de besøkende"
+        }
+      },
+      {
+        "word": "estimat",
+        "partOfSpeech": "NOUN",
+        "translation": "оценка, прикидка",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "estimatet",
+          "plural_form": "estimater",
+          "definite_plural": "estimatene"
+        }
+      },
+      {
+        "word": "øke (til)",
+        "partOfSpeech": "VERB",
+        "translation": "расти, увеличиваться (до)",
+        "grammaticalProperties": {
+          "present_tense": "øker",
+          "past_tense": "økte",
+          "perfect_tense": "økt"
+        }
+      },
+      {
+        "word": "som dere ser",
+        "partOfSpeech": "PHRASE",
+        "translation": "как видите"
+      },
+      {
+        "word": "la meg gi et eksempel",
+        "partOfSpeech": "PHRASE",
+        "translation": "приведу пример"
+      }
+    ]
+  },
+  "10D": {
+    "title": "10D — Spørsmål og svar etter presentasjonen",
+    "words": [
+      {
+        "word": "veikart",
+        "partOfSpeech": "NOUN",
+        "translation": "дорожная карта, план развития",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "veikartet",
+          "plural_form": "veikart",
+          "definite_plural": "veikartene"
+        }
+      },
+      {
+        "word": "tidskritisk",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "критичный по времени",
+        "grammaticalProperties": {
+          "neuter_form": "tidskritisk",
+          "plural_form": "tidskritiske"
+        }
+      },
+      {
+        "word": "leveranse",
+        "partOfSpeech": "NOUN",
+        "translation": "поставка, сдача (проекта, функции)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "leveransen",
+          "plural_form": "leveranser",
+          "definite_plural": "leveransene"
+        }
+      },
+      {
+        "word": "på sikt",
+        "partOfSpeech": "PHRASE",
+        "translation": "в перспективе, со временем"
+      },
+      {
+        "word": "verdifull",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "ценный",
+        "grammaticalProperties": {
+          "neuter_form": "verdifullt",
+          "plural_form": "verdifulle"
+        }
+      },
+      {
+        "word": "tenke seg om",
+        "partOfSpeech": "VERB",
+        "translation": "подумать (прежде чем ответить)",
+        "grammaticalProperties": {
+          "present_tense": "tenker seg om",
+          "past_tense": "tenkte seg om",
+          "perfect_tense": "tenkt seg om"
+        }
+      },
+      {
+        "word": "for lenge siden",
+        "partOfSpeech": "PHRASE",
+        "translation": "давно; с burde ha — давно пора было"
+      }
+    ]
   }
 }

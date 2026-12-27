@@ -27,6 +27,7 @@ import norsk_it_unit06
 import norsk_it_unit07
 import norsk_it_unit08
 import norsk_it_unit09
+import norsk_it_unit10
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -798,7 +799,7 @@ def unit3():
              '«Vi jobber smidig, altså agile — mer presist bruker vi Scrum.»', 'mer presist bruker vi Scrum'),
             ('Hva kjennetegner fossefallsmetoden?', [['planlagt', 'planlegges', 'planlegger', 'plan'], ['starten', 'steg', 'detalj']],
              'Alt blir planlagt i detalj fra starten, og man følger planen steg for steg.',
-             'Taras forteller om sitt forrige firma.', 'planlagt i detalj'),
+             'Taras forteller om sitt forrige firma.', 'alt planlagt i detalj helt fra starten'),
             ('Hvor lang er en sprint hos Nordly Tech?', [['to uker', '2 uker']], 'To uker.', '«… hos oss er en sprint to uker.»',
              'en sprint to uker'),
             ('Hva skjer etter hver sprint?', [['kunden', 'kunde'], ['vist', 'vises', 'viser', 'ser', 'justerer', 'tilbakemeldingene', 'tilbakemelding']],
@@ -1278,7 +1279,7 @@ NO_SPEECH_TASK = {}
 # Units with a file of their own bring their part of the tables above.
 UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04,
               5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07, 8: norsk_it_unit08,
-              9: norsk_it_unit09}
+              9: norsk_it_unit09, 10: norsk_it_unit10}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
                    'SPEECH_TASKS', 'NO_SPEECH_TASK'):

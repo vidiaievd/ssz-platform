@@ -62,10 +62,13 @@ def passage(sub, snippet):
     as written: its quotes, lists and bold stay Markdown, which the runners draw (plan 91, 1.8-64 —
     a flattened passage ran a job ad's lists into one line)."""
     want = flat(snippet)
-    for para in re.split(r'\n\s*\n', lesson_text(sub)):
-        if want in flat(para):
-            return para.strip()
-    raise SystemExit(f'{sub}: passage not found for «{snippet}»')
+    found = [para.strip() for para in re.split(r'\n\s*\n', lesson_text(sub)) if want in flat(para)]
+    if not found:
+        raise SystemExit(f'{sub}: passage not found for «{snippet}»')
+    # A short snippet that stands in two paragraphs silently showed the learner the wrong one.
+    if len(found) > 1:
+        raise SystemExit(f'{sub}: «{snippet}» stands in {len(found)} paragraphs; quote more of the one meant')
+    return found[0]
 
 
 def quote(sub, snippet):
