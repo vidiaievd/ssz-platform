@@ -29,6 +29,7 @@ import norsk_it_unit08
 import norsk_it_unit09
 import norsk_it_unit10
 import norsk_it_unit11
+import norsk_it_unit12
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -1280,7 +1281,8 @@ NO_SPEECH_TASK = {}
 # Units with a file of their own bring their part of the tables above.
 UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04,
               5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07, 8: norsk_it_unit08,
-              9: norsk_it_unit09, 10: norsk_it_unit10, 11: norsk_it_unit11}
+              9: norsk_it_unit09, 10: norsk_it_unit10, 11: norsk_it_unit11,
+              12: norsk_it_unit12}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
                    'SPEECH_TASKS', 'NO_SPEECH_TASK'):

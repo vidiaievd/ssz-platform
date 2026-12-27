@@ -1237,5 +1237,119 @@
         "orphans": []
       }
     }
+  ],
+  "12D": [
+    {
+      "key": "it-12d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 12: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 12"
+        },
+        "title": "Diktat — leksjon 12",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Unnskyld, har du et øyeblikk?",
+            "why": "øyeblikk — ett ord, med to k-er til slutt.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Jeg har vondt i ryggen.",
+            "why": "vondt — d-en høres ikke; ryggen — to g-er.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Hvem sin jakke er dette?",
+            "why": "hvem — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Vi ble ferdige i siste liten.",
+            "why": "liten — lang i, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Takk for praten, det var hyggelig!",
+            "why": "hyggelig — g-en til slutt høres ikke; det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

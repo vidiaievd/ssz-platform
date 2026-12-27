@@ -14,8 +14,8 @@ CASED = {"infinitive.as-subject", "sentence.cleft", "sentence.exclamation", "con
 
 MARKERS = {
     "noun.generic-definite": None,
-    "noun.definite-for-own": r"\b(?:i|på) (?:hodet|hendene|hånda|magen|ryggen)\b|\bhev\w+ stemmen\b",
-    "possessive.sin-genitive": r"\b[\w]+ (?:sin|si|sitt|sine) (?:jobb|grensesnitt|bil|pc|kode)\b|\bhvem sin\b",
+    "noun.definite-for-own": r"\b(?:i|på) (?:hodet|hendene|hånda|magen|ryggen|beina)\b|\bvasker hendene\b|\bpå seg (?:jakka|skoene)\b|\bhev\w+ stemmen\b",
+    "possessive.sin-genitive": r"\b[\w]+ (?:sin|si|sitt|sine) (?:jobb|grensesnitt|bil|pc|kode)\b|\bhvem sin\b|\bMohammed sin\b",
     "determiner.both": r"\bbegge\b",
     "determiner.same-or-such": r"\b(?:samme|slikt|slike)\b|\b(?:en|et) slik\b",
     "determiner.own": r"\b(?:egen|eget|egne)\b",

@@ -666,5 +666,68 @@
       "phrase": "gå glipp av",
       "note": "Сказать, что вы упустили что-то хорошее: шанс, деньги, встречу. «Jeg gikk glipp av møtet»."
     }
+  ],
+  "12A": [
+    {
+      "kind": "chunk",
+      "phrase": "Har du hørt at",
+      "note": "Начать разговор с новости: «слышал, что …?». Подходит погода, спорт, еда в столовой."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hva med deg",
+      "note": "Вернуть вопрос собеседнику: «а ты?». Без этого разговор быстро кончается."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Apropos",
+      "note": "Зацепиться за слово и перейти к близкой теме: «кстати о …». Сразу после него — существительное: «Apropos ferie, …»."
+    }
+  ],
+  "12B": [
+    {
+      "kind": "chunk",
+      "phrase": "Hvordan gikk det med",
+      "note": "Спросить, чем кончилось то, о чём вам рассказывали: «Hvordan gikk det med intervjuet?». Видно, что вы запомнили."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "til og med",
+      "note": "Показать, что это неожиданно: «даже». «Til og med sjefen kom»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "til felles",
+      "note": "Сказать, что вас с кем-то связывает: «Vi har mye til felles» — у нас много общего."
+    }
+  ],
+  "12C": [
+    {
+      "kind": "chunk",
+      "phrase": "Har du et øyeblikk",
+      "note": "Вежливо отвлечь занятого человека: «есть минутка?». Потом сразу скажите, что вам нужно."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i det siste",
+      "note": "Сказать о последних днях или неделях. Глагол — в перфекте: «Jeg har sovet dårlig i det siste»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Nå skal jeg ikke forstyrre deg lenger",
+      "note": "Вежливо закончить разговор с занятым человеком: «не буду больше отвлекать»."
+    }
+  ],
+  "12D": [
+    {
+      "kind": "chunk",
+      "phrase": "Takk for praten",
+      "note": "Попрощаться после разговора: «спасибо, было приятно поболтать». Подходит и коллеге, и клиенту по телефону."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "det var hyggelig å",
+      "note": "Закончить разговор тепло: «было приятно …». Дальше инфинитив: «Det var hyggelig å møte deg»."
+    }
   ]
 }

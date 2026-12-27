@@ -288,6 +288,10 @@ const lessonMeta: Record<string, Meta> = {
   '11B': { title: '11B — Ferie, sykmelding og fri', titleEn: '11B — Holiday, sick leave and time off', description: 'Taras blir syk: meldingen til lederen, et brev fra Nav og reglene for ferie.' },
   '11C': { title: '11C — Fagforening og medarbeidersamtale', titleEn: '11C — Trade union and performance review', description: 'Berit forteller hva en fagforening gjør, og Taras tar opp lønnen med Silje.' },
   '11D': { title: '11D — Lønn, skatt og «flat struktur» i praksis', titleEn: '11D — Pay, tax and “flat structure” in practice', description: 'Dialog: skattemeldingen, hvor mye man betaler i skatt, og hvem som kan se hva du tjener.' },
+  '12A': { title: '12A — Lunsj: small talk-emner og tabu', titleEn: '12A — Lunch: small talk and taboos', description: 'Dialog: Taras spør en kollega om ekteskap og lønn. Det går ikke så bra, men så begynner de å snakke om brød.' },
+  '12B': { title: '12B — 17. mai og dugnad på jobben', titleEn: '12B — 17 May and “dugnad” at work', description: 'De ansatte maler og rydder sammen, og Taras skriver om sitt første 17. mai i sentrum.' },
+  '12C': { title: '12C — Karriereutvikling og videre vekst', titleEn: '12C — Career development and further growth', description: 'Dialog: Taras har vært ett år i firmaet og snakker med Silje om hva han vil videre med.' },
+  '12D': { title: '12D — Julebord', titleEn: '12D — The Christmas party', description: 'Invitasjonen til julebord, en kveld med god mat, og Taras hjelper en ny kollega i gang med praten.' },
 };
 
 const grammarMeta: Record<
@@ -326,6 +330,9 @@ const grammarMeta: Record<
   '11': { title: 'Har rett til, skal, må ikke, trenger ikke: rettigheter og plikter', titleEn: 'Har rett til, skal, må ikke, trenger ikke: rights and duties', topic: 'VERBS', subtopic: 'Rettigheter og plikter', summary: 'Ha rett til и ha krav på — «иметь право», ha lov til — «разрешено», ha plikt til — «обязан»; ha rett i — «быть правым». Skal — так решено, må — нужно, må ikke — нельзя, trenger ikke å — не обязательно. Извинение: jeg beklager at jeg ikke har …; ответ — det gjør ingenting. На er det i orden at …? отвечают ja, det går fint.' },
   '11b': { title: 'Ingen har sagt noe, de ansatte, den som, det som, når som helst', titleEn: 'Ingen har sagt noe, de ansatte, den som, det som, når som helst', topic: 'PRONOUNS', subtopic: 'Hvem og hva', summary: 'Один глагол — ingen или ikke noen, два глагола — только ikke … noen: jeg har ikke møtt noen. Прилагательное без существительного: de ansatte, det viktigste. О людях — den som, de som; о вещах — det som, alt som; не hvem и не hva. Som helst — «угодно»: når som helst, hvem som helst.' },
   '11c': { title: 'Ord og verb: arbeidsgiver, arbeidstaker, nødvendigvis, og verb med opp, inn og galt', titleEn: 'Words and verbs: arbeidsgiver, arbeidstaker, nødvendigvis, and verbs with opp, inn and galt', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-giver — тот, кто даёт: arbeidsgiver, rådgiver; -taker — тот, кто берёт или участвует: arbeidstaker, deltaker. -vis — отношение к сказанному: vanligvis, heldigvis, ikke nødvendigvis. Глаголы: si opp, melde seg inn / ut, tjene opp, ta opp, gå galt.' },
+  '12': { title: 'Takk for praten, i siste liten: samtaler og faste uttrykk', titleEn: 'Takk for praten, i siste liten: conversations and set expressions', topic: 'OTHER', subtopic: 'Samtale og faste uttrykk', summary: 'Начать разговор: har du hørt at …?, hvordan gikk det med …?, har du et øyeblikk?; поддержать: hva med deg?, apropos …; закончить: takk for praten — ответ i like måte. Устойчивые выражения учат целиком, меняется обычно только глагол: vi har kommet i mål. I siste liten — «в последний момент», i det siste — «в последнее время», глагол в перфекте.' },
+  '12b': { title: 'Livet er kort, vondt i ryggen, Mohammed sin jakke, meg selv', titleEn: 'Livet er kort, vondt i ryggen, Mohammed sin jakke, meg selv', topic: 'PRONOUNS', subtopic: 'Meg selv og eieren', summary: 'О жизни и природе вообще — определённая форма: livet er kort. Тело и одежда — без min: vondt i ryggen. Чьё: hvem sin jakke, Mohammed sin jakke — sin / sitt / sine зависит от вещи, после него неопределённая форма. Seg selv — о себе, hverandre — друг друга, selv — «сам, без помощи», av seg selv — «само собой».' },
+  '12c': { title: 'Ord og verb: fellesskap, kunnskap, og verb med opp, av, på og fram', titleEn: 'Words and verbs: fellesskap, kunnskap, and verbs with opp, av, på and fram', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-skap о людях вместе — et: et fellesskap, et vennskap, et ekteskap; en kunnskap, en egenskap — en. Глаголы: stille opp — прийти и помочь, slappe av, melde seg på / av — записаться / отписаться, ta på seg — надеть или взять на себя, ta fram — достать.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -457,6 +464,7 @@ const levels: LevelDef[] = [
   leksjon(9, 'Leksjon 9 — Kommunikasjon på jobb'),
   leksjon(10, 'Leksjon 10 — Rapporter og presentasjoner'),
   leksjon(11, 'Leksjon 11 — Norsk arbeidsliv og rettigheter'),
+  leksjon(12, 'Leksjon 12 — Sosialt på jobb og norske tradisjoner'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

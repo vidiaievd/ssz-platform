@@ -848,5 +848,90 @@
       "track": "LEXIS",
       "description": "si opp, tjene opp, ta opp, melde seg inn i, melde seg ut av, melde fra, gå galt."
     }
+  ],
+  "12": [
+    {
+      "key": "conversation-moves",
+      "title": "Starte, holde i gang og avslutte",
+      "track": "LEXIS",
+      "description": "Har du hørt at …? Hvordan gikk det med …? – Hva med deg? Apropos … – Takk for praten! I like måte!"
+    },
+    {
+      "key": "fixed-expressions",
+      "title": "Faste uttrykk",
+      "track": "LEXIS",
+      "description": "dra lasset, komme i mål, en ting av gangen, finne en middelvei: Bare verbet bøyes – vi har kommet i mål."
+    },
+    {
+      "key": "i-det-siste",
+      "title": "i det siste eller i siste liten",
+      "track": "LEXIS",
+      "description": "i det siste = de siste dagene eller ukene: Jeg har trent mye i det siste. i siste liten = rett før det er for sent."
+    }
+  ],
+  "12b": [
+    {
+      "key": "generic-definite",
+      "title": "livet, tiden, naturen",
+      "track": "GRAMMAR",
+      "description": "Bestemt form når vi snakker generelt: Livet er kort. Tiden går fort.",
+      "catalog": "nb:noun.generic-definite"
+    },
+    {
+      "key": "definite-for-own",
+      "title": "vondt i ryggen, ta på seg jakka",
+      "track": "GRAMMAR",
+      "description": "Kropp og klær: bestemt form, uten «min»: Jeg har vondt i ryggen. Hun tar på seg jakka.",
+      "catalog": "nb:noun.definite-for-own"
+    },
+    {
+      "key": "sin-genitive",
+      "title": "hvem sin, Mohammed sin",
+      "track": "GRAMMAR",
+      "description": "Sin følger tingen: hvem sin jakke, Lise sitt kart, Jonas sine sko. Substantivet står i ubestemt form.",
+      "catalog": "nb:possessive.sin-genitive"
+    },
+    {
+      "key": "seg-selv",
+      "title": "seg eller seg selv",
+      "track": "GRAMMAR",
+      "description": "Du gjør noe med deg selv som man oftest gjør med andre: Jeg lo av meg selv. Hun snakker med seg selv.",
+      "catalog": "nb:pronoun.seg-selv"
+    },
+    {
+      "key": "self-emphasis",
+      "title": "selv: uten hjelp",
+      "track": "GRAMMAR",
+      "description": "Jeg har bakt brødet selv. Ikke det samme som alene (uten andre) og av seg selv (uten at noen gjør noe).",
+      "catalog": "nb:pronoun.self-emphasis"
+    },
+    {
+      "key": "reciprocal",
+      "title": "hverandre",
+      "track": "GRAMMAR",
+      "description": "Den ene gjør det mot den andre: De hjelper hverandre.",
+      "catalog": "nb:pronoun.reciprocal"
+    },
+    {
+      "key": "alle-or-hele",
+      "title": "alle eller hele",
+      "track": "GRAMMAR",
+      "description": "hele = én ting fra start til slutt: hele dagen. alle = hver av mange: alle barna.",
+      "catalog": "nb:determiner.alle-or-hele"
+    }
+  ],
+  "12c": [
+    {
+      "key": "skap-nouns",
+      "title": "Ord på -skap",
+      "track": "LEXIS",
+      "description": "felles → et fellesskap, en venn → et vennskap; å kunne → en kunnskap, egen → en egenskap."
+    },
+    {
+      "key": "particle-verbs-opp-av-pa-fram",
+      "title": "Verb med opp, av, på og fram",
+      "track": "LEXIS",
+      "description": "stille opp, slappe av, melde seg på / av, ta på seg / av seg, ta fram."
+    }
   ]
 }

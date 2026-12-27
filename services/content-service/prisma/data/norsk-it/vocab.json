@@ -4562,5 +4562,413 @@
         }
       }
     ]
+  },
+  "12A": {
+    "title": "12A — Lunsj: small talk-emner og tabu",
+    "words": [
+      {
+        "word": "skilt",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "в разводе, разведён(а)",
+        "grammaticalProperties": {
+          "neuter_form": "skilt",
+          "plural_form": "skilte"
+        }
+      },
+      {
+        "word": "samtaleemne",
+        "partOfSpeech": "NOUN",
+        "translation": "тема для разговора",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "samtaleemnet",
+          "plural_form": "samtaleemner",
+          "definite_plural": "samtaleemnene"
+        }
+      },
+      {
+        "word": "ømtålig",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "деликатный, чувствительный (о теме)",
+        "grammaticalProperties": {
+          "neuter_form": "ømtålig",
+          "plural_form": "ømtålige"
+        }
+      },
+      {
+        "word": "rett ut",
+        "partOfSpeech": "PHRASE",
+        "translation": "прямо, без обиняков (сказать, спросить)"
+      },
+      {
+        "word": "matpakke",
+        "partOfSpeech": "NOUN",
+        "translation": "обед из дома (обычно бутерброды)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "matpakken",
+          "plural_form": "matpakker",
+          "definite_plural": "matpakkene"
+        }
+      },
+      {
+        "word": "gjær",
+        "partOfSpeech": "NOUN",
+        "translation": "дрожжи",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "gjæren"
+        }
+      },
+      {
+        "word": "mel",
+        "partOfSpeech": "NOUN",
+        "translation": "мука",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "melet"
+        }
+      },
+      {
+        "word": "visst",
+        "partOfSpeech": "ADVERB",
+        "translation": "кажется, похоже (в середине фразы)"
+      },
+      {
+        "word": "har du hørt at …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "ты слышал(а), что …? (начать разговор)"
+      },
+      {
+        "word": "hva med deg?",
+        "partOfSpeech": "PHRASE",
+        "translation": "а ты? а у тебя?"
+      },
+      {
+        "word": "apropos …",
+        "partOfSpeech": "PHRASE",
+        "translation": "кстати о …"
+      }
+    ]
+  },
+  "12B": {
+    "title": "12B — 17. mai og dugnad på jobben",
+    "words": [
+      {
+        "word": "pynte",
+        "partOfSpeech": "VERB",
+        "translation": "украшать",
+        "grammaticalProperties": {
+          "present_tense": "pynter",
+          "past_tense": "pyntet",
+          "perfect_tense": "pyntet"
+        }
+      },
+      {
+        "word": "stille opp",
+        "partOfSpeech": "VERB",
+        "translation": "прийти и помочь, не остаться в стороне",
+        "grammaticalProperties": {
+          "present_tense": "stiller opp",
+          "past_tense": "stilte opp",
+          "perfect_tense": "stilt opp"
+        }
+      },
+      {
+        "word": "gratis",
+        "partOfSpeech": "ADVERB",
+        "translation": "бесплатно, даром"
+      },
+      {
+        "word": "dra lasset",
+        "partOfSpeech": "VERB",
+        "translation": "тянуть на себе всю работу (букв. «тащить воз»)",
+        "grammaticalProperties": {
+          "present_tense": "drar lasset",
+          "past_tense": "dro lasset",
+          "perfect_tense": "dratt lasset"
+        }
+      },
+      {
+        "word": "pensel",
+        "partOfSpeech": "NOUN",
+        "translation": "кисть (для краски)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "penselen",
+          "plural_form": "pensler",
+          "definite_plural": "penslene"
+        }
+      },
+      {
+        "word": "intranett",
+        "partOfSpeech": "NOUN",
+        "translation": "внутренний сайт фирмы",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "intranettet",
+          "plural_form": "intranett",
+          "definite_plural": "intranettene"
+        }
+      },
+      {
+        "word": "barnetog",
+        "partOfSpeech": "NOUN",
+        "translation": "детское шествие 17 мая",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "barnetoget",
+          "plural_form": "barnetog",
+          "definite_plural": "barnetogene"
+        }
+      },
+      {
+        "word": "ta på seg (klær)",
+        "partOfSpeech": "VERB",
+        "translation": "надеть (одежду, обувь)",
+        "grammaticalProperties": {
+          "present_tense": "tar på seg",
+          "past_tense": "tok på seg",
+          "perfect_tense": "tatt på seg"
+        }
+      },
+      {
+        "word": "innlegg",
+        "partOfSpeech": "NOUN",
+        "translation": "публикация, пост; выступление",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "innlegget",
+          "plural_form": "innlegg",
+          "definite_plural": "innleggene"
+        }
+      },
+      {
+        "word": "hvordan gikk det med …?",
+        "partOfSpeech": "PHRASE",
+        "translation": "как прошло …? как дела с …?"
+      },
+      {
+        "word": "til og med",
+        "partOfSpeech": "PHRASE",
+        "translation": "даже (в датах: по … включительно)"
+      },
+      {
+        "word": "ha … til felles",
+        "partOfSpeech": "PHRASE",
+        "translation": "иметь (что-то) общее"
+      }
+    ]
+  },
+  "12C": {
+    "title": "12C — Karriereutvikling og videre vekst",
+    "words": [
+      {
+        "word": "komme videre",
+        "partOfSpeech": "VERB",
+        "translation": "продвинуться дальше",
+        "grammaticalProperties": {
+          "present_tense": "kommer videre",
+          "past_tense": "kom videre",
+          "perfect_tense": "kommet videre"
+        }
+      },
+      {
+        "word": "karrierevei",
+        "partOfSpeech": "NOUN",
+        "translation": "карьерный путь",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "karriereveien",
+          "plural_form": "karriereveier",
+          "definite_plural": "karriereveiene"
+        }
+      },
+      {
+        "word": "spesialisere seg",
+        "partOfSpeech": "VERB",
+        "translation": "специализироваться",
+        "grammaticalProperties": {
+          "present_tense": "spesialiserer seg",
+          "past_tense": "spesialiserte seg",
+          "perfect_tense": "spesialisert seg"
+        }
+      },
+      {
+        "word": "ha mye på gang",
+        "partOfSpeech": "VERB",
+        "translation": "иметь много дел одновременно",
+        "grammaticalProperties": {
+          "present_tense": "har mye på gang",
+          "past_tense": "hadde mye på gang",
+          "perfect_tense": "hatt mye på gang"
+        }
+      },
+      {
+        "word": "en ting av gangen",
+        "partOfSpeech": "PHRASE",
+        "translation": "по одному делу за раз, не всё сразу"
+      },
+      {
+        "word": "stolt (av)",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "гордый, гордиться (кем-то, чем-то)",
+        "grammaticalProperties": {
+          "neuter_form": "stolt",
+          "plural_form": "stolte"
+        }
+      },
+      {
+        "word": "har du et øyeblikk?",
+        "partOfSpeech": "PHRASE",
+        "translation": "у тебя есть минутка?"
+      },
+      {
+        "word": "i det siste",
+        "partOfSpeech": "PHRASE",
+        "translation": "в последнее время"
+      },
+      {
+        "word": "jeg skal ikke forstyrre deg lenger",
+        "partOfSpeech": "PHRASE",
+        "translation": "не буду больше тебя отвлекать"
+      }
+    ]
+  },
+  "12D": {
+    "title": "12D — Julebord",
+    "words": [
+      {
+        "word": "julebord",
+        "partOfSpeech": "NOUN",
+        "translation": "корпоративный рождественский ужин",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "julebordet",
+          "plural_form": "julebord",
+          "definite_plural": "julebordene"
+        }
+      },
+      {
+        "word": "festkomité",
+        "partOfSpeech": "NOUN",
+        "translation": "оргкомитет праздника",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "festkomiteen",
+          "plural_form": "festkomiteer",
+          "definite_plural": "festkomiteene"
+        }
+      },
+      {
+        "word": "påmelding",
+        "partOfSpeech": "NOUN",
+        "translation": "запись, регистрация (на мероприятие)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "påmeldingen",
+          "plural_form": "påmeldinger",
+          "definite_plural": "påmeldingene"
+        }
+      },
+      {
+        "word": "skjema",
+        "partOfSpeech": "NOUN",
+        "translation": "бланк, форма (для заполнения)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "skjemaet",
+          "plural_form": "skjemaer",
+          "definite_plural": "skjemaene"
+        }
+      },
+      {
+        "word": "melde seg av",
+        "partOfSpeech": "VERB",
+        "translation": "отменить свою запись, отписаться",
+        "grammaticalProperties": {
+          "present_tense": "melder seg av",
+          "past_tense": "meldte seg av",
+          "perfect_tense": "meldt seg av"
+        }
+      },
+      {
+        "word": "antrekk",
+        "partOfSpeech": "NOUN",
+        "translation": "одежда, дресс-код",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "antrekket",
+          "plural_form": "antrekk",
+          "definite_plural": "antrekkene"
+        }
+      },
+      {
+        "word": "pynte seg",
+        "partOfSpeech": "VERB",
+        "translation": "нарядиться",
+        "grammaticalProperties": {
+          "present_tense": "pynter seg",
+          "past_tense": "pyntet seg",
+          "perfect_tense": "pyntet seg"
+        }
+      },
+      {
+        "word": "pinnekjøtt",
+        "partOfSpeech": "NOUN",
+        "translation": "солёные вяленые бараньи рёбра (рождественское блюдо)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "pinnekjøttet"
+        }
+      },
+      {
+        "word": "ekteskap",
+        "partOfSpeech": "NOUN",
+        "translation": "брак, супружество",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "ekteskapet",
+          "plural_form": "ekteskap",
+          "definite_plural": "ekteskapene"
+        }
+      },
+      {
+        "word": "komme i mål",
+        "partOfSpeech": "VERB",
+        "translation": "дойти до цели, закончить",
+        "grammaticalProperties": {
+          "present_tense": "kommer i mål",
+          "past_tense": "kom i mål",
+          "perfect_tense": "kommet i mål"
+        }
+      },
+      {
+        "word": "i siste liten",
+        "partOfSpeech": "PHRASE",
+        "translation": "в последний момент"
+      },
+      {
+        "word": "boligpris",
+        "partOfSpeech": "NOUN",
+        "translation": "цена на жильё",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "boligprisen",
+          "plural_form": "boligpriser",
+          "definite_plural": "boligprisene"
+        }
+      },
+      {
+        "word": "takk for praten",
+        "partOfSpeech": "PHRASE",
+        "translation": "спасибо за разговор"
+      },
+      {
+        "word": "det var hyggelig å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "было приятно …"
+      }
+    ]
   }
 }
