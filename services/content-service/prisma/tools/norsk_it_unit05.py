@@ -459,8 +459,8 @@ def grammar():
             ('Gode eksempler gjør reglene [tydelige].', 'Прилагательное согласуется с reglene (мн. число).', 'reglene (flertall) → tydelige. Også riktig: tydeligere.', ['tydeligere'], 'tydelig'),
             ('Jo tidligere vi finner feilen, [desto] billigere blir det å rette den.', 'Вторая часть конструкции «чем … тем».', 'jo … desto. Også riktig: jo … jo.', ['jo', 'dess'], 'чем … тем'),
             ('Jo mer du øver, desto tryggere [blir] [du].', 'После «тем» + прилагательного: сначала глагол, потом подлежащее.', 'desto tryggere + verb + subjekt.', [], 'du + bli'),
-        ], free=True, title='slå den sammen, gjøre koden bedre, jo … desto',
-            hint='Den / det / dem — между глаголом и частицей. После desto + прилагательное глагол стоит перед подлежащим.'),
+        ], free=True, title='Riktig rekkefølge og form — skriv selv',
+            hint='Den / det / dem — между глаголом и частицей. Во второй части «чем …, тем …» глагол стоит перед подлежащим.'),
         errors('it-g5b-err', 'В каждом предложении одна ошибка: причина, порядок слов, место местоимения или форма прилагательного. Найдите и исправьте её.',
                'Перед предложением — fordi, перед существительным — på grunn av; местоимение стоит перед частицей; после for — порядок главного предложения.',
                'Årsak, ordstilling og adjektiv — finn feilen.', [

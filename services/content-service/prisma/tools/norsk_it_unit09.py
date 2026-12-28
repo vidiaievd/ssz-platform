@@ -414,11 +414,11 @@ def grammar():
             ('Vil du ikke ha kake? – [Jo], det vil jeg gjerne!', '«Да» в ответ на вопрос с ikke.', 'Etter «ikke» i spørsmålet: jo.', ['Joda', 'Jovisst'], '«да» после вопроса с ikke'),
             ('Jeg er helt enig [med] deg.', 'Согласиться с человеком: какой предлог?', 'enig med en person.', [], 'согласен с тобой'),
             ('Sjefen er enig [i] forslaget.', 'Согласиться с мыслью или предложением: какой предлог?', 'enig i en sak.', [], 'согласен с предложением'),
-        ], free=True, title='Ja, det gjør jeg. Enig i, enig med — skriv selv',
-            hint='Короткий ответ: det + глагол + подлежащее. Er, har и модальные повторяются, остальные глаголы заменяет gjøre (в прошедшем gjorde). Enig med — с человеком, enig i — с мыслью.'),
+        ], free=True, title='Korte svar og enighet — skriv selv',
+            hint='Короткий ответ: det + глагол + подлежащее. Være, ha и модальные повторяются, остальные глаголы заменяет gjøre в том же времени. Предлоги после enig — в разделе 3 урока.'),
     ]
     atoms = [
-        mc('it-g9b-mc', 'dem ikke, ikke alle, For en …!, vi møtes', 'Выберите единственно верный вариант: место ikke и местоимения, «не все», восклицание, -s со значением «друг друга».',
+        mc('it-g9b-mc', 'Pronomen, nektelse, utrop og verb på -s', 'Выберите единственно верный вариант: место ikke и местоимения, «не все», восклицание, -s со значением «друг друга».',
            'Velg det som er riktig. Linjen over setningen gir deg et hint.', [
                ('Ett verb i setningen', 'Kjenner du naboene? – Nei, jeg kjenner ___.', ['de ikke', 'dem ikke', 'ikke de'], 1,
                 'Pronomenet står foran «ikke», og det er objekt: dem.', {0: '«De» er subjekt: De bor her. Etter «kjenner» sier du «dem».'}),
@@ -472,8 +472,8 @@ def grammar():
             ('[Så] pent det er her!', 'Восклицание с прилагательным.', 'Så + adjektiv, og subjektet foran verbet.', ['Hvor'], 'как …!'),
             ('Takk for praten! Vi [snakkes] i morgen.', 'Глагол å snakke с -s: «созвонимся».', '-s = med hverandre.', [], 'å snakke + -s'),
             ('I går [møttes] vi på biblioteket for å øve sammen.', 'Глагол å møtes в прошедшем.', 'møtes → møttes.', [], 'å møtes, прошедшее'),
-        ], free=True, title='Jeg finner dem ikke, ikke alle, vi møttes — skriv selv',
-            hint='Один глагол — местоимение перед ikke. «Не все» — ikke alle, «тоже не» — heller ikke. For en + существительное, så + прилагательное. -s = «друг друга».'),
+        ], free=True, title='Pronomen, nektelse og utrop — skriv selv',
+            hint='Один глагол — местоимение стоит перед отрицанием. «Не все» и «тоже не» — в разделе 3 урока, восклицания — в разделе 4. -s = «друг друга».'),
         errors('it-g9b-err', 'В каждом предложении одна ошибка: место ikke или подлежащего, короткий ответ, предлог или форма глагола. Найдите и исправьте её.',
                'Глагол — второй; два глагола — местоимение в конце. «Не все» — ikke alle, «тоже не» — heller ikke. Короткий ответ — det gjør jeg. Møtes — только «друг с другом».',
                'Finn feilen.', [
@@ -511,8 +511,8 @@ def grammar():
             ('Skiltet er [utydelig]. Jeg klarer ikke å lese det.', 'Противоположное: приставка u-.', 'tydelig → utydelig.', [], 'противоположное: tydelig'),
             ('Hun svarte veldig [høflig] på alle spørsmålene.', 'Наречие от слова на -ig: добавляется ли -t?', 'Ord på -lig får ikke -t: Hun svarte høflig.', [], 'en høflighet → «вежливо»'),
             ('Vi ble møtt med smil og stor [vennlighet].', 'Существительное на -het.', 'vennlig → en vennlighet.', [], 'vennlig → существительное'),
-        ], free=True, title='venn → vennlig, høflig → uhøflig, vennlig → vennlighet',
-            hint='-lig делает прилагательное: en dag → daglig; -t такие слова не получают. u- = «не»: høflig → uhøflig. -het делает существительное рода en.'),
+        ], free=True, title='Ord med -lig, u- og -het',
+            hint='-lig делает прилагательное: en natur → naturlig; -t такие слова не получают. u- = «не»: vanlig → uvanlig. -het делает существительное рода en.'),
         sort('it-g9c-sort', 'Kan ordet få u-?', 'Как сказать противоположное? Разложите прилагательные: с приставкой u- (høflig → uhøflig) или другим словом (god → dårlig).',
              'Hvordan lager du det motsatte? Legg ordet i riktig gruppe.', [
                  ('u', 'u- foran ordet', 'Det motsatte lager du med u- foran, og resten av ordet er likt.'),

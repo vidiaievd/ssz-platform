@@ -179,7 +179,7 @@ def grammar():
             ('Butikken fikk førti [bestillinger] i går.', 'Мн. число: førti …', 'en bestilling — bestillinger.', [], 'å bestille'),
             ('Ingrid ga meg en god [forklaring] på feilen.', 'Ед. число: en god …', 'å forklare → en forklaring.', [], 'å forklare'),
             ('Scrum og Kanban er to ulike [tilnærminger].', 'Мн. число: to ulike …', 'en tilnærming — tilnærminger.', [], 'en tilnærming'),
-        ], free=True, title='Substantiv på -ing', hint='en endring — endringen — endringer — endringene'),
+        ], free=True, title='Substantiv på -ing', hint='en melding — meldingen — meldinger — meldingene'),
         match('it-g3c-verbs', 'Соедините глагол с его значением.', [
             ('å sette av tid', 'å reservere tid til noe', 'Ingrid setter av tid til Taras.'),
             ('å sette seg inn i noe', 'å lære seg noe grundig', 'Taras setter seg inn i databasestrukturen.'),

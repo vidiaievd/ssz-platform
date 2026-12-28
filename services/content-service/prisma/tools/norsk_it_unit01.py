@@ -122,7 +122,7 @@ def grammar():
             ('Den forrige [arbeidsgiveren] til Taras var et utenlandsk firma.', 'Сложное слово, ед. число, определённая форма: den …',
              'arbeid + s + giver → den forrige arbeidsgiveren.', [], 'arbeid + å gi'),
             ('Hver [søker] må sende både CV og søknad.', 'После hver — ед. число.', 'hver søker.', ['jobbsøker', 'arbeidssøker'], 'å søke'),
-        ], free=True, title='Hvem er det? Ord på -er', hint='en utvikler — utvikleren — utviklere — utviklerne'),
+        ], free=True, title='Hvem er det? Ord på -er', hint='en selger — selgeren — selgere — selgerne'),
         match('it-g1c-verbs', 'Соедините глагол с его значением.', [
             ('å lære opp', 'å vise en ny kollega hvordan jobben gjøres', 'Firmaet lærer opp nye utviklere.'),
             ('å stoppe opp', 'å slutte med det man gjør, et øyeblikk', 'Taras ser annonsen og stopper opp.'),

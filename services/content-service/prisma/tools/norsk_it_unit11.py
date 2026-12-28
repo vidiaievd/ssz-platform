@@ -84,7 +84,7 @@ def texts():
         ]),
         sa('it-11a-sa', '11A', 'Husker du teksten? — 11A', RU_SA.format('11A'), [
             ('Hva må firmaet ha hvis det vil si opp Taras?',
-             [['saklig grunn', 'saklige grunner', 'en grunn', 'god grunn', 'gode grunner', 'gyldig grunn', 'ordentlig grunn', 'viktig grunn', 'skikkelig grunn', 'lovlig grunn', 'alvorlig grunn', 'riktig grunn', 'saklige årsaker', 'saklig årsak', 'god årsak', 'gode årsaker', 'gyldig årsak', 'alvorlig årsak', 'forklare grunnen']],
+             [['saklig grunn', 'saklige grunner', 'en grunn', 'god grunn', 'gode grunner', 'gyldig grunn', 'ordentlig grunn', 'viktig grunn', 'skikkelig grunn', 'lovlig grunn', 'alvorlig grunn', 'riktig grunn', 'saklige årsaker', 'saklig årsak', 'god årsak', 'gode årsaker', 'gyldig årsak', 'alvorlig årsak', 'forklare grunnen', 'saklig begrunnelse', 'god begrunnelse', 'gyldig begrunnelse']],
              'Det må ha en saklig grunn.', '«Det må ha en saklig grunn, og du har krav på å få vite hva den er.»', 'Det må ha en saklig grunn'),
             ('Hva skjer hvis kontrakten gir deg færre rettigheter enn loven?',
              [['gjelder loven', 'gjelder som regel loven', 'loven gjelder', 'loven som gjelder', 'følger loven', 'følge loven', 'følger man loven', 'bruker man loven', 'bruke loven', 'bruker loven', 'loven bestemmer', 'bestemmer loven', 'loven som bestemmer', 'loven går foran', 'går loven foran', 'loven er viktigere', 'er loven viktigere', 'loven er viktigst', 'er loven viktigst', 'loven er sterkere', 'er loven sterkere', 'loven beskytter', 'beskytter loven',
@@ -93,7 +93,7 @@ def texts():
              'Da gjelder som regel loven.', '«Da gjelder som regel loven, for den skal beskytte arbeidstakeren.»', 'Da gjelder som regel loven'),
             ('Hva har Taras krav på etter fire måneder, ifølge kontrakten?',
              [['lønnsvurdering', 'lønnsvurderingen', 'vurdering av lønnen', 'vurdering av lønna', 'vurdere lønnen', 'vurdere lønna', 'vurderer lønnen', 'vurderer lønna', 'vurdert lønnen', 'vurdert lønna', 'lønnen vurdert', 'lønna vurdert', 'lønnen hans vurdert', 'lønna hans vurdert', 'lønnen sin vurdert', 'lønna si vurdert',
-               'lønnen skal vurderes', 'lønna skal vurderes', 'lønnen hans skal vurderes', 'lønna hans skal vurderes', 'lønnen blir vurdert', 'lønna blir vurdert', 'lønnen hans blir vurdert', 'lønnen skal bli vurdert', 'lønnen må vurderes', 'lønna må vurderes', 'lønnen hans må vurderes', 'lønna hans må vurderes', 'lønnen hans bør vurderes', 'ny vurdering', 'ser på lønnen', 'se på lønnen', 'ser på lønna', 'se på lønna', 'lønnssamtale', 'samtale om lønn', 'samtale om lønnen', 'snakke om lønn', 'snakke om lønnen', 'diskutere lønnen', 'forhandle om lønn', 'forhandle om lønnen', 'vurdere om han', 'vurderer om han', 'om han skal få høyere', 'om han kan få høyere', 'om han skal få mer', 'lønnen på nytt', 'lønna på nytt', 'skal lønnen vurderes', 'skal lønna vurderes', 'skal lønnen hans vurderes', 'skal lønna hans vurderes']],
+               'lønnen skal vurderes', 'lønna skal vurderes', 'lønnen hans skal vurderes', 'lønna hans skal vurderes', 'lønnen blir vurdert', 'lønna blir vurdert', 'lønnen hans blir vurdert', 'lønnen skal bli vurdert', 'lønnen må vurderes', 'lønna må vurderes', 'lønnen hans må vurderes', 'lønna hans må vurderes', 'lønnen hans bør vurderes', 'ny vurdering', 'ser på lønnen', 'se på lønnen', 'ser på lønna', 'se på lønna', 'lønnssamtale', 'samtale om lønn', 'samtale om lønnen', 'snakke om lønn', 'snakke om lønnen', 'diskutere lønnen', 'forhandle om lønn', 'forhandle om lønnen', 'vurdere om han', 'vurderer om han', 'om han skal få høyere', 'om han kan få høyere', 'om han skal få mer', 'lønnen på nytt', 'lønna på nytt', 'skal lønnen vurderes', 'skal lønna vurderes', 'skal lønnen hans vurderes', 'skal lønna hans vurderes', 'lønnen må bli vurdert', 'lønna må bli vurdert', 'lønnen hans må bli vurdert', 'lønna hans må bli vurdert', 'lønnen hans skal bli vurdert', 'lønna skal bli vurdert']],
              'Han har krav på at lønnen blir vurdert.', '«Det står at lønnen din skal vurderes etter fire måneder.»', 'Det står at lønnen din skal vurderes'),
             ('Hvor kan man få råd om arbeidslivet uten å være medlem av en fagforening?',
              [['arbeidstilsynet', 'arbeidstilsyn']],
@@ -154,7 +154,7 @@ def texts():
               + [f'{who} {how} syk' for who in ('han', 'taras') for how in ('er veldig', 'er ganske', 'er for', 'er så', 'var veldig', 'var for', 'ble plutselig', 'plutselig ble', 'ble veldig')]],
              'Fordi Taras er syk.', '«Mandag morgen våkner Taras med høy feber, så samtalen om lønnen må vente.»', 'Mandag morgen våkner Taras'),
             ('Hvorfor trenger ikke Taras å gå til legen de første dagene?',
-             [['egenmelding', 'egenmeldingen', 'egenmeldinger', 'ikke trenger sykmelding', 'ikke sykmelding', 'ikke trenger en sykmelding', 'ikke må ha sykmelding', 'fjerde dagen', 'fjerde dag', 'gi beskjed selv', 'melde ifra selv', 'si ifra selv', 'gir beskjed selv', 'melder ifra selv', 'sier ifra selv', 'melde fra selv', 'melder fra selv', 'si fra selv', 'sier fra selv', 'først etter tre', 'sykmelding etter tre']],
+             [['egenmelding', 'egenmeldingen', 'egenmeldinger', 'ikke trenger sykmelding', 'ikke sykmelding', 'ikke trenger en sykmelding', 'ikke må ha sykmelding', 'fjerde dagen', 'fjerde dag', 'gi beskjed selv', 'melde ifra selv', 'si ifra selv', 'gir beskjed selv', 'melder ifra selv', 'sier ifra selv', 'melde fra selv', 'melder fra selv', 'si fra selv', 'sier fra selv', 'først etter tre', 'sykmelding etter tre', 'melde seg syk', 'melder seg syk']],
              'Fordi det holder med egenmelding.', '«De første tre dagene holder det med egenmelding, så du trenger ikke å gå til legen.»', 'De første tre dagene holder det'),
             ('Hva må Taras kontrollere før han sender søknaden til Nav?',
              [['alt stemmer', 'de stemmer', 'tallene stemmer', 'det stemmer', 'søknaden stemmer', 'søknad stemmer', 'opplysningene stemmer', 'informasjonen stemmer', 'innholdet stemmer', 'teksten stemmer', 'datoene stemmer', 'dagene stemmer', 'der stemmer', 'stemmer alt', 'stemmer det', 'må stemme', 'skal stemme', 'det er riktig', 'det er rett', 'er det riktig', 'alt er riktig', 'alt er rett', 'alt er korrekt', 'er alt riktig', 'alt står riktig', 'informasjonen er riktig', 'informasjonen', 'opplysningene', 'opplysningene er riktige', 'det som står', 'alt som står', 'ikke er feil', 'ikke er noen feil', 'ikke er noe feil', 'ikke har feil', 'ikke har noen feil', 'ingen feil', 'noe er feil', 'noe feil', 'alt i søknaden', 'innholdet', 'teksten i søknaden', 'tallene er riktige', 'datoene er riktige', 'dagene er riktige', 'søknaden er riktig', 'søknaden er rett', 'riktig utfylt', 'som det skal være', 'det er feil', 'står feil', 'noe galt']],
@@ -252,7 +252,7 @@ def texts():
              [['ta det opp', 'ta opp', 'tar det opp', 'tar opp', 'ta saken opp', 'ta dette opp', 'ta lønnen opp', 'medarbeidersamtalen', 'medarbeidersamtale', 'ta med kontrakten', 'ta kontrakten med', 'ha med kontrakten', 'ha med seg kontrakten', 'ta med seg kontrakten', 'vise kontrakten', 'vise silje kontrakten', 'snakke med', 'snakker med', 'snakke om', 'spørre silje', 'spørre henne', 'spørre om det', 'spørre om lønnen', 'spørre sjefen', 'si ifra', 'si fra', 'si det til', 'nevne det', 'diskutere det', 'diskutere lønnen', 'diskutere saken', 'fortelle det til', 'fortelle silje', 'vise henne', 'vise den til', 'minne henne', 'minne silje']],
              'Han bør ta det opp i medarbeidersamtalen.', '«Ta det opp i medarbeidersamtalen, og ta med kontrakten.»', 'Ta det opp i medarbeidersamtalen'),
             ('Hvorfor har ikke Silje vurdert lønnen til Taras?',
-             [['hun har glemt', 'silje har glemt', 'de har glemt', 'begge har glemt', 'sjefen har glemt', 'lederen har glemt', 'har glemt å vurdere', 'har glemt avtalen', 'har glemt kontrakten', 'dessverre glemt', 'slett glemt', 'nok glemt', 'visst glemt', 'også glemt', 'bare glemt', 'hun hadde glemt', 'silje hadde glemt', 'har hun glemt', 'hadde hun glemt', 'har helt glemt', 'hadde helt glemt', 'hun glemte', 'silje glemte', 'glemte hun', 'glemte silje', 'helt glemte', 'bare glemte', 'ikke husket', 'ikke har husket', 'husket ikke', 'husket hun ikke', 'husket det ikke', 'ikke fulgt opp', 'ikke har fulgt opp', 'fulgte ikke opp', 'ikke fulgte opp', 'ikke tenkt på', 'ikke fulgt det opp', 'ikke har fulgt det opp', 'ikke fulgt dette opp', 'fulgte det ikke opp', 'fulgte hun ikke opp', 'kom ikke på', 'ikke kom på', 'tenkte ikke på', 'har ikke tenkt']],
+             [['hun har glemt', 'silje har glemt', 'de har glemt', 'begge har glemt', 'sjefen har glemt', 'lederen har glemt', 'har glemt å vurdere', 'har glemt avtalen', 'har glemt kontrakten', 'dessverre glemt', 'slett glemt', 'nok glemt', 'visst glemt', 'også glemt', 'bare glemt', 'hun hadde glemt', 'silje hadde glemt', 'har hun glemt', 'hadde hun glemt', 'har helt glemt', 'hadde helt glemt', 'hun glemte', 'silje glemte', 'glemte hun', 'glemte silje', 'helt glemte', 'bare glemte', 'ikke husket', 'ikke har husket', 'husket ikke', 'husket hun ikke', 'husket det ikke', 'ikke fulgt opp', 'ikke har fulgt opp', 'fulgte ikke opp', 'ikke fulgte opp', 'ikke tenkt på', 'ikke fulgt det opp', 'ikke har fulgt det opp', 'ikke fulgt dette opp', 'fulgte det ikke opp', 'fulgte hun ikke opp', 'kom ikke på', 'ikke kom på', 'tenkte ikke på', 'har ikke tenkt', 'ikke tenkt på', 'ikke har tenkt på', 'tenkte ikke på', 'ikke tenkte på', 'hun har sikkert glemt', 'har sikkert glemt', 'sikkert glemt', 'kanskje glemt', 'bare helt glemt']],
              'Fordi hun har glemt det.', '«Jeg beklager at jeg ikke har fulgt opp dette. Det burde jeg ha husket!»', 'Det burde jeg ha'),
             ('Hva må Silje sjekke før hun kan svare om lønnen?',
              [['budsjettet', 'budsjett', 'budsjettene', 'økonomien', 'har råd', 'ha råd', 'hvor mye penger', 'nok penger', 'penger nok', 'har penger', 'har pengene', 'er penger', 'finnes penger']],
@@ -340,7 +340,7 @@ def texts():
              'Bare av det som er over en viss grense.', '«Men den høyeste prosenten betaler du bare av det som er over en viss grense.»', 'den høyeste prosenten betaler du'),
             ('Hvorfor søker ikke Taras på navnet til Silje?',
              [['silje kan se', 'silje kan også se', 'silje også kan se', 'silje ser', 'silje får se', 'silje får vite', 'silje vil se', 'silje vil få vite', 'silje kan få vite', 'silje kan oppdage', 'silje oppdager', 'hun kan se', 'hun kan også se', 'hun også kan se', 'hun ser', 'hun får se', 'hun får vite', 'hun vil se', 'hun vil få vite', 'hun kan få vite', 'hun kan oppdage', 'hun oppdager', 'kan silje se', 'kan hun se', 'kan hun også se',
-               'vil ikke at silje', 'vil ikke at hun', 'ikke vil at silje', 'ikke vil at hun', 'ikke ønsker at', 'ønsker ikke at', 'redd for at', 'redd silje', 'redd hun', 'se at han har', 'se at han søker', 'se hvem', 'ser hvem', 'er synlig', 'blir synlig', 'ikke er hemmelig', 'ikke er anonymt', 'er flaut', 'blir flaut', 'er pinlig', 'blir pinlig', 'silje kan finne ut', 'hun kan finne ut', 'silje finner ut', 'hun finner ut', 'silje får beskjed', 'hun får beskjed', 'silje får en beskjed', 'hun får en beskjed', 'silje ville ha sett', 'hun ville ha sett', 'silje vil oppdage', 'hun vil oppdage', 'silje ville se', 'hun ville se', 'hun da kan se', 'silje da kan se', 'silje kommer til å se', 'hun kommer til å se']],
+               'vil ikke at silje', 'vil ikke at hun', 'ikke vil at silje', 'ikke vil at hun', 'ikke ønsker at', 'ønsker ikke at', 'redd for at', 'redd silje', 'redd hun', 'se at han har', 'se at han søker', 'se hvem', 'ser hvem', 'er synlig', 'blir synlig', 'ikke er hemmelig', 'ikke er anonymt', 'er flaut', 'blir flaut', 'er pinlig', 'blir pinlig', 'silje kan finne ut', 'hun kan finne ut', 'silje finner ut', 'hun finner ut', 'silje får beskjed', 'hun får beskjed', 'silje får en beskjed', 'hun får en beskjed', 'silje ville ha sett', 'hun ville ha sett', 'silje vil oppdage', 'hun vil oppdage', 'silje ville se', 'hun ville se', 'hun da kan se', 'silje da kan se', 'silje kommer til å se', 'hun kommer til å se', 'oppdage det', 'oppdager det', 'oppdaget det']],
              'Fordi hun kan se at han har søkt på henne.', '«Omtrent, ja. Men hun kan også se at du har søkt på henne.»', 'Men hun kan også se'),
         ]),
         gap('it-11d-gap', RU_GAP, [
@@ -396,7 +396,7 @@ def texts():
 
 def grammar():
     topic = [
-        mc('it-g11-mc', 'Har rett til, må ikke, trenger ikke', 'Выберите единственно верный вариант. Строка над предложением говорит, что оно должно значить.',
+        mc('it-g11-mc', 'Rettigheter, plikter og forbud', 'Выберите единственно верный вариант. Строка над предложением говорит, что оно должно значить.',
            'Velg det som er riktig. Linjen over setningen gir deg et hint.', [
                ('Loven gir dem det', 'Alle barn har rett ___ å gå på skole.', ['til', 'i', 'av'], 0,
                 'å ha rett til noe = loven gir deg det.', {1: 'å ha rett i noe = det du sier, stemmer.'}),
@@ -445,11 +445,11 @@ def grammar():
             ('Det er bestemt: Møtet [skal] være på fredag.', 'Глагол: так решено.', 'skal = det er bestemt eller avtalt.', [], 'так решено (не må)'),
             ('Jeg beklager at jeg [ikke] [har] skrevet før.', 'Два слова: после at порядок придаточного.', 'at + subjekt + ikke + verb.', [], 'har, ikke → в каком порядке?'),
             ('Beklager at du måtte vente! – Det [gjør] ingenting.', 'Глагол из ответа на извинение.', 'Det gjør ingenting.', [], 'ничего страшного'),
-        ], free=True, title='Rett til, lov til, må ikke, trenger ikke — skriv selv',
-            hint='Ha rett til — иметь право, ha rett i — быть правым. Må ikke — нельзя, trenger ikke å — не обязательно. После at слово ikke стоит перед глаголом.'),
+        ], free=True, title='Rettigheter, plikter og unnskyldninger — skriv selv',
+            hint='«Иметь право» и «быть правым» — разные предлоги, раздел 1 урока. «Нельзя» и «не обязательно» — раздел 3. После at отрицание стоит перед глаголом.'),
     ]
     atoms = [
-        mc('it-g11b-mc', 'ikke noen, den som, det som, når som helst', 'Выберите единственно верный вариант: ingen или ikke … noen, den som, det som, som helst.',
+        mc('it-g11b-mc', 'ingen eller ikke … noen, den som, det som, som helst', 'Выберите единственно верный вариант: ingen или ikke … noen, den som, det som, som helst.',
            'Velg det som er riktig. Linjen over setningen gir deg et hint.', [
                ('To verb', 'Jeg har ___ på hele dagen.', ['møtt ingen', 'ikke møtt ingen', 'ikke møtt noen'], 2,
                 'Med to verb bruker du ikke … noen: har ikke møtt noen.', {1: 'Bare ett nektende ord: ikke … noen.'}),
@@ -474,7 +474,7 @@ def grammar():
                ('Alle, uansett hvem', 'Oppskriften er lett. ___ kan bake dette brødet.', ['Hva som helst', 'Noen som helst', 'Hvem som helst'], 2,
                 'hvem som helst = alle, uansett hvem.', {0: '«Hva som helst» handler om ting.'}),
            ], kind='grammar'),
-        schema('it-g11b-ss', 'Bygg setningen: Den som …, det som …',
+        schema('it-g11b-ss', 'Bygg setningen: Én del passer ikke',
                'Постройте предложение: разложите части по полям. Одна часть лишняя. С большой буквы — то, что стоит первым; если таких частей две, одна из них неверна.',
                'Les situasjonen og bygg setningen. Delen med stor bokstav står først. Én del passer ikke.',
                'Den som …, det som … целиком стоят на первом месте. После запятой сразу глагол: Det som er feil, må du rette selv.', [
@@ -488,8 +488,8 @@ def grammar():
                     [('De som ikke har billett,', 'forfelt'), ('må', 'verbal'), ('vente ute', 'sluttfelt')],
                     ['venter ute'], 'De som ikke har billett, må vente ute.', {2: 'Etter «må» kommer infinitiv: vente.'}),
                    ('Du har lest kontrakten, men noe er fortsatt uklart. Og det er dessverre viktig.',
-                    [('Det viktigste', 'forfelt'), ('forstår', 'verbal'), ('jeg', 'subjekt'), ('ikke', 'adverbial'), ('ennå', 'sluttfelt')],
-                    ['forstå'], '«Det viktigste» står alene, uten substantiv: Det viktigste forstår jeg ikke ennå.', {3: '«Ikke» står etter verbet og subjektet.'}),
+                    [('Det viktigste', 'forfelt'), ('forstår', 'verbal'), ('jeg', 'subjekt'), ('ikke', 'adverbial')],
+                    ['forstå'], '«Det viktigste» står alene, uten substantiv: Det viktigste forstår jeg ikke.', {3: '«Ikke» står etter verbet og subjektet.'}),
                    ('Du har lett overalt etter et sted å parkere. Fortell hvordan det gikk.',
                     [('Jeg', 'forfelt'), ('har', 'verbal'), ('ikke', 'adverbial'), ('funnet noen plass', 'sluttfelt')],
                     ['funnet ingen plass'], 'To verb: ikke … noen. Jeg har ikke funnet noen plass.', {3: 'Med «ikke» bruker du «noen», ikke «ingen».'}),
@@ -506,8 +506,8 @@ def grammar():
             ('Denne leken er trygg. [Hvem] [som] [helst] kan bruke den, også små barn.', '«Кто угодно», три слова.', 'hvem som helst = alle, uansett hvem.', [], 'кто угодно — три слова'),
             ('Om kvelden er det mange [unge] på kafeen, men få gamle.', 'Прилагательное ung без существительного, множественное число.', 'unge = unge mennesker.', ['ungdommer'], 'ung → «молодые люди», одно слово'),
             ('Det [viktigste] er at du har det bra.', 'Прилагательное viktig в превосходной степени.', 'det viktigste = det som er viktigst.', [], 'viktig → «самое важное»'),
-        ], free=True, title='ingen, den som, det som, når som helst — skriv selv',
-            hint='Два глагола — ikke … noen: har ikke sett noen. О людях — den som, de som, о вещах — det som, alt som. Som helst — «угодно».'),
+        ], free=True, title='Om folk, ting og tid — skriv selv',
+            hint='Два глагола — отрицание из двух слов, один глагол — из одного (раздел 1 урока). «Тот, кто» и «то, что» — разделы 3 и 4, «угодно» — раздел 5.'),
         errors('it-g11b-err', 'В каждом предложении одна ошибка: ingen вместо ikke … noen, hvem вместо den som, форма слова, предлог или порядок слов. Запятые проверять не нужно. Найдите и исправьте ошибку.',
                'Два глагола — ikke … noen. О людях — den som, de som. Ha rett til å. После at — ikke перед глаголом.',
                'Finn feilen. Kommaene er riktige.', [
@@ -515,13 +515,13 @@ def grammar():
                     ['Jeg (møtte|møter) ingen i dag.', 'I dag (møtte|møter) jeg ingen.', 'I dag har jeg ikke møtt noen.', 'Jeg har ikke møtt noen.', 'Jeg har ikke møtt (en eneste|folk|noen som helst|noen mennesker|noen andre) i dag.', '(Jeg møtte|I dag møtte jeg) ikke noen i dag.', 'Jeg møter ikke noen i dag.', 'I dag møtte jeg ikke noen.']),
                    ('Hvem kommer for sent, får ikke mat.', 'Den som kommer for sent, får ikke mat.', '«Hvem» bruker du i spørsmål. Her: den som.',
                     ['De som kommer for sent, får ikke mat.', 'Alle som kommer for sent, får ikke mat.', 'Hvis (du|man|noen) kommer for sent, får (du|man|de|vedkommende) ikke mat.', 'Kommer (du|man) for sent, får (du|man) ikke mat.',
-                     'Når (du|man) kommer for sent, får (du|man) ikke mat.', '(Du|Man) får ikke mat hvis (du|man) kommer for sent.', '(Den personen|Personen) som kommer for sent, får ikke mat.', 'Ingen som kommer for sent, får mat.', 'Den som kommer sent, får ikke mat.']),
+                     'Når (du|man) kommer for sent, får (du|man) ikke mat.', '(Du|Man) får ikke mat hvis (du|man) kommer for sent.', '(Den personen|Personen) som kommer for sent, får ikke mat.', 'Ingen som kommer for sent, får mat.', 'Den som kommer sent, får ikke mat.', '(Den|De|Alle) som kommer for sent, får ingen mat.']),
                    ('Hva ligger på bordet, er mitt.', 'Det som ligger på bordet, er mitt.', '«Hva» bruker du i spørsmål. Her: det som.',
                     ['(Alt|Alt det) som ligger på bordet, er mitt.', '(Alt|Det) på bordet er mitt.', 'Hva som ligger på bordet, er mitt.', 'Den som ligger på bordet, er (min|mi).', '(De|Tingene|De tingene) som ligger på bordet, er mine.']),
                    ('Det viktig er at vi er enige.', 'Det viktigste er at vi er enige.', 'Etter «det» får ordet -e: det viktigste, det viktige.',
                     ['Det viktige er at vi er enige.', 'Det aller viktigste er at vi er enige.', 'Det (er viktig|er viktigst) at vi er enige.', 'Det som er (viktig|viktigst), er at vi er enige.', 'Viktigst er at vi er enige.', 'Viktigst er det at vi er enige.']),
                    ('Alle har rett å si hva de mener.', 'Alle har rett til å si hva de mener.', 'å ha rett til å gjøre noe.',
-                    ['Alle har (lov til|krav på) å si hva de mener.', 'Alle (kan|får) si hva de mener.', 'Alle har rett til å si det de mener.', 'Alle har retten til å si hva de mener.']),
+                    ['Alle har (lov til|lov|krav på) å si hva de mener.', 'Alle (kan|får) si hva de mener.', 'Alle har rett til å si det de mener.', 'Alle har retten til å si hva de mener.']),
                    ('Du kan ringe meg som helst når.', 'Du kan ringe meg når som helst.', 'når som helst = uansett tidspunkt.',
                     ['Du kan når som helst ringe meg.', 'Når som helst kan du ringe meg.', 'Du kan ringe meg når du vil.', 'Du kan ringe meg (når det passer|når det passer deg|når det skal være).', 'Du kan ringe når som helst.', 'Du kan ringe til meg når som helst.', 'Du kan alltid ringe meg.', 'Ring meg når som helst.']),
                    ('Jeg beklager at jeg har ikke svart.', 'Jeg beklager at jeg ikke har svart.', 'I en leddsetning står «ikke» foran verbet.',
@@ -540,8 +540,8 @@ def grammar():
             ('Jeg står [vanligvis] opp klokka sju, men i ferien sover jeg lenge.', 'Слово на -vis.', 'vanlig → vanligvis.', [], 'vanlig → «обычно»'),
             ('Det dyreste er ikke [nødvendigvis] det beste.', 'Слово на -vis, почти всегда с ikke.', 'nødvendig → ikke nødvendigvis.', [], 'nødvendig → «не обязательно»'),
             ('Det har snødd hele natta, så bussene er [naturligvis] forsinket.', 'Слово на -vis.', 'naturlig → naturligvis = selvfølgelig.', [], 'naturlig → «естественно»'),
-        ], free=True, title='arbeidsgiver, deltaker, heldigvis',
-            hint='-giver — тот, кто даёт, -taker — тот, кто берёт или участвует. Прилагательное + -vis: heldig → heldigvis.'),
+        ], free=True, title='Ord på -giver, -taker og -vis',
+            hint='-giver — тот, кто даёт, -taker — тот, кто берёт или участвует. Прилагательное + -vis: mulig → muligvis.'),
         match('it-g11c-verbs', 'Соедините глагол с его значением.', [
             ('å si opp', 'å slutte i jobben eller avslutte en kontrakt', 'Hvis jeg sier opp, må jeg jobbe i tre måneder til.'),
             ('å melde seg inn', 'å bli medlem', 'Hvem kan melde seg inn i fagforeningen?'),
@@ -562,7 +562,7 @@ def grammar():
         ], distractors=['ned', 'imot'], title='inn, ut, fra, opp, galt — og verbene foran'),
     ]
     closing = [
-        mc('it-g11-rep', 'Repetisjon — noen eller noe, om kvelden, og leksjon 5–10', 'Повторение: noen / noe, привычное время и грамматика уроков 5–10. Выберите единственно верную форму.',
+        mc('it-g11-rep', 'Repetisjon — noen eller noe, tidsuttrykk, og leksjon 5–10', 'Повторение: noen / noe, привычное время и грамматика уроков 5–10. Выберите единственно верную форму.',
            'Velg formen som er riktig i setningen.', [
                ('Snø kan man ikke telle', 'Det ligger fortsatt ___ snø i hagen.', ['noen', 'noe', 'få'], 1,
                 'noe snø, men noen snøballer.', {0: '«Noen» bruker du om ting man kan telle.'}),

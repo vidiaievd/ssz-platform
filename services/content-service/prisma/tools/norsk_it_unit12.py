@@ -227,7 +227,7 @@ def texts():
              [['søknaden', 'søknad', 'søknadsskjema', 'søknadsskjemaet', 'søke', 'han søker', 'søker selv', 'søker om', 'søker på', 'fylle ut', 'fyller ut', 'fylle den ut', 'fylle det ut']],
              'Han må fylle ut søknaden.', '«… så jeg godkjenner kostnaden, men søknaden må du fylle ut selv.»', 'men søknaden må du fylle ut selv'),
             ('Hva gjorde Taras på bussen da han var ny på jobben?',
-             [['god morgen', 'øvde', 'øvet', 'øvd', 'trente på', 'snakket med seg selv', 'snakket til seg selv', 'snakka med seg selv', 'pratet med seg selv', 'pratet til seg selv', 'snakket for seg selv', 'snakket høyt']],
+             [['å si god morgen', 'øvde på god', 'øvd på god', 'øvde på å si', 'øvd på å si', 'øvde på å hilse', 'øvd på å hilse', 'øvde på å snakke', 'øvd på å snakke', 'øvde på norsk', 'øvd på norsk', 'øvde på hilsen', 'øvde på hilsener', 'øvde seg', 'trente på', 'snakket med seg selv', 'snakket til seg selv', 'snakka med seg selv', 'pratet med seg selv', 'pratet til seg selv', 'snakket for seg selv', 'snakket høyt', 'gjentok', 'gjentatt', 'til seg selv', 'øvde på hvordan', 'øvde på hva']],
              'Han øvde på å si «god morgen».', '«For et år siden var jeg så nervøs at jeg øvde på å si «god morgen» på bussen.»', 'jeg øvde på å si «god morgen» på bussen'),
         ]),
         rg('it-12c-rg', '12C', 'Karriereutvikling og videre vekst', [
@@ -279,7 +279,7 @@ def texts():
              [['melde seg av', 'melde deg av', 'melder seg av', 'meld deg av', 'melder deg av', 'melde av', 'melde meg av', 'avmelde seg', 'melde avbud', 'si ifra', 'si fra', 'sier ifra', 'sier fra', 'gi beskjed', 'gir beskjed', 'beskjed til', 'melde fra', 'melde ifra', 'melder fra', 'melder ifra', 'avlyse påmeldingen', 'trekke påmeldingen', 'man ikke kommer', 'du ikke kommer', 'de ikke kommer', 'man ikke kan', 'du ikke kan', 'informere festkomiteen', 'informere komiteen', 'informere ingrid']],
              'Man må melde seg av så snart som mulig.', '«Blir du syk, må du melde deg av så snart som mulig.»', 'Blir du syk, må du melde deg av'),
             ('Hva var Sofia redd for før hun kom?',
-             [['si noe dumt', 'sier noe dumt', 'sa noe dumt', 'noe dumt', 'noe feil', 'noe galt', 'dumme ting', 'spørre dumt', 'virke dum', 'dumme seg ut', 'ikke visste hva', 'ikke vite hva', 'hva hun skulle', 'hva hun kunne', 'hva man snakker', 'hva man skulle', 'hva de skulle', 'snakke med folk', 'snakke med kollegene', 'snakke med de andre', 'si feil ting', 'si feil', 'noe pinlig', 'noe upassende', 'si noe rart']],
+             [['si noe dumt', 'sier noe dumt', 'sa noe dumt', 'noe dumt', 'noe feil', 'noe galt', 'dumme ting', 'spørre dumt', 'virke dum', 'dumme seg ut', 'ikke visste hva', 'ikke vite hva', 'hva hun skulle', 'hva hun kunne', 'hva man snakker', 'hva man skulle', 'hva de skulle', 'snakke med folk', 'snakke med kollegene', 'snakke med de andre', 'si feil ting', 'si feil', 'noe pinlig', 'noe upassende', 'si noe rart', 'feil ting']],
              'Hun var redd for å si noe dumt.', '«Jeg gruet meg til å komme hit i kveld, for jeg er så redd for å si noe dumt.»', 'jeg er så redd for å si noe dumt'),
             ('Hva bør Sofia ikke spørre om, ifølge Taras?',
              [['lønn', 'lønnen', 'lønna', 'lønninger', 'hva folk tjener', 'hva de tjener', 'hva de andre tjener', 'hva andre tjener', 'hva noen tjener', 'hvor mye folk', 'hvor mye de', 'hvor mye andre', 'hvor mye noen', 'tjener']],
@@ -288,7 +288,7 @@ def texts():
              [['stilt opp', 'stiller opp', 'stilte opp', 'stille opp', 'hjulpet', 'hjelper', 'hjelpe', 'hjalp', 'hjelpen', 'innsatsen', 'jobbet hardt', 'jobbet så hardt', 'jobbet mye', 'jobben de', 'gode jobben', 'godt samarbeid', 'samarbeidet', 'jobbet godt', 'arbeidet hardt', 'arbeidet mye', 'gjort en god jobb', 'gjort en god innsats']],
              'Han takker dem for at de har stilt opp og hjulpet hverandre.', '«… men vi har alltid hjulpet hverandre. Tusen takk til alle som har stilt opp!»', 'Tusen takk til alle som har stilt opp'),
             ('Hva foreslår Taras rett før Sofia går?',
-             [['lunsj', 'lunsjen', 'lunsjbordet', 'sitte sammen', 'sitter sammen', 'sette seg sammen', 'sitte med', 'sitter med', 'sette seg med', 'setter seg sammen', 'spise sammen', 'spiser sammen', 'spise med', 'spiser med']],
+             [['lunsj', 'lunsjen', 'lunsjbordet', 'sitte sammen', 'sitter sammen', 'sette seg sammen', 'sitte med', 'sitter med', 'sette seg med', 'setter seg sammen', 'spise sammen', 'spiser sammen', 'spise med', 'spiser med', 'sitte hos dem', 'sitter hos dem', 'sette seg hos dem']],
              'At hun spiser lunsj sammen med dem på mandag.', '«Kom og sitt sammen med oss i lunsjen på mandag, da!»', 'Kom og sitt sammen med oss i lunsjen'),
         ]),
         gap('it-12d-gap', RU_GAP, [
@@ -442,10 +442,10 @@ def grammar():
             ('«Takk for praten!» – «I like [måte]!»', 'Слово из ответа «и тебе спасибо, взаимно».', 'På «takk for praten» svarer du «I like måte!»', [], 'взаимно!'),
             ('Er alle [med] på notene, eller skal jeg forklare en gang til?', 'Предлог из выражения «понимать и быть согласным».', 'å være med på notene = å forstå og være enig.', [], 'все поняли и согласны? — предлог'),
         ], free=True, title='Samtaler og faste uttrykk — skriv selv',
-            hint='В устойчивом выражении меняется обычно только глагол: kommer / kom / har kommet i mål. I det siste — «в последнее время», i siste liten — «в последний момент».'),
+            hint='В устойчивом выражении меняется обычно только глагол. Сами выражения — в разделах 1–3 урока. «В последнее время» и «в последний момент» похожи — не спутайте.'),
     ]
     atoms = [
-        mc('it-g12b-mc', 'vondt i ryggen, hvem sin, seg selv, selv', 'Выберите единственно верный вариант: жизнь и природа вообще, тело и одежда, чья вещь, seg selv или hverandre, selv или alene.',
+        mc('it-g12b-mc', 'Bestemt form, eier, seg eller seg selv', 'Выберите единственно верный вариант: жизнь и природа вообще, тело и одежда, чья вещь, seg selv или hverandre, selv или alene.',
            'Velg det som er riktig. Linjen over setningen gir deg et hint.', [
                ('Livet generelt', '___ er for kort til å være sur.', ['Et liv', 'Livet', 'Liv'], 1,
                 'Bestemt form når du snakker om livet generelt.'),
@@ -470,7 +470,7 @@ def grammar():
                ('Uten andre sammen med deg', 'Ingen av vennene hadde tid, så hun gikk på kino ___.', ['alene', 'seg selv', 'av seg selv'], 0,
                 'alene = uten andre sammen med deg.'),
            ], kind='grammar'),
-        schema('it-g12b-ss', 'Bygg setningen: hvem sin, selv, meg selv',
+        schema('it-g12b-ss', 'Bygg setningen: Én del passer ikke',
                'Постройте предложение: разложите части по полям. Одна часть лишняя. С большой буквы — то, что стоит первым; если таких частей две, одна из них неверна.',
                'Les situasjonen og bygg setningen. Delen med stor bokstav står først. Én del passer ikke.',
                'Hvem sin sekk, Kari sin bror — это один член предложения, он целиком стоит на первом месте. Дальше сразу глагол.', [
@@ -502,8 +502,8 @@ def grammar():
             ('De to naboene er uvenner og hilser aldri på [hverandre].', 'Одно слово: «друг с другом».', 'Den ene hilser ikke på den andre: hverandre.', [], 'друг с другом — одно слово'),
             ('Kaka er ikke fra butikken. Jeg har bakt den [selv].', 'Одно слово: «сам».', 'selv = uten at andre gjør det for deg.', [], 'сам(а) — одно слово'),
             ('Du trenger ikke å trykke på noe. Lyset slukker [av] [seg] [selv].', 'Три слова: «само собой».', 'av seg selv = uten at noen gjør noe.', [], 'само собой — три слова'),
-        ], free=True, title='livet, beina, hvem sin, meg selv, selv — skriv selv',
-            hint='Тело — определённая форма без min: vondt i ryggen. Sin / sitt / sine зависит от вещи, а не от хозяина. Seg selv — о себе, hverandre — друг друга, selv — «сам, без помощи».'),
+        ], free=True, title='Kropp, eier og person — skriv selv',
+            hint='Тело — определённая форма без min: vondt i ryggen. «Чей» — слово зависит от вещи, а не от хозяина (раздел 3 урока). «Себя», «друг друга» и «сам» — разделы 4 и 5.'),
         errors('it-g12b-err', 'В каждом задании одна ошибка: форма существительного, hvem без sin или выбор между seg, meg selv / seg selv, selv и hverandre. Найдите и исправьте ошибку.',
                'Тело и время вообще — определённая форма. После sin — неопределённая. Друг друга — hverandre.',
                'Finn feilen. Det er én i hver oppgave.', [
@@ -516,9 +516,9 @@ def grammar():
                    ('Nora bor i Oslo og Ida i Bergen, men de ringer seg hver kveld.', 'Nora bor i Oslo og Ida i Bergen, men de ringer hverandre hver kveld.', 'Nora ringer Ida, og Ida ringer Nora: hverandre.',
                     ['Nora bor i Oslo og Ida (bor |)i Bergen, men (de ringer|de ringer til|de snakker med|de prater med) hverandre hver kveld.', 'Nora bor i Oslo og Ida i Bergen, men hver kveld (ringer|snakker) de (til |med |)hverandre.', 'Nora bor i Oslo og Ida i Bergen, men de snakkes hver kveld.']),
                    ('Maria løp ti kilometer og er veldig stolt av seg.', 'Maria løp ti kilometer og er veldig stolt av seg selv.', 'Man er ofte stolt av andre. Her er hun stolt av seg selv.',
-                    ['Maria (løp|har løpt) ti kilometer(, og hun| og) er (veldig |så |kjempe|)stolt av (seg selv|det).', 'Maria løp ti kilometer og er stolt av seg selv.']),
+                    ['Maria (løp|har løpt) ti kilometer(, og hun| og) er (veldig |så |kjempe|)stolt av (seg selv|det).', 'Maria løp ti kilometer og er stolt av seg selv.', 'Maria løp ti kilometer(, og hun| og) er veldig stolt.']),
                    ('Hun trengte ikke hjelp. Hun reparerte bilen seg selv.', 'Hun trengte ikke hjelp. Hun reparerte bilen selv.', 'selv = uten at andre gjør det for deg.',
-                    ['Hun trengte ikke hjelp. Hun (reparerte|har reparert) bilen( helt selv| selv| helt alene| alene| på egen hånd|).', 'Hun trengte ikke hjelp. (Hun reparerte selv|Hun har selv reparert) bilen.', 'Hun trengte ikke hjelp. Bilen reparerte hun selv.', 'Hun trengte ikke hjelp. Hun (klarte|kunne) (å |)reparere bilen (selv|alene).']),
+                    ['Hun trengte ikke hjelp. Hun (reparerte|har reparert) bilen( helt selv| selv| helt alene| alene| på egen hånd|).', 'Hun trengte ikke hjelp. (Hun reparerte selv|Hun har selv reparert) bilen.', 'Hun trengte ikke hjelp. Bilen reparerte hun selv.', 'Hun trengte ikke hjelp. Hun reparerte bilen sin (selv|alene).', 'Hun trengte ikke hjelp. Hun (klarte|kunne) (å |)reparere bilen (selv|alene).']),
                    ('Tid går fort når man har det gøy.', 'Tiden går fort når man har det gøy.', 'Bestemt form når du snakker om tiden generelt.',
                     ['(Tiden|Tida) (går fort|går så fort|går alltid fort|går veldig fort|flyr) når (man|du|vi|en) har det (gøy|moro|hyggelig|artig).', 'Når (man|du|vi|en) har det gøy, (går tiden fort|går tida fort|flyr tiden|flyr tida).']),
                    ('Du må huske å ta vare på seg selv når du har mye å gjøre.', 'Du må huske å ta vare på deg selv når du har mye å gjøre.', '«Seg» følger personen: du … deg selv.',
@@ -534,8 +534,8 @@ def grammar():
             ('Tålmodighet er en viktig [egenskap] hos en lærer.', 'Слово на -skap от egen.', 'egen → en egenskap = noe som er typisk for en person eller ting.', [], 'egen → «качество, черта»'),
             ('Har du [kjennskap] til reglene for parkering her i gata?', 'Слово на -skap от kjenne.', 'å kjenne → kjennskap til noe.', [], 'å kjenne → «знакомство (с чем-то)»'),
             ('Hun har mange gode [egenskaper]: Hun er snill, ærlig og morsom.', 'Слово на -skap от egen, множественное число.', 'en egenskap → mange egenskaper.', [], 'egen → «качества», множественное число'),
-        ], free=True, title='fellesskap, vennskap, egenskap',
-            hint='-skap о людях вместе — et: et fellesskap, et vennskap, et ekteskap. En kunnskap и en egenskap — en, во множественном числе -er.'),
+        ], free=True, title='Ord på -skap',
+            hint='-skap о людях вместе — et: et partnerskap. О знаниях и свойствах — en, во множественном числе -er: en vitenskap, vitenskaper.'),
         match('it-g12c-verbs', 'Соедините глагол с его значением.', [
             ('å stille opp', 'å komme og hjelpe når noen trenger det', 'De fleste stiller opp på dugnad.'),
             ('å slappe av', 'å hvile og ikke være nervøs', 'Slapp av, Taras!'),

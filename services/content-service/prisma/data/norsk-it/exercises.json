@@ -4908,7 +4908,7 @@
           ]
         }
       },
-      "hint": "en utvikler — utvikleren — utviklere — utviklerne",
+      "hint": "en selger — selgeren — selgere — selgerne",
       "targets": [
         {
           "atom": "1c:er-noun-forms",
@@ -15043,7 +15043,7 @@
           ]
         }
       },
-      "hint": "Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet). Ferdig resultat → er + partisipp.",
+      "hint": "Rutine/regel → s-passiv (skrives, må skrives). Konkret hendelse → ble + partisipp (ble skrevet). Ferdig resultat → er + partisipp.",
       "targets": [
         {
           "atom": "3:s-passive",
@@ -15381,7 +15381,7 @@
           ]
         }
       },
-      "hint": "en endring — endringen — endringer — endringene",
+      "hint": "en melding — meldingen — meldinger — meldingene",
       "targets": [
         {
           "atom": "3c:nouns-ing",
@@ -25719,7 +25719,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "slå den sammen, gjøre koden bedre, jo … desto"
+        "title": "Riktig rekkefølge og form — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -25802,7 +25802,7 @@
           ]
         }
       },
-      "hint": "Den / det / dem — между глаголом и частицей. После desto + прилагательное глагол стоит перед подлежащим.",
+      "hint": "Den / det / dem — между глаголом и частицей. Во второй части «чем …, тем …» глагол стоит перед подлежащим.",
       "targets": [
         {
           "atom": "5b:pronoun-particle",
@@ -31229,7 +31229,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: слово времени, местоимение, просьба, hvem som / hva som.",
       "content": {
-        "title": "dagen etter, ba ham om å, hvem som",
+        "title": "Fortelle videre: tid, bønn og spørsmål",
         "instruction": "Velg det som er riktig når du forteller videre.",
         "questions": [
           {
@@ -37113,7 +37113,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: воображаемое условие, условие в прошлом, условие без hvis, союзы.",
       "content": {
-        "title": "Hvis jeg var deg, med mindre, i tilfelle",
+        "title": "Tenkte situasjoner og unntak",
         "instruction": "Velg det som er riktig. Linjen over setningen sier hva du mener.",
         "questions": [
           {
@@ -38562,7 +38562,7 @@
       "template": "multiple_choice",
       "instruction": "Повторение: одно отрицание, прошедшее слабых глаголов и грамматика уроков 1–6. Выберите единственно верную форму.",
       "content": {
-        "title": "Repetisjon — aldri noen, meldte, og leksjon 1–6",
+        "title": "Repetisjon — nektelse, preteritum, og leksjon 1–6",
         "instruction": "Velg formen som er riktig i setningen.",
         "questions": [
           {
@@ -42780,7 +42780,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: степень сравнения, enn или som, mye или veldig.",
       "content": {
-        "title": "enklere, mer komplisert, like bra som",
+        "title": "Sammenligne: adjektiv i riktig form",
         "instruction": "Velg det som er riktig. Linjen over setningen sier hva du mener.",
         "questions": [
           {
@@ -43136,7 +43136,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "raskere, viktigst, like raskt som — skriv selv"
+        "title": "Sammenligne: riktig form av adjektivet — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -43241,7 +43241,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: достаточно или слишком, кто или что стало причиной, что надо было сделать, чего хочется.",
       "content": {
-        "title": "nok til å, få noen til å, burde ha, skulle ønske",
+        "title": "Grad, årsak, anger og ønske",
         "instruction": "Velg det som er riktig. Linjen over setningen sier hva du mener.",
         "questions": [
           {
@@ -43928,7 +43928,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "For varmt til å, burde ha sett, skulle ønske — skriv selv"
+        "title": "Grad, årsak og anger — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -44005,7 +44005,7 @@
           ]
         }
       },
-      "hint": "For стоит перед прилагательным, nok — после, дальше til å. Не сделано вовремя: burde ha + причастие. Skulle ønske, bare: har → hadde, vet → visste.",
+      "hint": "«Слишком» стоит перед прилагательным, nok — после. Не сделано вовремя — раздел 3 урока. «Жаль, что не …»: время сдвигается на шаг назад, er → var.",
       "targets": [
         {
           "atom": "8b:enough-to",
@@ -44363,7 +44363,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "tilgjengelig → tilgjengelighet, miljø → miljøvennlig"
+        "title": "Ord på -het og -vennlig"
       },
       "expectedAnswers": {
         "feedback": {
@@ -44698,7 +44698,7 @@
       "template": "multiple_choice",
       "instruction": "Повторение: for перед прилагательным и грамматика уроков 1–7. Выберите единственно верную форму.",
       "content": {
-        "title": "Repetisjon — for lang, og leksjon 2–7",
+        "title": "Repetisjon — grad, og leksjon 2–7",
         "instruction": "Velg formen som er riktig i setningen.",
         "questions": [
           {
@@ -49237,7 +49237,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Ja, det gjør jeg. Enig i, enig med — skriv selv"
+        "title": "Korte svar og enighet — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -49294,7 +49294,7 @@
           ]
         }
       },
-      "hint": "Короткий ответ: det + глагол + подлежащее. Er, har и модальные повторяются, остальные глаголы заменяет gjøre (в прошедшем gjorde). Enig med — с человеком, enig i — с мыслью.",
+      "hint": "Короткий ответ: det + глагол + подлежащее. Være, ha и модальные повторяются, остальные глаголы заменяет gjøre в том же времени. Предлоги после enig — в разделе 3 урока.",
       "targets": [
         {
           "atom": "9:short-answer",
@@ -49350,7 +49350,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: место ikke и местоимения, «не все», восклицание, -s со значением «друг друга».",
       "content": {
-        "title": "dem ikke, ikke alle, For en …!, vi møtes",
+        "title": "Pronomen, nektelse, utrop og verb på -s",
         "instruction": "Velg det som er riktig. Linjen over setningen gir deg et hint.",
         "questions": [
           {
@@ -50106,7 +50106,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Jeg finner dem ikke, ikke alle, vi møttes — skriv selv"
+        "title": "Pronomen, nektelse og utrop — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -50180,7 +50180,7 @@
           ]
         }
       },
-      "hint": "Один глагол — местоимение перед ikke. «Не все» — ikke alle, «тоже не» — heller ikke. For en + существительное, så + прилагательное. -s = «друг друга».",
+      "hint": "Один глагол — местоимение стоит перед отрицанием. «Не все» и «тоже не» — в разделе 3 урока, восклицания — в разделе 4. -s = «друг друга».",
       "targets": [
         {
           "atom": "9b:pronoun-before-ikke",
@@ -50532,7 +50532,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "venn → vennlig, høflig → uhøflig, vennlig → vennlighet"
+        "title": "Ord med -lig, u- og -het"
       },
       "expectedAnswers": {
         "feedback": {
@@ -50583,7 +50583,7 @@
           }
         }
       },
-      "hint": "-lig делает прилагательное: en dag → daglig; -t такие слова не получают. u- = «не»: høflig → uhøflig. -het делает существительное рода en.",
+      "hint": "-lig делает прилагательное: en natur → naturlig; -t такие слова не получают. u- = «не»: vanlig → uvanlig. -het делает существительное рода en.",
       "targets": [
         {
           "atom": "9c:lig-u-het",
@@ -51856,7 +51856,18 @@
                   "sjeldnere",
                   "mindre avbrutte",
                   "omsetningen har økt",
-                  "høyere omsetning"
+                  "høyere omsetning",
+                  "det har gått ned",
+                  "det gikk ned",
+                  "kjøp har sunket",
+                  "kjøp er blitt lavere",
+                  "kjøp er blitt færre",
+                  "færre kunder stopper",
+                  "færre stopper",
+                  "antallet er lavere",
+                  "antallet har blitt lavere",
+                  "færre kunder forlater",
+                  "færre forlater"
                 ],
                 "required": true
               }
@@ -51918,7 +51929,11 @@
                   "ikke testet",
                   "ikke var testet",
                   "ikke hadde testet",
-                  "hadde ikke testet"
+                  "hadde ikke testet",
+                  "feilsøkingen varte",
+                  "feilsøkingen tok",
+                  "varte for lenge",
+                  "varte så lenge"
                 ],
                 "required": true
               }
@@ -51957,7 +51972,11 @@
                   "jobbe videre",
                   "oppdatere",
                   "endre det",
-                  "fikse"
+                  "fikse",
+                  "det de har",
+                  "det de allerede har",
+                  "det vi har",
+                  "det vi allerede har"
                 ],
                 "required": true
               }
@@ -52941,7 +52960,17 @@
                   "vet prisen",
                   "på forhånd",
                   "overraskelse",
-                  "overrasket"
+                  "overrasket",
+                  "ser de frakt",
+                  "ser de frakten",
+                  "ser de fraktkostnaden",
+                  "ser de fraktkostnadene",
+                  "ser de fraktprisen",
+                  "ser de hele prisen",
+                  "vet de hva",
+                  "vet de hvor mye",
+                  "vet kundene hva",
+                  "vet kundene hvor mye"
                 ],
                 "required": true
               }
@@ -54492,7 +54521,9 @@
                   "spare mye tid",
                   "sparer de tid",
                   "sparer de mye tid",
-                  "sparer teamet"
+                  "sparer teamet",
+                  "dokumentere koden",
+                  "koden må dokumenteres"
                 ],
                 "required": true
               }
@@ -56131,7 +56162,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Derfor må vi …, så vi må … — skriv selv"
+        "title": "Årsak og følge: ord og ordstilling — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -56275,7 +56306,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: парные союзы, дроби, пропуск повтора и запятая.",
       "content": {
-        "title": "enten … eller, verken … eller, en tredjedel",
+        "title": "Ord i par, brøk og komma",
         "instruction": "Velg det som er riktig. Linjen over setningen gir deg et hint.",
         "questions": [
           {
@@ -56877,7 +56908,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "enten, verken, halvannen, to femdeler — skriv selv"
+        "title": "Ord i par og brøk — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -56950,7 +56981,7 @@
           ]
         }
       },
-      "hint": "både … og — оба, enten … eller — один из двух, verken … eller — ни один. 1/3 — en tredjedel, 1 ½ — halvannen и единственное число.",
+      "hint": "Парные союзы — в разделе 4 урока, дроби и «полтора» — в разделе 5. После «полтора» — единственное число.",
       "targets": [
         {
           "atom": "10b:pairs",
@@ -57277,7 +57308,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "verdi → verdifull, mening → meningsløs, uke → ukentlig"
+        "title": "Ord på -full, -løs og -lig"
       },
       "expectedAnswers": {
         "feedback": {
@@ -57333,7 +57364,7 @@
           ]
         }
       },
-      "hint": "-full — «с этим», -løs — «без этого»; в среднем роде они получают -t. -lig о времени: dag → daglig, uke → ukentlig; -t не добавляется.",
+      "hint": "-full — «с этим», -løs — «без этого»; в среднем роде они получают -t. -lig о времени: dag → daglig; -t не добавляется. У uke основа меняется — раздел 2 урока.",
       "targets": [
         {
           "atom": "10c:full-los-lig",
@@ -58326,7 +58357,10 @@
                   "gode årsaker",
                   "gyldig årsak",
                   "alvorlig årsak",
-                  "forklare grunnen"
+                  "forklare grunnen",
+                  "saklig begrunnelse",
+                  "god begrunnelse",
+                  "gyldig begrunnelse"
                 ],
                 "required": true
               }
@@ -58454,7 +58488,13 @@
                   "skal lønnen vurderes",
                   "skal lønna vurderes",
                   "skal lønnen hans vurderes",
-                  "skal lønna hans vurderes"
+                  "skal lønna hans vurderes",
+                  "lønnen må bli vurdert",
+                  "lønna må bli vurdert",
+                  "lønnen hans må bli vurdert",
+                  "lønna hans må bli vurdert",
+                  "lønnen hans skal bli vurdert",
+                  "lønna skal bli vurdert"
                 ],
                 "required": true
               }
@@ -59297,7 +59337,9 @@
                   "si fra selv",
                   "sier fra selv",
                   "først etter tre",
-                  "sykmelding etter tre"
+                  "sykmelding etter tre",
+                  "melde seg syk",
+                  "melder seg syk"
                 ],
                 "required": true
               }
@@ -60466,7 +60508,16 @@
                   "kom ikke på",
                   "ikke kom på",
                   "tenkte ikke på",
-                  "har ikke tenkt"
+                  "har ikke tenkt",
+                  "ikke tenkt på",
+                  "ikke har tenkt på",
+                  "tenkte ikke på",
+                  "ikke tenkte på",
+                  "hun har sikkert glemt",
+                  "har sikkert glemt",
+                  "sikkert glemt",
+                  "kanskje glemt",
+                  "bare helt glemt"
                 ],
                 "required": true
               }
@@ -61574,7 +61625,10 @@
                   "hun da kan se",
                   "silje da kan se",
                   "silje kommer til å se",
-                  "hun kommer til å se"
+                  "hun kommer til å se",
+                  "oppdage det",
+                  "oppdager det",
+                  "oppdaget det"
                 ],
                 "required": true
               }
@@ -62140,7 +62194,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант. Строка над предложением говорит, что оно должно значить.",
       "content": {
-        "title": "Har rett til, må ikke, trenger ikke",
+        "title": "Rettigheter, plikter og forbud",
         "instruction": "Velg det som er riktig. Linjen over setningen gir deg et hint.",
         "questions": [
           {
@@ -62770,7 +62824,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Rett til, lov til, må ikke, trenger ikke — skriv selv"
+        "title": "Rettigheter, plikter og unnskyldninger — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -62836,7 +62890,7 @@
           }
         }
       },
-      "hint": "Ha rett til — иметь право, ha rett i — быть правым. Må ikke — нельзя, trenger ikke å — не обязательно. После at слово ikke стоит перед глаголом.",
+      "hint": "«Иметь право» и «быть правым» — разные предлоги, раздел 1 урока. «Нельзя» и «не обязательно» — раздел 3. После at отрицание стоит перед глаголом.",
       "targets": [
         {
           "atom": "11:right-phrases",
@@ -62907,7 +62961,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: ingen или ikke … noen, den som, det som, som helst.",
       "content": {
-        "title": "ikke noen, den som, det som, når som helst",
+        "title": "ingen eller ikke … noen, den som, det som, som helst",
         "instruction": "Velg det som er riktig. Linjen over setningen gir deg et hint.",
         "questions": [
           {
@@ -63276,7 +63330,7 @@
       "instruction": "Постройте предложение: разложите части по полям. Одна часть лишняя. С большой буквы — то, что стоит первым; если таких частей две, одна из них неверна.",
       "hint": "Den som …, det som … целиком стоят на первом месте. После запятой сразу глагол: Det som er feil, må du rette selv.",
       "content": {
-        "title": "Bygg setningen: Den som …, det som …",
+        "title": "Bygg setningen: Én del passer ikke",
         "instruction": "Les situasjonen og bygg setningen. Delen med stor bokstav står først. Én del passer ikke.",
         "presetId": "blank",
         "clauses": [
@@ -63421,10 +63475,6 @@
               {
                 "id": "r4c4",
                 "text": "ikke"
-              },
-              {
-                "id": "r4c5",
-                "text": "ennå"
               }
             ],
             "extras": [
@@ -63520,14 +63570,13 @@
             }
           },
           "r4": {
-            "text": "Det viktigste forstår jeg ikke ennå",
-            "why": "«Det viktigste» står alene, uten substantiv: Det viktigste forstår jeg ikke ennå.",
+            "text": "Det viktigste forstår jeg ikke",
+            "why": "«Det viktigste» står alene, uten substantiv: Det viktigste forstår jeg ikke.",
             "fields": {
               "r4c1": "forfelt",
               "r4c2": "verbal",
               "r4c3": "subjekt",
-              "r4c4": "adverbial",
-              "r4c5": "sluttfelt"
+              "r4c4": "adverbial"
             },
             "alt": {},
             "fb": {
@@ -63676,7 +63725,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "ingen, den som, det som, når som helst — skriv selv"
+        "title": "Om folk, ting og tid — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -63789,7 +63838,7 @@
           ]
         }
       },
-      "hint": "Два глагола — ikke … noen: har ikke sett noen. О людях — den som, de som, о вещах — det som, alt som. Som helst — «угодно».",
+      "hint": "Два глагола — отрицание из двух слов, один глагол — из одного (раздел 1 урока). «Тот, кто» и «то, что» — разделы 3 и 4, «угодно» — раздел 5.",
       "targets": [
         {
           "atom": "11b:ingen-or-ikke-noen",
@@ -63974,7 +64023,8 @@
               "(Du|Man) får ikke mat hvis (du|man) kommer for sent.",
               "(Den personen|Personen) som kommer for sent, får ikke mat.",
               "Ingen som kommer for sent, får mat.",
-              "Den som kommer sent, får ikke mat."
+              "Den som kommer sent, får ikke mat.",
+              "(Den|De|Alle) som kommer for sent, får ingen mat."
             ]
           },
           "s-2": {
@@ -64016,7 +64066,7 @@
               }
             },
             "alts": [
-              "Alle har (lov til|krav på) å si hva de mener.",
+              "Alle har (lov til|lov|krav på) å si hva de mener.",
               "Alle (kan|får) si hva de mener.",
               "Alle har rett til å si det de mener.",
               "Alle har retten til å si hva de mener."
@@ -64179,7 +64229,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "arbeidsgiver, deltaker, heldigvis"
+        "title": "Ord på -giver, -taker og -vis"
       },
       "expectedAnswers": {
         "feedback": {
@@ -64230,7 +64280,7 @@
           ]
         }
       },
-      "hint": "-giver — тот, кто даёт, -taker — тот, кто берёт или участвует. Прилагательное + -vis: heldig → heldigvis.",
+      "hint": "-giver — тот, кто даёт, -taker — тот, кто берёт или участвует. Прилагательное + -vis: mulig → muligvis.",
       "targets": [
         {
           "atom": "11c:giver-taker-vis",
@@ -64516,7 +64566,7 @@
       "template": "multiple_choice",
       "instruction": "Повторение: noen / noe, привычное время и грамматика уроков 5–10. Выберите единственно верную форму.",
       "content": {
-        "title": "Repetisjon — noen eller noe, om kvelden, og leksjon 5–10",
+        "title": "Repetisjon — noen eller noe, tidsuttrykk, og leksjon 5–10",
         "instruction": "Velg formen som er riktig i setningen.",
         "questions": [
           {
@@ -66913,12 +66963,22 @@
             "elements": [
               {
                 "id": "e1",
-                "label": "God morgen",
+                "label": "Å si god morgen",
                 "anchors": [
-                  "god morgen",
-                  "øvde",
-                  "øvet",
-                  "øvd",
+                  "å si god morgen",
+                  "øvde på god",
+                  "øvd på god",
+                  "øvde på å si",
+                  "øvd på å si",
+                  "øvde på å hilse",
+                  "øvd på å hilse",
+                  "øvde på å snakke",
+                  "øvd på å snakke",
+                  "øvde på norsk",
+                  "øvd på norsk",
+                  "øvde på hilsen",
+                  "øvde på hilsener",
+                  "øvde seg",
                   "trente på",
                   "snakket med seg selv",
                   "snakket til seg selv",
@@ -66926,7 +66986,12 @@
                   "pratet med seg selv",
                   "pratet til seg selv",
                   "snakket for seg selv",
-                  "snakket høyt"
+                  "snakket høyt",
+                  "gjentok",
+                  "gjentatt",
+                  "til seg selv",
+                  "øvde på hvordan",
+                  "øvde på hva"
                 ],
                 "required": true
               }
@@ -67619,7 +67684,8 @@
                   "si feil",
                   "noe pinlig",
                   "noe upassende",
-                  "si noe rart"
+                  "si noe rart",
+                  "feil ting"
                 ],
                 "required": true
               }
@@ -67708,7 +67774,10 @@
                   "spise sammen",
                   "spiser sammen",
                   "spise med",
-                  "spiser med"
+                  "spiser med",
+                  "sitte hos dem",
+                  "sitter hos dem",
+                  "sette seg hos dem"
                 ],
                 "required": true
               }
@@ -69483,7 +69552,7 @@
           ]
         }
       },
-      "hint": "В устойчивом выражении меняется обычно только глагол: kommer / kom / har kommet i mål. I det siste — «в последнее время», i siste liten — «в последний момент».",
+      "hint": "В устойчивом выражении меняется обычно только глагол. Сами выражения — в разделах 1–3 урока. «В последнее время» и «в последний момент» похожи — не спутайте.",
       "targets": [
         {
           "atom": "12:i-det-siste",
@@ -69549,7 +69618,7 @@
       "template": "multiple_choice",
       "instruction": "Выберите единственно верный вариант: жизнь и природа вообще, тело и одежда, чья вещь, seg selv или hverandre, selv или alene.",
       "content": {
-        "title": "vondt i ryggen, hvem sin, seg selv, selv",
+        "title": "Bestemt form, eier, seg eller seg selv",
         "instruction": "Velg det som er riktig. Linjen over setningen gir deg et hint.",
         "questions": [
           {
@@ -69924,7 +69993,7 @@
       "instruction": "Постройте предложение: разложите части по полям. Одна часть лишняя. С большой буквы — то, что стоит первым; если таких частей две, одна из них неверна.",
       "hint": "Hvem sin sekk, Kari sin bror — это один член предложения, он целиком стоит на первом месте. Дальше сразу глагол.",
       "content": {
-        "title": "Bygg setningen: hvem sin, selv, meg selv",
+        "title": "Bygg setningen: Én del passer ikke",
         "instruction": "Les situasjonen og bygg setningen. Delen med stor bokstav står først. Én del passer ikke.",
         "presetId": "blank",
         "clauses": [
@@ -70334,7 +70403,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "livet, beina, hvem sin, meg selv, selv — skriv selv"
+        "title": "Kropp, eier og person — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -70430,7 +70499,7 @@
           ]
         }
       },
-      "hint": "Тело — определённая форма без min: vondt i ryggen. Sin / sitt / sine зависит от вещи, а не от хозяина. Seg selv — о себе, hverandre — друг друга, selv — «сам, без помощи».",
+      "hint": "Тело — определённая форма без min: vondt i ryggen. «Чей» — слово зависит от вещи, а не от хозяина (раздел 3 урока). «Себя», «друг друга» и «сам» — разделы 4 и 5.",
       "targets": [
         {
           "atom": "12b:generic-definite",
@@ -70624,7 +70693,8 @@
             },
             "alts": [
               "Maria (løp|har løpt) ti kilometer(, og hun| og) er (veldig |så |kjempe|)stolt av (seg selv|det).",
-              "Maria løp ti kilometer og er stolt av seg selv."
+              "Maria løp ti kilometer og er stolt av seg selv.",
+              "Maria løp ti kilometer(, og hun| og) er veldig stolt."
             ]
           },
           "s-5": {
@@ -70638,6 +70708,7 @@
               "Hun trengte ikke hjelp. Hun (reparerte|har reparert) bilen( helt selv| selv| helt alene| alene| på egen hånd|).",
               "Hun trengte ikke hjelp. (Hun reparerte selv|Hun har selv reparert) bilen.",
               "Hun trengte ikke hjelp. Bilen reparerte hun selv.",
+              "Hun trengte ikke hjelp. Hun reparerte bilen sin (selv|alene).",
               "Hun trengte ikke hjelp. Hun (klarte|kunne) (å |)reparere bilen (selv|alene)."
             ]
           },
@@ -70769,7 +70840,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "fellesskap, vennskap, egenskap"
+        "title": "Ord på -skap"
       },
       "expectedAnswers": {
         "feedback": {
@@ -70810,7 +70881,7 @@
           }
         }
       },
-      "hint": "-skap о людях вместе — et: et fellesskap, et vennskap, et ekteskap. En kunnskap и en egenskap — en, во множественном числе -er.",
+      "hint": "-skap о людях вместе — et: et partnerskap. О знаниях и свойствах — en, во множественном числе -er: en vitenskap, vitenskaper.",
       "targets": [
         {
           "atom": "12c:skap-nouns",
@@ -71865,7 +71936,10 @@
                   "høy temperatur",
                   "høye temperaturen",
                   "temperaturen ble",
-                  "temperaturen var"
+                  "temperaturen var",
+                  "ikke var noen vifter",
+                  "ikke var vifter",
+                  "ikke lenger var vifter"
                 ],
                 "required": true
               }
@@ -73666,7 +73740,15 @@
                 "label": "Trafikken",
                 "anchors": [
                   "trafikken",
-                  "trafikk",
+                  "mye trafikk",
+                  "høy trafikk",
+                  "stor trafikk",
+                  "mer trafikk",
+                  "høyere trafikk",
+                  "større trafikk",
+                  "av trafikk",
+                  "trafikk som",
+                  "trafikk enn",
                   "mange kunder",
                   "mange besøkende",
                   "mange brukere",
@@ -73736,7 +73818,11 @@
                   "lengre tid",
                   "lenger tid",
                   "utvider salget",
-                  "utvidet salget"
+                  "utvidet salget",
+                  "gjelder til",
+                  "gjelder fram til",
+                  "gjelder helt til",
+                  "gjelder fortsatt"
                 ],
                 "required": true
               }
@@ -74606,7 +74692,12 @@
                   "samme som i en test",
                   "samme grense som",
                   "brukte innstillingene",
-                  "brukt innstillingene"
+                  "brukt innstillingene",
+                  "fra testtjeneste",
+                  "fra en annen tjeneste",
+                  "liten testtjeneste",
+                  "glemte å endre",
+                  "glemt å endre"
                 ],
                 "required": true
               }
@@ -74732,7 +74823,12 @@
                   "et sted der de kan",
                   "et sted hvor de kan",
                   "et miljø der",
-                  "et miljø hvor"
+                  "et miljø hvor",
+                  "miljø for testing",
+                  "miljø til testing",
+                  "miljø for å teste",
+                  "miljø til å teste",
+                  "miljø for tester"
                 ],
                 "required": true
               }
@@ -76283,7 +76379,7 @@
           ]
         }
       },
-      "hint": "Enkelt forklart — дальше сразу глагол. Det vil si at — обычный порядок слов. Å ha tenkt å — план, å tenke på — мысли о ком-то или о чём-то.",
+      "hint": "«Проще говоря» — дальше сразу глагол, «то есть» — раздел 2 урока. Сравнения — раздел 3, рассказ о себе — раздел 5: план и мысли — разные слова после tenkt.",
       "targets": [
         {
           "atom": "13:explain-simply",
@@ -76720,7 +76816,7 @@
       "instruction": "Постройте предложение: разложите части по полям. Одна часть лишняя. С большой буквы — то, что стоит первым; если таких частей две, одна из них неверна.",
       "hint": "Huset jeg bor i — это один член предложения, он целиком стоит на первом месте. Дальше сразу глагол.",
       "content": {
-        "title": "Bygg setningen: det var … som, huset jeg bor i, lar dem være",
+        "title": "Bygg setningen: Én del passer ikke",
         "instruction": "Les situasjonen og bygg setningen. Delen med stor bokstav står først. Én del passer ikke.",
         "presetId": "blank",
         "clauses": [
@@ -77122,7 +77218,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "som, der, det er, så ham gå — skriv selv"
+        "title": "Beskrive og framheve — skriv selv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -77198,7 +77294,7 @@
           ]
         }
       },
-      "hint": "Есть своё подлежащее — som можно опустить: kaka du bakte. Предлог остаётся в конце: byen jeg kommer fra. После se, høre и la — инфинитив без å.",
+      "hint": "Есть своё подлежащее — som можно опустить: boka jeg leste. Предлог остаётся в конце: huset jeg bor i. После se, høre и la — инфинитив без å.",
       "targets": [
         {
           "atom": "13b:som-omission",
@@ -77528,7 +77624,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "gjenbruke, overvåke, oversikt"
+        "title": "Ord med gjen- og over-"
       },
       "expectedAnswers": {
         "feedback": {
@@ -77574,7 +77670,7 @@
           ]
         }
       },
-      "hint": "Gjen- — «снова, обратно», пишется слитно с глаголом. Over- — «смотреть на всё целиком» (oversikt) или «слишком» (overdrive). Глагол изменяется как без приставки: bruker — gjenbruker.",
+      "hint": "Gjen- — «снова, обратно», пишется слитно с глаголом. Over- — «смотреть на всё целиком» или «слишком». Глагол изменяется как без приставки: skaper — gjenskaper.",
       "targets": [
         {
           "atom": "13c:gjen-over",
@@ -77855,7 +77951,7 @@
       "template": "multiple_choice",
       "instruction": "Повторение: hvilken / hvilket / hvilke, форма прилагательного и грамматика уроков 7–12. Выберите единственно верную форму.",
       "content": {
-        "title": "Repetisjon — hvilken, det gule huset, og leksjon 7–12",
+        "title": "Repetisjon — hvilken, adjektiv i bestemt form, og leksjon 7–12",
         "instruction": "Velg formen som er riktig i setningen.",
         "questions": [
           {
@@ -78657,7 +78753,16 @@
                   "laget ikke testene selv",
                   "ikke skrevet testene selv",
                   "ikke hadde skrevet testene",
-                  "ikke var skrevet av taras"
+                  "ikke var skrevet av taras",
+                  "var i testene",
+                  "feil i testene",
+                  "var testene også feil",
+                  "testene var også feil",
+                  "testene også var feil",
+                  "skrevet av den samme",
+                  "laget av den samme",
+                  "skrevet av samme",
+                  "laget av samme"
                 ],
                 "required": true
               }
@@ -79574,7 +79679,9 @@
                   "få folk til å lese",
                   "få alle til å lese",
                   "få noen til å lese",
-                  "lettere å lese"
+                  "lettere å lese",
+                  "altfor lange",
+                  "alt for lange"
                 ],
                 "required": true
               }
@@ -79678,9 +79785,9 @@
                   "ansvaret har du",
                   "ansvaret er mitt",
                   "ansvaret er ditt",
-                  "er mitt ansvar",
-                  "er ditt ansvar",
-                  "er vårt ansvar",
+                  "mitt ansvar",
+                  "ditt ansvar",
+                  "vårt ansvar",
                   "det har jeg",
                   "det har du",
                   "jeg har det",
@@ -80545,7 +80652,15 @@
                   "mer salg",
                   "om salget",
                   "omsetningen",
-                  "klager",
+                  "noen klager",
+                  "kunder klager",
+                  "kundene klager",
+                  "folk klager",
+                  "mange klager",
+                  "brukerne klager",
+                  "få klager",
+                  "får klager",
+                  "klager på",
                   "klagene",
                   "følge med på",
                   "følger med på",
@@ -81402,7 +81517,15 @@
                   "nye ikke lærer",
                   "utviklere ikke lærer",
                   "ikke lærer å",
-                  "ikke lærer jobben"
+                  "ikke lærer jobben",
+                  "og ikke tenker",
+                  "blir late",
+                  "gjøre all tenkingen",
+                  "gjør all tenkingen",
+                  "gjøre tenkingen",
+                  "utviklerne ikke tenker",
+                  "utviklere ikke tenker",
+                  "de ansatte ikke tenker"
                 ],
                 "required": true
               }
@@ -84149,7 +84272,8 @@
               "Vi (pakket|pakka) koffertene i går kveld.",
               "Vi (klarte|rakk) å pakke koffertene i går kveld.",
               "Vi fikk lov( til|) å pakke koffertene i går kveld.",
-              "Vi måtte pakke koffertene i går kveld."
+              "Vi måtte pakke koffertene i går kveld.",
+              "Vi fikk koffertene (pakket|pakka) i går kveld."
             ]
           },
           "s-1": {
@@ -84177,7 +84301,8 @@
               "Hun kjører (sin|egen) bil til jobben.",
               "Hun kjører bilen sin til jobben.",
               "Hun kjører bilen til jobben.",
-              "Hun kjører i sin egen bil til jobben."
+              "Hun kjører i sin egen bil til (jobben|jobb).",
+              "Hun kjører sin egen bil til jobb."
             ]
           },
           "s-3": {
@@ -84190,7 +84315,8 @@
             "alts": [
               "Neste år flytter de til (et eget|eget|sitt) hus.",
               "Neste år flytter de til huset sitt.",
-              "De flytter til sitt eget hus neste år."
+              "De flytter til sitt eget hus neste år.",
+              "Neste år flytter de inn i sitt eget hus."
             ]
           },
           "s-4": {
@@ -84663,7 +84789,7 @@
       "template": "multiple_choice",
       "instruction": "Повторение: как говорить о будущем, noe å + инфинитив и грамматика уроков 8–13. Выберите единственно верную форму.",
       "content": {
-        "title": "Repetisjon — skal, kommer til å, noe å gjøre, og leksjon 8–13",
+        "title": "Repetisjon — framtid, infinitiv, og leksjon 8–13",
         "instruction": "Velg formen som er riktig i setningen.",
         "questions": [
           {

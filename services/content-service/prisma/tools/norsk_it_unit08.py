@@ -413,7 +413,7 @@ def texts():
 
 def grammar():
     topic = [
-        mc('it-g8-mc', 'enklere, mer komplisert, like bra som', 'Выберите единственно верный вариант: степень сравнения, enn или som, mye или veldig.',
+        mc('it-g8-mc', 'Sammenligne: adjektiv i riktig form', 'Выберите единственно верный вариант: степень сравнения, enn или som, mye или veldig.',
            'Velg det som er riktig. Linjen over setningen sier hva du mener.', [
                ('Ingen andre spørsmål kommer så ofte', 'Dette er det ___ spørsmålet vi får fra kundene.', ['vanligst', 'vanligste', 'vanligeste'], 1,
                 'Etter «det» får superlativen -e: vanligst → det vanligste.', {0: '«Vanligst» uten -e står etter verbet: Dette spørsmålet er vanligst.', 2: 'Adjektiv på -ig får -st, ikke -est.'}),
@@ -441,11 +441,11 @@ def grammar():
             ('Søket på mobil er like raskt [som] på PC.', 'Одинаково: like … ?', 'like + adjektiv + som.', [], 'так же …, как'),
             ('Kaffen her er mye [bedre] enn på jobben.', 'Сравнительная степень — особая форма.', 'god → bedre → best.', [], 'god'),
             ('Dette er den [mest] kompliserte saken vi har hatt.', 'Превосходная степень длинного прилагательного.', 'komplisert → mer komplisert → mest komplisert.', [], 'самое сложное'),
-        ], free=True, title='raskere, viktigst, like raskt som — skriv selv',
+        ], free=True, title='Sammenligne: riktig form av adjektivet — skriv selv',
             hint='Короткие: -ere, -est (на -ig — -st). Длинные: mer, mest. После den, det, de превосходная получает -e. Сравнительная не изменяется.'),
     ]
     atoms = [
-        mc('it-g8b-mc', 'nok til å, få noen til å, burde ha, skulle ønske', 'Выберите единственно верный вариант: достаточно или слишком, кто или что стало причиной, что надо было сделать, чего хочется.',
+        mc('it-g8b-mc', 'Grad, årsak, anger og ønske', 'Выберите единственно верный вариант: достаточно или слишком, кто или что стало причиной, что надо было сделать, чего хочется.',
            'Velg det som er riktig. Linjen over setningen sier hva du mener.', [
                ('Det går', 'Er sønnen din ___ til å kjøre bil?', ['nok gammel', 'gammel nok', 'så gammel'], 1,
                 'Nok står etter adjektivet: gammel nok til å.'),
@@ -494,8 +494,8 @@ def grammar():
             ('Det er så kaldt her! Jeg skulle [ønske] det var sommer.', 'Глагол желания.', 'Jeg skulle ønske + ett steg tilbake i tid.', [], 'å ønske'),
             ('Dessverre vet jeg det ikke. Jeg skulle ønske jeg [visste] det.', 'Желание о настоящем — глагол в прошедшем.', 'vet → visste.', [], 'å vite'),
             ('Vi er altfor få. Bare vi [hadde] en kollega til!', 'Желание о настоящем — глагол в прошедшем.', 'har → hadde.', ['fikk'], 'å ha'),
-        ], free=True, title='For varmt til å, burde ha sett, skulle ønske — skriv selv',
-            hint='For стоит перед прилагательным, nok — после, дальше til å. Не сделано вовремя: burde ha + причастие. Skulle ønske, bare: har → hadde, vet → visste.'),
+        ], free=True, title='Grad, årsak og anger — skriv selv',
+            hint='«Слишком» стоит перед прилагательным, nok — после. Не сделано вовремя — раздел 3 урока. «Жаль, что не …»: время сдвигается на шаг назад, er → var.'),
         errors('it-g8b-err', 'В каждом предложении одна ошибка: сравнение, til å, время глагола или порядок слов. Найдите и исправьте её.',
                'Nok — после прилагательного; дальше til å. Få noen til å. Не сделано вовремя — burde ha + причастие. Skulle ønske — шаг назад во времени. Mye bedre; like … som.',
                'Finn feilen.', [
@@ -541,7 +541,7 @@ def grammar():
             ('Vi fant en [barnevennlig] restaurant med lekerom.', 'Прилагательное на -vennlig, слитно.', 'bra for barn → barnevennlig.', [], 'bra for barn'),
             ('Toget er mer [miljøvennlig] enn flyet.', 'Прилагательное на -vennlig, слитно.', 'bra for miljøet → miljøvennlig.', ['klimavennlig'], 'bra for miljøet'),
             ('Siden er ikke [mobilvennlig]: Teksten er altfor liten på telefonen.', 'Прилагательное на -vennlig, слитно.', 'lett å bruke på mobil → mobilvennlig.', [], 'lett å bruke på mobil'),
-        ], free=True, title='tilgjengelig → tilgjengelighet, miljø → miljøvennlig',
+        ], free=True, title='Ord på -het og -vennlig',
             hint='-het делает из прилагательного существительное рода en. После -iv часто -itet. -vennlig — «хороший, удобный для»: всё пишется слитно.'),
         match('it-g8c-verbs', 'Соедините глагол с его значением.', [
             ('å legge inn noe', 'å sette noe inn i et system eller en liste', 'Ingrid legger inn bilder.'),
@@ -562,7 +562,7 @@ def grammar():
         ], distractors=['imot', 'forbi'], title='på, inn, opp — og verbene foran'),
     ]
     closing = [
-        mc('it-g8-rep', 'Repetisjon — for lang, og leksjon 2–7', 'Повторение: for перед прилагательным и грамматика уроков 1–7. Выберите единственно верную форму.',
+        mc('it-g8-rep', 'Repetisjon — grad, og leksjon 2–7', 'Повторение: for перед прилагательным и грамматика уроков 1–7. Выберите единственно верную форму.',
            'Velg formen som er riktig i setningen.', [
                ('Mer enn det som er bra', 'Buksa er ___ lang. Jeg må ha en kortere.', ['til', 'for', 'enn'], 1,
                 'for + adjektiv: for lang.'),

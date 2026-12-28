@@ -435,7 +435,7 @@ def grammar():
             hint='er → var, må → måtte, har testet → hadde testet, testet → hadde testet.'),
     ]
     atoms = [
-        mc('it-g6b-mc', 'dagen etter, ba ham om å, hvem som', 'Выберите единственно верный вариант: слово времени, местоимение, просьба, hvem som / hva som.',
+        mc('it-g6b-mc', 'Fortelle videre: tid, bønn og spørsmål', 'Выберите единственно верный вариант: слово времени, местоимение, просьба, hvem som / hva som.',
            'Velg det som er riktig når du forteller videre.', [
                ('I forrige uke sa Mohammed: «Skissen kommer i morgen.»', 'Mohammed sa at skissen skulle komme ___.', ['i morgen', 'dagen etter', 'dagen før'], 1,
                 'Du forteller det senere: i morgen → dagen etter.', {0: '«I morgen» er riktig bare hvis du forteller det samme dag.'}),

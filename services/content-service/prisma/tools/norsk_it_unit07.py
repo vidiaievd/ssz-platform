@@ -464,7 +464,7 @@ def grammar():
             hint='Один раз в прошлом → da, каждый раз → når. После hvis и dersom — настоящее время. Придаточное впереди → сразу глагол, потом подлежащее.'),
     ]
     atoms = [
-        mc('it-g7b-mc', 'Hvis jeg var deg, med mindre, i tilfelle', 'Выберите единственно верный вариант: воображаемое условие, условие в прошлом, условие без hvis, союзы.',
+        mc('it-g7b-mc', 'Tenkte situasjoner og unntak', 'Выберите единственно верный вариант: воображаемое условие, условие в прошлом, условие без hvis, союзы.',
            'Velg det som er riktig. Linjen over setningen sier hva du mener.', [
                ('Et råd til en kollega', 'Hvis jeg ___ deg, ville jeg snakke med Silje.', ['er', 'var', 'vært'], 1,
                 'Bare tenkt: hvis + preteritum, ville + infinitiv.', {0: 'Du er ikke kollegaen din. Derfor går verbet ett steg tilbake.'}),
@@ -596,7 +596,7 @@ def grammar():
         ], distractors=['med', 'ned'], title='videre, inn, av, fra eller opp?'),
     ]
     closing = [
-        mc('it-g7-rep', 'Repetisjon — aldri noen, meldte, og leksjon 1–6', 'Повторение: одно отрицание, прошедшее слабых глаголов и грамматика уроков 1–6. Выберите единственно верную форму.',
+        mc('it-g7-rep', 'Repetisjon — nektelse, preteritum, og leksjon 1–6', 'Повторение: одно отрицание, прошедшее слабых глаголов и грамматика уроков 1–6. Выберите единственно верную форму.',
            'Velg formen som er riktig i setningen.', [
                ('Bare én nektelse', 'Vi har aldri hatt ___ feil der før.', ['ingen', 'noen', 'ikke'], 1,
                 'Aldri … noen: bare én nektelse i setningen.', {0: '«Aldri» og «ingen» sammen blir to nektelser.'}),

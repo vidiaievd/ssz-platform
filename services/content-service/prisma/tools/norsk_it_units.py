@@ -1044,7 +1044,7 @@ def unit3():
             ('Nå [er] alle feilene ferdig rettet, og vi kan lansere.', 'Исправление позади, важен результат сейчас: være или bli?', 'Resultatet nå: er + partisipp.', [], 'результат уже есть: å være или å bli?'),
             ('Innloggingen [blir] testet akkurat nå, så du må vente litt.', 'Действие идёт прямо сейчас: være или bli?', 'Handlingen pågår: blir + partisipp.', [], 'действие ещё идёт: å være или å bli?'),
         ], free=True, title='Sett verbet i passiv',
-            hint='Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet). Ferdig resultat → er + partisipp.'),
+            hint='Rutine/regel → s-passiv (skrives, må skrives). Konkret hendelse → ble + partisipp (ble skrevet). Ferdig resultat → er + partisipp.'),
         errors('it-g3-err', 'В каждом предложении одна ошибка в пассиве. Найдите и исправьте её.',
                'После «ble» и «er» — причастие; после модального глагола — форма на -s; деятель вводится предлогом «av».',
                'Passiv — finn feilen.', [
