@@ -933,5 +933,96 @@
       "track": "LEXIS",
       "description": "stille opp, slappe av, melde seg på / av, ta på seg / av seg, ta fram."
     }
+  ],
+  "13": [
+    {
+      "key": "explain-simply",
+      "title": "Forklare enkelt",
+      "track": "LEXIS",
+      "description": "Enkelt forklart er det …, det vil si at …, det kalles …, tenk på det som …, litt som …"
+    },
+    {
+      "key": "check-understanding",
+      "title": "Sjekke at den andre forstår",
+      "track": "LEXIS",
+      "description": "Henger du med? Var det tydelig nok? Skal jeg forklare det på en annen måte?"
+    },
+    {
+      "key": "contrast-phrases",
+      "title": "i motsetning til, i stedet for, på samme måte som",
+      "track": "LEXIS",
+      "description": "i motsetning til = de to er forskjellige; i stedet for = du velger det ene; på samme måte som = de to er like."
+    },
+    {
+      "key": "tell-experience",
+      "title": "Fortelle om det du har opplevd",
+      "track": "LEXIS",
+      "description": "Det jeg husker best, er … Det verste var at … Jeg ble skuffet over … Jeg angrer på at … Jeg har bestemt meg for å … Jeg har tenkt å …"
+    }
+  ],
+  "13b": [
+    {
+      "key": "som-omission",
+      "title": "Når «som» kan være borte",
+      "track": "GRAMMAR",
+      "description": "Når leddsetningen har sitt eget subjekt: boka (som) jeg leste. Er «som» subjektet, må det stå: en nabo som spiller trompet.",
+      "catalog": "nb:relative.som-omission"
+    },
+    {
+      "key": "preposition-last",
+      "title": "Preposisjonen står sist",
+      "track": "GRAMMAR",
+      "description": "Jeg bor i huset → huset jeg bor i. Preposisjonen blir med, også når «som» er borte.",
+      "catalog": "nb:relative.preposition"
+    },
+    {
+      "key": "der-or-hvor",
+      "title": "der om sted",
+      "track": "GRAMMAR",
+      "description": "et hotell der hunden får bo; «hvor» går også. Men: en gate som er stille.",
+      "catalog": "nb:relative.der-hvor"
+    },
+    {
+      "key": "cleft",
+      "title": "Det er … som",
+      "track": "GRAMMAR",
+      "description": "Du peker ut akkurat én: Det var Sara som ringte. Alltid «det», også om flere.",
+      "catalog": "nb:sentence.cleft"
+    },
+    {
+      "key": "object-infinitive",
+      "title": "se, høre, la + noen + infinitiv",
+      "track": "GRAMMAR",
+      "description": "Uten «å»: Jeg hørte telefonen ringe. Hun lar barna leke ute.",
+      "catalog": "nb:verb.object-infinitive"
+    },
+    {
+      "key": "which",
+      "title": "hvilken, hvilket, hvilke",
+      "track": "GRAMMAR",
+      "description": "hvilken film, hvilket språk, hvilke sko.",
+      "catalog": "nb:determiner.which"
+    },
+    {
+      "key": "definite-adjective",
+      "title": "den nye filmen, det gule huset",
+      "track": "GRAMMAR",
+      "description": "Etter «den», «det» og «de» får adjektivet -e.",
+      "catalog": "nb:adjective.definite-form"
+    }
+  ],
+  "13c": [
+    {
+      "key": "gjen-over",
+      "title": "gjen- og over-",
+      "track": "LEXIS",
+      "description": "gjen- = på nytt: gjenbruke, gjenkjenne. over- = se det hele: overvåke, oversikt; for mye: overdrive."
+    },
+    {
+      "key": "particle-verbs-opp-ned-sammen-pa",
+      "title": "Verb med opp, ned, sammen og på",
+      "track": "LEXIS",
+      "description": "starte opp, sette opp, skalere opp / ned, bryte sammen, passe på, ta tak i."
+    }
   ]
 }

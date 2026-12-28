@@ -4970,5 +4970,496 @@
         "translation": "было приятно …"
       }
     ]
+  },
+  "13A": {
+    "title": "13A — Skytjenester og infrastruktur",
+    "words": [
+      {
+        "word": "vifte",
+        "partOfSpeech": "NOUN",
+        "translation": "вентилятор",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "viften",
+          "plural_form": "vifter",
+          "definite_plural": "viftene"
+        }
+      },
+      {
+        "word": "badstue",
+        "partOfSpeech": "NOUN",
+        "translation": "сауна, баня",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "badstuen",
+          "plural_form": "badstuer",
+          "definite_plural": "badstuene"
+        }
+      },
+      {
+        "word": "neppe",
+        "partOfSpeech": "ADVERB",
+        "translation": "вряд ли, едва ли"
+      },
+      {
+        "word": "skyen",
+        "partOfSpeech": "NOUN",
+        "translation": "облако (как среда)"
+      },
+      {
+        "word": "skyleverandør",
+        "partOfSpeech": "NOUN",
+        "translation": "облачный провайдер",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "skyleverandøren",
+          "plural_form": "skyleverandører",
+          "definite_plural": "skyleverandørene"
+        }
+      },
+      {
+        "word": "trafikk",
+        "partOfSpeech": "NOUN",
+        "translation": "трафик, нагрузка; движение на дороге",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "trafikken"
+        }
+      },
+      {
+        "word": "skalere (opp/ned)",
+        "partOfSpeech": "VERB",
+        "translation": "масштабировать (вверх/вниз)",
+        "grammaticalProperties": {
+          "present_tense": "skalerer",
+          "past_tense": "skalerte",
+          "perfect_tense": "skalert"
+        }
+      },
+      {
+        "word": "operativsystem",
+        "partOfSpeech": "NOUN",
+        "translation": "операционная система",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "operativsystemet",
+          "plural_form": "operativsystemer",
+          "definite_plural": "operativsystemene"
+        }
+      },
+      {
+        "word": "distribuere (kode)",
+        "partOfSpeech": "VERB",
+        "translation": "развёртывать (код)",
+        "grammaticalProperties": {
+          "present_tense": "distribuerer",
+          "past_tense": "distribuerte",
+          "perfect_tense": "distribuert"
+        }
+      },
+      {
+        "word": "henger du med?",
+        "partOfSpeech": "PHRASE",
+        "translation": "успеваешь следить? понимаешь, о чём я?"
+      },
+      {
+        "word": "det jeg husker best, er …",
+        "partOfSpeech": "PHRASE",
+        "translation": "лучше всего я помню …"
+      },
+      {
+        "word": "i motsetning til",
+        "partOfSpeech": "PHRASE",
+        "translation": "в отличие от"
+      },
+      {
+        "word": "jeg har tenkt å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я собираюсь … (план)"
+      }
+    ]
+  },
+  "13B": {
+    "title": "13B — Containere og orkestrering",
+    "words": [
+      {
+        "word": "pakke",
+        "partOfSpeech": "VERB",
+        "translation": "упаковывать",
+        "grammaticalProperties": {
+          "present_tense": "pakker",
+          "past_tense": "pakket",
+          "perfect_tense": "pakket"
+        }
+      },
+      {
+        "word": "container",
+        "partOfSpeech": "NOUN",
+        "translation": "контейнер",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "containeren",
+          "plural_form": "containere",
+          "definite_plural": "containerne"
+        }
+      },
+      {
+        "word": "testmiljø",
+        "partOfSpeech": "NOUN",
+        "translation": "тестовая среда",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "testmiljøet",
+          "plural_form": "testmiljøer",
+          "definite_plural": "testmiljøene"
+        }
+      },
+      {
+        "word": "bibliotek (programvare)",
+        "partOfSpeech": "NOUN",
+        "translation": "библиотека (ПО)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "biblioteket",
+          "plural_form": "biblioteker",
+          "definite_plural": "bibliotekene"
+        }
+      },
+      {
+        "word": "innstilling",
+        "partOfSpeech": "NOUN",
+        "translation": "настройка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "innstillingen",
+          "plural_form": "innstillinger",
+          "definite_plural": "innstillingene"
+        }
+      },
+      {
+        "word": "avhengighet",
+        "partOfSpeech": "NOUN",
+        "translation": "зависимость",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "avhengigheten",
+          "plural_form": "avhengigheter",
+          "definite_plural": "avhengighetene"
+        }
+      },
+      {
+        "word": "minne (RAM)",
+        "partOfSpeech": "NOUN",
+        "translation": "память (оперативная)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "minnet",
+          "plural_form": "minner",
+          "definite_plural": "minnene"
+        }
+      },
+      {
+        "word": "markedsføring",
+        "partOfSpeech": "NOUN",
+        "translation": "маркетинг, продвижение",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "markedsføringen"
+        }
+      },
+      {
+        "word": "havn",
+        "partOfSpeech": "NOUN",
+        "translation": "порт, гавань",
+        "grammaticalProperties": {
+          "gender": "feminine",
+          "definite_singular": "havna",
+          "plural_form": "havner",
+          "definite_plural": "havnene"
+        }
+      },
+      {
+        "word": "dirigent",
+        "partOfSpeech": "NOUN",
+        "translation": "дирижёр",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "dirigenten",
+          "plural_form": "dirigenter",
+          "definite_plural": "dirigentene"
+        }
+      },
+      {
+        "word": "orkestrering",
+        "partOfSpeech": "NOUN",
+        "translation": "оркестрация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "orkestreringen"
+        }
+      },
+      {
+        "word": "starte opp",
+        "partOfSpeech": "VERB",
+        "translation": "запускать(ся)",
+        "grammaticalProperties": {
+          "present_tense": "starter opp",
+          "past_tense": "startet opp",
+          "perfect_tense": "startet opp"
+        }
+      },
+      {
+        "word": "jeg ble skuffet over …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я разочаровался(-лась) в …, меня огорчило …"
+      },
+      {
+        "word": "det vil si at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "то есть, это значит, что …"
+      }
+    ]
+  },
+  "13C": {
+    "title": "13C — Overvåkning og drift",
+    "words": [
+      {
+        "word": "varsel",
+        "partOfSpeech": "NOUN",
+        "translation": "оповещение, алерт",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "varselet",
+          "plural_form": "varsler",
+          "definite_plural": "varslene"
+        }
+      },
+      {
+        "word": "bakvakt",
+        "partOfSpeech": "NOUN",
+        "translation": "подстраховывающий дежурный, вторая линия",
+        "grammaticalProperties": {
+          "gender": "feminine",
+          "definite_singular": "bakvakta",
+          "plural_form": "bakvakter",
+          "definite_plural": "bakvaktene"
+        }
+      },
+      {
+        "word": "bryte sammen",
+        "partOfSpeech": "VERB",
+        "translation": "рухнуть, выйти из строя",
+        "grammaticalProperties": {
+          "present_tense": "bryter sammen",
+          "past_tense": "brøt sammen",
+          "perfect_tense": "brutt sammen"
+        }
+      },
+      {
+        "word": "salg",
+        "partOfSpeech": "NOUN",
+        "translation": "распродажа; продажа",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "salget",
+          "plural_form": "salg",
+          "definite_plural": "salgene"
+        }
+      },
+      {
+        "word": "tilbud (i butikken)",
+        "partOfSpeech": "NOUN",
+        "translation": "выгодное предложение, скидка",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "tilbudet",
+          "plural_form": "tilbud",
+          "definite_plural": "tilbudene"
+        }
+      },
+      {
+        "word": "forlenge",
+        "partOfSpeech": "VERB",
+        "translation": "продлить",
+        "grammaticalProperties": {
+          "present_tense": "forlenger",
+          "past_tense": "forlenget",
+          "perfect_tense": "forlenget"
+        }
+      },
+      {
+        "word": "årsak",
+        "partOfSpeech": "NOUN",
+        "translation": "причина",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "årsaken",
+          "plural_form": "årsaker",
+          "definite_plural": "årsakene"
+        }
+      },
+      {
+        "word": "responstid",
+        "partOfSpeech": "NOUN",
+        "translation": "время отклика",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "responstiden",
+          "plural_form": "responstider",
+          "definite_plural": "responstidene"
+        }
+      },
+      {
+        "word": "holde øye med",
+        "partOfSpeech": "VERB",
+        "translation": "следить за",
+        "grammaticalProperties": {
+          "present_tense": "holder øye med",
+          "past_tense": "holdt øye med",
+          "perfect_tense": "holdt øye med"
+        }
+      },
+      {
+        "word": "føre til",
+        "partOfSpeech": "VERB",
+        "translation": "приводить к (последствиям)",
+        "grammaticalProperties": {
+          "present_tense": "fører til",
+          "past_tense": "førte til",
+          "perfect_tense": "ført til"
+        }
+      },
+      {
+        "word": "det verste var at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "хуже всего было то, что …"
+      }
+    ]
+  },
+  "13D": {
+    "title": "13D — Infrastruktur som kode og distribusjon",
+    "words": [
+      {
+        "word": "infrastruktur som kode",
+        "partOfSpeech": "PHRASE",
+        "translation": "инфраструктура как код (IaC)"
+      },
+      {
+        "word": "oppskrift",
+        "partOfSpeech": "NOUN",
+        "translation": "рецепт",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "oppskriften",
+          "plural_form": "oppskrifter",
+          "definite_plural": "oppskriftene"
+        }
+      },
+      {
+        "word": "nettverk",
+        "partOfSpeech": "NOUN",
+        "translation": "сеть",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "nettverket",
+          "plural_form": "nettverk",
+          "definite_plural": "nettverkene"
+        }
+      },
+      {
+        "word": "ressurs (sky)",
+        "partOfSpeech": "NOUN",
+        "translation": "ресурс (в облаке)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "ressursen",
+          "plural_form": "ressurser",
+          "definite_plural": "ressursene"
+        }
+      },
+      {
+        "word": "gjenskape",
+        "partOfSpeech": "VERB",
+        "translation": "воссоздавать",
+        "grammaticalProperties": {
+          "present_tense": "gjenskaper",
+          "past_tense": "gjenskapte",
+          "perfect_tense": "gjenskapt"
+        }
+      },
+      {
+        "word": "produksjonsmiljø",
+        "partOfSpeech": "NOUN",
+        "translation": "рабочая среда, продакшн",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "produksjonsmiljøet",
+          "plural_form": "produksjonsmiljøer",
+          "definite_plural": "produksjonsmiljøene"
+        }
+      },
+      {
+        "word": "distribusjonspipeline",
+        "partOfSpeech": "NOUN",
+        "translation": "конвейер развёртывания",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "distribusjonspipelinen",
+          "plural_form": "distribusjonspipeliner",
+          "definite_plural": "distribusjonspipelinene"
+        }
+      },
+      {
+        "word": "ta tak i",
+        "partOfSpeech": "VERB",
+        "translation": "взяться за (дело, проблему)",
+        "grammaticalProperties": {
+          "present_tense": "tar tak i",
+          "past_tense": "tok tak i",
+          "perfect_tense": "tatt tak i"
+        }
+      },
+      {
+        "word": "satse på",
+        "partOfSpeech": "VERB",
+        "translation": "сделать ставку на, вложить силы в",
+        "grammaticalProperties": {
+          "present_tense": "satser på",
+          "past_tense": "satset på",
+          "perfect_tense": "satset på"
+        }
+      },
+      {
+        "word": "fagmøte",
+        "partOfSpeech": "NOUN",
+        "translation": "встреча по профессиональной теме (внутри фирмы)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "fagmøtet",
+          "plural_form": "fagmøter",
+          "definite_plural": "fagmøtene"
+        }
+      },
+      {
+        "word": "jeg angrer på at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я жалею, что …"
+      },
+      {
+        "word": "legge skylden på",
+        "partOfSpeech": "VERB",
+        "translation": "свалить вину на",
+        "grammaticalProperties": {
+          "present_tense": "legger skylden på",
+          "past_tense": "la skylden på",
+          "perfect_tense": "lagt skylden på"
+        }
+      },
+      {
+        "word": "jeg har bestemt meg for å …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я решил(а) …"
+      }
+    ]
   }
 }

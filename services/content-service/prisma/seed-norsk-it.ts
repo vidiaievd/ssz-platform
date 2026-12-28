@@ -292,6 +292,10 @@ const lessonMeta: Record<string, Meta> = {
   '12B': { title: '12B — 17. mai og dugnad på jobben', titleEn: '12B — 17 May and “dugnad” at work', description: 'De ansatte maler og rydder sammen, og Taras skriver om sitt første 17. mai i sentrum.' },
   '12C': { title: '12C — Karriereutvikling og videre vekst', titleEn: '12C — Career development and further growth', description: 'Dialog: Taras har vært ett år i firmaet og snakker med Silje om hva han vil videre med.' },
   '12D': { title: '12D — Julebord', titleEn: '12D — The Christmas party', description: 'Invitasjonen til julebord, en kveld med god mat, og Taras hjelper en ny kollega i gang med praten.' },
+  '13A': { title: '13A — Skytjenester og infrastruktur', titleEn: '13A — Cloud services and infrastructure', description: 'Dialog: Taras begynner i plattformteamet. Anders forteller om serverne i kjelleren og forklarer hva skyen er.' },
+  '13B': { title: '13B — Containere og orkestrering', titleEn: '13B — Containers and orchestration', description: 'En tjeneste virker lokalt, men ikke i testmiljøet, og Taras forklarer Sofia hva en container er.' },
+  '13C': { title: '13C — Overvåkning og drift', titleEn: '13C — Monitoring and operations', description: 'Taras har vakt den natten nettbutikken bryter sammen: reglene for vakt, en nyhet i avisen og samtalen dagen etter.' },
+  '13D': { title: '13D — Infrastruktur som kode og distribusjon', titleEn: '13D — Infrastructure as code and deployment', description: 'Dialog: Teamet finner ut hva som gikk galt, og blir enige om en ny måte å jobbe på.' },
 };
 
 const grammarMeta: Record<
@@ -333,6 +337,9 @@ const grammarMeta: Record<
   '12': { title: 'Takk for praten, i siste liten: samtaler og faste uttrykk', titleEn: 'Takk for praten, i siste liten: conversations and set expressions', topic: 'OTHER', subtopic: 'Samtale og faste uttrykk', summary: 'Начать разговор: har du hørt at …?, hvordan gikk det med …?, har du et øyeblikk?; поддержать: hva med deg?, apropos …; закончить: takk for praten — ответ i like måte. Устойчивые выражения учат целиком, меняется обычно только глагол: vi har kommet i mål. I siste liten — «в последний момент», i det siste — «в последнее время», глагол в перфекте.' },
   '12b': { title: 'Livet er kort, vondt i ryggen, Mohammed sin jakke, meg selv', titleEn: 'Livet er kort, vondt i ryggen, Mohammed sin jakke, meg selv', topic: 'PRONOUNS', subtopic: 'Meg selv og eieren', summary: 'О жизни и природе вообще — определённая форма: livet er kort. Тело и одежда — без min: vondt i ryggen. Чьё: hvem sin jakke, Mohammed sin jakke — sin / sitt / sine зависит от вещи, после него неопределённая форма. Seg selv — о себе, hverandre — друг друга, selv — «сам, без помощи», av seg selv — «само собой».' },
   '12c': { title: 'Ord og verb: fellesskap, kunnskap, og verb med opp, av, på og fram', titleEn: 'Words and verbs: fellesskap, kunnskap, and verbs with opp, av, på and fram', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-skap о людях вместе — et: et fellesskap, et vennskap, et ekteskap; en kunnskap, en egenskap — en. Глаголы: stille opp — прийти и помочь, slappe av, melde seg på / av — записаться / отписаться, ta på seg — надеть или взять на себя, ta fram — достать.' },
+  '13': { title: 'Enkelt forklart, litt som, det verste var: å forklare og fortelle', titleEn: 'Enkelt forklart, litt som, det verste var: explaining and telling', topic: 'OTHER', subtopic: 'Forklare og fortelle', summary: 'Объяснить просто: enkelt forklart — дальше сразу глагол, det vil si at — обычный порядок слов, det kalles …; сравнить: litt som, tenk på det som. I motsetning til — «в отличие от», i stedet for — «вместо». Проверить: henger du med? Рассказать: det jeg husker best, er …, det verste var at …, skuffet over, angrer på at. Ha tenkt å — план, tenke på — мысли о ком-то или о чём-то.' },
+  '13b': { title: 'Alt tjenesten trenger, maskinen du jobber på, det var jeg som …', titleEn: 'Alt tjenesten trenger, maskinen du jobber på, det var jeg som …', topic: 'PRONOUNS', subtopic: 'Leddsetninger med og uten som', summary: 'Som можно опустить, если в придаточном есть своё подлежащее: alt tjenesten trenger; если som само подлежащее — нельзя. Предлог остаётся в конце: maskinen du jobber på. О месте — der (можно и hvor). Выделить, кто именно: det var jeg som skrev den — всегда det. После se, høre и la — инфинитив без å: vi hørte viftene stoppe; но få noen til å.' },
+  '13c': { title: 'Ord og verb: gjenskape, overvåke, og verb med opp, sammen og på', titleEn: 'Words and verbs: gjenskape, overvåke, and verbs with opp, sammen and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Gjen- — «снова»: gjenbruke, gjenskape, gjenkjenne; пишется слитно, а igjen — отдельно, после глагола. Over- — «смотреть на всё целиком»: overvåke, en oversikt, или «слишком»: overdrive. Глаголы: starte opp, sette opp, skalere opp / ned, bryte sammen — brøt — har brutt, без дополнения; passe på. Существительные: en oppstart, et oppsett, et sammenbrudd.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -465,6 +472,7 @@ const levels: LevelDef[] = [
   leksjon(10, 'Leksjon 10 — Rapporter og presentasjoner'),
   leksjon(11, 'Leksjon 11 — Norsk arbeidsliv og rettigheter'),
   leksjon(12, 'Leksjon 12 — Sosialt på jobb og norske tradisjoner'),
+  leksjon(13, 'Leksjon 13 — Sky og DevOps'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

@@ -1351,5 +1351,124 @@
         "orphans": []
       }
     }
+  ],
+  "13D": [
+    {
+      "key": "it-13d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 13: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 13"
+        },
+        "title": "Diktat — leksjon 13",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Kan du holde øye med serveren?",
+            "why": "holde øye med — tre ord; øye skrives med ø og y.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Nettbutikken brøt sammen ved midnatt.",
+            "why": "brøt — lang ø, derfor bare én t; sammen — to m-er.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Det var jeg som skrev den.",
+            "why": "det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Hva var årsaken til feilen?",
+            "why": "hva — h-en høres ikke; årsaken — r og s smelter sammen til én lyd.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 0,
+                "why": ""
+              },
+              {
+                "id": "d4-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Jeg angrer på at jeg ventet så lenge.",
+            "why": "jeg — uttales «jæi»; angrer — «ng» er én lyd.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

@@ -729,5 +729,68 @@
       "phrase": "det var hyggelig å",
       "note": "Закончить разговор тепло: «было приятно …». Дальше инфинитив: «Det var hyggelig å møte deg»."
     }
+  ],
+  "13A": [
+    {
+      "kind": "chunk",
+      "phrase": "Det jeg husker best, er",
+      "note": "Начать рассказ о пережитом с самого яркого: «лучше всего я помню …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i motsetning til",
+      "note": "Показать, чем одно отличается от другого: «в отличие от …». Не путайте с «i stedet for» — «вместо»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg har tenkt å",
+      "note": "Рассказать о своём плане: «я собираюсь …». Дальше инфинитив: «Jeg har tenkt å søke»."
+    }
+  ],
+  "13B": [
+    {
+      "kind": "chunk",
+      "phrase": "skuffet over",
+      "note": "Сказать, что вас огорчило: «Jeg ble skuffet over svaret». О себе — «skuffet over meg selv»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "det vil si at",
+      "note": "Пояснить только что сказанное: «то есть …». На письме сокращают: «dvs.»."
+    }
+  ],
+  "13C": [
+    {
+      "kind": "chunk",
+      "phrase": "holder øye med",
+      "note": "Следить, чтобы ничего не случилось: «Kan du holde øye med serveren?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "førte til at",
+      "note": "Назвать последствие: «это привело к тому, что …». Часто в новостях и отчётах."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det verste var at",
+      "note": "Выделить самое трудное в рассказе: «хуже всего было то, что …». Наоборот — «Det beste var at»."
+    }
+  ],
+  "13D": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg angrer på at",
+      "note": "Признать, что поступили неправильно: «жалею, что …». Дальше обычное предложение: «at jeg ventet»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "legge skylden på",
+      "note": "Сделать кого-то виноватым: «свалить вину на …». Чаще с отрицанием: «Ikke legg skylden på meg!»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "har jeg bestemt meg for å",
+      "note": "Сообщить о принятом решении: «я решил …». После «for» — «å» и инфинитив."
+    }
   ]
 }
