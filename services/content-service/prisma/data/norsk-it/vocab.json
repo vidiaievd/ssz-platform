@@ -5461,5 +5461,343 @@
         "translation": "я решил(а) …"
       }
     ]
+  },
+  "14A": {
+    "title": "14A — KI som verktøy i utviklingsarbeidet",
+    "words": [
+      {
+        "word": "kunstig intelligens (KI)",
+        "partOfSpeech": "NOUN",
+        "translation": "искусственный интеллект (ИИ)"
+      },
+      {
+        "word": "innlogging",
+        "partOfSpeech": "NOUN",
+        "translation": "вход в систему, авторизация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "innloggingen",
+          "plural_form": "innlogginger",
+          "definite_plural": "innloggingene"
+        }
+      },
+      {
+        "word": "lime inn",
+        "partOfSpeech": "VERB",
+        "translation": "вставить (скопированное)",
+        "grammaticalProperties": {
+          "present_tense": "limer inn",
+          "past_tense": "limte inn",
+          "perfect_tense": "limt inn"
+        }
+      },
+      {
+        "word": "lesbar",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "читаемый, понятный (о коде, тексте)",
+        "grammaticalProperties": {
+          "neuter_form": "lesbart",
+          "plural_form": "lesbare"
+        }
+      },
+      {
+        "word": "finne på",
+        "partOfSpeech": "VERB",
+        "translation": "выдумать; придумать",
+        "grammaticalProperties": {
+          "present_tense": "finner på",
+          "past_tense": "fant på",
+          "perfect_tense": "funnet på"
+        }
+      },
+      {
+        "word": "selvsikker",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "самоуверенный, уверенный в себе",
+        "grammaticalProperties": {
+          "neuter_form": "selvsikkert",
+          "plural_form": "selvsikre"
+        }
+      },
+      {
+        "word": "kanttilfelle",
+        "partOfSpeech": "NOUN",
+        "translation": "краевой случай (edge case)",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "kanttilfellet",
+          "plural_form": "kanttilfeller",
+          "definite_plural": "kanttilfellene"
+        }
+      },
+      {
+        "word": "hovedregel",
+        "partOfSpeech": "NOUN",
+        "translation": "главное правило",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "hovedregelen",
+          "plural_form": "hovedregler",
+          "definite_plural": "hovedreglene"
+        }
+      },
+      {
+        "word": "skrive om",
+        "partOfSpeech": "VERB",
+        "translation": "переписать",
+        "grammaticalProperties": {
+          "present_tense": "skriver om",
+          "past_tense": "skrev om",
+          "perfect_tense": "skrevet om"
+        }
+      },
+      {
+        "word": "fordelen med … er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "преимущество … в том, что …"
+      },
+      {
+        "word": "ulempen er at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "недостаток в том, что …"
+      },
+      {
+        "word": "jeg kan ta feil, men …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я могу ошибаться, но …"
+      }
+    ]
+  },
+  "14B": {
+    "title": "14B — Retningslinjer for bruk av KI",
+    "words": [
+      {
+        "word": "personopplysning",
+        "partOfSpeech": "NOUN",
+        "translation": "персональные данные (одно сведение о человеке)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "personopplysningen",
+          "plural_form": "personopplysninger",
+          "definite_plural": "personopplysningene"
+        }
+      },
+      {
+        "word": "trene (en modell)",
+        "partOfSpeech": "VERB",
+        "translation": "обучать (модель)",
+        "grammaticalProperties": {
+          "present_tense": "trener",
+          "past_tense": "trente",
+          "perfect_tense": "trent"
+        }
+      },
+      {
+        "word": "bedriftsversjon",
+        "partOfSpeech": "NOUN",
+        "translation": "корпоративная версия (сервиса)",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "bedriftsversjonen",
+          "plural_form": "bedriftsversjoner",
+          "definite_plural": "bedriftsversjonene"
+        }
+      },
+      {
+        "word": "sensitiv",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "чувствительный, конфиденциальный (о данных)",
+        "grammaticalProperties": {
+          "neuter_form": "sensitivt",
+          "plural_form": "sensitive"
+        }
+      },
+      {
+        "word": "behandle (data)",
+        "partOfSpeech": "VERB",
+        "translation": "обрабатывать (данные)",
+        "grammaticalProperties": {
+          "present_tense": "behandler",
+          "past_tense": "behandlet",
+          "perfect_tense": "behandlet"
+        }
+      },
+      {
+        "word": "GDPR",
+        "partOfSpeech": "NOUN",
+        "translation": "GDPR (регламент о защите данных)"
+      },
+      {
+        "word": "nederst (på)",
+        "partOfSpeech": "ADVERB",
+        "translation": "в самом низу"
+      },
+      {
+        "word": "det kan hende at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "может быть, что …"
+      },
+      {
+        "word": "i verste fall",
+        "partOfSpeech": "PHRASE",
+        "translation": "в худшем случае"
+      },
+      {
+        "word": "i tråd med",
+        "partOfSpeech": "PHRASE",
+        "translation": "в соответствии с"
+      }
+    ]
+  },
+  "14C": {
+    "title": "14C — KI i produktet: muligheter og bekymringer",
+    "words": [
+      {
+        "word": "anbefaling",
+        "partOfSpeech": "NOUN",
+        "translation": "рекомендация",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "anbefalingen",
+          "plural_form": "anbefalinger",
+          "definite_plural": "anbefalingene"
+        }
+      },
+      {
+        "word": "kjøleskap",
+        "partOfSpeech": "NOUN",
+        "translation": "холодильник",
+        "grammaticalProperties": {
+          "gender": "neuter",
+          "definite_singular": "kjøleskapet",
+          "plural_form": "kjøleskap",
+          "definite_plural": "kjøleskapene"
+        }
+      },
+      {
+        "word": "reklame",
+        "partOfSpeech": "NOUN",
+        "translation": "реклама",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "reklamen",
+          "plural_form": "reklamer",
+          "definite_plural": "reklamene"
+        }
+      },
+      {
+        "word": "treffe (om modell)",
+        "partOfSpeech": "VERB",
+        "translation": "попадать в точку (о модели)",
+        "grammaticalProperties": {
+          "present_tense": "treffer",
+          "past_tense": "traff",
+          "perfect_tense": "truffet"
+        }
+      },
+      {
+        "word": "skru av",
+        "partOfSpeech": "VERB",
+        "translation": "отключить",
+        "grammaticalProperties": {
+          "present_tense": "skrur av",
+          "past_tense": "skrudde av",
+          "perfect_tense": "skrudd av"
+        }
+      },
+      {
+        "word": "målbar",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "измеримый",
+        "grammaticalProperties": {
+          "neuter_form": "målbart",
+          "plural_form": "målbare"
+        }
+      },
+      {
+        "word": "på den ene siden … på den andre siden",
+        "partOfSpeech": "PHRASE",
+        "translation": "с одной стороны … с другой стороны"
+      },
+      {
+        "word": "alt i alt",
+        "partOfSpeech": "PHRASE",
+        "translation": "в целом, если всё взвесить"
+      }
+    ]
+  },
+  "14D": {
+    "title": "14D — Lunsjsamtalen: KI og framtida",
+    "words": [
+      {
+        "word": "standardkode",
+        "partOfSpeech": "NOUN",
+        "translation": "шаблонный код, бойлерплейт",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "standardkoden"
+        }
+      },
+      {
+        "word": "feilfri",
+        "partOfSpeech": "ADJECTIVE",
+        "translation": "безупречный, без ошибок",
+        "grammaticalProperties": {
+          "neuter_form": "feilfritt",
+          "plural_form": "feilfrie"
+        }
+      },
+      {
+        "word": "stryke (et ord)",
+        "partOfSpeech": "VERB",
+        "translation": "вычеркнуть (слово)",
+        "grammaticalProperties": {
+          "present_tense": "stryker",
+          "past_tense": "strøk",
+          "perfect_tense": "strøket"
+        }
+      },
+      {
+        "word": "tore (torde)",
+        "partOfSpeech": "VERB",
+        "translation": "осмелиться",
+        "grammaticalProperties": {
+          "present_tense": "tør",
+          "past_tense": "torde",
+          "perfect_tense": "tort"
+        }
+      },
+      {
+        "word": "fadder",
+        "partOfSpeech": "NOUN",
+        "translation": "наставник новичка",
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "fadderen",
+          "plural_form": "faddere",
+          "definite_plural": "fadderne"
+        }
+      },
+      {
+        "word": "bortsett fra",
+        "partOfSpeech": "PHRASE",
+        "translation": "кроме, за исключением"
+      },
+      {
+        "word": "jeg er skeptisk til …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я скептически отношусь к …"
+      },
+      {
+        "word": "slik jeg ser det",
+        "partOfSpeech": "PHRASE",
+        "translation": "на мой взгляд, как я это вижу"
+      },
+      {
+        "word": "jeg tviler på at …",
+        "partOfSpeech": "PHRASE",
+        "translation": "я сомневаюсь, что …"
+      }
+    ]
   }
 }

@@ -1470,5 +1470,129 @@
         "orphans": []
       }
     }
+  ],
+  "14D": [
+    {
+      "key": "it-14d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 14: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 14"
+        },
+        "title": "Diktat — leksjon 14",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Det kan hende at jeg tar feil.",
+            "why": "hende — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Fordelen er at den aldri blir sliten.",
+            "why": "fordelen — r og d smelter sammen til én lyd; sliten — lang i, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Jeg tviler på at prisen stemmer.",
+            "why": "tviler — lang i, derfor bare én l; stemmer — to m-er.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d3-f2",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Kunden kan skru av forslagene.",
+            "why": "skru — lang u; forslagene — r og s smelter sammen til én lyd.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 2,
+                "why": ""
+              },
+              {
+                "id": "d4-f2",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Han har skrevet om hele teksten selv.",
+            "why": "selv — v-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

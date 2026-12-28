@@ -31,6 +31,7 @@ import norsk_it_unit10
 import norsk_it_unit11
 import norsk_it_unit12
 import norsk_it_unit13
+import norsk_it_unit14
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -262,20 +263,20 @@ def patch_unit1(ex, pend):
              [('om', 'subjunksjon'), ('han', 'subjekt'), ('ikke', 'adverbial'), ('hadde', 'verbal'), ('fått', 'verbal'),
               ('beskjeden', 'sluttfelt')], ['hadde ikke', 'at'],
              'Вопрос «да/нет» вводится om; ikke встаёт перед глаголом: om han ikke hadde fått beskjeden.',
-             {3: 'В придаточном ikke стоит ПЕРЕД глаголом.'}),
+             {2: 'В придаточном ikke стоит ПЕРЕД глаголом.'}),
             ('«Hvor mye ferie gir stillingen?»',
              [('hvor mye ferie', 'subjunksjon'), ('stillingen', 'subjekt'), ('gir', 'verbal')], ['om', 'gir stillingen'],
              'Вопросительное слово само вводит придаточное, без om и без инверсии: hvor mye ferie stillingen gir.',
-             {2: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
+             {1: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
             ('«Er det mulig å se på lønnen en gang til?»',
              [('om', 'subjunksjon'), ('det', 'subjekt'), ('var', 'verbal'), ('mulig', 'sluttfelt'),
               ('å se på lønnen', 'sluttfelt'), ('en gang til', 'sluttfelt')], ['er det', 'at'],
              'После «Jeg lurte på» вежливее сдвинуть время: er → var. Порядок: om + det + var.',
-             {1: 'Вопрос «да/нет» вводится om, а не at.'}),
+             {0: 'Вопрос «да/нет» вводится om, а не at.'}),
             ('«Når kan jeg begynne?»',
              [('når', 'subjunksjon'), ('jeg', 'subjekt'), ('kunne', 'verbal'), ('begynne', 'verbal')], ['kunne jeg', 'om'],
              'når + подлежащее + глагол: når jeg kunne begynne. kan → kunne делает вопрос мягче.',
-             {2: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
+             {1: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
         ])
     correct = errors(
         'it-g1-err', 'В каждой фразе одна ошибка в вежливой конструкции. Найдите и исправьте её.',
@@ -1283,7 +1284,7 @@ NO_SPEECH_TASK = {}
 UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04,
               5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07, 8: norsk_it_unit08,
               9: norsk_it_unit09, 10: norsk_it_unit10, 11: norsk_it_unit11,
-              12: norsk_it_unit12, 13: norsk_it_unit13}
+              12: norsk_it_unit12, 13: norsk_it_unit13, 14: norsk_it_unit14}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
                    'SPEECH_TASKS', 'NO_SPEECH_TASK'):

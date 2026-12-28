@@ -792,5 +792,73 @@
       "phrase": "har jeg bestemt meg for å",
       "note": "Сообщить о принятом решении: «я решил …». После «for» — «å» и инфинитив."
     }
+  ],
+  "14A": [
+    {
+      "kind": "chunk",
+      "phrase": "Fordelen med kunstig intelligens er at",
+      "note": "Назвать плюс: «преимущество … в том, что …». Дальше обычное предложение: «Fordelen med hjemmekontor er at jeg sparer tid»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "ulempen er at",
+      "note": "Назвать минус: «недостаток в том, что …». Часто идёт сразу после «fordelen med …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg kan ta feil, men",
+      "note": "Высказать мнение мягко: «могу ошибаться, но …». Собеседнику легче возразить."
+    }
+  ],
+  "14B": [
+    {
+      "kind": "chunk",
+      "phrase": "Det kan hende at",
+      "note": "Сказать, что это возможно, но не точно: «может быть, что …». В разговоре «at» часто опускают."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "I verste fall",
+      "note": "Назвать худшее, что может случиться: «в худшем случае». Дальше глагол: «I verste fall mister vi dataene»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i tråd med",
+      "note": "«В соответствии с» правилами, законом, договором. Звучит официально: подходит для документа или письма."
+    }
+  ],
+  "14C": [
+    {
+      "kind": "chunk",
+      "phrase": "På den ene siden",
+      "note": "Начать взвешивать: «с одной стороны …». Почти всегда дальше идёт «på den andre siden»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "På den andre siden",
+      "note": "Противопоставить второй довод: «с другой стороны …». После него глагол: «På den andre siden blir det dyrt»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Alt i alt",
+      "note": "Подвести итог, когда всё взвешено: «в целом». Дальше глагол: «Alt i alt er jeg fornøyd»."
+    }
+  ],
+  "14D": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg er skeptisk til",
+      "note": "Показать, что вы не очень верите: «я скептически отношусь к …». Мягче, чем «det er feil»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Slik jeg ser det",
+      "note": "Подать своё мнение как мнение, а не как факт: «как я это вижу». Дальше глагол: «Slik jeg ser det, bør vi vente»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "jeg tviler på at",
+      "note": "Сказать, что вы сомневаетесь: «сомневаюсь, что …». Предлог «på» обязателен."
+    }
   ]
 }

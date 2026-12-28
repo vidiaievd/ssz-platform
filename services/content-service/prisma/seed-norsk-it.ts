@@ -296,6 +296,10 @@ const lessonMeta: Record<string, Meta> = {
   '13B': { title: '13B — Containere og orkestrering', titleEn: '13B — Containers and orchestration', description: 'En tjeneste virker lokalt, men ikke i testmiljøet, og Taras forklarer Sofia hva en container er.' },
   '13C': { title: '13C — Overvåkning og drift', titleEn: '13C — Monitoring and operations', description: 'Taras har vakt den natten nettbutikken bryter sammen: reglene for vakt, en nyhet i avisen og samtalen dagen etter.' },
   '13D': { title: '13D — Infrastruktur som kode og distribusjon', titleEn: '13D — Infrastructure as code and deployment', description: 'Dialog: Teamet finner ut hva som gikk galt, og blir enige om en ny måte å jobbe på.' },
+  '14A': { title: '14A — KI som verktøy i utviklingsarbeidet', titleEn: '14A — AI as a tool in development', description: 'Dialog: KI-assistenten skriver en ny innlogging for Taras før lunsj, og Ingrid finner en feil som alle testene har godkjent.' },
+  '14B': { title: '14B — Retningslinjer for bruk av KI', titleEn: '14B — Guidelines for using AI', description: 'Sofia vil lime inn kundelisten i et gratis verktøy, og Silje skriver nye, korte regler for bruk av KI.' },
+  '14C': { title: '14C — KI i produktet: muligheter og bekymringer', titleEn: '14C — AI in the product: opportunities and concerns', description: 'Dialog: Fjordhandel vil ha den mest avanserte modellen, og teamet veier fordeler og ulemper.' },
+  '14D': { title: '14D — Lunsjsamtalen: KI og framtida', titleEn: '14D — Lunch talk: AI and the future', description: 'Dialog: Den siste fredagen i juni snakker kollegene om hva KI betyr for jobben deres, og Taras får en ny oppgave.' },
 };
 
 const grammarMeta: Record<
@@ -340,6 +344,9 @@ const grammarMeta: Record<
   '13': { title: 'Enkelt forklart, litt som, det verste var: å forklare og fortelle', titleEn: 'Enkelt forklart, litt som, det verste var: explaining and telling', topic: 'OTHER', subtopic: 'Forklare og fortelle', summary: 'Объяснить просто: enkelt forklart — дальше сразу глагол, det vil si at — обычный порядок слов, det kalles …; сравнить: litt som, tenk på det som. I motsetning til — «в отличие от», i stedet for — «вместо». Проверить: henger du med? Рассказать: det jeg husker best, er …, det verste var at …, skuffet over, angrer på at. Ha tenkt å — план, tenke på — мысли о ком-то или о чём-то.' },
   '13b': { title: 'Alt tjenesten trenger, maskinen du jobber på, det var jeg som …', titleEn: 'Alt tjenesten trenger, maskinen du jobber på, det var jeg som …', topic: 'PRONOUNS', subtopic: 'Leddsetninger med og uten som', summary: 'Som можно опустить, если в придаточном есть своё подлежащее: alt tjenesten trenger; если som само подлежащее — нельзя. Предлог остаётся в конце: maskinen du jobber på. О месте — der (можно и hvor). Выделить, кто именно: det var jeg som skrev den — всегда det. После se, høre и la — инфинитив без å: vi hørte viftene stoppe; но få noen til å.' },
   '13c': { title: 'Ord og verb: gjenskape, overvåke, og verb med opp, sammen og på', titleEn: 'Words and verbs: gjenskape, overvåke, and verbs with opp, sammen and på', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: 'Gjen- — «снова»: gjenbruke, gjenskape, gjenkjenne; пишется слитно, а igjen — отдельно, после глагола. Over- — «смотреть на всё целиком»: overvåke, en oversikt, или «слишком»: overdrive. Глаголы: starte opp, sette opp, skalere opp / ned, bryte sammen — brøt — har brutt, без дополнения; passe på. Существительные: en oppstart, et oppsett, et sammenbrudd.' },
+  '14': { title: 'På den ene siden, jeg tviler på at, det kan hende: mening, tvil og to sider', titleEn: 'På den ene siden, jeg tviler på at, det kan hende: opinion, doubt and two sides', topic: 'OTHER', subtopic: 'Mening, tvil og to sider', summary: 'Сказать, что думаете: slik jeg ser det — дальше сразу глагол; jeg synes — ваше впечатление, jeg tror — вы не знаете точно; jeg kan ta feil, men …. Насколько вы уверены: jeg er sikker på at, trolig, det kan hende at, jeg tviler på at, neppe; skeptisk til. Взвесить: fordelen med … er at, ulempen er at, på den ene siden … på den andre siden, i verste fall, alt i alt.' },
+  '14b': { title: 'Jeg fikk testet koden, begge deler, min egen, en slik modell, jeg tror du …', titleEn: 'Jeg fikk testet koden, begge deler, min egen, en slik modell, jeg tror du …', topic: 'OTHER', subtopic: 'Fikk testet, begge, egen, slik og at', summary: 'Få + причастие — «удалось, успел»: jeg fikk testet koden. Begge — двое одного рода, слово в определённой форме: begge modellene; begge deler — «и то и другое». После egen слово без окончания: sitt eget team. Den samme feilen — та же самая, en slik modell — такая. At можно опустить: jeg tror du har rett — порядок слов тот же; после предлога at остаётся: tviler på at.' },
+  '14c': { title: 'Ord og verb: målbar, selvsikker, og verb med inn, av, over, på og om', titleEn: 'Words and verbs: målbar, selvsikker, and verbs with inn, av, over, på and om', topic: 'OTHER', subtopic: 'Ordlaging og partikkelverb', summary: '-bar — «это можно сделать»: målbar, lesbar, brukbar. Selv- — «о себе» или «без помощи»: selvsikker, selvstendig, selvbetjent. Глаголы: lime inn — вставить, skru av — отключить, ta over — взять на себя чужое дело, finne på — придумать или выдумать, skrive om — переписать, lære opp — обучить.' },
 };
 
 // ─── Course layout: Level (Leksjon) → Module (sub-lesson) → Section → items ──
@@ -473,6 +480,7 @@ const levels: LevelDef[] = [
   leksjon(11, 'Leksjon 11 — Norsk arbeidsliv og rettigheter'),
   leksjon(12, 'Leksjon 12 — Sosialt på jobb og norske tradisjoner'),
   leksjon(13, 'Leksjon 13 — Sky og DevOps'),
+  leksjon(14, 'Leksjon 14 — KI på jobb'),
 ];
 
 // Flat list of every sub-lesson module, in course order.

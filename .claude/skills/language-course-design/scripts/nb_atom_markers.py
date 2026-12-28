@@ -36,7 +36,7 @@ MARKERS = {
     "verb.object-infinitive": r"\b(?:la|lar|lot|hører|hørte|så) (?:oss|meg|deg|ham|henne|dem|andre|kunder|klienter|den andre|viftene|responstiden|systemet|`?category`?-parameteren) \w+|\bser de tjenesten starte\b",
     "verb.make-someone": r"\b(?:få|får|fikk|fått) \w+ til å\b",
     "verb.object-complement": r"\b(?:gjør|gjorde|gjøre|gjort) (?:det|den|koden|tallet|opplevelsen|søket|arbeidet|systemet)(?: \w+){0,3}? (?:\w+ere|bedre|tydelig|lettere|mer)\b",
-    "verb.fa-participle": r"\b(?:få|får|fikk|fått) (?:ikke )?(?:gjort|sagt|sendt|skrevet|løst|testet|svart|rettet)\b",
+    "verb.fa-participle": r"\b(?:få|får|fikk|fått) (?:du )?(?:ikke )?(?:gjort|sagt|sendt|skrevet|løst|testet|svart|rettet)\b",
     "infinitive.as-subject": r"(?:^|[.!?:»] )Å \w+",
     "infinitive.enough-to": r"\b(?:for (?!deg|meg|oss|brukeren)\w+|nok) til å\b",
     "infinitive.after-preposition": r"\b(?:uten|for|om|med|av|til|på|i|etter|ved|mot|fra) å\b",

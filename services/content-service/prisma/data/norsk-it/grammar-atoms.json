@@ -1024,5 +1024,90 @@
       "track": "LEXIS",
       "description": "starte opp, sette opp, skalere opp / ned, bryte sammen, passe på, ta tak i."
     }
+  ],
+  "14": [
+    {
+      "key": "say-opinion",
+      "title": "Si hva du mener",
+      "track": "LEXIS",
+      "description": "Slik jeg ser det, bør vi vente. Jeg synes … (din mening) / Jeg tror … (du vet det ikke). Jeg kan ta feil, men …"
+    },
+    {
+      "key": "how-sure",
+      "title": "Hvor sikker er du?",
+      "track": "LEXIS",
+      "description": "Jeg er sikker på at … Det tar trolig … Det kan hende at … Jeg tviler på at … neppe. Jeg er skeptisk til …"
+    },
+    {
+      "key": "both-sides",
+      "title": "Vise begge sider",
+      "track": "LEXIS",
+      "description": "Fordelen med … er at … Ulempen er at … På den ene siden … På den andre siden … I verste fall … Alt i alt …"
+    }
+  ],
+  "14b": [
+    {
+      "key": "fa-participle",
+      "title": "få + partisipp: fikk testet",
+      "track": "GRAMMAR",
+      "description": "Du klarte det eller rakk det: Jeg fikk skrevet hele koden. Jeg fikk ikke sendt e-posten.",
+      "catalog": "nb:verb.fa-participle"
+    },
+    {
+      "key": "begge",
+      "title": "begge eller begge deler",
+      "track": "GRAMMAR",
+      "description": "To av samme slag: begge modellene. To ulike ting eller valg: Te eller kaffe? – Begge deler.",
+      "catalog": "nb:determiner.both"
+    },
+    {
+      "key": "egen",
+      "title": "egen, eget, egne",
+      "track": "GRAMMAR",
+      "description": "sin egen bil, sitt eget hus, sine egne ord. Substantivet står i ubestemt form.",
+      "catalog": "nb:determiner.own"
+    },
+    {
+      "key": "same-or-such",
+      "title": "den samme eller en slik",
+      "track": "GRAMMAR",
+      "description": "den samme feilen = akkurat den; en slik modell = av den typen.",
+      "catalog": "nb:determiner.same-or-such"
+    },
+    {
+      "key": "at-omission",
+      "title": "Når «at» kan være borte",
+      "track": "GRAMMAR",
+      "description": "Jeg tror (at) vi bør vente. Ordstillingen er den samme. Etter en preposisjon må «at» stå: tviler på at.",
+      "catalog": "nb:reported.at-omission"
+    },
+    {
+      "key": "future-choice",
+      "title": "skal, vil eller kommer til å",
+      "track": "GRAMMAR",
+      "description": "En plan: skal. Noe du regner med: kommer til å.",
+      "catalog": "nb:tense.future-choice"
+    },
+    {
+      "key": "noe-a",
+      "title": "noe å gjøre",
+      "track": "GRAMMAR",
+      "description": "noe å drikke, noen å spørre, mye å gjøre.",
+      "catalog": "nb:infinitive.noe-a"
+    }
+  ],
+  "14c": [
+    {
+      "key": "bar-selv",
+      "title": "-bar og selv-",
+      "track": "LEXIS",
+      "description": "-bar = det kan gjøres: målbar, lesbar, brukbar. selv- = om en selv eller uten hjelp: selvsikker, selvstendig, selvbetjent."
+    },
+    {
+      "key": "particle-verbs-inn-av-over-pa-om",
+      "title": "Verb med inn, av, over, på og om",
+      "track": "LEXIS",
+      "description": "lime inn, skru av, ta over, finne på, skrive om, lære opp."
+    }
   ]
 }
