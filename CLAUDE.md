@@ -340,7 +340,7 @@ Dialogue lessons (plan 107): lesson kind `dialogue` — a conversation to unders
 (table `lesson_paragraph_timings`, keyed by variant + paragraph number + recording id; another recording → `null`) and `words[] { start, end,
 vocabularyItemId }` (offsets into `target`; `vocab` text spans that still match the body; their items join the glossary; a split phrase is two words with
 one item). Paragraph numbers count the instruction, `[audio:]` and remarks. Editing the body does not move timings or translations — time the text again.
-VoxOrd and web (`DialoguePage`) show a line per row with ▷, the translation behind a word after the line was played, lesson words underlined; no
+VoxOrd and web (`DialoguePage`) show a line per row; ▷ and the translation button always stand at its right edge, a wave rule parts the task from the dialogue, remarks are italic and muted, lesson words underlined; no
 highlighting, reading modes or pronunciation theory. Seeds only: the authoring picker does not offer the kind (the text editor opens it).
 
 Explanation pages (plan 903): lesson kind `guide` (`isProseKind` = `text` / `guide`) — how a course works, what the day's steps are for; the reader answers `paragraphs` as for a
