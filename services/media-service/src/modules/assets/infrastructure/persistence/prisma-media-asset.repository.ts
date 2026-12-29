@@ -199,6 +199,14 @@ export class PrismaMediaAssetRepository implements IMediaAssetRepository {
     }
   }
 
+  async updateLive(entity: MediaAssetEntity): Promise<boolean> {
+    const { count } = await this.prisma.mediaAsset.updateMany({
+      where: { id: entity.id, deletedAt: null },
+      data: MediaAssetMapper.toUpdateData(entity),
+    });
+    return count > 0;
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.mediaAsset.delete({ where: { id } });
   }

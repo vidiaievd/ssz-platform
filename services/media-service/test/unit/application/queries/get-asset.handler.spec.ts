@@ -36,6 +36,7 @@ function makeHandler(asset: MediaAssetEntity | null = makeAsset()) {
     findSupersededBefore: jest.fn(),
     findReplacedBy: jest.fn(),
     save: jest.fn(),
+    updateLive: jest.fn(),
     delete: jest.fn(),
   };
 
