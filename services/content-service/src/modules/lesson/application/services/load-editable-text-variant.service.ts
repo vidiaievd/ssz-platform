@@ -1,6 +1,6 @@
 import { Result } from '../../../../shared/kernel/result.js';
 import { LessonDomainError } from '../../domain/exceptions/lesson-domain.exceptions.js';
-import { LessonKind } from '../../domain/value-objects/lesson-kind.vo.js';
+import { isProseKind } from '../../domain/value-objects/lesson-kind.vo.js';
 import { MarkdownParagraphSplitterService } from '../../domain/services/markdown-paragraph-splitter.service.js';
 import type { ILessonRepository } from '../../domain/repositories/lesson.repository.interface.js';
 import type { ILessonContentVariantRepository } from '../../domain/repositories/lesson-content-variant.repository.interface.js';
@@ -39,7 +39,7 @@ export async function loadEditableTextVariant(
     return Result.fail(LessonDomainError.LESSON_NOT_FOUND);
   }
 
-  if (lesson.kind !== LessonKind.TEXT) {
+  if (!isProseKind(lesson.kind)) {
     return Result.fail(LessonDomainError.LESSON_KIND_MISMATCH);
   }
 

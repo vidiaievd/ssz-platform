@@ -3,7 +3,7 @@ import { Inject } from '@nestjs/common';
 import { GetLessonReaderContentQuery } from './get-lesson-reader-content.query.js';
 import { Result } from '../../../../../shared/kernel/result.js';
 import { LessonDomainError } from '../../../domain/exceptions/lesson-domain.exceptions.js';
-import { LessonKind } from '../../../domain/value-objects/lesson-kind.vo.js';
+import { isProseKind, LessonKind } from '../../../domain/value-objects/lesson-kind.vo.js';
 import { BestVariantSelectorService } from '../../../domain/services/best-variant-selector.service.js';
 import { MarkdownParagraphSplitterService } from '../../../domain/services/markdown-paragraph-splitter.service.js';
 import { LESSON_REPOSITORY } from '../../../domain/repositories/lesson.repository.interface.js';
@@ -158,7 +158,7 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
     ]);
 
     const [paragraphs, cues, listeningStages] = await Promise.all([
-      lesson.kind === LessonKind.TEXT
+      isProseKind(lesson.kind)
         ? this.resolveParagraphs(variant.id, variant.bodyMarkdown)
         : Promise.resolve(null),
       lesson.kind === LessonKind.VIDEO ? this.resolveCues(variant.id) : Promise.resolve(null),
@@ -180,7 +180,7 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
       kind: lesson.kind,
       title: lesson.title,
       displayTitle: variant.displayTitle,
-      bodyMarkdown: lesson.kind === LessonKind.TEXT ? variant.bodyMarkdown : null,
+      bodyMarkdown: isProseKind(lesson.kind) ? variant.bodyMarkdown : null,
       mediaIds: mediaRefs.map((m) => m.mediaId),
       paragraphs,
       cues,

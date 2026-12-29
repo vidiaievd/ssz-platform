@@ -239,6 +239,22 @@ describe('GetLessonReaderContentHandler', () => {
     expect(result.value.listeningStages).toEqual([]);
   });
 
+  it('reads a GUIDE as prose, without post-reading stages', async () => {
+    const { handler } = makeDeps({ lesson: makeLesson(LessonKind.GUIDE) });
+
+    const result = await handler.execute(makeQuery());
+
+    expect(result.isOk).toBe(true);
+    expect(result.value).toMatchObject({
+      kind: 'guide',
+      paragraphs: [
+        { target: 'Første avsnitt.', translation: null },
+        { target: 'Andre avsnitt.', translation: null },
+      ],
+      listeningStages: null,
+    });
+  });
+
   it('translates the glossary into glossaryLanguage when it differs from the variant language (1.8-165)', async () => {
     const lesson = makeLesson(LessonKind.TEXT);
     const vocabItem = VocabularyItemEntity.reconstitute(

@@ -336,6 +336,9 @@ alone gets no reference (the voices say it with toneme 1, 1.8-145) — a second 
 `nb:h` (cards in four locales; `nb:h` names Ukrainian [ɦ] in `commonError` / `ukNote`). After cutting a word, rebuild the phrases file
 (`sound-drill.ts`; `--check` says «stale»).
 
+Explanation pages (plan 903): lesson kind `guide` (`isProseKind` = `text` / `guide`) — how a course works, what the day's steps are for; the reader answers `paragraphs` as for a
+text, never narration, stages or prosody. VoxOrd closes it with «Next · <step>»; the web has its own page (`GuidePage`, `MaterialKind` `guide`); the authoring picker does not offer it (seeds and the raw API do).
+
 School lifecycle (plan 90, phase 5, steps 4a–4c): `containers.maintenance_status` `maintained` / `unmaintained` / `obsolete`,
 `maintenance_source` `author` / `school`, snapshot `owner_school_name` (written on `closed`). `PUT containers/:id/maintenance
 { status }` (courses only; edit rights; school not active → 409 `SCHOOL_NOT_ACTIVE`; journal `content_audit_log`). `GET

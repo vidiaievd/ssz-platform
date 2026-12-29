@@ -120,6 +120,8 @@ enum LessonKind {
   VIDEO @map("video")
   AUDIO @map("audio")
   LIVE  @map("live")
+  // An explanation in the learner's language, not a text to study: read, then «Next».
+  GUIDE @map("guide")
 
   @@map("lesson_kind")
 }
