@@ -7,6 +7,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
   UseGuards,
@@ -53,6 +54,8 @@ import { MediaInUseRequestDto } from '../dto/media-in-use.request.dto.js';
 import { NarrateCourseCommand } from '../../application/narration/narrate-course.command.js';
 import type { CourseNarrationReport } from '../../application/narration/course-narration.types.js';
 import { NarrateCourseRequestDto } from '../dto/narrate-course.request.dto.js';
+import { GetReadableWordQuery } from '../../application/queries/get-readable-word/get-readable-word.query.js';
+import type { ReadableWord } from '../../application/queries/get-readable-word/get-readable-word.handler.js';
 import { GetMediaInUseQuery } from '../../application/queries/get-media-in-use/get-media-in-use.query.js';
 import type { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
 import type { ExerciseTemplateDomainError } from '../../../exercise-template/domain/exceptions/exercise-template-domain.exceptions.js';
@@ -440,6 +443,23 @@ export class InternalController {
     );
     if (result.isFail) throw new NotFoundException(`Vocabulary item ${id} not found`);
     return result.value;
+  }
+
+  /**
+   * The word behind an id for one learner — its text and language, when they may read it
+   * (plan 106, К3). The exercise engine has a card's take heard against this text. Unknown,
+   * deleted and somebody else's are one 404.
+   */
+  @Get('vocabulary-items/:id/readable')
+  async getReadableWord(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+  ): Promise<ReadableWord> {
+    const word = await this.queryBus.execute<GetReadableWordQuery, ReadableWord | null>(
+      new GetReadableWordQuery(id, userId),
+    );
+    if (word === null) throw new NotFoundException(`Vocabulary item ${id} not found`);
+    return word;
   }
 
   // Batch variant of the route above. Learning Service uses it to enrich a due

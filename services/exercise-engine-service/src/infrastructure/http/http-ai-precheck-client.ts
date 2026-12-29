@@ -72,7 +72,7 @@ export class HttpAiPrecheckClient implements IAiPrecheckClient {
     } catch (err) {
       const status = isAxiosError(err) ? (err.response?.status ?? 503) : 500;
       const message = err instanceof Error ? err.message : String(err);
-      this.logger.warn(`AiPrecheckClient [sentence of ${request.exerciseId}] → ${status}: ${message}`);
+      this.logger.warn(`AiPrecheckClient [sentence of ${request.exerciseId ?? 'a word'}] → ${status}: ${message}`);
       return Result.fail(new AiPrecheckClientError(status, message));
     }
   }

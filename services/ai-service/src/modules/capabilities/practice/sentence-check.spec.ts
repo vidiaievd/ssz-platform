@@ -9,6 +9,9 @@ import type { ISchoolLanguageReader } from '../review-draft/application/ports/sc
 import type { RecordingAudio } from '../voice-review/application/ports/recording-audio.source.js';
 import type { ISentenceCheckLimiter, SentenceCheckDecision } from './application/ports/sentence-check.limiter.js';
 import { SentenceCheckCommand, type SentenceCheckRequest } from './application/sentence-check/sentence-check.command.js';
+import { LearnerMonth } from './application/learner-month.js';
+import type { IPracticeUsageReader } from './application/ports/practice-usage.reader.js';
+import { WORD_CHECK_SURFACE } from './domain/word-check.js';
 import type { IExplainedMemory } from './application/ports/explained-memory.js';
 import { SENTENCE_CHECK_SURFACE, SentenceCheckHandler } from './application/sentence-check/sentence-check.handler.js';
 import { SoundExplainer } from '../pronunciation-explain/application/sound-explainer.js';
@@ -39,6 +42,7 @@ const request = (over: Partial<SentenceCheckRequest> = {}): SentenceCheckRequest
   sessionId: null,
   explain: true,
   explainMemoryId: null,
+  wordCheck: null,
   ...over,
 });
 
@@ -69,6 +73,8 @@ function setup(
     routed?: unknown;
     sounds?: PassageSounds;
     explainer?: SoundExplainer;
+    /** What the learner has spent this month, in micro-credits. */
+    spentMicro?: bigint | Error;
   } = {},
 ) {
   const speech: Array<{ capability: string; context: CallContext; request: SpeechGatewayRequest }> = [];
@@ -102,9 +108,17 @@ function setup(
       return over.sessionTakeAllowed ?? true;
     },
   };
+  const monthsRead: unknown[] = [];
+  const usage = {
+    spentMicro: async (query: unknown) => {
+      monthsRead.push(query);
+      if (over.spentMicro instanceof Error) throw over.spentMicro;
+      return over.spentMicro ?? 0n;
+    },
+  } as unknown as IPracticeUsageReader;
   const sounds = over.sounds ?? ({ of: async () => null } as unknown as PassageSounds);
-  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }), memory());
-  return { run: (req = request()) => handler.execute(new SentenceCheckCommand(req)), speech, taken, sessionTakes };
+  const handler = new SentenceCheckHandler(gateway, recordings, limiter, sessions, sounds, new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }), over.explainer ?? new SoundExplainer(gateway, { base: async () => [] }), memory(), new LearnerMonth(usage));
+  return { run: (req = request()) => handler.execute(new SentenceCheckCommand(req)), speech, taken, sessionTakes, monthsRead };
 }
 
 describe('SentenceCheckHandler (plan 86, step 6g)', () => {
@@ -405,5 +419,45 @@ describe('SentenceCheckHandler — a session take with a target sound (plan 86, 
     expect(second.feedback.items.find((i) => i.original === 'igjen')?.explanation).toBe('base on igjen');
     expect(second.aiCallIds).toEqual(['speech-1']);
     expect(other.feedback.items.find((i) => i.original === 'igjen')?.explanation).toBe('model on igjen');
+  });
+});
+
+describe("SentenceCheckHandler — a dictionary word's take (plan 106, К3)", () => {
+  const word = (perLearnerMonthlyCredits: number | null, over: Partial<SentenceCheckRequest> = {}) =>
+    request({ exerciseId: null, sentence: 'stilling', explain: false, wordCheck: { perLearnerMonthlyCredits }, ...over });
+
+  it('is paid from its own surface and still counted by its daily tries', async () => {
+    const { run, speech, taken, monthsRead } = setup({ spentMicro: 1_999_999n });
+    expect((await run(word(2))).status).toBe('ok');
+    expect(speech[0]!.context.surface).toBe(WORD_CHECK_SURFACE);
+    expect(taken).toEqual([[LEARNER, 'stilling']]);
+    expect(monthsRead).toEqual([expect.objectContaining({ payer: { type: 'workspace', id: SCHOOL }, userId: LEARNER })]);
+  });
+
+  it("refuses once the learner's month at the school is spent, before a try is counted or the take fetched", async () => {
+    const { run, speech, taken } = setup({ spentMicro: 2_000_000n, audio: new Error('must not be fetched') });
+    const outcome = await run(word(2));
+    expect(outcome).toMatchObject({ status: 'refused', reason: 'learner_limit' });
+    // The first instant of the next UTC month: until then the client shows no microphone.
+    const now = new Date();
+    expect((outcome as { periodEnd?: string }).periodEnd).toBe(
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString(),
+    );
+    expect(speech).toHaveLength(0);
+    expect(taken).toHaveLength(0);
+  });
+
+  it('reads no ledger without a ceiling, and lets the take through when the ledger cannot be read', async () => {
+    const free = setup();
+    expect((await free.run(word(null, { schoolId: null }))).status).toBe('ok');
+    expect(free.monthsRead).toHaveLength(0);
+    expect((await setup({ spentMicro: new Error('db down') }).run(word(2))).status).toBe('ok');
+  });
+
+  it("leaves a reading's drill outside the month, as before", async () => {
+    const { run, speech, monthsRead } = setup({ spentMicro: 99_000_000n });
+    expect((await run()).status).toBe('ok');
+    expect(speech[0]!.context.surface).toBe(SENTENCE_CHECK_SURFACE);
+    expect(monthsRead).toHaveLength(0);
   });
 });

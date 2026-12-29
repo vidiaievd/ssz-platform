@@ -17,6 +17,7 @@ import { AttemptsModule } from './modules/attempts/attempts.module.js';
 import { ProbesModule } from './modules/probes/probes.module.js';
 import { AiDraftsModule } from './modules/ai-drafts/ai-drafts.module.js';
 import { SoundSessionsModule } from './modules/sound-sessions/sound-sessions.module.js';
+import { WordChecksModule } from './modules/word-checks/word-checks.module.js';
 import { PronunciationTrainerModule } from './modules/pronunciation-trainer/pronunciation-trainer.module.js';
 import { EventsModule } from './modules/events/events.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -57,6 +58,7 @@ import { UserDataExportModule } from './modules/user-data-export/user-data-expor
     AiDraftsModule,
     SoundSessionsModule,
     PronunciationTrainerModule,
+    WordChecksModule,
     EventsModule,
     HealthModule,
     UserDataExportModule,

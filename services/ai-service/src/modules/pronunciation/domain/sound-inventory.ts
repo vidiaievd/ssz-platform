@@ -90,3 +90,8 @@ const INVENTORY_LANGUAGES: ReadonlySet<string> = new Set(['nb']);
 export function hasSoundInventory(language: string): boolean {
   return INVENTORY_LANGUAGES.has(language);
 }
+
+/** The same languages as a list, for a client that must know them before it asks (plan 106). */
+export function soundInventoryLanguages(): string[] {
+  return [...INVENTORY_LANGUAGES];
+}

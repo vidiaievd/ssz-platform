@@ -321,10 +321,11 @@ describe('PrecheckHandler', () => {
     const learners = { explanationLanguage: async () => learnerLanguage };
     const usageAsked: Array<{ from: Date; to: Date; exerciseId: string }> = [];
     const usageReader = {
+      spentMicro: async () => 0n,
       usage: async (q: { from: Date; to: Date; exerciseId: string }) => {
         usageAsked.push(q);
         if (ledger.usage instanceof Error) throw ledger.usage;
-        return ledger.usage ?? { exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0 };
+        return ledger.usage ?? { exerciseChecks: 0, learnerMicro: 0n, checksMicro: 0n, learnerChecks: 0 };
       },
     };
     const calls: Array<{ capability: string; context: CallContext; request: GatewayRequest }> = [];
@@ -667,7 +668,7 @@ describe('PrecheckHandler', () => {
 });
 
 describe('precheck limits (step 3)', () => {
-  const used = (over: Partial<PracticeUsage> = {}): PracticeUsage => ({ exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0, ...over });
+  const used = (over: Partial<PracticeUsage> = {}): PracticeUsage => ({ exerciseChecks: 0, learnerMicro: 0n, checksMicro: 0n, learnerChecks: 0, ...over });
 
   it('takes the calendar month in UTC', () => {
     expect(calendarMonthOf(new Date('2026-12-31T23:30:00Z'))).toEqual({
@@ -678,21 +679,21 @@ describe('precheck limits (step 3)', () => {
 
   it('stops at the exercise limit before the learner’s, and lets anything through without limits', () => {
     const limits = { perExercise: 3, perLearnerMonthlyCredits: 1 };
-    expect(limitReached(limits, used({ exerciseChecks: 3, learnerMicro: 5_000_000n }))).toBe('exercise_limit');
-    expect(limitReached(limits, used({ exerciseChecks: 2, learnerMicro: 1_000_000n }))).toBe('learner_limit');
-    expect(limitReached(limits, used({ exerciseChecks: 2, learnerMicro: 999_999n }))).toBeNull();
-    expect(limitReached({ perExercise: null, perLearnerMonthlyCredits: null }, used({ exerciseChecks: 99, learnerMicro: 99n }))).toBeNull();
+    expect(limitReached(limits, used({ exerciseChecks: 3, learnerMicro: 5_000_000n, checksMicro: 5_000_000n }))).toBe('exercise_limit');
+    expect(limitReached(limits, used({ exerciseChecks: 2, learnerMicro: 1_000_000n, checksMicro: 1_000_000n }))).toBe('learner_limit');
+    expect(limitReached(limits, used({ exerciseChecks: 2, learnerMicro: 999_999n, checksMicro: 999_999n }))).toBeNull();
+    expect(limitReached({ perExercise: null, perLearnerMonthlyCredits: null }, used({ exerciseChecks: 99, learnerMicro: 99n, checksMicro: 99n }))).toBeNull();
   });
 
   it('counts this check in what is left, and estimates checks by the learner’s average', () => {
     const limits = { perExercise: 3, perLearnerMonthlyCredits: 1 };
     // Three checks this month for 0.3 credits, this one 0.1 → 0.6 left at 0.1 a check.
-    expect(remainingAfter(limits, used({ exerciseChecks: 1, learnerMicro: 300_000n, learnerChecks: 3 }), { counted: true, credits: ['0.100000'] })).toEqual({
+    expect(remainingAfter(limits, used({ exerciseChecks: 1, learnerMicro: 300_000n, checksMicro: 300_000n, learnerChecks: 3 }), { counted: true, credits: ['0.100000'] })).toEqual({
       exercise: 1,
       learnerCredits: '0.600000',
       learnerChecksApprox: 6,
     });
-    expect(remainingAfter(limits, used({ exerciseChecks: 5, learnerMicro: 2_000_000n, learnerChecks: 1 }))).toEqual({
+    expect(remainingAfter(limits, used({ exerciseChecks: 5, learnerMicro: 2_000_000n, checksMicro: 2_000_000n, learnerChecks: 1 }))).toEqual({
       exercise: 0,
       learnerCredits: '0.000000',
       learnerChecksApprox: 0,
@@ -733,6 +734,7 @@ describe('PrecheckHandler limits (step 3)', () => {
       new ExplanationLanguage({ explanationLanguage: async () => 'ru' } as ISchoolLanguageReader, { explanationLanguage: async () => null }),
       { fetch: async () => ({ kind: 'missing' }) },
       {
+        spentMicro: async () => 0n,
         usage: async (q) => {
           asked.push(q);
           if (usage instanceof Error) throw usage;
@@ -750,7 +752,7 @@ describe('PrecheckHandler limits (step 3)', () => {
   }
 
   it('refuses at a limit before any call, with what is left', async () => {
-    const { run, calls } = handler({ exerciseChecks: 3, learnerMicro: 200_000n, learnerChecks: 2 });
+    const { run, calls } = handler({ exerciseChecks: 3, learnerMicro: 200_000n, checksMicro: 200_000n, learnerChecks: 2 });
     expect(await run()).toEqual({
       status: 'refused',
       reason: 'exercise_limit',
@@ -761,12 +763,12 @@ describe('PrecheckHandler limits (step 3)', () => {
   });
 
   it('refuses when the learner’s month is spent', async () => {
-    const { run } = handler({ exerciseChecks: 0, learnerMicro: 1_000_000n, learnerChecks: 10 });
+    const { run } = handler({ exerciseChecks: 0, learnerMicro: 1_000_000n, checksMicro: 1_000_000n, learnerChecks: 10 });
     expect(await run()).toMatchObject({ status: 'refused', reason: 'learner_limit' });
   });
 
   it('checks within the limits and says what this check left, reading the current month', async () => {
-    const { run, asked } = handler({ exerciseChecks: 1, learnerMicro: 300_000n, learnerChecks: 3 });
+    const { run, asked } = handler({ exerciseChecks: 1, learnerMicro: 300_000n, checksMicro: 300_000n, learnerChecks: 3 });
     expect(await run()).toMatchObject({ status: 'ok', remaining: { exercise: 1, learnerCredits: '0.600000', learnerChecksApprox: 6 } });
     const now = Date.now();
     expect(asked[0]!.exerciseId).toBe(EXERCISE);
@@ -775,13 +777,13 @@ describe('PrecheckHandler limits (step 3)', () => {
   });
 
   it('does not read the ledger when the school set no limits', async () => {
-    const { run, asked } = handler({ exerciseChecks: 99, learnerMicro: 0n, learnerChecks: 0 });
+    const { run, asked } = handler({ exerciseChecks: 99, learnerMicro: 0n, checksMicro: 0n, learnerChecks: 0 });
     expect(await run({ perExercise: null, perLearnerMonthlyCredits: null })).toMatchObject({ status: 'ok', remaining: null });
     expect(asked).toHaveLength(0);
   });
 
   it('bills the school and counts its ledger for a school’s learner', async () => {
-    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0 });
+    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, checksMicro: 0n, learnerChecks: 0 });
     await run();
     expect(payers).toEqual([{ type: 'workspace', id: SCHOOL }]);
     expect(asked[0]!.payer).toEqual({ type: 'workspace', id: SCHOOL });
@@ -789,7 +791,7 @@ describe('PrecheckHandler limits (step 3)', () => {
 
   // Plan 91, step 1a.2: a learner without a school rehearses on their own plan.
   it('bills the learner’s own plan and counts their own ledger when there is no school', async () => {
-    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, learnerChecks: 0 }, null);
+    const { run, asked, payers } = handler({ exerciseChecks: 0, learnerMicro: 0n, checksMicro: 0n, learnerChecks: 0 }, null);
     expect(await run()).toMatchObject({ status: 'ok' });
     expect(payers).toEqual([{ type: 'user', id: LEARNER }]);
     expect(asked[0]!.payer).toEqual({ type: 'user', id: LEARNER });

@@ -11,6 +11,9 @@ import { PRACTICE_USAGE_READER } from './practice/application/ports/practice-usa
 import { PrecheckHandler } from './practice/application/precheck/precheck.handler.js';
 import { PrismaPracticeUsageReader } from './practice/infrastructure/prisma-practice-usage.reader.js';
 import { SentenceCheckHandler } from './practice/application/sentence-check/sentence-check.handler.js';
+import { LearnerMonth } from './practice/application/learner-month.js';
+import { WordCheckAccessHandler } from './practice/application/word-check-access/word-check-access.handler.js';
+import { InternalWordChecksController } from './practice/presentation/internal-word-checks.controller.js';
 import { SENTENCE_CHECK_LIMITER } from './practice/application/ports/sentence-check.limiter.js';
 import { EXPLAINED_MEMORY } from './practice/application/ports/explained-memory.js';
 import { RedisExplainedMemory } from './practice/infrastructure/redis-explained-memory.js';
@@ -136,6 +139,7 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     AssistController,
     InternalPrecheckController,
     InternalSentenceChecksController,
+    InternalWordChecksController,
     InternalReferenceClipsController,
     InternalTonemeChecksController,
     InternalSoundSessionsController,
@@ -232,6 +236,9 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     // a rehearsal before hand-in, asked by exercise-engine (plan 84, step 2), and its limits (step 3)
     PrecheckHandler,
     SentenceCheckHandler,
+    // a dictionary word's take: the learner's month, and whether to show a microphone (plan 106, К3)
+    LearnerMonth,
+    WordCheckAccessHandler,
     { provide: SENTENCE_CHECK_LIMITER, useClass: RedisSentenceCheckLimiter },
     { provide: EXPLAINED_MEMORY, useClass: RedisExplainedMemory },
     MakeReferenceClipHandler,

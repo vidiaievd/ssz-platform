@@ -427,6 +427,9 @@ the envelope and the reader's stages. `POST exercises/:id/instructions` — `ins
 `prisma/tools/relabel-instructions.ts` (`--dry-run` by default; an `en`-labelled text that is not English gets its real label, a duplicate row
 is deleted, `ua` → `uk`). Phase B (translation layer `content_translations`, outside the constructors) is not built yet.
 
+Word for a pronunciation check (plan 106, К3): `GET internal/vocabulary-items/:id/readable?userId=` (`x-internal-token`) → `{ itemId, word, language }`; readable = kept
+in the learner's «My words» or its list opens to them by the ordinary `view` rule (no admin powers); anything else → 404, never why.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.
@@ -598,6 +601,17 @@ Learner without a school (plan 91, phase 1a):
   `ROW_NOT_FOUND`. Stored as `disputedAt` inside `ai_advisory` by one `jsonb_set`; the points, the mark and the suggestion never change. Text works have
   task marks too: `speechTasks` beside the subject of `review_advisory` (tasks with criteria only), top-level `speechMarks` in the write.
 
+Dictionary word said on its card (plan 106, К3; module `word-checks`, outside any attempt; gateway `location /api/v1/word-checks`):
+- `POST word-checks { vocabularyItemId, word?, recordingAssetId, explain?, explanationLanguage? }` — the text is content's word cleaned by `spokenText` (shared kernel `text/spoken-text.ts`,
+  the same function VoxOrd's card voice uses); `word` = one word of the expression (trainer). The take is a `submission_recording` of the caller with `entityId` = the
+  `vocabularyItemId` (else 422 `RECORDING_NOT_FOUND`, untouched). Always 200 with `ok` / `refused` / `failed` of `sentence-checks`; 404 `WORD_NOT_FOUND`, 422
+  `WORD_NOT_IN_ENTRY` / `NOTHING_TO_SAY` / `RECORDING_FAILED`, 503 `PAYER_UNKNOWN` / `CONTENT_UNAVAILABLE` / `MEDIA_UNAVAILABLE`. The take is deleted after every outcome except
+  `recording_not_ready` (send it again). No table, no event, no card, no progress. `explain` is `false` unless asked (≈ ten times the price).
+- `GET word-checks/access` → `{ available, reason, periodEnd, languages }` (nothing called or counted; unknown → 503, never «no»). `GET word-checks/items/:id/reference?word=` — the
+  trainer's word reference; a whole expression → `none` / `not_a_word`.
+- Payer (`WordCheckPayer`): `SoundSessionPayer.termsForLearner` — the school when its `ai-precheck` is on, with the lower of its and its plan's `perLearnerMonthlyCredits`; else the
+  learner. Organization, setting or plan unreadable → `PAYER_UNKNOWN`, nobody is charged.
+
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
 Simplified structure acceptable.
@@ -636,6 +650,8 @@ journal: `admin_audit` + `outbox` in `media_db` (relay from `@ssz/messaging`), e
 action `media.sweep.deleted`, targetType `media_sweep`, targetId = kind, `after` = report + `runId` (a failed run: `after { error }`).
 The journal is written after the run in its own transaction; a failure is only logged (files are already gone, the answer is 200).
 Gateway: `location /api/v1/admin/media` in both nginx configs.
+Deleted while it is converted (plan 106, К3): the audio and image workers write the asset with `updateLive` (only a row that is there and not deleted; `save` would bring it back,
+or create an erased row anew); nothing updated → `settleGoneAsset` deletes the variants written since, the job is `COMPLETED`, no `media.processed`.
 Learner's data archive (plan 96, step 15): `POST internal/media/data-exports?ownerId=&exportId=&filename=` (`x-internal-token`,
 body = the zip itself, `Content-Type: application/zip`, ≤ 100 MB; raw parser in `main.ts`) → `{ assetId, sizeBytes, created }`;
 asset kind `data_export` (`DATA_EXPORT_ASSET_KIND`), owned by the user, READY at once, private bucket, no variants; a repeat for
@@ -991,6 +1007,10 @@ Follows Clean Architecture.
 Port: `3010`. Database: `ai_db`. Exchange: `ai.events` (`ai.call.completed`, folded by
 analytics-service into `ai_usage_daily`). Redis DB `6`, key prefix `ai:`.
 Gateway routes: `/api/v1/ai/*`, `/api/v1/admin/ai/*` (`platform_admin`).
+
+Dictionary words (plan 106, К3): `sentence-checks` takes `wordCheck { perLearnerMonthlyCredits }` → surface `word_check` and refusal `learner_limit { periodEnd }` (before a daily try is
+counted); the learner's monthly credits at a school are now counted over `precheck` + `word_check` together (`LEARNER_CAPPED_SURFACES`). `POST internal/word-checks/access`
+(`x-internal-token`, always 200) → `available { languages }` / `refused { not_available | pool_empty | learner_limit, periodEnd? }` / `failed { gate_unavailable }`.
 
 ### 13. Subscription Service (NestJS)
 Plans, subscriptions and feature keys for every payer (plan 78, umbrella plan 48). Entitlements are

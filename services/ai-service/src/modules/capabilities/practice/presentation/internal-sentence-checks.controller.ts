@@ -30,7 +30,8 @@ export class InternalSentenceChecksController {
       '`failed`. Nothing is written but the ledger. ' +
       "A pronunciation session's take (plan 86, step 13.3) adds `target { atomId, words, context, explained }`: the " +
       'answer then carries `target { measured, passed, weakest, explained }` — our verdict by the native thresholds ' +
-      'on the target words only; a miss whose `weakest.key` is in `explained` is not sent to the model again.',
+      'on the target words only; a miss whose `weakest.key` is in `explained` is not sent to the model again. ' +
+      "A dictionary word's take (plan 106) adds `wordCheck`: surface `word_check`, inside the learner's monthly credits.",
   })
   @ApiOkResponse({ type: SentenceCheckResponseDto })
   async check(@Body() body: SentenceCheckRequestDto): Promise<SentenceCheckResponseDto> {
@@ -49,6 +50,7 @@ export class InternalSentenceChecksController {
         sessionId: body.sessionId ?? null,
         explain: body.explain ?? true,
         explainMemoryId: body.explainMemoryId ?? null,
+        wordCheck: body.wordCheck ? { perLearnerMonthlyCredits: body.wordCheck.perLearnerMonthlyCredits } : null,
       }),
     ) as Promise<SentenceCheckResponseDto>;
   }
