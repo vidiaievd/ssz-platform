@@ -59,7 +59,7 @@ interface Exercise {
 }
 
 const DIR = join(process.cwd(), 'prisma', 'data', SLUG);
-const assets = JSON.parse(readFileSync(join(DIR, 'audio-assets.local.json'), 'utf-8')) as Record<string, { assetId: string }>;
+const assets = JSON.parse(readFileSync(join(process.cwd(), 'prisma', 'local', SLUG, 'audio-assets.local.json'), 'utf-8')) as Record<string, { assetId: string }>;
 function read<T>(file: string): T {
   const text = readFileSync(join(DIR, file), 'utf-8').replace(/clip:([a-z0-9-]+)/g, (_, name: string) => {
     if (!assets[name]) throw new Error(`clip ${name} is not uploaded`);
