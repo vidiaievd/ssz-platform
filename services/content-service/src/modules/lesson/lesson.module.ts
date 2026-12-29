@@ -12,6 +12,7 @@ import { PrismaLessonVideoCueRepository } from './infrastructure/persistence/pri
 import { PrismaLessonVideoQuestionRepository } from './infrastructure/persistence/prisma-lesson-video-question.repository.js';
 import { PrismaLessonListeningStageRepository } from './infrastructure/persistence/prisma-lesson-listening-stage.repository.js';
 import { PrismaLessonParagraphTranslationRepository } from './infrastructure/persistence/prisma-lesson-paragraph-translation.repository.js';
+import { PrismaLessonParagraphTimingRepository } from './infrastructure/persistence/prisma-lesson-paragraph-timing.repository.js';
 import { PrismaLessonGlossaryMarkRepository } from './infrastructure/persistence/prisma-lesson-glossary-mark.repository.js';
 import { PrismaLessonTextSpanRepository } from './infrastructure/persistence/prisma-lesson-text-span.repository.js';
 import { PrismaLessonGrammarExampleRepository } from './infrastructure/persistence/prisma-lesson-grammar-example.repository.js';
@@ -28,6 +29,7 @@ import { LESSON_VIDEO_CUE_REPOSITORY } from './domain/repositories/lesson-video-
 import { LESSON_VIDEO_QUESTION_REPOSITORY } from './domain/repositories/lesson-video-question.repository.interface.js';
 import { LESSON_LISTENING_STAGE_REPOSITORY } from './domain/repositories/lesson-listening-stage.repository.interface.js';
 import { LESSON_PARAGRAPH_TRANSLATION_REPOSITORY } from './domain/repositories/lesson-paragraph-translation.repository.interface.js';
+import { LESSON_PARAGRAPH_TIMING_REPOSITORY } from './domain/repositories/lesson-paragraph-timing.repository.interface.js';
 import { LESSON_GLOSSARY_MARK_REPOSITORY } from './domain/repositories/lesson-glossary-mark.repository.interface.js';
 import { LESSON_TEXT_SPAN_REPOSITORY } from './domain/repositories/lesson-text-span.repository.interface.js';
 import { LESSON_GRAMMAR_EXAMPLE_REPOSITORY } from './domain/repositories/lesson-grammar-example.repository.interface.js';
@@ -138,6 +140,10 @@ const QueryHandlers = [
       useClass: PrismaLessonParagraphTranslationRepository,
     },
     { provide: LESSON_GLOSSARY_MARK_REPOSITORY, useClass: PrismaLessonGlossaryMarkRepository },
+    {
+      provide: LESSON_PARAGRAPH_TIMING_REPOSITORY,
+      useClass: PrismaLessonParagraphTimingRepository,
+    },
     { provide: LESSON_TEXT_SPAN_REPOSITORY, useClass: PrismaLessonTextSpanRepository },
     {
       provide: LESSON_GRAMMAR_EXAMPLE_REPOSITORY,

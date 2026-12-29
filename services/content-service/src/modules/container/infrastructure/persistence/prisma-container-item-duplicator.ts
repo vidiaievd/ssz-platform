@@ -261,6 +261,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             videoQuestion: true,
             listeningStages: true,
             paragraphTranslations: true,
+            paragraphTimings: true,
             glossaryMarks: true,
             textSpans: true,
           },
@@ -357,6 +358,18 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             lessonContentVariantId: variantId,
             paragraphIndex: translation.paragraphIndex,
             translation: translation.translation,
+          })),
+        });
+      }
+
+      if (variant.paragraphTimings.length > 0) {
+        await tx.lessonParagraphTiming.createMany({
+          data: variant.paragraphTimings.map((timing) => ({
+            lessonContentVariantId: variantId,
+            paragraphIndex: timing.paragraphIndex,
+            startMs: timing.startMs,
+            endMs: timing.endMs,
+            mediaId: timing.mediaId,
           })),
         });
       }

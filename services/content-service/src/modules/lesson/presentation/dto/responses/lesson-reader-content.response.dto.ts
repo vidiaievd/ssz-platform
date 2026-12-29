@@ -31,13 +31,21 @@ export class LessonReaderContentResponseDto {
   @ApiPropertyOptional()
   displayTitle: string | null;
 
-  @ApiPropertyOptional({ description: 'Full markdown body, present for TEXT lessons only.' })
+  @ApiPropertyOptional({
+    description: 'Full markdown body, present for TEXT, GUIDE and DIALOGUE lessons only.',
+  })
   bodyMarkdown: string | null;
 
   @ApiProperty({ type: [String] })
   mediaIds: string[];
 
-  @ApiPropertyOptional({ description: 'Bilingual paragraphs, present for TEXT lessons only.' })
+  @ApiPropertyOptional({
+    description:
+      'Bilingual paragraphs, present for TEXT, GUIDE and DIALOGUE lessons only. On a DIALOGUE each ' +
+      'also has startMs / endMs — where the line sounds in the recording, null when it is not timed ' +
+      'or was timed on another recording — and words[] { start, end, vocabularyItemId }, the ' +
+      "lesson's words by offsets into `target`; the items are in the glossary.",
+  })
   paragraphs: ReaderParagraph[] | null;
 
   @ApiPropertyOptional({ description: 'Transcript cues, present for VIDEO lessons only.' })

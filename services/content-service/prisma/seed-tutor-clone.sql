@@ -97,6 +97,10 @@ insert into lesson_paragraph_translations (id,lesson_content_variant_id,paragrap
 select tclone(t.id),tclone(t.lesson_content_variant_id),t.paragraph_index,t.translation,t.created_at,t.updated_at
 from lesson_paragraph_translations t join s_lcv s on s.id=t.lesson_content_variant_id;
 
+insert into lesson_paragraph_timings (id,lesson_content_variant_id,paragraph_index,start_ms,end_ms,media_id,created_at,updated_at)
+select tclone(t.id),tclone(t.lesson_content_variant_id),t.paragraph_index,t.start_ms,t.end_ms,t.media_id,t.created_at,t.updated_at
+from lesson_paragraph_timings t join s_lcv s on s.id=t.lesson_content_variant_id;
+
 insert into lesson_text_spans (id,lesson_content_variant_id,paragraph_index,char_start,char_end,kind,ref_id,
   text_snapshot,note,created_at,updated_at,created_by_user_id)
 select tclone(t.id),tclone(t.lesson_content_variant_id),t.paragraph_index,t.char_start,t.char_end,t.kind,

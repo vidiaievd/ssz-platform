@@ -13,7 +13,7 @@ import type { ILessonGlossaryMarkRepository } from '../../../domain/repositories
 import { LESSON_TEXT_SPAN_REPOSITORY } from '../../../domain/repositories/lesson-text-span.repository.interface.js';
 import type { ILessonTextSpanRepository } from '../../../domain/repositories/lesson-text-span.repository.interface.js';
 
-const GLOSSARY_ELIGIBLE_KINDS = new Set([LessonKind.TEXT, LessonKind.VIDEO]);
+const GLOSSARY_ELIGIBLE_KINDS = new Set([LessonKind.TEXT, LessonKind.DIALOGUE, LessonKind.VIDEO]);
 
 /**
  * Takes a word back out of a lesson variant's glossary — the operation the

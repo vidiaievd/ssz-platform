@@ -122,6 +122,8 @@ enum LessonKind {
   LIVE  @map("live")
   // An explanation in the learner's language, not a text to study: read, then «Next».
   GUIDE @map("guide")
+  // A conversation to understand by ear: every line is played on its own (plan 107).
+  DIALOGUE @map("dialogue")
 
   @@map("lesson_kind")
 }
@@ -456,6 +458,7 @@ model LessonContentVariant {
   videoQuestion         LessonVideoQuestion?
   listeningStages       LessonListeningStage[]
   paragraphTranslations LessonParagraphTranslation[]
+  paragraphTimings      LessonParagraphTiming[]
   glossaryMarks         LessonVariantGlossaryMark[]
   textSpans             LessonTextSpan[]
   prosodyLayer          LessonProsodyLayer?
@@ -569,6 +572,29 @@ model LessonParagraphTranslation {
   @@unique([lessonContentVariantId, paragraphIndex])
   @@index([lessonContentVariantId])
   @@map("lesson_paragraph_translations")
+}
+
+// Where a paragraph of a DIALOGUE variant sounds in the variant's recording (plan 107).
+// Same 0-based paragraph numbering as LessonParagraphTranslation, and like it untouched
+// by a body edit. media_id is the recording the times were measured on: once the variant
+// plays another one, the reader withholds them until the new clip is timed.
+model LessonParagraphTiming {
+  id                     String   @id @default(uuid()) @db.Uuid
+  lessonContentVariantId String   @map("lesson_content_variant_id") @db.Uuid
+  paragraphIndex         Int      @map("paragraph_index")
+  startMs                Int      @map("start_ms")
+  endMs                  Int      @map("end_ms")
+  mediaId                String   @map("media_id") @db.Uuid
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // CHECK constraints (raw SQL, in the same migration):
+  //   start_ms >= 0 AND end_ms > start_ms
+  //   paragraph_index >= 0
+  variant LessonContentVariant @relation(fields: [lessonContentVariantId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonContentVariantId, paragraphIndex])
+  @@map("lesson_paragraph_timings")
 }
 
 // Author-marked glossary words for a lesson variant (TEXT or VIDEO). Explicitly
