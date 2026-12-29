@@ -118,29 +118,69 @@ def guides():
     return out
 
 
+# The words of the list as the dialogues say them. In kilde.md they are bold; the platform gets their places and
+# underlines them. The pieces of a split phrase («ser … ut») name the same word and open one card.
+IN_DIALOGUE = {
+    'har det så travelt': 'ha det travelt', 'har det travelt': 'ha det travelt', 'ser': 'se … ut', 'ut': 'se … ut',
+    'ta meg sammen': 'ta seg sammen', 'ta deg sammen': 'ta seg sammen', 'later': 'late som', 'som': 'late som',
+    'later som': 'late som', 'føler meg': 'føle seg', 'lei meg': 'lei seg', 'i': 'i godt humør', 'godt humør': 'i godt humør',
+    'følelsen': 'følelse', 'du trenger en pause': 'Jeg trenger en pause.',
+}
+LISTED = {w['word'].rstrip('.').lower(): w['word'] for w in words}
+
+
+def marked_words(paragraph, index):
+    """The line without the bold of its words, and where those words stand in it (offsets into the paragraph)."""
+    label, line = re.match(r'(\*\*[^*]+:\*\* )(.+)$', paragraph).groups()
+    out, found = label, []
+    for i, piece in enumerate(line.split('**')):
+        if i % 2:
+            shown = piece.rstrip('.')
+            word = LISTED.get(shown.lower()) or IN_DIALOGUE.get(shown.lower())
+            if not word:
+                raise SystemExit(f'not a word of the lesson: «{piece}» in «{paragraph}»')
+            found.append({'paragraph': index, 'start': len(out), 'end': len(out) + len(shown), 'text': shown, 'word': word})
+        out += piece
+    assert max(map(ord, out)) < 0x10000, out  # offsets are UTF-16 on the platform
+    return out, found
+
+
 def dialogue_page(lang, name, table_heading, clip, title, intro):
-    """The dialogue with its translation line by line, behind the reader's «show translation»."""
+    """The dialogue line by line: the translation, the time in the recording, the places of the lesson's words.
+
+    Paragraphs are numbered over the whole body: the task line, the recording and the remarks count too."""
     raw = re.search(f'<!-- {name} -->\n(.*?)<!-- /{name} -->', text[lang], re.S).group(1).strip()
     raw = re.sub(r'^\*\*(\w+)\*\* \*\((\w+)\):\*', r'**\1 (\2):**', raw, flags=re.M)
     lines = [cells(l)[1] for l in part(lang, table_heading).split('\n') if l.startswith('| ')][1:]
-    paragraphs = [*([intro] if intro else []), f'[audio:clip:{clip} "{title}"]', *re.split(r'\n\s*\n', raw)]
-    translations = {}
-    for i, p in enumerate(paragraphs):
-        if p.startswith('**') and p != intro:
-            translations[i] = lines.pop(0)
-    assert not lines, lines
-    return {'body': '\n\n'.join(paragraphs) + '\n', 'translations': translations}
+    paragraphs = [intro, f'[audio:clip:{clip} "{title}"]', *re.split(r'\n\s*\n', raw)]
+    turns = [i for i, p in enumerate(paragraphs) if p.startswith('**')]
+    marks, spoken = sound['clips'][clip]['marks'], sound['lines'][name]
+    if not len(turns) == len(lines) == len(marks) == len(spoken):
+        raise SystemExit(f'{name}.{lang}: {len(turns)} lines, {len(lines)} translations, {len(marks)} times, {len(spoken)} voiced')
+    placed = []
+    for i, (who, said_there) in zip(turns, spoken):
+        paragraphs[i], found = marked_words(paragraphs[i], i)
+        placed += found
+        speaker, line = re.match(r'\*\*(\w+)[^*]*:\*\* (.+)$', paragraphs[i]).groups()
+        if (speaker, line) != (who, said_there):
+            raise SystemExit(f'{name}: the recording says «{who}: {said_there}», the text «{speaker}: {line}»')
+    if missing := {w['word'] for w in words} - {f['word'] for f in placed}:
+        raise SystemExit(f'{name}: not marked in the dialogue: {missing}')
+    return {'body': '\n\n'.join(paragraphs) + '\n', 'translations': dict(zip(turns, lines)), 'recording': f'clip:{clip}',
+            'times': {i: [round(m['start'] * 1000), round(m['end'] * 1000)] for i, m in zip(turns, marks)}, 'words': placed}
 
 
-intro = {lang: re.split(r'\n\s*\n', part(lang, 'Диалог с текстом'))[0] for lang in LANGS}
-again = {'ru': 'Послушайте ещё раз и следите по тексту. Перевод каждой реплики можно открыть рядом с ней.',
-         'uk': 'Послухайте ще раз і стежте за текстом. Переклад кожної репліки можна відкрити поруч із нею.'}
+def before(lang, name):
+    """The task line of a dialogue: the paragraph above it."""
+    return re.split(r'\n\s*\n', text[lang].split(f'<!-- {name} -->')[0].strip())[-1]
+
+
 lessons = {
     **guides(),
-    'dialog-1': {'title': 'Fredag kveld — les og lytt', 'displayTitle': {'ru': 'Диалог с текстом', 'uk': 'Діалог із текстом'},
-                 'pages': {lang: dialogue_page(lang, 'd1', 'Перевод диалога 1', 'd1', 'Fredag kveld', intro[lang]) for lang in LANGS}},
-    'dialog-2': {'title': 'På kafeen — les', 'displayTitle': {'ru': 'Новый диалог: текст', 'uk': 'Новий діалог: текст'},
-                 'pages': {lang: dialogue_page(lang, 'd2', 'Перевод диалога 2', 'd2', 'På kafeen', again[lang]) for lang in LANGS}},
+    'dialog-1': {'kind': 'DIALOGUE', 'title': 'Fredag kveld — les og lytt', 'displayTitle': {'ru': 'Диалог с текстом', 'uk': 'Діалог із текстом'},
+                 'pages': {lang: dialogue_page(lang, 'd1', 'Перевод диалога 1', 'd1', 'Fredag kveld', before(lang, 'd1')) for lang in LANGS}},
+    'dialog-2': {'kind': 'DIALOGUE', 'title': 'På kafeen — les', 'displayTitle': {'ru': 'Новый диалог: текст', 'uk': 'Новий діалог: текст'},
+                 'pages': {lang: dialogue_page(lang, 'd2', 'Перевод диалога 2', 'd2', 'På kafeen', before(lang, 'd2')) for lang in LANGS}},
 }
 
 

@@ -57,6 +57,7 @@
     }
   },
   "dialog-1": {
+    "kind": "DIALOGUE",
     "title": "Fredag kveld — les og lytt",
     "displayTitle": {
       "ru": "Диалог с текстом",
@@ -64,7 +65,7 @@
     },
     "pages": {
       "ru": {
-        "body": "Послушайте ещё раз и следите по тексту. Ваша догадка подтвердилась? Отметьте места, которые не расслышали, и послушайте их отдельно.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi **har det så travelt** på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du **ser** ganske trist **ut**. **Hvordan har du det egentlig?**\n\n**Ingrid:** **Ikke så verst.** Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt **utslitt**.\n\n**Ingrid:** Nei da. Jeg må bare **ta meg sammen**.\n\n**Sara:** Hvorfor **later** du **som** alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg **føler meg stresset** hele tiden. Og i dag ble jeg **lei meg** også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond **følelse**.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … **Jeg trenger en pause.** Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er **i** så **godt humør** i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
+        "body": "Послушайте ещё раз и следите по тексту. Ваша догадка подтвердилась? Не расслышали реплику — нажмите ▷ рядом с ней. Подчёркнуты слова урока.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi har det så travelt på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du ser ganske trist ut. Hvordan har du det egentlig?\n\n**Ingrid:** Ikke så verst. Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt utslitt.\n\n**Ingrid:** Nei da. Jeg må bare ta meg sammen.\n\n**Sara:** Hvorfor later du som alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg føler meg stresset hele tiden. Og i dag ble jeg lei meg også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond følelse.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … Jeg trenger en pause. Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er i så godt humør i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
         "translations": {
           "3": "Привет, мам! Как ты поздно!",
           "4": "Привет, Сара. Да, у нас на работе сейчас столько дел.",
@@ -89,10 +90,219 @@
           "24": "Да! В школе кое-что случилось. Очень хорошее! Рассказать?",
           "26": "Мама?",
           "28": "Спи крепко. Завтра расскажу."
-        }
+        },
+        "recording": "clip:d1",
+        "times": {
+          "3": [
+            200,
+            2720
+          ],
+          "4": [
+            3170,
+            7530
+          ],
+          "5": [
+            7980,
+            9070
+          ],
+          "6": [
+            9520,
+            10100
+          ],
+          "7": [
+            10900,
+            15330
+          ],
+          "8": [
+            15780,
+            18740
+          ],
+          "9": [
+            19190,
+            22850
+          ],
+          "10": [
+            23550,
+            25530
+          ],
+          "11": [
+            25980,
+            28630
+          ],
+          "12": [
+            29080,
+            31560
+          ],
+          "13": [
+            32010,
+            34200
+          ],
+          "14": [
+            35000,
+            36990
+          ],
+          "15": [
+            37440,
+            40640
+          ],
+          "16": [
+            41090,
+            46750
+          ],
+          "17": [
+            47200,
+            47980
+          ],
+          "18": [
+            48430,
+            54680
+          ],
+          "19": [
+            55480,
+            60900
+          ],
+          "20": [
+            61600,
+            66740
+          ],
+          "21": [
+            67190,
+            69120
+          ],
+          "23": [
+            70620,
+            74220
+          ],
+          "24": [
+            74670,
+            79670
+          ],
+          "26": [
+            81670,
+            82260
+          ],
+          "28": [
+            84060,
+            87140
+          ]
+        },
+        "words": [
+          {
+            "paragraph": 4,
+            "start": 30,
+            "end": 48,
+            "text": "har det så travelt",
+            "word": "ha det travelt"
+          },
+          {
+            "paragraph": 7,
+            "start": 18,
+            "end": 21,
+            "text": "ser",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 7,
+            "start": 35,
+            "end": 37,
+            "text": "ut",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 7,
+            "start": 39,
+            "end": 67,
+            "text": "Hvordan har du det egentlig?",
+            "word": "Hvordan har du det egentlig?"
+          },
+          {
+            "paragraph": 8,
+            "start": 12,
+            "end": 25,
+            "text": "Ikke så verst",
+            "word": "ikke så verst"
+          },
+          {
+            "paragraph": 11,
+            "start": 34,
+            "end": 41,
+            "text": "utslitt",
+            "word": "utslitt"
+          },
+          {
+            "paragraph": 12,
+            "start": 32,
+            "end": 45,
+            "text": "ta meg sammen",
+            "word": "ta seg sammen"
+          },
+          {
+            "paragraph": 13,
+            "start": 18,
+            "end": 23,
+            "text": "later",
+            "word": "late som"
+          },
+          {
+            "paragraph": 13,
+            "start": 27,
+            "end": 30,
+            "text": "som",
+            "word": "late som"
+          },
+          {
+            "paragraph": 16,
+            "start": 29,
+            "end": 38,
+            "text": "føler meg",
+            "word": "føle seg"
+          },
+          {
+            "paragraph": 16,
+            "start": 39,
+            "end": 47,
+            "text": "stresset",
+            "word": "stresset"
+          },
+          {
+            "paragraph": 16,
+            "start": 77,
+            "end": 84,
+            "text": "lei meg",
+            "word": "lei seg"
+          },
+          {
+            "paragraph": 18,
+            "start": 96,
+            "end": 103,
+            "text": "følelse",
+            "word": "følelse"
+          },
+          {
+            "paragraph": 20,
+            "start": 17,
+            "end": 37,
+            "text": "Jeg trenger en pause",
+            "word": "Jeg trenger en pause."
+          },
+          {
+            "paragraph": 23,
+            "start": 29,
+            "end": 30,
+            "text": "i",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 23,
+            "start": 34,
+            "end": 44,
+            "text": "godt humør",
+            "word": "i godt humør"
+          }
+        ]
       },
       "uk": {
-        "body": "Послухайте ще раз і стежте за текстом. Чи справдився ваш здогад? Позначте місця, яких не розчули, і послухайте їх окремо.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi **har det så travelt** på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du **ser** ganske trist **ut**. **Hvordan har du det egentlig?**\n\n**Ingrid:** **Ikke så verst.** Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt **utslitt**.\n\n**Ingrid:** Nei da. Jeg må bare **ta meg sammen**.\n\n**Sara:** Hvorfor **later** du **som** alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg **føler meg stresset** hele tiden. Og i dag ble jeg **lei meg** også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond **følelse**.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … **Jeg trenger en pause.** Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er **i** så **godt humør** i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
+        "body": "Послухайте ще раз і стежте за текстом. Чи справдився ваш здогад? Не розчули репліку — натисніть ▷ біля неї. Підкреслено слова уроку.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi har det så travelt på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du ser ganske trist ut. Hvordan har du det egentlig?\n\n**Ingrid:** Ikke så verst. Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt utslitt.\n\n**Ingrid:** Nei da. Jeg må bare ta meg sammen.\n\n**Sara:** Hvorfor later du som alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg føler meg stresset hele tiden. Og i dag ble jeg lei meg også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond følelse.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … Jeg trenger en pause. Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er i så godt humør i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
         "translations": {
           "3": "Привіт, мамо! Як ти пізно!",
           "4": "Привіт, Саро. Так, у нас на роботі зараз стільки справ.",
@@ -117,11 +327,221 @@
           "24": "Так! У школі дещо сталося. Дуже гарне! Розповісти?",
           "26": "Мамо?",
           "28": "Спи міцно. Завтра розповім."
-        }
+        },
+        "recording": "clip:d1",
+        "times": {
+          "3": [
+            200,
+            2720
+          ],
+          "4": [
+            3170,
+            7530
+          ],
+          "5": [
+            7980,
+            9070
+          ],
+          "6": [
+            9520,
+            10100
+          ],
+          "7": [
+            10900,
+            15330
+          ],
+          "8": [
+            15780,
+            18740
+          ],
+          "9": [
+            19190,
+            22850
+          ],
+          "10": [
+            23550,
+            25530
+          ],
+          "11": [
+            25980,
+            28630
+          ],
+          "12": [
+            29080,
+            31560
+          ],
+          "13": [
+            32010,
+            34200
+          ],
+          "14": [
+            35000,
+            36990
+          ],
+          "15": [
+            37440,
+            40640
+          ],
+          "16": [
+            41090,
+            46750
+          ],
+          "17": [
+            47200,
+            47980
+          ],
+          "18": [
+            48430,
+            54680
+          ],
+          "19": [
+            55480,
+            60900
+          ],
+          "20": [
+            61600,
+            66740
+          ],
+          "21": [
+            67190,
+            69120
+          ],
+          "23": [
+            70620,
+            74220
+          ],
+          "24": [
+            74670,
+            79670
+          ],
+          "26": [
+            81670,
+            82260
+          ],
+          "28": [
+            84060,
+            87140
+          ]
+        },
+        "words": [
+          {
+            "paragraph": 4,
+            "start": 30,
+            "end": 48,
+            "text": "har det så travelt",
+            "word": "ha det travelt"
+          },
+          {
+            "paragraph": 7,
+            "start": 18,
+            "end": 21,
+            "text": "ser",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 7,
+            "start": 35,
+            "end": 37,
+            "text": "ut",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 7,
+            "start": 39,
+            "end": 67,
+            "text": "Hvordan har du det egentlig?",
+            "word": "Hvordan har du det egentlig?"
+          },
+          {
+            "paragraph": 8,
+            "start": 12,
+            "end": 25,
+            "text": "Ikke så verst",
+            "word": "ikke så verst"
+          },
+          {
+            "paragraph": 11,
+            "start": 34,
+            "end": 41,
+            "text": "utslitt",
+            "word": "utslitt"
+          },
+          {
+            "paragraph": 12,
+            "start": 32,
+            "end": 45,
+            "text": "ta meg sammen",
+            "word": "ta seg sammen"
+          },
+          {
+            "paragraph": 13,
+            "start": 18,
+            "end": 23,
+            "text": "later",
+            "word": "late som"
+          },
+          {
+            "paragraph": 13,
+            "start": 27,
+            "end": 30,
+            "text": "som",
+            "word": "late som"
+          },
+          {
+            "paragraph": 16,
+            "start": 29,
+            "end": 38,
+            "text": "føler meg",
+            "word": "føle seg"
+          },
+          {
+            "paragraph": 16,
+            "start": 39,
+            "end": 47,
+            "text": "stresset",
+            "word": "stresset"
+          },
+          {
+            "paragraph": 16,
+            "start": 77,
+            "end": 84,
+            "text": "lei meg",
+            "word": "lei seg"
+          },
+          {
+            "paragraph": 18,
+            "start": 96,
+            "end": 103,
+            "text": "følelse",
+            "word": "følelse"
+          },
+          {
+            "paragraph": 20,
+            "start": 17,
+            "end": 37,
+            "text": "Jeg trenger en pause",
+            "word": "Jeg trenger en pause."
+          },
+          {
+            "paragraph": 23,
+            "start": 29,
+            "end": 30,
+            "text": "i",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 23,
+            "start": 34,
+            "end": 44,
+            "text": "godt humør",
+            "word": "i godt humør"
+          }
+        ]
       }
     }
   },
   "dialog-2": {
+    "kind": "DIALOGUE",
     "title": "På kafeen — les",
     "displayTitle": {
       "ru": "Новый диалог: текст",
@@ -129,7 +549,7 @@
     },
     "pages": {
       "ru": {
-        "body": "Послушайте ещё раз и следите по тексту. Перевод каждой реплики можно открыть рядом с ней.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg **later som** alt er bra.\n\n**Nadia:** Da spør jeg en gang til. **Hvordan har du det egentlig?**\n\n**Ingrid:** Egentlig er jeg **utslitt**. Vi **har det travelt** på jobben, og jeg er **stresset** når jeg kommer hjem også. Kjenner du den **følelsen**?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun **lei seg**?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var **i** så **godt humør** i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du **ser** litt sliten **ut**.\n\n**Nadia:** Jeg? **Ikke så verst**, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «**Ta deg sammen**, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror **du trenger en pause**.» Og hun hadde rett. Jeg **føler meg** litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
+        "body": "Послушайте ещё раз и следите по тексту. Каждую реплику можно послушать отдельно и открыть её перевод.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg later som alt er bra.\n\n**Nadia:** Da spør jeg en gang til. Hvordan har du det egentlig?\n\n**Ingrid:** Egentlig er jeg utslitt. Vi har det travelt på jobben, og jeg er stresset når jeg kommer hjem også. Kjenner du den følelsen?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun lei seg?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var i så godt humør i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du ser litt sliten ut.\n\n**Nadia:** Jeg? Ikke så verst, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «Ta deg sammen, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror du trenger en pause.» Og hun hadde rett. Jeg føler meg litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
         "translations": {
           "3": "Привет, Ингрид! Как дела?",
           "4": "Отлично, спасибо! … Нет. Вот, опять. Делаю вид, что всё хорошо.",
@@ -149,10 +569,192 @@
           "18": "Да, по-моему, нужен.",
           "19": "Хорошо. Тогда у нас перерыв прямо сейчас. Ещё кофе?",
           "20": "Да, спасибо. И большую булочку с корицей!"
-        }
+        },
+        "recording": "clip:d2",
+        "times": {
+          "3": [
+            200,
+            2590
+          ],
+          "4": [
+            3040,
+            9050
+          ],
+          "5": [
+            9500,
+            13140
+          ],
+          "6": [
+            13590,
+            21200
+          ],
+          "7": [
+            21650,
+            23410
+          ],
+          "8": [
+            23860,
+            28980
+          ],
+          "9": [
+            29430,
+            31430
+          ],
+          "10": [
+            31880,
+            38030
+          ],
+          "11": [
+            38480,
+            40480
+          ],
+          "12": [
+            40930,
+            45400
+          ],
+          "13": [
+            45850,
+            48220
+          ],
+          "14": [
+            48670,
+            49390
+          ],
+          "15": [
+            50290,
+            61760
+          ],
+          "16": [
+            62210,
+            70040
+          ],
+          "17": [
+            70490,
+            72850
+          ],
+          "18": [
+            73300,
+            74760
+          ],
+          "19": [
+            75210,
+            79310
+          ],
+          "20": [
+            79760,
+            83000
+          ]
+        },
+        "words": [
+          {
+            "paragraph": 4,
+            "start": 64,
+            "end": 73,
+            "text": "later som",
+            "word": "late som"
+          },
+          {
+            "paragraph": 5,
+            "start": 36,
+            "end": 64,
+            "text": "Hvordan har du det egentlig?",
+            "word": "Hvordan har du det egentlig?"
+          },
+          {
+            "paragraph": 6,
+            "start": 28,
+            "end": 35,
+            "text": "utslitt",
+            "word": "utslitt"
+          },
+          {
+            "paragraph": 6,
+            "start": 40,
+            "end": 55,
+            "text": "har det travelt",
+            "word": "ha det travelt"
+          },
+          {
+            "paragraph": 6,
+            "start": 77,
+            "end": 85,
+            "text": "stresset",
+            "word": "stresset"
+          },
+          {
+            "paragraph": 6,
+            "start": 127,
+            "end": 135,
+            "text": "følelsen",
+            "word": "følelse"
+          },
+          {
+            "paragraph": 9,
+            "start": 26,
+            "end": 33,
+            "text": "lei seg",
+            "word": "lei seg"
+          },
+          {
+            "paragraph": 10,
+            "start": 65,
+            "end": 66,
+            "text": "i",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 10,
+            "start": 70,
+            "end": 80,
+            "text": "godt humør",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 12,
+            "start": 40,
+            "end": 43,
+            "text": "ser",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 12,
+            "start": 56,
+            "end": 58,
+            "text": "ut",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 13,
+            "start": 16,
+            "end": 29,
+            "text": "Ikke så verst",
+            "word": "ikke så verst"
+          },
+          {
+            "paragraph": 15,
+            "start": 90,
+            "end": 103,
+            "text": "Ta deg sammen",
+            "word": "ta seg sammen"
+          },
+          {
+            "paragraph": 16,
+            "start": 50,
+            "end": 69,
+            "text": "du trenger en pause",
+            "word": "Jeg trenger en pause."
+          },
+          {
+            "paragraph": 16,
+            "start": 95,
+            "end": 104,
+            "text": "føler meg",
+            "word": "føle seg"
+          }
+        ]
       },
       "uk": {
-        "body": "Послухайте ще раз і стежте за текстом. Переклад кожної репліки можна відкрити поруч із нею.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg **later som** alt er bra.\n\n**Nadia:** Da spør jeg en gang til. **Hvordan har du det egentlig?**\n\n**Ingrid:** Egentlig er jeg **utslitt**. Vi **har det travelt** på jobben, og jeg er **stresset** når jeg kommer hjem også. Kjenner du den **følelsen**?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun **lei seg**?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var **i** så **godt humør** i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du **ser** litt sliten **ut**.\n\n**Nadia:** Jeg? **Ikke så verst**, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «**Ta deg sammen**, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror **du trenger en pause**.» Og hun hadde rett. Jeg **føler meg** litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
+        "body": "Послухайте ще раз і стежте за текстом. Кожну репліку можна послухати окремо й відкрити її переклад.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg later som alt er bra.\n\n**Nadia:** Da spør jeg en gang til. Hvordan har du det egentlig?\n\n**Ingrid:** Egentlig er jeg utslitt. Vi har det travelt på jobben, og jeg er stresset når jeg kommer hjem også. Kjenner du den følelsen?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun lei seg?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var i så godt humør i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du ser litt sliten ut.\n\n**Nadia:** Jeg? Ikke så verst, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «Ta deg sammen, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror du trenger en pause.» Og hun hadde rett. Jeg føler meg litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
         "translations": {
           "3": "Привіт, Інґрід! Як справи?",
           "4": "Чудово, дякую! … Ні. Ось, знову. Вдаю, що все добре.",
@@ -172,7 +774,189 @@
           "18": "Так, гадаю, потрібна.",
           "19": "Гаразд. Тоді в нас перерва просто зараз. Ще кави?",
           "20": "Так, дякую. І велику булочку з корицею!"
-        }
+        },
+        "recording": "clip:d2",
+        "times": {
+          "3": [
+            200,
+            2590
+          ],
+          "4": [
+            3040,
+            9050
+          ],
+          "5": [
+            9500,
+            13140
+          ],
+          "6": [
+            13590,
+            21200
+          ],
+          "7": [
+            21650,
+            23410
+          ],
+          "8": [
+            23860,
+            28980
+          ],
+          "9": [
+            29430,
+            31430
+          ],
+          "10": [
+            31880,
+            38030
+          ],
+          "11": [
+            38480,
+            40480
+          ],
+          "12": [
+            40930,
+            45400
+          ],
+          "13": [
+            45850,
+            48220
+          ],
+          "14": [
+            48670,
+            49390
+          ],
+          "15": [
+            50290,
+            61760
+          ],
+          "16": [
+            62210,
+            70040
+          ],
+          "17": [
+            70490,
+            72850
+          ],
+          "18": [
+            73300,
+            74760
+          ],
+          "19": [
+            75210,
+            79310
+          ],
+          "20": [
+            79760,
+            83000
+          ]
+        },
+        "words": [
+          {
+            "paragraph": 4,
+            "start": 64,
+            "end": 73,
+            "text": "later som",
+            "word": "late som"
+          },
+          {
+            "paragraph": 5,
+            "start": 36,
+            "end": 64,
+            "text": "Hvordan har du det egentlig?",
+            "word": "Hvordan har du det egentlig?"
+          },
+          {
+            "paragraph": 6,
+            "start": 28,
+            "end": 35,
+            "text": "utslitt",
+            "word": "utslitt"
+          },
+          {
+            "paragraph": 6,
+            "start": 40,
+            "end": 55,
+            "text": "har det travelt",
+            "word": "ha det travelt"
+          },
+          {
+            "paragraph": 6,
+            "start": 77,
+            "end": 85,
+            "text": "stresset",
+            "word": "stresset"
+          },
+          {
+            "paragraph": 6,
+            "start": 127,
+            "end": 135,
+            "text": "følelsen",
+            "word": "følelse"
+          },
+          {
+            "paragraph": 9,
+            "start": 26,
+            "end": 33,
+            "text": "lei seg",
+            "word": "lei seg"
+          },
+          {
+            "paragraph": 10,
+            "start": 65,
+            "end": 66,
+            "text": "i",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 10,
+            "start": 70,
+            "end": 80,
+            "text": "godt humør",
+            "word": "i godt humør"
+          },
+          {
+            "paragraph": 12,
+            "start": 40,
+            "end": 43,
+            "text": "ser",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 12,
+            "start": 56,
+            "end": 58,
+            "text": "ut",
+            "word": "se … ut"
+          },
+          {
+            "paragraph": 13,
+            "start": 16,
+            "end": 29,
+            "text": "Ikke så verst",
+            "word": "ikke så verst"
+          },
+          {
+            "paragraph": 15,
+            "start": 90,
+            "end": 103,
+            "text": "Ta deg sammen",
+            "word": "ta seg sammen"
+          },
+          {
+            "paragraph": 16,
+            "start": 50,
+            "end": 69,
+            "text": "du trenger en pause",
+            "word": "Jeg trenger en pause."
+          },
+          {
+            "paragraph": 16,
+            "start": 95,
+            "end": 104,
+            "text": "føler meg",
+            "word": "føle seg"
+          }
+        ]
       }
     }
   }

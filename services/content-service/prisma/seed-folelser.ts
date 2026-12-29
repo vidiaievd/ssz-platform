@@ -23,6 +23,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { v5 as uuidv5 } from 'uuid';
 import { planSpeechTargets, type SpeechTaskDef } from './speech-task-targets.js';
 import { MarkdownMediaParserService } from '../src/modules/lesson/domain/services/markdown-media-parser.service.js';
+import { MarkdownParagraphSplitterService } from '../src/modules/lesson/domain/services/markdown-paragraph-splitter.service.js';
 import { writeCatalogLink } from '../src/modules/grammar-rule/infrastructure/persistence/catalog-link.writer.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: `${process.env.DATABASE_URL}` }) });
@@ -40,8 +41,11 @@ type Localized = Record<(typeof LOCALES)[number], string>;
 type Ref = ['lesson' | 'vocab' | 'rule' | 'exercise', string];
 interface ModuleDef { key: string; title: string; description: string; sections: { title: string; items: Ref[] }[] }
 interface Course { title: string; description: string; modules: ModuleDef[] }
-interface Page { body: string; translations: Record<string, string> }
-interface Lesson { kind?: 'GUIDE'; minutes?: number; title: string; displayTitle: Localized; pages: Record<(typeof LOCALES)[number], Page> }
+/** `paragraph`, `start` and `end` as in lesson_text_spans; `text` is what stands there. */
+interface WordPlace { paragraph: number; start: number; end: number; text: string; word: string }
+/** `recording`, `times` (milliseconds per paragraph) and `words` belong to a dialogue. */
+interface Page { body: string; translations: Record<string, string>; recording?: string; times?: Record<string, [number, number]>; words?: WordPlace[] }
+interface Lesson { kind: 'GUIDE' | 'DIALOGUE'; minutes?: number; title: string; displayTitle: Localized; pages: Record<(typeof LOCALES)[number], Page> }
 interface Word {
   word: string; partOfSpeech: string; audio: string; example: string; usageNotes: Record<(typeof LOCALES)[number], string | null>;
   translations: Localized; exampleTranslations: Localized; grammaticalProperties?: Record<string, string>;
@@ -153,7 +157,9 @@ async function seedVocab(key: string): Promise<void> {
   }
 }
 
-/** Words the reader underlines: it finds a word by its stored form, so only those standing in the text as they are. */
+const wordIds = new Map(Object.entries(vocab).flatMap(([key, l]) => l.words.map((w, i) => [w.word, id('word', `${key}-${i}`)] as const)));
+
+/** Words of an explanation page the reader underlines: it finds a word by its stored form, so only those standing in the text as they are. */
 function wordsIn(body: string): { itemId: string; count: number }[] {
   const text = body.replace(/\*/g, '');
   return Object.entries(vocab).flatMap(([key, list]) =>
@@ -168,7 +174,7 @@ function wordsIn(body: string): { itemId: string; count: number }[] {
 async function seedLesson(key: string): Promise<void> {
   const lesson = lessons[key];
   const lessonId = id('lesson', key);
-  const data = { ...OWNER, title: lesson.title, description: lesson.title, kind: lesson.kind ?? ('TEXT' as const) };
+  const data = { ...OWNER, title: lesson.title, description: lesson.title, kind: lesson.kind };
   await prisma.lesson.upsert({
     where: { id: lessonId },
     update: data,
@@ -176,7 +182,7 @@ async function seedLesson(key: string): Promise<void> {
   });
   for (const lang of LOCALES) {
     const variantId = id('variant', `${key}.${lang}`);
-    const { body, translations } = lesson.pages[lang];
+    const { body, translations, recording, times = {}, words = [] } = lesson.pages[lang];
     const variant = { estimatedReadingMinutes: lesson.minutes ?? 4, displayTitle: lesson.displayTitle[lang], displayDescription: lesson.title, bodyMarkdown: body, status: 'PUBLISHED' as const };
     await prisma.lessonContentVariant.upsert({
       where: { id: variantId },
@@ -195,9 +201,23 @@ async function seedLesson(key: string): Promise<void> {
     await prisma.lessonParagraphTranslation.createMany({
       data: Object.entries(translations).map(([index, translation]) => ({ ...owned, paragraphIndex: Number(index), translation })),
     });
+    await prisma.lessonParagraphTiming.deleteMany({ where: owned });
+    await prisma.lessonParagraphTiming.createMany({
+      data: Object.entries(times).map(([index, [startMs, endMs]]) => ({ ...owned, paragraphIndex: Number(index), startMs, endMs, mediaId: recording as string })),
+    });
+    const paragraphs = MarkdownParagraphSplitterService.split(body);
+    await prisma.lessonTextSpan.deleteMany({ where: { ...owned, kind: 'VOCAB' } });
+    await prisma.lessonTextSpan.createMany({
+      data: words.map(({ paragraph, start, end, text, word }) => {
+        const refId = wordIds.get(word);
+        if (!refId || paragraphs[paragraph]?.slice(start, end) !== text) throw new Error(`${key}.${lang}: «${text}» (${word}) is not where the data says`);
+        return { ...owned, paragraphIndex: paragraph, charStart: start, charEnd: end, kind: 'VOCAB' as const, refId, textSnapshot: text, createdByUserId: TEACHER_ID };
+      }),
+    });
+    // A dialogue names the places of its words itself (above), so it needs no marks.
     await prisma.lessonVariantGlossaryMark.deleteMany({ where: owned });
     await prisma.lessonVariantGlossaryMark.createMany({
-      data: wordsIn(body).map(({ itemId, count }) => ({ ...owned, vocabularyItemId: itemId, occurrenceCount: count })),
+      data: (lesson.kind === 'DIALOGUE' ? [] : wordsIn(body)).map(({ itemId, count }) => ({ ...owned, vocabularyItemId: itemId, occurrenceCount: count })),
     });
   }
 }
@@ -254,7 +274,6 @@ async function seedExercise(ex: Exercise, templateId: string, atoms: Map<string,
     });
   }
 
-  const wordIds = new Map(Object.entries(vocab).flatMap(([key, l]) => l.words.map((w, i) => [w.word, id('word', `${key}-${i}`)] as const)));
   const found = (name: string, among: Map<string, string>): string => {
     const atomId = among.get(name);
     if (!atomId) throw new Error(`${ex.key}: target «${name}» is not in the course`);
