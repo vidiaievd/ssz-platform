@@ -177,11 +177,11 @@ export interface IContentClient {
     relationKind?: RelationKind,
   ): Promise<Result<ContentRelationRef[], ContentClientError>>;
 
-  // Exercise ids in a grammar rule's pool — used to derive rule mastery from
-  // the retrievability of those exercises' own SRS cards (plan 21 §2.2).
-  getGrammarRulePoolExerciseIds(
+  // A grammar rule's atoms and the exercises of its pool — what rule mastery is derived
+  // from (plan 21 §2.2; plan 91, 1.8-211).
+  getGrammarRulePool(
     ruleId: string,
-  ): Promise<Result<string[], ContentClientError>>;
+  ): Promise<Result<GrammarRulePoolRef, ContentClientError>>;
 
   // Batch-fetch can-do descriptors by IDs to resolve their skills
   // (for the mastery-by-skill breakdown — plan 23 B5.1).
@@ -218,6 +218,16 @@ export interface IContentClient {
   getContainerAtomCoverage(
     containerId: string,
   ): Promise<Result<ContainerAtomCoverageRef, ContentClientError>>;
+}
+
+export interface GrammarRulePoolRef {
+  exerciseIds: string[];
+  /** The rule's living atoms under their public ids; empty for a rule without atoms. */
+  atoms: Array<{
+    atomId: string;
+    /** Whether an exercise of this pool addresses the atom. */
+    inPool: boolean;
+  }>;
 }
 
 /** Mirrors content-service's internal atom-coverage answer, trimmed. */

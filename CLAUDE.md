@@ -447,6 +447,9 @@ Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRat
 ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
 and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
 only for a verdict without a human). `advisoryRequested` is not read here.
+Rule mastery (plan 91, 1.8-211; `summariseRule`): the mean over the rule's atom cards, an atom not started = 0; an atom no pool exercise asks
+about counts only once practised elsewhere; a rule without atoms — by all its pool's exercises (gap cards stand for a gap-graded one). «Due» looks at
+the practised part only. Content gives `atoms [{ atomId, inPool }]` with `internal/grammar-rules/:id/pool-exercise-ids`.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as

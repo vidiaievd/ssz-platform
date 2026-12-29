@@ -33,6 +33,8 @@ export interface ISrsRepository {
     contentType: SrsContentType,
     contentIds: string[],
   ): Promise<ReviewCard[]>;
+  /** The learner's `EXERCISE_GAP` cards inside these exercises. */
+  findGapCardsOfExercises(userId: string, exerciseIds: string[]): Promise<ReviewCard[]>;
   /**
    * Every card of one content type the user has, due or not, suspended included — the copy
    * a client keeps to schedule offline (VoxOrd offline plan, B1). Never shadow cards.

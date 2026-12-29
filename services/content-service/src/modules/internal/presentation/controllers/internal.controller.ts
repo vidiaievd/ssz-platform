@@ -37,7 +37,8 @@ import { ListContentRelationsRequestDto } from '../../../content-relation/presen
 import { ContentRelationResponseDto } from '../../../content-relation/presentation/dto/responses/content-relation.response.dto.js';
 import type { ContentRelationEntity } from '../../../content-relation/domain/entities/content-relation.entity.js';
 
-import { GetPoolExerciseIdsQuery } from '../../../grammar-rule/application/queries/get-pool-exercise-ids/get-pool-exercise-ids.query.js';
+import { GetRulePoolQuery } from '../../../grammar-rule/application/queries/get-rule-pool/get-rule-pool.query.js';
+import type { RulePool } from '../../../grammar-rule/application/queries/get-rule-pool/get-rule-pool.handler.js';
 
 import { GetExerciseEnvelopeQuery } from '../../../exercise/application/queries/get-exercise-envelope/get-exercise-envelope.query.js';
 import { GetExerciseTemplateByCodeQuery } from '../../../exercise-template/application/queries/get-exercise-template-by-code/get-exercise-template-by-code.query.js';
@@ -357,12 +358,10 @@ export class InternalController {
     return result.value.id;
   }
 
+  /** The rule's atoms beside its pool since plan 91, 1.8-211; the path keeps its old name. */
   @Get('grammar-rules/:id/pool-exercise-ids')
-  async getPoolExerciseIds(@Param('id') ruleId: string): Promise<{ exerciseIds: string[] }> {
-    const exerciseIds = await this.queryBus.execute<GetPoolExerciseIdsQuery, string[]>(
-      new GetPoolExerciseIdsQuery(ruleId),
-    );
-    return { exerciseIds };
+  getRulePool(@Param('id') ruleId: string): Promise<RulePool> {
+    return this.queryBus.execute<GetRulePoolQuery, RulePool>(new GetRulePoolQuery(ruleId));
   }
 
   /**

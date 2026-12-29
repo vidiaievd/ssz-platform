@@ -13,6 +13,7 @@ import type {
   ContentMetadata,
   ContentRelationRef,
   CourseLeafItemRef,
+  GrammarRulePoolRef,
   IContentClient,
   ModuleReaderStructureItemRef,
   ModuleReaderStructureRef,
@@ -382,16 +383,18 @@ export class ContentClient implements IContentClient {
     }
   }
 
-  async getGrammarRulePoolExerciseIds(
+  async getGrammarRulePool(
     ruleId: string,
-  ): Promise<Result<string[], ContentClientError>> {
+  ): Promise<Result<GrammarRulePoolRef, ContentClientError>> {
     try {
-      const { data } = await this.http.get<{ exerciseIds: string[] }>(
-        `/grammar-rules/${ruleId}/pool-exercise-ids`,
-      );
-      return Result.ok(data.exerciseIds);
+      const { data } = await this.http.get<{
+        exerciseIds: string[];
+        atoms?: GrammarRulePoolRef['atoms'];
+      }>(`/grammar-rules/${ruleId}/pool-exercise-ids`);
+      // An older content-service sends the exercises only: the rule is then read by them.
+      return Result.ok({ exerciseIds: data.exerciseIds, atoms: data.atoms ?? [] });
     } catch (err) {
-      return this.mapError(err, `getGrammarRulePoolExerciseIds(${ruleId})`);
+      return this.mapError(err, `getGrammarRulePool(${ruleId})`);
     }
   }
 
