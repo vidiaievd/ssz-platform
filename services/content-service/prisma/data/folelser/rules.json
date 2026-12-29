@@ -1,0 +1,25 @@
+{
+  "at-omission": {
+    "title": "Når «at» kan være borte",
+    "topic": "CONJUNCTIONS",
+    "subtopic": "at",
+    "displayTitle": {
+      "ru": "Когда at можно опустить",
+      "uk": "Коли at можна пропустити"
+    },
+    "summary": {
+      "ru": "Jeg tror (at) du er sliten: «что» в разговоре часто пропускают.",
+      "uk": "Jeg tror (at) du er sliten: «що» в розмові часто пропускають."
+    },
+    "body": {
+      "ru": "- Jeg tror **at** du er helt utslitt. = Jeg tror du er helt utslitt.\n  *Думаю, ты совсем без сил.*\n- Sjefen sier **at** vi jobber for sakte. = Sjefen sier vi jobber for sakte.\n  *Начальник говорит, что мы работаем слишком медленно.*\n\n- После *tro, si, vite, håpe* слово *at* («что») можно пропустить. В разговоре это обычное дело, смысл тот же.\n- Порядок слов не меняется: сначала кто, потом глагол, а *ikke* — перед глаголом. *Jeg vet (at) det **ikke er** sant.*\n- После предлога *at* остаётся: *Jeg er glad **for at** du er her.*\n- Отрицание обычно стоит при *tror*: *Jeg tror **ikke** du trenger å ta deg sammen* — «Думаю, тебе **не** надо брать себя в руки».\n- Запятая перед *at* не нужна, в отличие от русского «что».\n",
+      "uk": "- Jeg tror **at** du er helt utslitt. = Jeg tror du er helt utslitt.\n  *Думаю, ти геть без сил.*\n- Sjefen sier **at** vi jobber for sakte. = Sjefen sier vi jobber for sakte.\n  *Начальник каже, що ми працюємо надто повільно.*\n\n- Після *tro, si, vite, håpe* слово *at* («що») можна пропустити. У розмові це звична річ, зміст той самий.\n- Порядок слів не змінюється: спершу хто, потім дієслово, а *ikke* — перед дієсловом. *Jeg vet (at) det **ikke er** sant.*\n- Після прийменника *at* лишається: *Jeg er glad **for at** du er her.*\n- Заперечення зазвичай стоїть при *tror*: *Jeg tror **ikke** du trenger å ta deg sammen* — «Думаю, тобі **не** треба опановувати себе».\n- Кома перед *at* не потрібна, на відміну від українського «що».\n"
+    },
+    "atom": {
+      "key": "at-omission",
+      "title": "Når «at» kan være borte",
+      "catalog": "nb:reported.at-omission",
+      "description": "Jeg tror (at) du er sliten. Ordstillingen er den samme. Etter en preposisjon må «at» stå: glad for at."
+    }
+  }
+}

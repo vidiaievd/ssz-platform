@@ -1,0 +1,179 @@
+{
+  "kurset": {
+    "kind": "GUIDE",
+    "title": "Slik bruker du kurset",
+    "displayTitle": {
+      "ru": "Как устроен этот курс",
+      "uk": "Як влаштований цей курс"
+    },
+    "minutes": 2,
+    "pages": {
+      "ru": {
+        "body": "Вы научитесь говорить о своих чувствах по-норвежски и понимать чужие. Весь курс — одна история об Ингрид, её дочери Саре и подруге Наде.\n\n**Один урок — два дня, примерно по 20 минут.** В первый день вы учитесь понимать, во второй — говорить. Второй день лучше оставить на завтра: слова запоминаются крепче, если вспоминать их после перерыва.\n\n**Сначала слова.** Когда они знакомы, в диалоге можно следить за тем, что происходит, а не угадывать каждое слово.\n\n**Потом слух, и только потом текст.** В живом разговоре текста перед глазами нет. Поэтому сначала вы слушаете сами, а затем проверяете себя по тексту.\n\n**Понимать всё не нужно.** С первого раза достаточно уловить, что случилось.\n\nИдите по порядку: кнопка внизу экрана ведёт к следующему шагу.\n",
+        "translations": {}
+      },
+      "uk": {
+        "body": "Ви навчитеся говорити про свої почуття норвезькою й розуміти чужі. Увесь курс — одна історія про Інґрід, її доньку Сару та подругу Надю.\n\n**Один урок — два дні, приблизно по 20 хвилин.** Першого дня ви вчитеся розуміти, другого — говорити. Другий день краще залишити на завтра: слова запам'ятовуються міцніше, якщо згадувати їх після перерви.\n\n**Спершу слова.** Коли вони знайомі, у діалозі можна стежити за тим, що відбувається, а не вгадувати кожне слово.\n\n**Потім слух, і лише потім текст.** У живій розмові тексту перед очима немає. Тому спершу ви слухаєте самі, а далі перевіряєте себе за текстом.\n\n**Розуміти все не потрібно.** З першого разу досить уловити, що сталося.\n\nІдіть за порядком: кнопка внизу екрана веде до наступного кроку.\n",
+        "translations": {}
+      }
+    }
+  },
+  "dag-1": {
+    "kind": "GUIDE",
+    "title": "Situasjonen",
+    "displayTitle": {
+      "ru": "День 1: что случилось с Ингрид?",
+      "uk": "День 1: що сталося з Інґрід?"
+    },
+    "minutes": 2,
+    "pages": {
+      "ru": {
+        "body": "Пятница, почти восемь вечера. Ингрид приходит с работы, её дочь Сара (ей 16) уже дома. «Как дела?» — спрашивает Сара. Мама отвечает одним словом: *bra*.\n\nПравда ли у неё всё хорошо? Сегодня вы это узнаете.\n\n**1. Список слов.** 13 слов и фраз из диалога. Послушайте каждую и повторите вслух; коснитесь слова, чтобы увидеть пример. Первые восемь нужны вам самим, последние пять достаточно узнавать.\n\n**2. Те же слова на слух.** Прочитать слово и услышать его в быстрой речи — не одно и то же. Проверьте себя на коротких фразах, пока диалог ещё впереди.\n\n**3. Диалог без текста.** Поймите главное: почему Ингрид отвечает только *bra*.\n\n**4. Диалог с текстом.** Найдите места, которые не расслышали, и послушайте их ещё раз.\n\n**5. Быстрые фразы.** В речи слова сливаются: *har du det* звучит почти как одно. Запишите четыре такие фразы, и ухо к этому привыкнет.\n",
+        "translations": {}
+      },
+      "uk": {
+        "body": "П'ятниця, майже восьма вечора. Інґрід приходить з роботи, її донька Сара (їй 16) уже вдома. «Як справи?» — питає Сара. Мама відповідає одним словом: *bra*.\n\nЧи справді в неї все добре? Сьогодні ви про це дізнаєтеся.\n\n**1. Список слів.** 13 слів і фраз із діалогу. Послухайте кожну й повторіть уголос; торкніться слова, щоб побачити приклад. Перші вісім потрібні вам самим, останні п'ять досить упізнавати.\n\n**2. Ті самі слова на слух.** Прочитати слово й почути його у швидкому мовленні — не одне й те саме. Перевірте себе на коротких фразах, поки діалог ще попереду.\n\n**3. Діалог без тексту.** Зрозумійте головне: чому Інґрід відповідає лише *bra*.\n\n**4. Діалог із текстом.** Знайдіть місця, яких не розчули, і послухайте їх іще раз.\n\n**5. Швидкі фрази.** У мовленні слова зливаються: *har du det* звучить майже як одне. Запишіть чотири такі фрази, і вухо до цього звикне.\n",
+        "translations": {}
+      }
+    }
+  },
+  "dag-2": {
+    "kind": "GUIDE",
+    "title": "Planen for i dag",
+    "displayTitle": {
+      "ru": "День 2: теперь говорите вы",
+      "uk": "День 2: тепер говорите ви"
+    },
+    "minutes": 2,
+    "pages": {
+      "ru": {
+        "body": "**Только что закончили первый день?** Тогда на сегодня хватит, возвращайтесь завтра.\n\n**1. Вспомнить слова.** Списка перед глазами не будет, только первые буквы. Вспоминать труднее, чем читать, но именно так слова остаются в памяти.\n\n**2. Одно правило.** Почему Сара говорит *Jeg tror du er helt utslitt* без *at*. Фраза вам уже знакома, осталось научиться строить такие самим.\n\n**3. Новый диалог.** Слова те же, а сцена другая. Так видно, узнаёте вы сами слова или просто запомнили запись.\n\n**4. Роль Ингрид.** Её реплики уже написаны, поэтому думать можно только о том, как они звучат.\n\n**5. О себе.** 30–45 секунд о том, как у вас дела на самом деле. К этому и вёл весь урок.\n",
+        "translations": {}
+      },
+      "uk": {
+        "body": "**Щойно закінчили перший день?** Тоді на сьогодні досить, повертайтеся завтра.\n\n**1. Згадати слова.** Списку перед очима не буде, лише перші літери. Згадувати важче, ніж читати, але саме так слова лишаються в пам'яті.\n\n**2. Одне правило.** Чому Сара каже *Jeg tror du er helt utslitt* без *at*. Фраза вам уже знайома, лишилося навчитися будувати такі самим.\n\n**3. Новий діалог.** Слова ті самі, а сцена інша. Так видно, чи впізнаєте ви самі слова, чи просто запам'ятали запис.\n\n**4. Роль Інґрід.** Її репліки вже написані, тож думати можна лише про те, як вони звучать.\n\n**5. Про себе.** 30–45 секунд про те, як ваші справи насправді. До цього й вів увесь урок.\n",
+        "translations": {}
+      }
+    }
+  },
+  "dialog-1": {
+    "title": "Fredag kveld — les og lytt",
+    "displayTitle": {
+      "ru": "Диалог с текстом",
+      "uk": "Діалог із текстом"
+    },
+    "pages": {
+      "ru": {
+        "body": "Послушайте ещё раз и следите по тексту. Ваша догадка подтвердилась? Отметьте места, которые не расслышали, и послушайте их отдельно.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi **har det så travelt** på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du **ser** ganske trist **ut**. **Hvordan har du det egentlig?**\n\n**Ingrid:** **Ikke så verst.** Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt **utslitt**.\n\n**Ingrid:** Nei da. Jeg må bare **ta meg sammen**.\n\n**Sara:** Hvorfor **later** du **som** alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg **føler meg stresset** hele tiden. Og i dag ble jeg **lei meg** også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond **følelse**.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … **Jeg trenger en pause.** Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er **i** så **godt humør** i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
+        "translations": {
+          "3": "Привет, мам! Как ты поздно!",
+          "4": "Привет, Сара. Да, у нас на работе сейчас столько дел.",
+          "5": "Как дела?",
+          "6": "Хорошо!",
+          "7": "Хорошо? Вид у тебя довольно грустный. Как ты на самом деле?",
+          "8": "Неплохо. Просто немного устала.",
+          "9": "Немного? Мам, ты только что положила ключи в холодильник.",
+          "10": "Ой! Правда?",
+          "11": "Да. По-моему, ты совсем без сил.",
+          "12": "Да нет. Надо просто взять себя в руки.",
+          "13": "Почему ты делаешь вид, что всё хорошо?",
+          "14": "Не хочу, чтобы ты думала о моей работе.",
+          "15": "Но я же вижу! Мне шестнадцать, а не шесть.",
+          "16": "Ты права. Я всё время на нервах. А сегодня ещё и расстроилась.",
+          "17": "Что случилось?",
+          "18": "Начальник говорит, что мы работаем слишком медленно. Я знаю, что это неправда. Но чувство неприятное.",
+          "19": "Знаешь что? По-моему, тебе не надо брать себя в руки. По-моему, тебе нужен перерыв.",
+          "20": "Да… Мне нужен перерыв. Только пять минут на диване.",
+          "21": "Вот и хорошо. Я сделаю чай.",
+          "23": "А ты как? Ты сегодня в таком хорошем настроении!",
+          "24": "Да! В школе кое-что случилось. Очень хорошее! Рассказать?",
+          "26": "Мама?",
+          "28": "Спи крепко. Завтра расскажу."
+        }
+      },
+      "uk": {
+        "body": "Послухайте ще раз і стежте за текстом. Чи справдився ваш здогад? Позначте місця, яких не розчули, і послухайте їх окремо.\n\n[audio:clip:d1 \"Fredag kveld\"]\n\n*Fredag kveld. Klokka er nesten åtte. Ingrid kommer hjem fra jobben.*\n\n**Sara:** Hei, mamma! Så sent du kommer!\n\n**Ingrid:** Hei, Sara. Ja, vi **har det så travelt** på jobben nå.\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Bra!\n\n**Sara:** Bra? Du **ser** ganske trist **ut**. **Hvordan har du det egentlig?**\n\n**Ingrid:** **Ikke så verst.** Jeg er bare litt sliten.\n\n**Sara:** Litt? Mamma, du la nettopp nøklene i kjøleskapet.\n\n**Ingrid:** Å! Gjorde jeg det?\n\n**Sara:** Ja. Jeg tror du er helt **utslitt**.\n\n**Ingrid:** Nei da. Jeg må bare **ta meg sammen**.\n\n**Sara:** Hvorfor **later** du **som** alt er bra?\n\n**Ingrid:** Jeg vil ikke at du skal tenke på jobben min.\n\n**Sara:** Men jeg ser det jo! Jeg er seksten, ikke seks.\n\n**Ingrid:** Du har rett. Jeg **føler meg stresset** hele tiden. Og i dag ble jeg **lei meg** også.\n\n**Sara:** Hva skjedde?\n\n**Ingrid:** Sjefen sier at vi jobber for sakte. Jeg vet at det ikke er sant. Men det er en vond **følelse**.\n\n**Sara:** Vet du hva? Jeg tror ikke du trenger å ta deg sammen. Jeg tror du trenger en pause.\n\n**Ingrid:** Ja … **Jeg trenger en pause.** Bare fem minutter på sofaen.\n\n**Sara:** Fint. Jeg lager te.\n\n*Sara går ut på kjøkkenet.*\n\n**Ingrid:** Og du, da? Du er **i** så **godt humør** i dag!\n\n**Sara:** Ja! Det skjedde noe på skolen. Noe veldig fint! Skal jeg fortelle?\n\n*Ingen svarer.*\n\n**Sara:** Mamma?\n\n*Ingrid sover.*\n\n**Sara (lavt):** Sov godt. Jeg forteller det i morgen.\n",
+        "translations": {
+          "3": "Привіт, мамо! Як ти пізно!",
+          "4": "Привіт, Саро. Так, у нас на роботі зараз стільки справ.",
+          "5": "Як справи?",
+          "6": "Добре!",
+          "7": "Добре? Вигляд у тебе доволі сумний. Як ти насправді?",
+          "8": "Непогано. Просто трохи втомилася.",
+          "9": "Трохи? Мамо, ти щойно поклала ключі в холодильник.",
+          "10": "Ой! Справді?",
+          "11": "Так. Мені здається, ти геть виснажена.",
+          "12": "Та ні. Треба просто опанувати себе.",
+          "13": "Чому ти вдаєш, що все добре?",
+          "14": "Не хочу, щоб ти думала про мою роботу.",
+          "15": "Але ж я бачу! Мені шістнадцять, а не шість.",
+          "16": "Твоя правда. Я весь час на нервах. А сьогодні ще й засмутилася.",
+          "17": "Що сталося?",
+          "18": "Начальник каже, що ми працюємо надто повільно. Я знаю, що це неправда. Але відчуття неприємне.",
+          "19": "Знаєш що? Мені здається, тобі не треба опановувати себе. Мені здається, тобі потрібна перерва.",
+          "20": "Так… Мені потрібна перерва. Лише п'ять хвилин на дивані.",
+          "21": "От і добре. Я зроблю чай.",
+          "23": "А ти як? Ти сьогодні в такому гарному настрої!",
+          "24": "Так! У школі дещо сталося. Дуже гарне! Розповісти?",
+          "26": "Мамо?",
+          "28": "Спи міцно. Завтра розповім."
+        }
+      }
+    }
+  },
+  "dialog-2": {
+    "title": "På kafeen — les",
+    "displayTitle": {
+      "ru": "Новый диалог: текст",
+      "uk": "Новий діалог: текст"
+    },
+    "pages": {
+      "ru": {
+        "body": "Послушайте ещё раз и следите по тексту. Перевод каждой реплики можно открыть рядом с ней.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg **later som** alt er bra.\n\n**Nadia:** Da spør jeg en gang til. **Hvordan har du det egentlig?**\n\n**Ingrid:** Egentlig er jeg **utslitt**. Vi **har det travelt** på jobben, og jeg er **stresset** når jeg kommer hjem også. Kjenner du den **følelsen**?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun **lei seg**?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var **i** så **godt humør** i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du **ser** litt sliten **ut**.\n\n**Nadia:** Jeg? **Ikke så verst**, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «**Ta deg sammen**, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror **du trenger en pause**.» Og hun hadde rett. Jeg **føler meg** litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
+        "translations": {
+          "3": "Привет, Ингрид! Как дела?",
+          "4": "Отлично, спасибо! … Нет. Вот, опять. Делаю вид, что всё хорошо.",
+          "5": "Тогда спрошу ещё раз. Как ты на самом деле?",
+          "6": "На самом деле я без сил. На работе полно дел, и дома я тоже на нервах. Знакомо тебе это чувство?",
+          "7": "Да, очень знакомо.",
+          "8": "Вчера Сара хотела мне что-то рассказать. А я? Уснула на диване!",
+          "9": "Ой, нет! Она расстроилась?",
+          "10": "Надеюсь, нет. Она спала, когда я уходила. Но вчера она была в таком хорошем настроении — думаю, это что-то хорошее.",
+          "11": "Тогда спроси её сегодня.",
+          "12": "Да, спрошу. А ты? Вид у тебя немного усталый.",
+          "13": "У меня? Всё неплохо, спасибо!",
+          "14": "Надя…",
+          "15": "Ладно, ладно! Через две недели у меня экзамен по норвежскому. Каждый вечер я говорю себе: «Соберись, Надя! Учи больше!» А потом ничего не помню.",
+          "16": "Знаешь, что мне сказала Сара? «По-моему, тебе нужен перерыв». И она была права. Сегодня мне немного лучше.",
+          "17": "То есть, по-твоему, мне тоже нужен перерыв?",
+          "18": "Да, по-моему, нужен.",
+          "19": "Хорошо. Тогда у нас перерыв прямо сейчас. Ещё кофе?",
+          "20": "Да, спасибо. И большую булочку с корицей!"
+        }
+      },
+      "uk": {
+        "body": "Послухайте ще раз і стежте за текстом. Переклад кожної репліки можна відкрити поруч із нею.\n\n[audio:clip:d2 \"På kafeen\"]\n\n*Lørdag formiddag. Ingrid og Nadia sitter på en kafé.*\n\n**Nadia:** Hei, Ingrid! Hvordan går det?\n\n**Ingrid:** Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg **later som** alt er bra.\n\n**Nadia:** Da spør jeg en gang til. **Hvordan har du det egentlig?**\n\n**Ingrid:** Egentlig er jeg **utslitt**. Vi **har det travelt** på jobben, og jeg er **stresset** når jeg kommer hjem også. Kjenner du den **følelsen**?\n\n**Nadia:** Ja, den kjenner jeg godt.\n\n**Ingrid:** I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\n\n**Nadia:** Å nei! Ble hun **lei seg**?\n\n**Ingrid:** Jeg håper ikke det. Hun sov da jeg gikk. Men hun var **i** så **godt humør** i går, så jeg tror det var noe fint.\n\n**Nadia:** Da må du spørre henne i dag.\n\n**Ingrid:** Ja, det skal jeg. Og du? Du **ser** litt sliten **ut**.\n\n**Nadia:** Jeg? **Ikke så verst**, takk!\n\n**Ingrid:** Nadia …\n\n**Nadia:** OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «**Ta deg sammen**, Nadia! Les mer!» Og så husker jeg ingenting.\n\n**Ingrid:** Vet du hva Sara sa til meg? «Jeg tror **du trenger en pause**.» Og hun hadde rett. Jeg **føler meg** litt bedre i dag.\n\n**Nadia:** Så du tror jeg også trenger en pause?\n\n**Ingrid:** Ja, det tror jeg.\n\n**Nadia:** Greit. Da tar vi en pause nå. En kaffe til?\n\n**Ingrid:** Ja, takk. Og en stor kanelbolle!\n",
+        "translations": {
+          "3": "Привіт, Інґрід! Як справи?",
+          "4": "Чудово, дякую! … Ні. Ось, знову. Вдаю, що все добре.",
+          "5": "Тоді запитаю ще раз. Як ти насправді?",
+          "6": "Насправді я геть виснажена. На роботі повно справ, і вдома я теж на нервах. Знайоме тобі це відчуття?",
+          "7": "Так, дуже знайоме.",
+          "8": "Учора Сара хотіла мені щось розповісти. А я? Заснула на дивані!",
+          "9": "Ой, ні! Вона засмутилася?",
+          "10": "Сподіваюся, ні. Вона спала, коли я йшла. Але вчора вона була в такому гарному настрої — думаю, це щось хороше.",
+          "11": "Тоді запитай її сьогодні.",
+          "12": "Так, запитаю. А ти? Вигляд у тебе трохи втомлений.",
+          "13": "У мене? Усе непогано, дякую!",
+          "14": "Надю…",
+          "15": "Гаразд, гаразд! Через два тижні в мене іспит з норвезької. Щовечора я кажу собі: «Зберися, Надю! Вчи більше!» А потім нічого не пам'ятаю.",
+          "16": "Знаєш, що мені сказала Сара? «Мені здається, тобі потрібна перерва». І вона мала рацію. Сьогодні мені трохи краще.",
+          "17": "Тобто, по-твоєму, мені теж потрібна перерва?",
+          "18": "Так, гадаю, потрібна.",
+          "19": "Гаразд. Тоді в нас перерва просто зараз. Ще кави?",
+          "20": "Так, дякую. І велику булочку з корицею!"
+        }
+      }
+    }
+  }
+}

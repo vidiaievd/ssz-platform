@@ -1,0 +1,1523 @@
+{
+  "leksjon-1": [
+    {
+      "key": "fo-1-lytt",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Послушайте фразу и выберите, что она значит. Текста фраз на экране нет.",
+        "uk": "Послухайте фразу й виберіть, що вона означає. Тексту фраз на екрані немає."
+      },
+      "content": {
+        "title": "Hva betyr det du hører?",
+        "instruction": "Hør på én setning om gangen, og velg hva den betyr.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Setning 1",
+            "options": [
+              {
+                "id": "a",
+                "text": "Jeg har ingen energi igjen.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Jeg har mye energi i dag.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Jeg har ikke noe å gjøre.",
+                "fixed": false
+              }
+            ],
+            "audio": {
+              "start": 0.1,
+              "end": 2.0
+            }
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Setning 2",
+            "options": [
+              {
+                "id": "a",
+                "text": "Vi har det veldig gøy.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Vi har mye å gjøre.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Vi har god tid.",
+                "fixed": false
+              }
+            ],
+            "audio": {
+              "start": 3.4,
+              "end": 5.4
+            }
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Setning 3",
+            "options": [
+              {
+                "id": "a",
+                "text": "Det går veldig dårlig.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Det går ikke lenger.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Det går ganske bra.",
+                "fixed": false
+              }
+            ],
+            "audio": {
+              "start": 6.9,
+              "end": 8.8
+            }
+          },
+          {
+            "id": "q4",
+            "kind": "listening",
+            "context": "",
+            "stem": "Setning 4",
+            "options": [
+              {
+                "id": "a",
+                "text": "Han hører godt.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Han hører dårlig.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Han hører på musikk.",
+                "fixed": false
+              }
+            ],
+            "audio": {
+              "start": 10.2,
+              "end": 12.5
+            }
+          },
+          {
+            "id": "q5",
+            "kind": "listening",
+            "context": "",
+            "stem": "Setning 5",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun er syk.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun er trist.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun er sint.",
+                "fixed": false
+              }
+            ],
+            "audio": {
+              "start": 14.0,
+              "end": 15.6
+            }
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "clip:lytt-ord",
+          "title": "Fem setninger",
+          "duration": 17.21,
+          "transcript": "1. Jeg er helt utslitt.\n2. Vi har det så travelt!\n3. Det går ikke så verst.\n4. Han later som han ikke hører.\n5. Hun er lei seg.",
+          "useSegments": true,
+          "settings": {
+            "layout": "top",
+            "plays": 0,
+            "seek": true,
+            "speed": true,
+            "gate": "none",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«Utslitt» er sterkere enn «sliten»: det er ingen krefter igjen.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "«Å ha det travelt» betyr å ha mye å gjøre og lite tid.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "«Ikke så verst» betyr «ganske bra».",
+            "options": {
+              "a": "Her er «ikke» og «verst» sammen noe positivt."
+            }
+          },
+          "q4": {
+            "correctOptionId": "a",
+            "why": "«Han later som han ikke hører»: det ser slik ut, men det er ikke sant. Han hører.",
+            "options": {}
+          },
+          "q5": {
+            "correctOptionId": "b",
+            "why": "«Lei seg» betyr «trist».",
+            "options": {
+              "c": "«Sint» er noe annet: da er man sur på noen."
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "fo-1-d1-uten",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Подумайте: почему Ингрид ответила только bra? Теперь послушайте один раз и ответьте. Всё понимать не нужно.",
+        "uk": "Подумайте: чому Інґрід відповіла лише bra? Тепер послухайте один раз і дайте відповіді. Розуміти все не потрібно."
+      },
+      "content": {
+        "title": "Fredag kveld — lytt først",
+        "instruction": "Lytt til dialogen uten tekst, og svar.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor er Ingrid lei seg?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun har mistet nøklene sine.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Sara vil ikke snakke med henne.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Sjefen sier at de jobber for sakte.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva skjer til slutt?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid sovner før Sara får fortelle noe.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Sara blir sint og går på rommet sitt.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ingrid går ut igjen for å jobbe mer.",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "clip:d1",
+          "title": "Fredag kveld",
+          "duration": 87.44,
+          "transcript": "",
+          "useSegments": false,
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "never"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "Ingrid sier: «Sjefen sier at vi jobber for sakte.»",
+            "options": {
+              "a": "Hun har ikke mistet dem. Hun la dem i kjøleskapet."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Sara spør: «Skal jeg fortelle?», men Ingrid svarer ikke. Hun sover.",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "fo-1-d1-med",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Ответьте по тексту.",
+        "uk": "Дайте відповіді за текстом."
+      },
+      "content": {
+        "title": "Fredag kveld — hvorfor?",
+        "instruction": "Svar ut fra teksten.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "",
+            "stem": "Hvorfor snakker Sara om nøklene i kjøleskapet?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun finner ikke nøklene sine.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun vil vise at mamma er veldig sliten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun vil at mamma skal lage mat.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "",
+            "stem": "Hvorfor later Ingrid som alt er bra?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun vil ikke at Sara skal tenke på jobben hennes.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun vil ikke at sjefen skal høre det.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun er sint på Sara og vil ikke snakke.",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": false,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Rett etterpå sier hun: «Jeg tror du er helt utslitt.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Hun sier det selv: «Jeg vil ikke at du skal tenke på jobben min.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "fo-1-diktat",
+      "template": "dictation",
+      "instruction": {
+        "ru": "Послушайте и запишите фразу целиком. Слушать можно три раза.",
+        "uk": "Послухайте й запишіть фразу повністю. Слухати можна тричі."
+      },
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "clip:diktat",
+          "title": "Fire raske setninger",
+          "duration": 12.51,
+          "transcript": "",
+          "useSegments": true,
+          "settings": {
+            "layout": "top",
+            "plays": 3,
+            "seek": true,
+            "speed": true,
+            "gate": "none",
+            "transcriptWhen": "after"
+          }
+        },
+        "title": "Raske setninger",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1",
+            "audio": {
+              "start": 0.1,
+              "end": 2.2
+            }
+          },
+          {
+            "id": "d2",
+            "audio": {
+              "start": 3.2,
+              "end": 5.4
+            }
+          },
+          {
+            "id": "d3",
+            "audio": {
+              "start": 6.3,
+              "end": 8.2
+            }
+          },
+          {
+            "id": "d4",
+            "audio": {
+              "start": 9.1,
+              "end": 11.4
+            }
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Hvordan har du det egentlig?",
+            "why": "«har du det» sies fort, nesten som ett ord. T-en i «det» høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": "G-en til slutt høres ikke, men den skrives."
+              }
+            ]
+          },
+          "d2": {
+            "text": "Vi har det så travelt på jobben nå.",
+            "why": "«har det» glir sammen, og t-en i «det» høres ikke.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 4,
+                "why": "«Å ha det travelt» = å ha mye å gjøre."
+              }
+            ]
+          },
+          "d3": {
+            "text": "Jeg må bare ta meg sammen.",
+            "why": "«ta meg» sies fort: «meg» lyder «mæi».",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 4,
+                "why": "Skrives «meg», men lyder «mæi»."
+              }
+            ]
+          },
+          "d4": {
+            "text": "Jeg tror du trenger en pause.",
+            "why": "«tror du» glir sammen. «At» er borte: Jeg tror (at) du …",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": "Du trenger = du må ha."
+              }
+            ]
+          }
+        },
+        "orphans": []
+      },
+      "hint": {
+        "ru": "Что мешает услышать: det — «де», t молчит; egentlig — «эгентли», g на конце молчит; meg — «мæй».",
+        "uk": "Що заважає почути: det — «де», t не звучить; egentlig — «еґентлі», g наприкінці не звучить; meg — «мæй»."
+      }
+    },
+    {
+      "key": "fo-1-husk",
+      "template": "word_bank_gap_fill",
+      "instruction": {
+        "ru": "В другой день: слова крепче запоминаются, если вспоминать их после перерыва. Не открывайте список слов. Впишите пропущенное, первые буквы подскажут.",
+        "uk": "В інший день: слова краще запам'ятовуються, якщо згадувати їх після перерви. Не відкривайте список слів. Впишіть пропущене, перші літери підкажуть."
+      },
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "– Hvordan går det? – Bra, takk. – Bra? Nei, hvordan har du det egentlig?",
+            "gaps": [
+              13,
+              14
+            ],
+            "hint": "d… e…"
+          },
+          {
+            "id": "s2",
+            "text": "– Skal vi gå ut i kveld? – Nei, jeg har jobbet i tolv timer. Jeg er helt utslitt.",
+            "gaps": [
+              18
+            ],
+            "hint": "u…"
+          },
+          {
+            "id": "s3",
+            "text": "– Hvorfor synger du? – Fordi jeg er i så godt humør i dag!",
+            "gaps": [
+              10,
+              11
+            ],
+            "hint": "g… h…"
+          },
+          {
+            "id": "s4",
+            "text": "– Vi har lest i tre timer! – Ja, nå trenger jeg en pause.",
+            "gaps": [
+              10,
+              13
+            ],
+            "hint": "tr… p…"
+          },
+          {
+            "id": "s5",
+            "text": "– Er kaffen god? – Ja, den er ikke så verst.",
+            "gaps": [
+              10
+            ],
+            "hint": "v…"
+          },
+          {
+            "id": "s6",
+            "text": "– Hvorfor er Emma så stille? – Hun er lei seg. Hun fikk ikke jobben.",
+            "gaps": [
+              9,
+              10
+            ],
+            "hint": "l… s…"
+          },
+          {
+            "id": "s7",
+            "text": "– Jeg vil ikke lese mer. – Men eksamen er i morgen! Du må ta deg sammen!",
+            "gaps": [
+              14,
+              16
+            ],
+            "hint": "t… s…"
+          },
+          {
+            "id": "s8",
+            "text": "– Telefonen ringer hele tiden, og sjefen venter. Jeg blir så stresset!",
+            "gaps": [
+              11
+            ],
+            "hint": "st…"
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Husker du?"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#13": {
+            "fallback": "Slik spør du om det ærlige svaret.",
+            "why": "Slik spør du om det ærlige svaret.",
+            "pairs": {}
+          },
+          "s1#14": {
+            "fallback": "Slik spør du om det ærlige svaret.",
+            "why": "Slik spør du om det ærlige svaret.",
+            "pairs": {}
+          },
+          "s2#18": {
+            "fallback": "Helt uten krefter.",
+            "why": "Helt uten krefter.",
+            "pairs": {}
+          },
+          "s3#10": {
+            "fallback": "I godt humør = glad.",
+            "why": "I godt humør = glad.",
+            "pairs": {}
+          },
+          "s3#11": {
+            "fallback": "I godt humør = glad.",
+            "why": "I godt humør = glad.",
+            "pairs": {}
+          },
+          "s4#10": {
+            "fallback": "Verbet står før «jeg», fordi setningen begynner med «nå».",
+            "why": "Verbet står før «jeg», fordi setningen begynner med «nå».",
+            "pairs": {}
+          },
+          "s4#13": {
+            "fallback": "Verbet står før «jeg», fordi setningen begynner med «nå».",
+            "why": "Verbet står før «jeg», fordi setningen begynner med «nå».",
+            "pairs": {}
+          },
+          "s5#10": {
+            "fallback": "Ikke så verst = ganske bra.",
+            "why": "Ikke så verst = ganske bra.",
+            "pairs": {}
+          },
+          "s6#9": {
+            "fallback": "Hun er lei seg, men: jeg er lei meg.",
+            "why": "Hun er lei seg, men: jeg er lei meg.",
+            "pairs": {}
+          },
+          "s6#10": {
+            "fallback": "Hun er lei seg, men: jeg er lei meg.",
+            "why": "Hun er lei seg, men: jeg er lei meg.",
+            "pairs": {}
+          },
+          "s7#14": {
+            "fallback": "Etter «må» kommer infinitiv: ta.",
+            "why": "Etter «må» kommer infinitiv: ta.",
+            "pairs": {}
+          },
+          "s7#16": {
+            "fallback": "Etter «må» kommer infinitiv: ta.",
+            "why": "Etter «må» kommer infinitiv: ta.",
+            "pairs": {}
+          },
+          "s8#11": {
+            "fallback": "Stresset = urolig fordi det er for mye på en gang.",
+            "why": "Stresset = urolig fordi det er for mye på en gang.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s2#18": [
+            "utmattet",
+            "utkjørt"
+          ],
+          "s8#11": [
+            "stressa"
+          ]
+        }
+      },
+      "wordTargets": [
+        {
+          "word": "Hvordan har du det egentlig?",
+          "role": "focus",
+          "item": "s1#14"
+        },
+        {
+          "word": "utslitt",
+          "role": "focus",
+          "item": "s2#18"
+        },
+        {
+          "word": "i godt humør",
+          "role": "focus",
+          "item": "s3#11"
+        },
+        {
+          "word": "Jeg trenger en pause.",
+          "role": "focus",
+          "item": "s4#13"
+        },
+        {
+          "word": "ikke så verst",
+          "role": "focus",
+          "item": "s5#10"
+        },
+        {
+          "word": "lei seg",
+          "role": "focus",
+          "item": "s6#10"
+        },
+        {
+          "word": "ta seg sammen",
+          "role": "focus",
+          "item": "s7#16"
+        },
+        {
+          "word": "stresset",
+          "role": "focus",
+          "item": "s8#11"
+        }
+      ]
+    },
+    {
+      "key": "fo-1-regel-a",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Выберите.",
+        "uk": "Виберіть."
+      },
+      "content": {
+        "title": "Med eller uten «at»?",
+        "instruction": "Velg det som er riktig.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "grammar",
+            "context": "",
+            "stem": "Jeg håper … du føler deg bedre i dag.",
+            "options": [
+              {
+                "id": "a",
+                "text": "å",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "at",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "om",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "grammar",
+            "context": "",
+            "stem": "«Jeg tror at du er sliten» = …",
+            "options": [
+              {
+                "id": "a",
+                "text": "Jeg tror du er sliten.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Jeg tror er du sliten.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Du tror jeg er sliten.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "grammar",
+            "context": "",
+            "stem": "Hvor må «at» være med?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Jeg vet at du er stresset.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Sara sier at hun lager te.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Takk for at du spør.",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": true,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "b",
+            "why": "Etter «håpe» kommer «at» + en hel setning: du føler deg.",
+            "options": {
+              "a": "«Å» står foran et verb: Jeg håper å komme.",
+              "c": "«Om» passer etter «spørre» og «lure på»."
+            }
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "Uten «at» er ordstillingen den samme: først «du», så «er».",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "c",
+            "why": "Etter en preposisjon må «at» stå: for at.",
+            "options": {
+              "a": "Etter «vite» kan «at» være borte.",
+              "b": "Etter «si» kan «at» være borte."
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "at-omission",
+          "role": "focus"
+        }
+      ]
+    },
+    {
+      "key": "fo-1-regel-b",
+      "template": "word_bank_gap_fill",
+      "instruction": {
+        "ru": "Впишите недостающие слова.",
+        "uk": "Впишіть слова, яких бракує."
+      },
+      "content": {
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "Du trenger en pause. → Jeg tror du trenger en pause.",
+            "gaps": [
+              7,
+              8
+            ]
+          },
+          {
+            "id": "s2",
+            "text": "Det er ikke sant. → Jeg vet at det ikke er sant.",
+            "gaps": [
+              9,
+              10
+            ]
+          },
+          {
+            "id": "s3",
+            "text": "I dag er mamma sliten. → Sara sier at mamma er sliten i dag.",
+            "gaps": [
+              10,
+              11
+            ]
+          }
+        ],
+        "distractors": [],
+        "settings": {
+          "shuffle": true,
+          "allowReuse": false,
+          "showBankCount": false,
+          "caseSensitive": false,
+          "input": "free"
+        },
+        "title": "Bygg setningen"
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "s1#7": {
+            "fallback": "Først hvem, så verbet.",
+            "why": "Jeg tror (at) du trenger …",
+            "pairs": {}
+          },
+          "s1#8": {
+            "fallback": "Først hvem, så verbet.",
+            "why": "Jeg tror (at) du trenger …",
+            "pairs": {}
+          },
+          "s2#9": {
+            "fallback": "«Ikke» står foran verbet etter «at».",
+            "why": "… at det ikke er sant.",
+            "pairs": {}
+          },
+          "s2#10": {
+            "fallback": "«Ikke» står foran verbet etter «at».",
+            "why": "… at det ikke er sant.",
+            "pairs": {}
+          },
+          "s3#10": {
+            "fallback": "Først «mamma», så verbet.",
+            "why": "… at mamma er sliten.",
+            "pairs": {}
+          },
+          "s3#11": {
+            "fallback": "Først «mamma», så verbet.",
+            "why": "… at mamma er sliten.",
+            "pairs": {}
+          }
+        },
+        "alternatives": {
+          "s1#7": [
+            "at du"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "atom": "at-omission",
+          "role": "focus",
+          "item": "s1#7"
+        },
+        {
+          "atom": "at-omission",
+          "role": "focus",
+          "item": "s2#9"
+        },
+        {
+          "atom": "at-omission",
+          "role": "focus",
+          "item": "s3#10"
+        }
+      ]
+    },
+    {
+      "key": "fo-1-regel-c",
+      "template": "error_correction",
+      "instruction": {
+        "ru": "Исправьте ошибку.",
+        "uk": "Виправте помилку."
+      },
+      "content": {
+        "mode": "sentences",
+        "note": "Finn feilen.",
+        "items": [
+          {
+            "id": "s-0",
+            "wrong": "Jeg tror at er du utslitt."
+          },
+          {
+            "id": "s-1",
+            "wrong": "Sara er lei av mamma jobber så mye."
+          }
+        ],
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": true,
+          "caseInsensitive": true
+        }
+      },
+      "expectedAnswers": {
+        "items": {
+          "s-0": {
+            "ref": "Jeg tror at du er utslitt.",
+            "meta": {
+              "3:5:du er": {
+                "note": "Etter «at» kommer først hvem, så verbet: du er."
+              }
+            },
+            "alts": [
+              "Jeg tror du er utslitt."
+            ]
+          },
+          "s-1": {
+            "ref": "Sara er lei av at mamma jobber så mye.",
+            "meta": {
+              "4:4:at": {
+                "note": "Etter preposisjonen «av» må «at» stå."
+              }
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "atom": "at-omission",
+          "role": "focus"
+        }
+      ],
+      "title": "Finn feilen"
+    },
+    {
+      "key": "fo-1-d2",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Суббота, кафе. Ингрид встретилась с подругой Надей, которая учит норвежский. Послушайте два раза и ответьте. Текст откроется после ответов.",
+        "uk": "Субота, кав'ярня. Інґрід зустрілася з подругою Надею, яка вчить норвезьку. Послухайте двічі й дайте відповіді. Текст відкриється після відповідей."
+      },
+      "content": {
+        "title": "På kafeen — lytt først",
+        "instruction": "Lytt to ganger, og svar.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvordan har Ingrid det egentlig?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun er syk og må gå til legen.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun er sint på Sara og vil ikke hjem.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun er sliten og stresset, også hjemme.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hvorfor vet ikke Ingrid hva Sara ville fortelle?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun sovnet på sofaen.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun snakket i telefonen.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun kom hjem for sent.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "listening",
+            "context": "",
+            "stem": "Hva er vanskelig for Nadia nå?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun har for mye å gjøre på jobben.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun leser hver kveld, men husker ingenting.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun har ingen å snakke norsk med.",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": false,
+          "explainOnCorrect": true,
+          "progress": true
+        },
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "clip:d2",
+          "title": "På kafeen",
+          "duration": 83.45,
+          "transcript": "Nadia: Hei, Ingrid! Hvordan går det?\nIngrid: Bare bra, takk! … Nei. Nå gjorde jeg det igjen. Jeg later som alt er bra.\nNadia: Da spør jeg en gang til. Hvordan har du det egentlig?\nIngrid: Egentlig er jeg utslitt. Vi har det travelt på jobben, og jeg er stresset når jeg kommer hjem også. Kjenner du den følelsen?\nNadia: Ja, den kjenner jeg godt.\nIngrid: I går ville Sara fortelle meg noe. Og jeg? Jeg sovnet på sofaen!\nNadia: Å nei! Ble hun lei seg?\nIngrid: Jeg håper ikke det. Hun sov da jeg gikk. Men hun var i så godt humør i går, så jeg tror det var noe fint.\nNadia: Da må du spørre henne i dag.\nIngrid: Ja, det skal jeg. Og du? Du ser litt sliten ut.\nNadia: Jeg? Ikke så verst, takk!\nIngrid: Nadia …\nNadia: OK, OK! Jeg har eksamen i norsk om to uker. Hver kveld sier jeg til meg selv: «Ta deg sammen, Nadia! Les mer!» Og så husker jeg ingenting.\nIngrid: Vet du hva Sara sa til meg? «Jeg tror du trenger en pause.» Og hun hadde rett. Jeg føler meg litt bedre i dag.\nNadia: Så du tror jeg også trenger en pause?\nIngrid: Ja, det tror jeg.\nNadia: Greit. Da tar vi en pause nå. En kaffe til?\nIngrid: Ja, takk. Og en stor kanelbolle!",
+          "useSegments": false,
+          "settings": {
+            "layout": "gate",
+            "plays": 2,
+            "seek": false,
+            "speed": true,
+            "gate": "first",
+            "transcriptWhen": "after"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "c",
+            "why": "Hun sier: «Egentlig er jeg utslitt», og hun er stresset når hun kommer hjem også.",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "a",
+            "why": "«Jeg sovnet på sofaen!»",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "b",
+            "why": "Hun har eksamen om to uker: «Og så husker jeg ingenting.»",
+            "options": {}
+          }
+        }
+      }
+    },
+    {
+      "key": "fo-1-rolle",
+      "template": "read_aloud",
+      "instruction": {
+        "ru": "Сара говорит, вы отвечаете. Начните бодро: вы ещё делаете вид, что всё хорошо. К четвёртой реплике притворяться уже нет сил. Сначала послушайте образец.",
+        "uk": "Сара говорить, ви відповідаєте. Почніть бадьоро: ви ще вдаєте, що все гаразд. На четвертій репліці вдавати вже немає сил. Спершу послухайте зразок."
+      },
+      "content": {
+        "title": "Du er Ingrid",
+        "instruction": "Sara snakker, og du svarer som Ingrid. Hør eksempelet først.",
+        "language": "nb",
+        "mode": "read",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Sara: «Hvordan har du det egentlig?»",
+            "text": "Ikke så verst. Jeg er bare litt sliten.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 1,
+            "maxSeconds": 20,
+            "prepSeconds": 0
+          },
+          {
+            "id": "p2",
+            "label": "Sara: «Jeg tror du er helt utslitt.»",
+            "text": "Nei da. Jeg må bare ta meg sammen.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 1,
+            "maxSeconds": 20,
+            "prepSeconds": 0
+          },
+          {
+            "id": "p3",
+            "label": "Sara: «Hvorfor later du som alt er bra?»",
+            "text": "Jeg vil ikke at du skal tenke på jobben min.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 1,
+            "maxSeconds": 20,
+            "prepSeconds": 0
+          },
+          {
+            "id": "p4",
+            "label": "Sara: «Men jeg ser det jo!»",
+            "text": "Du har rett. Jeg føler meg stresset hele tiden. Og i dag ble jeg lei meg også.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 1,
+            "maxSeconds": 20,
+            "prepSeconds": 0
+          },
+          {
+            "id": "p5",
+            "label": "Sara: «Jeg tror du trenger en pause.»",
+            "text": "Ja … Jeg trenger en pause.",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 1,
+            "maxSeconds": 20,
+            "prepSeconds": 0
+          }
+        ],
+        "rubric": [
+          {
+            "id": "acc",
+            "name": "Nøyaktighet",
+            "desc": "Leser det som står: ingen ord hoppet over, lagt til eller byttet.",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "pron",
+            "name": "Uttale",
+            "desc": "Lyder, trykk og tonefall. Blir ordene forstått?",
+            "weight": 1,
+            "studentVisible": true
+          },
+          {
+            "id": "flow",
+            "name": "Flyt",
+            "desc": "Tempo, pauser, nøling og selvretting.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 6,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        },
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "clip:rolle",
+          "title": "Eksempel: Sara og Ingrid",
+          "duration": 30.73,
+          "transcript": "",
+          "useSegments": false,
+          "settings": {
+            "layout": "top",
+            "plays": 0,
+            "seek": true,
+            "speed": true,
+            "gate": "none",
+            "transcriptWhen": "never"
+          }
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Later fortsatt som alt er bra: lett tone.",
+            "focus": [
+              {
+                "id": "p1-f1",
+                "word": "verst",
+                "note": "«rs» lyder som «sj»."
+              }
+            ]
+          },
+          "p2": {
+            "note": "Bestemt, men trøtt.",
+            "focus": [
+              {
+                "id": "p2-f1",
+                "word": "sammen",
+                "note": "Trykket er på «-men»."
+              }
+            ]
+          },
+          "p3": {
+            "note": "Roligere. Trykk på «ikke».",
+            "focus": []
+          },
+          "p4": {
+            "note": "Nå er det sant: langsomt, lavere.",
+            "focus": [
+              {
+                "id": "p4-f1",
+                "word": "meg",
+                "note": "Lyder «mæi»."
+              }
+            ]
+          },
+          "p5": {
+            "note": "En liten pause etter «ja».",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "acc": {
+            "levels": [
+              "Mange ord mangler eller er byttet ut.",
+              "Flere feil som endrer meningen.",
+              "Én-to små feil som ikke endrer meningen.",
+              "Leser teksten nøyaktig som den står."
+            ]
+          },
+          "pron": {
+            "levels": [
+              "Vanskelig å forstå.",
+              "Forstås med anstrengelse; gjennomgående feil i kjente lyder.",
+              "Forstås lett; enkelte lyder eller trykk sitter ikke.",
+              "Tydelig og trygg uttale; trykk og tonefall stemmer."
+            ]
+          },
+          "flow": {
+            "levels": [
+              "Stopper opp så ofte at innholdet forsvinner.",
+              "Mange pauser midt i setninger.",
+              "Jevnt tempo med noen nølinger.",
+              "Naturlig tempo og pauser på riktig sted."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "fo-1-om-deg",
+      "template": "read_aloud",
+      "instruction": {
+        "ru": "Надя спрашивает вас: Hvordan har du det egentlig? Говорите 30–45 секунд, два раза: сначала с подсказками, потом не глядя. Не хочется о себе — ответьте за Ингрид или придумайте человека. Образец откроется после записи.",
+        "uk": "Надя питає вас: Hvordan har du det egentlig? Говоріть 30–45 секунд, двічі: спершу з підказками, потім не дивлячись. Не хочеться про себе — дайте відповідь за Інґрід або вигадайте людину. Зразок відкриється після запису."
+      },
+      "content": {
+        "title": "Fortell om deg selv",
+        "instruction": "Nadia spør deg: Hvordan har du det egentlig? Snakk i 30–45 sekunder.",
+        "language": "nb",
+        "mode": "monologue",
+        "prompts": [
+          {
+            "id": "p1",
+            "label": "Hvordan har du det egentlig?",
+            "text": "",
+            "image": {
+              "assetId": "",
+              "caption": "",
+              "alt": ""
+            },
+            "plan": [
+              {
+                "id": "p1-pl1",
+                "text": "Hvordan har du det denne uka? Ikke så verst, men … / Jeg føler meg …",
+                "required": true
+              },
+              {
+                "id": "p1-pl2",
+                "text": "Hvorfor? Jeg har det travelt fordi … / Jeg ble lei meg da …",
+                "required": true
+              },
+              {
+                "id": "p1-pl3",
+                "text": "Hva kan hjelpe? Jeg tror jeg trenger … / Da blir jeg i godt humør igjen.",
+                "required": true
+              }
+            ],
+            "turn": {
+              "situation": "",
+              "partner": ""
+            },
+            "minSeconds": 20,
+            "maxSeconds": 60,
+            "prepSeconds": 30
+          }
+        ],
+        "rubric": [
+          {
+            "id": "innhold",
+            "name": "Innhold",
+            "desc": "Sier hvordan det går, hvorfor, og hva som kan hjelpe.",
+            "weight": 2,
+            "studentVisible": true
+          },
+          {
+            "id": "sprak",
+            "name": "Språk",
+            "desc": "Setninger som henger sammen, og uttrykk for følelser som passer.",
+            "weight": 1,
+            "studentVisible": true
+          }
+        ],
+        "recording": {
+          "takes": 3,
+          "chooseBest": true,
+          "listenBack": true,
+          "countdown": true,
+          "micCheck": true,
+          "keepAllTakes": false
+        },
+        "settings": {
+          "passScore": 5,
+          "showRubric": "afterGraded",
+          "showModel": "afterGraded",
+          "revision": "return"
+        },
+        "review": {
+          "aiStage": true,
+          "ai": {
+            "transcript": true,
+            "pronunciation": true,
+            "fluency": false,
+            "draft": true
+          },
+          "aiVisibility": "teacher"
+        }
+      },
+      "expectedAnswers": {
+        "prompts": {
+          "p1": {
+            "note": "Lytt etter: hvordan det går, hvorfor, hva som kan hjelpe, og minst to uttrykk for følelser.",
+            "model": "Hvordan har jeg det egentlig? Ikke så verst, men jeg er ganske sliten denne uka. Vi har det travelt på jobben, og jeg føler meg stresset når telefonen ringer hele tiden. På onsdag ble jeg lei meg også, fordi en venn ikke hadde tid til å møte meg. Jeg tror jeg trenger en pause. I helga skal jeg gå en lang tur uten telefon. Da blir jeg i godt humør igjen.",
+            "focus": []
+          }
+        },
+        "rubric": {
+          "innhold": {
+            "levels": [
+              "Svarer ikke på spørsmålet.",
+              "Sier bare «bra» eller «dårlig».",
+              "Sier hvordan det går, og hvorfor.",
+              "Sier hvordan det går, hvorfor, og hva som kan hjelpe."
+            ]
+          },
+          "sprak": {
+            "levels": [
+              "Bare enkeltord.",
+              "Korte setninger uten sammenheng.",
+              "Setningene henger sammen, ett uttrykk for følelser som passer.",
+              "Setningene henger godt sammen, minst to uttrykk for følelser som passer."
+            ]
+          }
+        }
+      },
+      "speechTasks": [
+        {
+          "task": "fortelle.erfaringer",
+          "item": "p1",
+          "yes": "Forteller hvordan han eller hun har det, hvorfor, og hva som kan hjelpe.",
+          "partly": "Forteller hvordan han eller hun har det, men ikke hvorfor."
+        }
+      ]
+    }
+  ]
+}
