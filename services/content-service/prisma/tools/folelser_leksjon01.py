@@ -273,7 +273,7 @@ d1_med = both(mc('fo-1-d1-med', 'Fredag kveld — hvorfor?', '', 'Svar ut fra te
     ('', 'Hvorfor later Ingrid som alt er bra?', ['Hun vil ikke at Sara skal tenke på jobben hennes.',
      'Hun vil ikke at sjefen skal høre det.', 'Hun er sint på Sara og vil ikke snakke.'], 0,
      'Hun sier det selv: «Jeg vil ikke at du skal tenke på jobben min.»'),
-], kind='vocab'), 'Ответьте по тексту.', 'Дайте відповіді за текстом.')
+], kind='vocab'), 'Вспомните диалог и ответьте.', 'Згадайте діалог і дайте відповіді.')
 
 QUICK = [('Hvordan har du det egentlig?', '«har du det» sies fort, nesten som ett ord. T-en i «det» høres ikke.', 'egentlig',
           'G-en til slutt høres ikke, men den skrives.'),

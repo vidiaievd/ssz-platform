@@ -320,8 +320,8 @@
       "key": "fo-1-d1-med",
       "template": "multiple_choice",
       "instruction": {
-        "ru": "Ответьте по тексту.",
-        "uk": "Дайте відповіді за текстом."
+        "ru": "Вспомните диалог и ответьте.",
+        "uk": "Згадайте діалог і дайте відповіді."
       },
       "content": {
         "title": "Fredag kveld — hvorfor?",
