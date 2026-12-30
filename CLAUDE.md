@@ -440,6 +440,10 @@ is deleted, `ua` → `uk`). Phase B (translation layer `content_translations`, o
 Word for a pronunciation check (plan 106, К3): `GET internal/vocabulary-items/:id/readable?userId=` (`x-internal-token`) → `{ itemId, word, language }`; readable = kept
 in the learner's «My words» or its list opens to them by the ordinary `view` rule (no admin powers); anything else → 404, never why.
 
+Levels for the learner profile (plan 105, У1; `x-internal-token`): `GET internal/grammar-catalog?language=&locale=` — the public catalogue answer with `level` on every
+atom, same Redis cache; no catalogue → empty `topics`. `POST internal/vocabulary-items/levels { vocabularyItemIds (≤ 1000) }` → `[{ itemId, language, level }]`: a word's level is
+its list's; words of personal lists are left out (their `A1` was chosen by nobody), soft-deleted ones are answered.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.
@@ -492,6 +496,17 @@ and assignments to `school.purged` (COMPLETED, silent) and unenrols only the oth
 `internal/content/active-learners` is what content asks before its cleanup deletes a course the author retired;
 `GET internal/content/schools/:schoolId/learners/:userId` → `{ learner }` (an enrolment or assignment with that `school_id`, any
 status, not soft-deleted) is what content asks before it lets a former learner read a closed or purged school's material (Q11).
+
+Learner profile (plan 105, У1; module `learner-profile`): `GET internal/learners/:userId/profile?language=` (`x-service-token`) — computed on reading, nothing stored or changed →
+`grammar { levels[] { level, total, checked, known, learning, notKnown }, atoms[] { atomId, level, state } }` (catalogue atoms only; an atom absent from `atoms` is «no data», never «does
+not know»), `vocabulary { levels[] }` (no `total`), `speech: null` (plan 103, S4), `sounds.weak[]`, `estimate` per skill `{ level, reason }` (`too_little_data` / `not_confirmed` /
+`not_built` / `unavailable`; no overall level), `sources { test: null, works }`. Content down → that section `null`, still 200. Thresholds only in `domain/profile-settings.ts` (working
+numbers): a rule is known from 21 days of stability **and** a right answer without options (OQ-217), a word by stability alone; a level needs 10 checked and 80 % known, a checked and failed
+lower level stops the climb, an unchecked one does not. A card nobody answered is `learning` but not `checked`; suspended cards count, merged ones do not. The tutor (plan 94), the level
+screen and the course advice read this and count nothing themselves.
+`srs_review_cards.last_recalled_at` — the last right answer without options, on atom cards (`provesRecall` in the attempt consumer): focus, modality recall / production, rating GOOD or EASY.
+Never read HARD as right: a wrong typed answer is held at HARD. A self-rating and an assisted hand-in never set it; a merge keeps the later date. Past dates:
+`infrastructure/scripts/backfill-last-recalled-at.sh [--apply]` (from analytics `atom_evidence`, repeatable).
 
 ### 6. Exercise Engine Service (NestJS)
 Exercise generation and validation, scoring logic, LLM integration.
