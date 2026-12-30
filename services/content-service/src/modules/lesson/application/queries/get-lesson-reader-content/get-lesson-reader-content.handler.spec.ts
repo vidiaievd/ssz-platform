@@ -400,6 +400,18 @@ describe('GetLessonReaderContentHandler', () => {
       expect(value.glossary.map((g) => g.id)).toEqual(['trist', 'se-ut']);
     });
 
+    it('gives the words of a text their places too, and leaves a text without them as it was (plan 903)', async () => {
+      const text = { ...base, lesson: makeLesson(LessonKind.TEXT) };
+      const words = { textSpans: [makeSpan('trist', 'trist')], vocabularyItems: [makeWord('trist', 'trist')] };
+
+      const placed = (await makeDeps({ ...text, ...words }).handler.execute(makeQuery())).value;
+      expect(placed.paragraphs![2]).toMatchObject({ startMs: null, words: [{ vocabularyItemId: 'trist' }] });
+      expect(placed.glossary.map((g) => g.id)).toEqual(['trist']);
+
+      const plain = (await makeDeps(text).handler.execute(makeQuery())).value;
+      expect(plain.paragraphs![2]).toEqual({ target: '**Ingrid:** Du ser ganske trist ut.', translation: null });
+    });
+
     it('drops a word whose text was edited away, and annotations that are not words', async () => {
       const { handler } = makeDeps({
         ...base,
@@ -429,24 +441,21 @@ describe('GetLessonReaderContentHandler', () => {
       expect(value.paragraphs![2].words).toEqual([]);
     });
 
-    it.each([LessonKind.TEXT, LessonKind.GUIDE])(
-      'leaves the answer of a %s as it was',
-      async (kind) => {
-        const { handler } = makeDeps({
-          ...base,
-          lesson: makeLesson(kind),
-          textSpans: [makeSpan('trist', 'trist')],
-          vocabularyItems: [makeWord('trist', 'trist')],
-        });
+    it('leaves the answer of a guide as it was', async () => {
+      const { handler } = makeDeps({
+        ...base,
+        lesson: makeLesson(LessonKind.GUIDE),
+        textSpans: [makeSpan('trist', 'trist')],
+        vocabularyItems: [makeWord('trist', 'trist')],
+      });
 
-        const { value } = await handler.execute(makeQuery());
+      const { value } = await handler.execute(makeQuery());
 
-        expect(value.paragraphs![2]).toEqual({
-          target: '**Ingrid:** Du ser ganske trist ut.',
-          translation: null,
-        });
-      },
-    );
+      expect(value.paragraphs![2]).toEqual({
+        target: '**Ingrid:** Du ser ganske trist ut.',
+        translation: null,
+      });
+    });
   });
 
   it('translates the glossary into glossaryLanguage when it differs from the variant language (1.8-165)', async () => {

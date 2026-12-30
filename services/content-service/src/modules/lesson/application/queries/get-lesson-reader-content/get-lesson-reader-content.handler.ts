@@ -56,7 +56,7 @@ export interface ReaderParagraph {
   /** DIALOGUE only: where the line sounds in the recording; null when it is not timed. */
   startMs?: number | null;
   endMs?: number | null;
-  /** DIALOGUE only: the lesson's words in the line, in reading order. */
+  /** DIALOGUE and TEXT: the lesson's words in the paragraph, in reading order. */
   words?: ReaderParagraphWord[];
 }
 
@@ -113,7 +113,7 @@ interface WordSpan extends ReaderParagraphWord {
 const isWordSpan = (span: LessonTextSpanEntity): span is LessonTextSpanEntity & { refId: string } =>
   span.kind === LessonSpanKind.VOCAB && span.refId !== null;
 
-function withDialogueLayer(
+function withLineLayer(
   paragraphs: ReaderParagraph[],
   timings: IParagraphTimingRow[],
   wordSpans: WordSpan[],
@@ -209,6 +209,8 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
 
     const mediaIds = mediaRefs.map((m) => m.mediaId);
     const isDialogue = lesson.kind === LessonKind.DIALOGUE;
+    // The lesson's words stand in the text by their places; most texts have only glossary marks.
+    const hasWordPlaces = isDialogue || lesson.kind === LessonKind.TEXT;
 
     const [prose, cues, listeningStages, timings, wordSpans] = await Promise.all([
       isProseKind(lesson.kind)
@@ -221,7 +223,7 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
         ? this.resolveListeningStages(variant.id)
         : Promise.resolve(null),
       isDialogue ? this.timingRepo.findByVariantId(variant.id) : Promise.resolve([]),
-      isDialogue ? this.resolveWordSpans(variant.id, variant.bodyMarkdown) : Promise.resolve([]),
+      hasWordPlaces ? this.resolveWordSpans(variant.id, variant.bodyMarkdown) : Promise.resolve([]),
     ]);
 
     const glossary = await this.resolveGlossary(
@@ -235,8 +237,8 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
     );
 
     const paragraphs =
-      isDialogue && prose
-        ? withDialogueLayer(
+      (isDialogue || wordSpans.length > 0) && prose
+        ? withLineLayer(
             prose,
             // Times measured on another recording would play the wrong line.
             timings.filter((t) => mediaIds.includes(t.mediaId)),
