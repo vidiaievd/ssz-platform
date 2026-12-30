@@ -18,6 +18,11 @@ const GRAMMAR_RULE_ATOM = 'grammar_rule_atom';
 /** Every learner's card on one atom moves in one transaction. */
 const TRANSACTION_TIMEOUT_MS = 60_000;
 
+function laterOf(a: Date | null, b: Date | null): Date | null {
+  if (!a || !b) return a ?? b;
+  return b.getTime() > a.getTime() ? b : a;
+}
+
 @Injectable()
 export class PrismaAtomAddressBook implements IAtomAddressBook {
   constructor(private readonly prisma: PrismaService) {}
@@ -101,6 +106,11 @@ export class PrismaAtomAddressBook implements IAtomAddressBook {
       if (!there) continue;
       const stays = survivorOf(there, old);
       const hidden = stays === there ? old : there;
+      // Both cards are one fact, so the later proof of it holds for the one that stays.
+      const lastRecalledAt = laterOf(stays.lastRecalledAt, hidden.lastRecalledAt);
+      if (lastRecalledAt !== stays.lastRecalledAt) {
+        await tx.srsReviewCard.update({ where: { id: stays.id }, data: { lastRecalledAt } });
+      }
       if (stays === old) {
         // The two swap ids, and the unique key is checked row by row: the hidden one steps aside.
         await tx.srsReviewCard.update({

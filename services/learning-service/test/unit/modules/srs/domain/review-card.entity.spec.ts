@@ -92,6 +92,7 @@ describe('ReviewCard', () => {
         lapses: 0,
         learningSteps: 0,
         lastReviewedAt: new Date('2026-04-22T10:00:00Z'),
+        lastRecalledAt: null,
         createdAt: NOW,
         updatedAt: NOW,
       });
@@ -227,6 +228,7 @@ describe('ReviewCard', () => {
         lapses: 1,
         learningSteps: 0,
         lastReviewedAt: NOW,
+        lastRecalledAt: null,
         createdAt: NOW,
         updatedAt: NOW,
       });
@@ -283,5 +285,18 @@ describe('ReviewCard.pullDueTo (plan 85, rule 2)', () => {
     suspended.suspend(NOW);
     expect(suspended.pullDueTo(tomorrow, NOW)).toBe(false);
     expect(suspended.dueAt).toEqual(later);
+  });
+
+  describe('noteRecall (plan 105)', () => {
+    it('keeps the later date and leaves the schedule alone', () => {
+      const card = freshCard();
+      expect(card.lastRecalledAt).toBeNull();
+
+      card.noteRecall(LATER);
+      card.noteRecall(NOW);
+
+      expect(card.lastRecalledAt).toEqual(LATER);
+      expect(card).toMatchObject({ state: 'NEW', reps: 0, dueAt: NOW, lastReviewedAt: null });
+    });
   });
 });

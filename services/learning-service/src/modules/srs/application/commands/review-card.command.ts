@@ -24,5 +24,7 @@ export class ReviewCardCommand {
      * the streak exactly where a learner's own reviews left them.
      */
     public readonly shadow?: boolean,
+    /** A right answer with nothing to choose from (plan 105, OQ-217) — `ReviewCard.noteRecall`. */
+    public readonly recalled?: boolean,
   ) {}
 }

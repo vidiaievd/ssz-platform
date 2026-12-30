@@ -49,6 +49,7 @@ function card(
     lapses: state === 'RELEARNING' ? 1 : 0,
     learningSteps: 0,
     lastReviewedAt: lastReviewedDaysAgo === null ? null : new Date(NOW.getTime() - lastReviewedDaysAgo * DAY),
+    lastRecalledAt: null,
     createdAt: NOW,
     updatedAt: NOW,
   });

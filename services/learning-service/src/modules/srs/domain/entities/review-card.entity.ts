@@ -88,6 +88,8 @@ export interface ReviewCardPersistenceProps {
   lapses: number;
   learningSteps: number;
   lastReviewedAt: Date | null;
+  /** See `ReviewCard.noteRecall`. */
+  lastRecalledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -109,6 +111,7 @@ export class ReviewCard extends AggregateRoot {
     private _lapses: number,
     private _learningSteps: number,
     private _lastReviewedAt: Date | null,
+    private _lastRecalledAt: Date | null,
     private readonly _createdAt: Date,
     private _updatedAt: Date,
   ) {
@@ -140,6 +143,7 @@ export class ReviewCard extends AggregateRoot {
       0,
       0,
       0,
+      null,
       null,
       now,
       now,
@@ -185,6 +189,7 @@ export class ReviewCard extends AggregateRoot {
       // in REVIEW with no reference point, and FSRS cannot measure elapsed time
       // from nothing (ts-fsrs >= 5.4.0 throws on it).
       now,
+      null,
       now,
       now,
     );
@@ -216,6 +221,7 @@ export class ReviewCard extends AggregateRoot {
       props.lapses,
       props.learningSteps,
       props.lastReviewedAt,
+      props.lastRecalledAt,
       props.createdAt,
       props.updatedAt,
     );
@@ -274,6 +280,15 @@ export class ReviewCard extends AggregateRoot {
   }
 
   /**
+   * The learner gave the right answer with nothing to choose from (plan 105, OQ-217). Only the
+   * profile reads it — the schedule does not. An older attempt synced late never moves it back.
+   */
+  noteRecall(at: Date): void {
+    if (this._lastRecalledAt && this._lastRecalledAt.getTime() >= at.getTime()) return;
+    this._lastRecalledAt = at;
+  }
+
+  /**
    * Brings the card due no later than `latest` (plan 85, §1 rule 2): a mistake on the rule was
    * seen, so it comes back sooner. Not a review — no rating, no FSRS state, no reps; the next
    * review decides what the card is worth. A suspended card is the learner's decision and stays
@@ -325,6 +340,7 @@ export class ReviewCard extends AggregateRoot {
   get lapses(): number { return this._lapses; }
   get learningSteps(): number { return this._learningSteps; }
   get lastReviewedAt(): Date | null { return this._lastReviewedAt; }
+  get lastRecalledAt(): Date | null { return this._lastRecalledAt; }
   get createdAt(): Date { return this._createdAt; }
   get updatedAt(): Date { return this._updatedAt; }
 }

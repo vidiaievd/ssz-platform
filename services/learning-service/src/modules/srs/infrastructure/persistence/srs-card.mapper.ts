@@ -21,6 +21,7 @@ type PrismaSrsReviewCard = {
   lapses: number;
   learningSteps: number;
   lastReviewedAt: Date | null;
+  lastRecalledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -59,6 +60,7 @@ export class SrsCardMapper {
       lapses: row.lapses,
       learningSteps: row.learningSteps,
       lastReviewedAt: row.lastReviewedAt,
+      lastRecalledAt: row.lastRecalledAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -81,6 +83,7 @@ export class SrsCardMapper {
       lapses: card.lapses,
       learningSteps: card.learningSteps,
       lastReviewedAt: card.lastReviewedAt,
+      lastRecalledAt: card.lastRecalledAt,
       // A closed school's mark lives only while the card stays suspended: once the learner (or
       // anything else) brings it back, the school's restore must not touch it again.
       // The mark of a merge (plan 101) goes the same way.

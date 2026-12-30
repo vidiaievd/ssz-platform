@@ -235,6 +235,27 @@ export function softenedForSelfRating(
 }
 
 /**
+ * Whether this rating proves the learner can use the rule with nothing to choose from (plan 105,
+ * OQ-217): the item asked about it, the answer had to be recalled or produced, and it was right.
+ *
+ * «Right» is read off the rating the card took, GOOD or EASY, and never HARD: a wrong typed answer
+ * is held at HARD (`BY_RECALL`), and so is a success the learner was helped to
+ * (`heldForAssistance`). The learner's own word is not a proof, whatever it was written as.
+ */
+export function provesRecall(
+  p: Pick<ExerciseAttemptCompletedPayload, 'modality' | 'selfRated'>,
+  role: 'focus' | 'context',
+  rating: ReviewRatingValue,
+): boolean {
+  return (
+    role === 'focus' &&
+    (p.modality === 'recall' || p.modality === 'production') &&
+    p.selfRated !== true &&
+    (rating === 'GOOD' || rating === 'EASY')
+  );
+}
+
+/**
  * How well one gap went, 0–100. A gap sends its own `score` where its verdict is finer than
  * right or wrong — a pronunciation session's sound, rated GOOD / HARD / AGAIN by the session
  * (plan 86, step 13.5, Q28); every other gap is 100 when right and 0 when not, as always. A score
@@ -823,6 +844,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
           undefined,
           undefined,
           true,
+          provesRecall(p, observation.role, rating),
         ),
       );
       if (reviewResult.isFail) {

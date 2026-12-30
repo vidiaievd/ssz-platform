@@ -37,6 +37,7 @@ function reviewCard(): ReviewCard {
     lapses: 0,
     learningSteps: 0,
     lastReviewedAt: new Date('2026-04-19T10:00:00Z'),
+    lastRecalledAt: null,
     createdAt: new Date('2026-03-01T00:00:00Z'),
     updatedAt: NOW,
   });
@@ -109,6 +110,7 @@ describe('FsrsScheduler', () => {
         lapses: 0,
         learningSteps: 0,
         lastReviewedAt: new Date('2025-03-24T10:00:00Z'),
+        lastRecalledAt: null,
         createdAt: new Date('2024-01-01T00:00:00Z'),
         updatedAt: NOW,
       });
@@ -169,6 +171,7 @@ describe('FsrsScheduler', () => {
         lapses: 0,
         learningSteps: 0,
         lastReviewedAt: null,
+        lastRecalledAt: null,
         createdAt: NOW,
         updatedAt: NOW,
       });
