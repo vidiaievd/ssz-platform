@@ -218,6 +218,29 @@ export interface IContentClient {
   getContainerAtomCoverage(
     containerId: string,
   ): Promise<Result<ContainerAtomCoverageRef, ContentClientError>>;
+
+  // The platform's grammar catalogue as ids and levels (plan 105, step 1). Empty for a language
+  // that has no catalogue. Calls GET /api/v1/internal/grammar-catalog on Content Service.
+  getGrammarCatalogAtoms(
+    language: string,
+  ): Promise<Result<GrammarCatalogAtomRef[], ContentClientError>>;
+
+  // The language and level of words by item id (plan 105, step 1), any number of them. A word of
+  // a personal list and an unknown id are absent from the answer.
+  getWordLevels(itemIds: string[]): Promise<Result<WordLevelRef[], ContentClientError>>;
+}
+
+export interface GrammarCatalogAtomRef {
+  /** `nb:passive.s-form`. */
+  atomId: string;
+  level: string;
+}
+
+export interface WordLevelRef {
+  itemId: string;
+  language: string;
+  /** Of the word's list: a word has no level of its own. */
+  level: string;
 }
 
 export interface GrammarRulePoolRef {

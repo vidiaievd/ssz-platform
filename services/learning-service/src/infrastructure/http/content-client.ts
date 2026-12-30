@@ -13,6 +13,7 @@ import type {
   ContentMetadata,
   ContentRelationRef,
   CourseLeafItemRef,
+  GrammarCatalogAtomRef,
   GrammarRulePoolRef,
   IContentClient,
   ModuleReaderStructureItemRef,
@@ -21,6 +22,7 @@ import type {
   RelationKind,
   VisibilityResult,
   VocabularyItemDisplayRef,
+  WordLevelRef,
 } from '../../shared/application/ports/content-client.port.js';
 import { ContentClientError } from '../../shared/application/ports/content-client.port.js';
 import { Result } from '../../shared/kernel/result.js';
@@ -66,6 +68,9 @@ interface ModuleReaderStructureWireDto {
   sections: ModuleReaderStructureSectionWireDto[];
   ungroupedItems: ModuleReaderStructureItemWireDto[];
 }
+
+/** Content Service takes this many ids in one `vocabulary-items/levels` request. */
+const WORD_LEVELS_BATCH = 1000;
 
 @Injectable()
 export class ContentClient implements IContentClient {
@@ -395,6 +400,39 @@ export class ContentClient implements IContentClient {
       return Result.ok({ exerciseIds: data.exerciseIds, atoms: data.atoms ?? [] });
     } catch (err) {
       return this.mapError(err, `getGrammarRulePool(${ruleId})`);
+    }
+  }
+
+  async getGrammarCatalogAtoms(
+    language: string,
+  ): Promise<Result<GrammarCatalogAtomRef[], ContentClientError>> {
+    try {
+      const { data } = await this.http.get<{ topics: Array<{ atoms: GrammarCatalogAtomRef[] }> }>(
+        '/grammar-catalog',
+        { params: { language } },
+      );
+      return Result.ok(
+        data.topics.flatMap((topic) => topic.atoms.map(({ atomId, level }) => ({ atomId, level }))),
+      );
+    } catch (err) {
+      return this.mapError(err, `getGrammarCatalogAtoms(${language})`);
+    }
+  }
+
+  async getWordLevels(itemIds: string[]): Promise<Result<WordLevelRef[], ContentClientError>> {
+    const batches: string[][] = [];
+    for (let from = 0; from < itemIds.length; from += WORD_LEVELS_BATCH) {
+      batches.push(itemIds.slice(from, from + WORD_LEVELS_BATCH));
+    }
+    try {
+      const answers = await Promise.all(
+        batches.map((vocabularyItemIds) =>
+          this.http.post<WordLevelRef[]>('/vocabulary-items/levels', { vocabularyItemIds }),
+        ),
+      );
+      return Result.ok(answers.flatMap(({ data }) => data));
+    } catch (err) {
+      return this.mapError(err, `getWordLevels(${itemIds.length} items)`);
     }
   }
 

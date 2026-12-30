@@ -21,6 +21,7 @@ import { SrsModule } from './modules/srs/srs.module.js';
 import { LookupsModule } from './modules/lookups/lookups.module.js';
 import { InternalModule } from './modules/internal/internal.module.js';
 import { CanDoModule } from './modules/can-do/can-do.module.js';
+import { LearnerProfileModule } from './modules/learner-profile/learner-profile.module.js';
 import { UserDataExportModule } from './modules/user-data-export/user-data-export.module.js';
 
 @Module({
@@ -62,6 +63,7 @@ import { UserDataExportModule } from './modules/user-data-export/user-data-expor
     UserDataExportModule,
     InternalModule,
     CanDoModule,
+    LearnerProfileModule,
   ],
   providers: [
     {
