@@ -343,6 +343,8 @@ one item). Paragraph numbers count the instruction, `[audio:]` and remarks. Edit
 VoxOrd and web (`DialoguePage`) show a line per row; ▷ and the translation button always stand at its right edge, a wave rule parts the task from the dialogue, remarks are italic and muted, lesson words underlined; no
 highlighting, reading modes or pronunciation theory. Seeds only: the authoring picker does not offer the kind (the text editor opens it).
 
+A `text` lesson answers `words[]` too (plan 903), without `startMs` / `endMs`: the clients underline the lesson's words.
+
 Explanation pages (plan 903): lesson kind `guide` (`isProseKind` = `text` / `guide`) — how a course works, what the day's steps are for; the reader answers `paragraphs` as for a
 text, never narration, stages or prosody. VoxOrd closes it with «Next · <step>»; the web has its own page (`GuidePage`, `MaterialKind` `guide`); the authoring picker does not offer it (seeds and the raw API do).
 
@@ -468,6 +470,8 @@ Rule mastery (plan 91, 1.8-211; `summariseRule`): the mean over the rule's atom 
 about counts only once practised elsewhere; a rule without atoms — by all its pool's exercises (gap cards stand for a gap-graded one). «Due» looks at
 the practised part only. Content gives `atoms [{ atomId, inPool }]` with `internal/grammar-rules/:id/pool-exercise-ids`.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
+Unit contents (plan 903): `GET progress/units/:moduleId/contents` items carry `lastScore` — the score of the last handed-in work that did not pass (status stays `in_progress`; else `null`); clients show
+«with mistakes · N %» and lead to begun and new items before it.
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
 HARD; `context` atoms keep their ceiling. `learning.attempt.rated` forwards `selfRated`.
@@ -574,6 +578,9 @@ Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is
 Model first at a school (plan 80; OQ-110): work routed with a review policy (`ai_then_teacher` / `ai_with_sampling`) answers `aiFirst: true`
 beside `reviewer: 'teacher'` in the submit answer, on the attempt read (with `provisionalVerdict`) and on `my-submissions` rows (with
 `provisional`) — the clients wait for the model's provisional verdict and show it as not counting yet; a dispute stays for a final one.
+Checking before all is done (plan 903): `word_bank_gap_fill` details give each gap `filled`; a gap left empty counts in the score but sends no `gapResults` entry (no evidence for memory). `error_correction` of a
+learner without a school: 30 self-checks instead of the author's budget when the author allows any (`selfCheckAllowance`); past that budget the work is `assisted` (a success is held at HARD). VoxOrd keeps unsent work
+of both on the phone, per account (`localDraft.ts`).
 Learner without a school (plan 91, phase 1a):
 - «Проверить» (step 1a.2): an attempt with `schoolId: null` rehearses on `ai.practice` of the `user` payer (`ownPlanAccess`): off →
   `not_entitled`, unreadable → `access_unknown`; on → `SELF_STUDY_PER_EXERCISE_LIMIT` (3) checks per exercise and the plan's own
