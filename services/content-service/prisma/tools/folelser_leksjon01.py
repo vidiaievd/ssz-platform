@@ -10,7 +10,7 @@ asset id in seed-folelser.ts.
 """
 import json, pathlib, re
 
-from norsk_it_author import dictation, errors, gap, mc, speak, speech_tasks
+from norsk_it_author import dictation, errors, gap, match, mc, speak, speech_tasks
 
 SERVICE = pathlib.Path(__file__).resolve().parents[2]
 SRC = SERVICE.parents[1] / 'docs' / 'courses' / 'folelser' / 'leksjon_01'
@@ -118,24 +118,26 @@ def guides():
     return out
 
 
-# The words of the list as the dialogues say them. In kilde.md they are bold; the platform gets their places and
+# The words of the list as the dialogues and the texts say them. In kilde.md they are bold; the platform gets their places and
 # underlines them. The pieces of a split phrase («ser … ut») name the same word and open one card.
 IN_DIALOGUE = {
     'har det så travelt': 'ha det travelt', 'har det travelt': 'ha det travelt', 'ser': 'se … ut', 'ut': 'se … ut',
     'ta meg sammen': 'ta seg sammen', 'ta deg sammen': 'ta seg sammen', 'later': 'late som', 'som': 'late som',
     'later som': 'late som', 'føler meg': 'føle seg', 'lei meg': 'lei seg', 'i': 'i godt humør', 'godt humør': 'i godt humør',
-    'følelsen': 'følelse', 'du trenger en pause': 'Jeg trenger en pause.',
+    'følelsen': 'følelse', 'følelser': 'følelse', 'du trenger en pause': 'Jeg trenger en pause.', 'trengte': 'Jeg trenger en pause.',
+    'en pause': 'Jeg trenger en pause.', 'hadde': 'ha det travelt', 'det travelt': 'ha det travelt', 'det så travelt': 'ha det travelt',
+    'følte seg': 'føle seg', 'lot som': 'late som', 'så': 'se … ut',
 }
 LISTED = {w['word'].rstrip('.').lower(): w['word'] for w in words}
 
 
 def marked_words(paragraph, index):
     """The line without the bold of its words, and where those words stand in it (offsets into the paragraph)."""
-    label, line = re.match(r'(\*\*[^*]+:\*\* )(.+)$', paragraph).groups()
+    label, line = re.match(r'(\*\*[^*]+:\*\* )?(.+)$', paragraph).groups('')
     out, found = label, []
     for i, piece in enumerate(line.split('**')):
         if i % 2:
-            shown = piece.rstrip('.')
+            shown = next((p for p in (piece.rstrip('.'), piece.rstrip('.!?')) if p.lower() in LISTED or p.lower() in IN_DIALOGUE), '')
             word = LISTED.get(shown.lower()) or IN_DIALOGUE.get(shown.lower())
             if not word:
                 raise SystemExit(f'not a word of the lesson: «{piece}» in «{paragraph}»')
@@ -170,6 +172,27 @@ def dialogue_page(lang, name, table_heading, clip, title, intro):
             'times': {i: [round(m['start'] * 1000), round(m['end'] * 1000)] for i, m in zip(turns, marks)}, 'words': placed}
 
 
+def reading_page(lang, name, table_heading):
+    """A text to read: its paragraphs with their translations (a `###` heading has none) and the lesson's words."""
+    raw = re.search(f'<!-- {name} -->\n(.*?)<!-- /{name} -->', text[lang], re.S).group(1).strip()
+    paragraphs = re.split(BLANK, raw)[1:]  # the first is the title
+    prose = [i for i, p in enumerate(paragraphs) if not p.startswith('### ')]
+    rows = [plain_nesting(cells(l)[1]) for l in part(lang, table_heading).split('\n') if re.match(r'\| \d+ \|', l)]
+    if len(prose) != len(rows):
+        raise SystemExit(f'{name}.{lang}: {len(prose)} paragraphs, {len(rows)} translations')
+    placed = []
+    for i in prose:
+        paragraphs[i], found = marked_words(paragraphs[i], i)
+        placed += found
+    # The phone shows a translation as plain text.
+    return {'body': '\n\n'.join(paragraphs) + '\n', 'translations': {i: r.replace('*', '') for i, r in zip(prose, rows)}, 'words': placed}
+
+
+def after(lang, name):
+    """The task line under a text: the paragraph below it."""
+    return re.split(BLANK, text[lang].split(f'<!-- /{name} -->')[1].strip())[0]
+
+
 def before(lang, name):
     """The task line of a dialogue: the paragraph above it."""
     return re.split(r'\n\s*\n', text[lang].split(f'<!-- {name} -->')[0].strip())[-1]
@@ -181,7 +204,13 @@ lessons = {
                  'pages': {lang: dialogue_page(lang, 'd1', 'Перевод диалога 1', 'd1', 'Fredag kveld', before(lang, 'd1')) for lang in LANGS}},
     'dialog-2': {'kind': 'DIALOGUE', 'title': 'På kafeen — les', 'displayTitle': {'ru': 'Новый диалог: текст', 'uk': 'Новий діалог: текст'},
                  'pages': {lang: dialogue_page(lang, 'd2', 'Перевод диалога 2', 'd2', 'På kafeen', before(lang, 'd2')) for lang in LANGS}},
+    'tekst-1': {'kind': 'TEXT', 'title': 'Ingrids fredag', 'displayTitle': {'ru': 'Рассказ: пятница Ингрид', 'uk': 'Розповідь: п\'ятниця Інґрід'},
+                'pages': {lang: reading_page(lang, 't1', 'Перевод рассказа') for lang in LANGS}},
+    'notatbok-1': {'kind': 'TEXT', 'title': 'Nadias notatbok: Ord for hvordan jeg har det', 'displayTitle': {'ru': 'Записи Нади: слова о том, как я', 'uk': 'Нотатки Наді: слова про те, як я'},
+                   'pages': {lang: reading_page(lang, 't2', 'Перевод записей Нади') for lang in LANGS}},
 }
+if missing := {w['word'] for w in words} - {f['word'] for k in ('tekst-1', 'notatbok-1') for f in lessons[k]['pages']['ru']['words']}:
+    raise SystemExit(f'not in the texts to read: {missing}')
 
 
 # ─── Rule ────────────────────────────────────────────────────────────────────
@@ -286,7 +315,7 @@ said(*(q[0] for q in QUICK))
 diktat = dictation('fo-1-diktat', 'Raske setninger', '', [(t, why, [w]) for t, why, w, _ in QUICK])
 for (_, _, _, reason), seg in zip(QUICK, diktat['expectedAnswers']['segments'].values()):
     seg['focus'][0]['why'] = reason
-diktat['content']['audio'] = {**audio('diktat', 'Fire raske setninger', when='after', plays=3), 'useSegments': True}
+diktat['content']['audio'] = {**audio('diktat', 'Fire raske setninger', when='after'), 'useSegments': True}
 timecodes(diktat['content']['segments'], 'diktat')
 both(diktat, *told('Быстрые фразы'), hint={
     'ru': 'Что мешает услышать: det — «де», t молчит; egentlig — «эгентли», g на конце молчит; meg — «мæй».',
@@ -349,6 +378,26 @@ d2 = both(mc('fo-1-d2', 'På kafeen — lytt først', '', 'Lytt to ganger, og sv
      'Hun har eksamen om to uker: «Og så husker jeg ingenting.»'),
 ], kind='listening', audio=audio('d2', 'På kafeen', D2, 'after', **ONCE)), *told('Новый диалог'))
 
+fortelling = both(mc('fo-1-tekst', 'Ingrids fredag — hva skjedde?', '', 'Svar ut fra teksten.', [
+    ('', 'Hvorfor hadde alle det travelt på jobben?', ['To kolleger var syke.', 'Sjefen var på ferie.', 'Datamaskinene virket ikke.'], 0,
+     '«To kolleger var syke, og telefonen ringte hele tiden.»'),
+    ('', 'Hva gjorde Ingrid da sjefen sa at de jobbet for sakte?', ['Hun sa at de mangler to personer.',
+     'Hun sa ingenting og skrev i notatboka.', 'Hun gikk ut av rommet.'], 1,
+     'Hun hadde lyst til å si noe, men hun lot som hun ikke var lei seg.'),
+    ('', '«Munnen smilte, men resten av ansiktet gjorde det ikke.» Hva betyr det?', ['Ingrid smilte, men hun var ikke glad.',
+     'Ingrid var sint på kollegaen.', 'Ingrid hadde vondt i tennene.'], 0, 'Hun later som alt er bra. Øynene viser noe annet.'),
+], kind='vocab'), *(after(lang, 't1') for lang in LANGS))
+fortelling['content']['settings']['showWhyWrong'] = False
+
+FEELS = [('Jeg har sovet lite i en uke, og nå har jeg ingen krefter igjen.', 'utslitt', 'Ingen krefter igjen: det er mer enn «sliten».'),
+         ('Toget går om fem minutter, og jeg finner ikke billetten!', 'stresset', 'For lite tid, og noe går galt.'),
+         ('Bestevennen min glemte bursdagen min.', 'lei meg', 'Noe gjør litt vondt inni deg.'),
+         ('Sola skinner, og jeg synger på vei til jobben.', 'i godt humør', 'Du er glad, og ofte vet du ikke hvorfor.'),
+         ('Maten var bedre enn jeg trodde.', 'ikke så verst', '«Ikke så verst» betyr «ganske bra».')]
+said(*(t for t, _, _ in FEELS))
+folelse = both(match('fo-1-notatbok', '', FEELS, variant='pairs'), *(after(lang, 't2') for lang in LANGS))
+folelse['title'] = 'Hvilket ord passer?'
+
 ROLE = [('Hvordan har du det egentlig?', 'Ikke så verst. Jeg er bare litt sliten.', 'Later fortsatt som alt er bra: lett tone.', [('verst', '«rs» lyder som «sj».')]),
         ('Jeg tror du er helt utslitt.', 'Nei da. Jeg må bare ta meg sammen.', 'Bestemt, men trøtt.', [('sammen', 'Trykket er på «-men».')]),
         ('Hvorfor later du som alt er bra?', 'Jeg vil ikke at du skal tenke på jobben min.', 'Roligere. Trykk på «ikke».', []),
@@ -384,7 +433,7 @@ om_deg['speechTasks'] = speech_tasks(om_deg, [('fortelle.erfaringer', 'p1',
 for ex in (d1_med, d2):  # no wrong option needs a word of its own there
     ex['content']['settings']['showWhyWrong'] = False
 
-exercises = [lytt, d1_uten, d1_med, diktat, husk, regel_a, regel_b, regel_c, d2, rolle, om_deg]
+exercises = [lytt, d1_uten, d1_med, diktat, fortelling, husk, regel_a, regel_b, regel_c, d2, folelse, rolle, om_deg]
 for ex in exercises:
     if ex['template'] == 'multiple_choice':
         for q in ex['content']['questions']:
@@ -399,10 +448,12 @@ course = {
         {'key': 'leksjon-1', 'title': 'Hvordan har du det egentlig?',
          'description': 'Ingrid sier at alt er bra. Men er det sant?', 'sections': [
             {'title': 'Dag 1 · Ord', 'items': [['lesson', 'kurset'], ['lesson', 'dag-1'], ['vocab', '1'], ['exercise', 'fo-1-lytt']]},
-            {'title': 'Dag 1 · Dialog', 'items': [['exercise', 'fo-1-d1-uten'], ['lesson', 'dialog-1'], ['exercise', 'fo-1-d1-med'], ['exercise', 'fo-1-diktat']]},
+            {'title': 'Dag 1 · Dialog og tekst', 'items': [['exercise', 'fo-1-d1-uten'], ['lesson', 'dialog-1'], ['exercise', 'fo-1-d1-med'], ['exercise', 'fo-1-diktat'],
+                                                           ['lesson', 'tekst-1'], ['exercise', 'fo-1-tekst']]},
             {'title': 'Dag 2 · Husk og regel', 'items': [['lesson', 'dag-2'], ['exercise', 'fo-1-husk'], ['rule', 'at-omission'], ['exercise', 'fo-1-regel-a'],
                                                          ['exercise', 'fo-1-regel-b'], ['exercise', 'fo-1-regel-c']]},
-            {'title': 'Dag 2 · Lytt og snakk', 'items': [['exercise', 'fo-1-d2'], ['lesson', 'dialog-2'], ['exercise', 'fo-1-rolle'], ['exercise', 'fo-1-om-deg']]}]}],
+            {'title': 'Dag 2 · Les, lytt og snakk', 'items': [['exercise', 'fo-1-d2'], ['lesson', 'dialog-2'], ['lesson', 'notatbok-1'], ['exercise', 'fo-1-notatbok'],
+                                                              ['exercise', 'fo-1-rolle'], ['exercise', 'fo-1-om-deg']]}]}],
 }
 OUT.mkdir(parents=True, exist_ok=True)
 dump = lambda name, data: (OUT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')

@@ -43,9 +43,9 @@ interface ModuleDef { key: string; title: string; description: string; sections:
 interface Course { title: string; description: string; modules: ModuleDef[] }
 /** `paragraph`, `start` and `end` as in lesson_text_spans; `text` is what stands there. */
 interface WordPlace { paragraph: number; start: number; end: number; text: string; word: string }
-/** `recording`, `times` (milliseconds per paragraph) and `words` belong to a dialogue. */
+/** `recording` and `times` (milliseconds per paragraph) belong to a dialogue, `words` to a dialogue and a text. */
 interface Page { body: string; translations: Record<string, string>; recording?: string; times?: Record<string, [number, number]>; words?: WordPlace[] }
-interface Lesson { kind: 'GUIDE' | 'DIALOGUE'; minutes?: number; title: string; displayTitle: Localized; pages: Record<(typeof LOCALES)[number], Page> }
+interface Lesson { kind: 'GUIDE' | 'DIALOGUE' | 'TEXT'; minutes?: number; title: string; displayTitle: Localized; pages: Record<(typeof LOCALES)[number], Page> }
 interface Word {
   word: string; partOfSpeech: string; audio: string; example: string; usageNotes: Record<(typeof LOCALES)[number], string | null>;
   translations: Localized; exampleTranslations: Localized; grammaticalProperties?: Record<string, string>;
@@ -214,10 +214,10 @@ async function seedLesson(key: string): Promise<void> {
         return { ...owned, paragraphIndex: paragraph, charStart: start, charEnd: end, kind: 'VOCAB' as const, refId, textSnapshot: text, createdByUserId: TEACHER_ID };
       }),
     });
-    // A dialogue names the places of its words itself (above), so it needs no marks.
+    // A dialogue and a text name the places of their words themselves (above), so they need no marks.
     await prisma.lessonVariantGlossaryMark.deleteMany({ where: owned });
     await prisma.lessonVariantGlossaryMark.createMany({
-      data: (lesson.kind === 'DIALOGUE' ? [] : wordsIn(body)).map(({ itemId, count }) => ({ ...owned, vocabularyItemId: itemId, occurrenceCount: count })),
+      data: (lesson.kind === 'GUIDE' ? wordsIn(body) : []).map(({ itemId, count }) => ({ ...owned, vocabularyItemId: itemId, occurrenceCount: count })),
     });
   }
 }

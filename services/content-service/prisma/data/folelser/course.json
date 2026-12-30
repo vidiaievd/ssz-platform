@@ -29,7 +29,7 @@
           ]
         },
         {
-          "title": "Dag 1 · Dialog",
+          "title": "Dag 1 · Dialog og tekst",
           "items": [
             [
               "exercise",
@@ -46,6 +46,14 @@
             [
               "exercise",
               "fo-1-diktat"
+            ],
+            [
+              "lesson",
+              "tekst-1"
+            ],
+            [
+              "exercise",
+              "fo-1-tekst"
             ]
           ]
         },
@@ -79,7 +87,7 @@
           ]
         },
         {
-          "title": "Dag 2 · Lytt og snakk",
+          "title": "Dag 2 · Les, lytt og snakk",
           "items": [
             [
               "exercise",
@@ -88,6 +96,14 @@
             [
               "lesson",
               "dialog-2"
+            ],
+            [
+              "lesson",
+              "notatbok-1"
+            ],
+            [
+              "exercise",
+              "fo-1-notatbok"
             ],
             [
               "exercise",

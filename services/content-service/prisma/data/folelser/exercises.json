@@ -406,8 +406,8 @@
       "key": "fo-1-diktat",
       "template": "dictation",
       "instruction": {
-        "ru": "Послушайте и запишите фразу целиком. Слушать можно три раза.",
-        "uk": "Послухайте й запишіть фразу повністю. Слухати можна тричі."
+        "ru": "Послушайте и запишите фразу целиком. Слушать можно сколько угодно раз.",
+        "uk": "Послухайте й запишіть фразу повністю. Слухати можна скільки завгодно."
       },
       "content": {
         "audio": {
@@ -420,7 +420,7 @@
           "useSegments": true,
           "settings": {
             "layout": "top",
-            "plays": 3,
+            "plays": 0,
             "seek": true,
             "speed": true,
             "gate": "none",
@@ -527,6 +527,120 @@
       "hint": {
         "ru": "Что мешает услышать: det — «де», t молчит; egentlig — «эгентли», g на конце молчит; meg — «мæй».",
         "uk": "Що заважає почути: det — «де», t не звучить; egentlig — «еґентлі», g наприкінці не звучить; meg — «мæй»."
+      }
+    },
+    {
+      "key": "fo-1-tekst",
+      "template": "multiple_choice",
+      "instruction": {
+        "ru": "Ответьте по рассказу.",
+        "uk": "Дайте відповіді за розповіддю."
+      },
+      "content": {
+        "title": "Ingrids fredag — hva skjedde?",
+        "instruction": "Svar ut fra teksten.",
+        "questions": [
+          {
+            "id": "q1",
+            "kind": "vocab",
+            "context": "",
+            "stem": "Hvorfor hadde alle det travelt på jobben?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To kolleger var syke.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Sjefen var på ferie.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Datamaskinene virket ikke.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "kind": "vocab",
+            "context": "",
+            "stem": "Hva gjorde Ingrid da sjefen sa at de jobbet for sakte?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Hun sa at de mangler to personer.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Hun sa ingenting og skrev i notatboka.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Hun gikk ut av rommet.",
+                "fixed": false
+              }
+            ]
+          },
+          {
+            "id": "q3",
+            "kind": "vocab",
+            "context": "",
+            "stem": "«Munnen smilte, men resten av ansiktet gjorde det ikke.» Hva betyr det?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ingrid smilte, men hun var ikke glad.",
+                "fixed": false
+              },
+              {
+                "id": "b",
+                "text": "Ingrid var sint på kollegaen.",
+                "fixed": false
+              },
+              {
+                "id": "c",
+                "text": "Ingrid hadde vondt i tennene.",
+                "fixed": false
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "letters": true,
+          "layout": "list",
+          "shuffle": true,
+          "shuffleQuestions": false,
+          "instant": false,
+          "retry": "one",
+          "eliminate": false,
+          "showWhyWrong": false,
+          "explainOnCorrect": true,
+          "progress": true
+        }
+      },
+      "expectedAnswers": {
+        "questions": {
+          "q1": {
+            "correctOptionId": "a",
+            "why": "«To kolleger var syke, og telefonen ringte hele tiden.»",
+            "options": {}
+          },
+          "q2": {
+            "correctOptionId": "b",
+            "why": "Hun hadde lyst til å si noe, men hun lot som hun ikke var lei seg.",
+            "options": {}
+          },
+          "q3": {
+            "correctOptionId": "a",
+            "why": "Hun later som alt er bra. Øynene viser noe annet.",
+            "options": {}
+          }
+        }
       }
     },
     {
@@ -1155,6 +1269,75 @@
           }
         }
       }
+    },
+    {
+      "key": "fo-1-notatbok",
+      "template": "match_pairs",
+      "instruction": {
+        "ru": "Что чувствует человек или как бы он это назвал? Подберите слово к каждой ситуации.",
+        "uk": "Що відчуває людина або як би вона це назвала? Доберіть слово до кожної ситуації."
+      },
+      "content": {
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Jeg har sovet lite i en uke, og nå har jeg ingen krefter igjen.",
+            "right": "utslitt",
+            "rightId": "r1"
+          },
+          {
+            "id": "p2",
+            "left": "Toget går om fem minutter, og jeg finner ikke billetten!",
+            "right": "stresset",
+            "rightId": "r2"
+          },
+          {
+            "id": "p3",
+            "left": "Bestevennen min glemte bursdagen min.",
+            "right": "lei meg",
+            "rightId": "r3"
+          },
+          {
+            "id": "p4",
+            "left": "Sola skinner, og jeg synger på vei til jobben.",
+            "right": "i godt humør",
+            "rightId": "r4"
+          },
+          {
+            "id": "p5",
+            "left": "Maten var bedre enn jeg trodde.",
+            "right": "ikke så verst",
+            "rightId": "r5"
+          }
+        ],
+        "variant": "pairs",
+        "distractors": [],
+        "settings": {
+          "distractors": false,
+          "shuffle": true,
+          "showRemaining": true
+        }
+      },
+      "expectedAnswers": {
+        "feedback": {
+          "p1": {
+            "def": "Ingen krefter igjen: det er mer enn «sliten»."
+          },
+          "p2": {
+            "def": "For lite tid, og noe går galt."
+          },
+          "p3": {
+            "def": "Noe gjør litt vondt inni deg."
+          },
+          "p4": {
+            "def": "Du er glad, og ofte vet du ikke hvorfor."
+          },
+          "p5": {
+            "def": "«Ikke så verst» betyr «ganske bra»."
+          }
+        }
+      },
+      "title": "Hvilket ord passer?"
     },
     {
       "key": "fo-1-rolle",
