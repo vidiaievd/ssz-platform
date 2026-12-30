@@ -56,6 +56,11 @@ import type { CourseNarrationReport } from '../../application/narration/course-n
 import { NarrateCourseRequestDto } from '../dto/narrate-course.request.dto.js';
 import { GetReadableWordQuery } from '../../application/queries/get-readable-word/get-readable-word.query.js';
 import type { ReadableWord } from '../../application/queries/get-readable-word/get-readable-word.handler.js';
+import { WordLevelsRequestDto } from '../dto/word-levels.request.dto.js';
+import { GetWordLevelsQuery } from '../../application/queries/get-word-levels/get-word-levels.query.js';
+import type { WordLevel } from '../../application/queries/get-word-levels/get-word-levels.handler.js';
+import { GetGrammarCatalogQuery } from '../../../grammar-catalog/application/queries/get-grammar-catalog/get-grammar-catalog.query.js';
+import type { GrammarCatalog } from '../../../grammar-catalog/application/queries/get-grammar-catalog/get-grammar-catalog.handler.js';
 import { GetMediaInUseQuery } from '../../application/queries/get-media-in-use/get-media-in-use.query.js';
 import type { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
 import type { ExerciseTemplateDomainError } from '../../../exercise-template/domain/exceptions/exercise-template-domain.exceptions.js';
@@ -488,6 +493,16 @@ export class InternalController {
     return result.value;
   }
 
+  // The level of each word, taken from its list (plan 105, step 1). Learning Service holds a
+  // learner's word cards by item id and counts them per level. Personal lists are left out.
+  @Post('vocabulary-items/levels')
+  @HttpCode(200)
+  async getWordLevels(@Body() dto: WordLevelsRequestDto): Promise<WordLevel[]> {
+    return this.queryBus.execute<GetWordLevelsQuery, WordLevel[]>(
+      new GetWordLevelsQuery(dto.vocabularyItemIds),
+    );
+  }
+
   // analytics-service reports about atoms and holds only their addresses: an address
   // travels through the event stream as two strings and nothing more. Without this it
   // would either draw uuids on a teacher's screen or keep a copy of the catalogue.
@@ -837,6 +852,19 @@ export class InternalController {
   ): Promise<GrammarAtomCatalog> {
     return this.queryBus.execute<GetGrammarAtomCatalogQuery, GrammarAtomCatalog>(
       new GetGrammarAtomCatalogQuery(courseId, language),
+    );
+  }
+
+  // The platform's grammar catalogue with the level of every atom (plan 105, step 1) — the same
+  // answer and cache as the public `grammar-catalog`. A language without one: empty `topics`.
+  @Get('grammar-catalog')
+  async getGrammarCatalog(
+    @Query('language') language?: string,
+    @Query('locale') locale = 'en',
+  ): Promise<GrammarCatalog> {
+    if (!language) throw new BadRequestException('language query parameter is required');
+    return this.queryBus.execute<GetGrammarCatalogQuery, GrammarCatalog>(
+      new GetGrammarCatalogQuery(language, locale),
     );
   }
 

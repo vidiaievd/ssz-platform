@@ -9,6 +9,7 @@ import { GetPreflightHandler } from './application/queries/get-preflight/get-pre
 import { GetLeafItemsHandler } from '../container/application/queries/get-leaf-items/get-leaf-items.handler.js';
 import { GetModuleReaderStructureHandler } from './application/queries/get-module-reader-structure/get-module-reader-structure.handler.js';
 import { GetReadableWordHandler } from './application/queries/get-readable-word/get-readable-word.handler.js';
+import { GetWordLevelsHandler } from './application/queries/get-word-levels/get-word-levels.handler.js';
 import { GetMediaInUseHandler } from './application/queries/get-media-in-use/get-media-in-use.handler.js';
 import { GetExercisePlacementHandler } from './application/queries/get-exercise-placement/get-exercise-placement.handler.js';
 import {
@@ -41,6 +42,7 @@ import { PrismaLessonContentVariantRepository } from '../lesson/infrastructure/p
     GetExercisePlacementHandler,
     GetMediaInUseHandler,
     GetReadableWordHandler,
+    GetWordLevelsHandler,
     GetAssistUnitMaterialHandler,
     GetAssistGrammarRuleHandler,
     LookupAssistWordHandler,
