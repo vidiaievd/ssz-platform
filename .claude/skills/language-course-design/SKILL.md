@@ -30,6 +30,7 @@ levels, course, unit, words, expressions, genres, checklist, sources), with `ref
 | `make_report.py <course> <out.json> <summary.txt>` | regenerates `AUDIT_recycling.md` below its hand-written header |
 | `base_overlap.py <course> <base…>` | entries already present in lower-level courses (seed vocab JSON or MD course dirs) |
 | `task_audit.py <course> [--unit N]` | the whole coverage norm per unit (exercises.md §2): meaning tasks, listening, dictation, recall, grammar stages, earlier units, speaking, essay, free-form load, key fields, bank integrity |
+| `atom_practice.py <data_dir> [--unit N] [--list]` | grammar rules without an exercise where the learner types the answer and the machine scores it (exercises.md §2a); reads the seed data |
 | `catalog_coverage.py <course> [--level B1]` | the platform's grammar catalogue against the course's map (`grammatikk_atomer.md`): atoms of the level explained / to add per unit, how often each occurs in the texts (markers in `nb_atom_markers.py`, Norwegian only) |
 | `expression_audit.py <course> [--unit N]` | the course's map of expressions (`uttrykk_kart.md`) against its texts and exercises. Fails only when the map contradicts the texts; numbers, a document in the unit, practice and functions of the level are advice |
 | `speech_map.py scan <level> <course> [--hits]` | which speech functions of a level already have a model phrase in the course's texts; `render` rewrites the tables of `speech_map.md` from `speech_map_data.py` |
@@ -48,7 +49,8 @@ levels, course, unit, words, expressions, genres, checklist, sources), with `ref
   in its own language.
 - **Speaking and an essay in every unit are required by the owner**, not
   optional extras (exercises.md §1) — and so is the rest of the coverage
-  norm (§2): listening, recall, the three grammar stages. Free-form tasks go
+  norm (§2): listening, recall, the three grammar stages, and a typed,
+  machine-scored exercise for every grammar rule (§2a). Free-form tasks go
   to a teacher and to the AI reviewers of ai-service; write keys (model
   answers, points with keywords, concrete rubric levels) for a model that
   reads them today.
@@ -102,7 +104,8 @@ levels, course, unit, words, expressions, genres, checklist, sources), with `ref
 7. **Exercises.** Run `task_audit.py`, compare each unit with the coverage
    norm (exercises.md §2). Per unit, in this order: graded speaking
    (`read_aloud` in the unit's spoken situation + one `read`), the essay
-   (last task of the grammar module), then missing axes. Rewrite existing
+   (last task of the grammar module), then the rules listed by `atom_practice.py`
+   (§2a), then missing axes. Rewrite existing
    free-form tasks into the field format (§8) instead of adding parallel
    ones. Read every closed item against the quality rules (§9) — the audit
    cannot see a wrong key. One unit per step — the author checks the Norwegian.
@@ -146,7 +149,7 @@ about 250 edits.
 4. **Audit after every unit** with all the audit scripts; fix before moving on.
    Write the exercises in the same pass: own-sub-lesson item for every
    A-word, the coverage norm of exercises.md §2 (speaking + essay
-   included), keys in the field format of §6/§8.
+   included), a typed exercise for every grammar rule (§2a), keys in the field format of §6/§8.
 5. **Parallel course in another language.** Reuse the syllabus structure and
    story, not translations: re-derive cores and grammar topics for the new
    language and level, set `lang` and file names in `course.json`, and use

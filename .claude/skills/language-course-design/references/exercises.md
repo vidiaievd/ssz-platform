@@ -5,7 +5,7 @@ The checks here are run by `scripts/task_audit.py`.
 
 ## Contents
 1. Owner's requirements (non-negotiable)
-2. Coverage norm per unit
+2. Coverage norm per unit; 2a. A typed answer for every rule
 3. Platform templates and what each trains
 4. Speaking — `read_aloud`
 5. Essay — `writing_task`, mode `essay`
@@ -28,6 +28,8 @@ The checks here are run by `scripts/task_audit.py`.
 - **Every free-form task carries a full key** (§6): the AI reviewers read it
   from the seed (model answer, points, rubric levels), and so does a second
   teacher.
+- **Every grammar rule of the course has a typed exercise the machine scores**
+  (§2a). Without one the platform never counts the rule as known.
 
 ## 2. Coverage norm per unit (4 sub-lessons)
 
@@ -40,9 +42,9 @@ The checks here are run by `scripts/task_audit.py`.
 | Vocabulary: recall (no bank) | — | 1–2 | fill_in_blank without bank, translate_to_target |
 | Vocabulary: earlier units | — | 1 | sort_into_buckets, match_pairs, word_bank_gap_fill |
 | Grammar: own topic | — | 3 stages: choose → transform/build → correct errors (correcting may be shared with `03b`) | multiple_choice, fill_in_blank, sentence_schema, error_correction |
-| Grammar: atoms of the level (`03b`) | — | 3 exercises: choose → build → correct errors; every new atom in ≥ 1 item | multiple_choice, sentence_schema, error_correction |
+| Grammar: atoms of the level (`03b`) | — | 3 exercises: choose → build → correct errors; every new atom in ≥ 1 **typed** item (§2a) | multiple_choice, sentence_schema, error_correction |
 | Words and verbs (`03c`) | — | 3–5: sort or match → type the word | sort_into_buckets, match_pairs, word_bank_gap_fill, error_correction |
-| Grammar: earlier topics | — | 1 mixed, with 1–3 atoms of the previous level | error_correction, multiple_choice |
+| Grammar: earlier topics | — | 1 mixed, with 1–3 atoms of the previous level; an atom the course has not trained yet also gets a typed item (§2a) | error_correction, multiple_choice |
 | **Expressions** (texts.md; advice, not a norm) | — | 1 exercise "situation → what do you say" + 3–4 of them typed in the recall exercise + ≥ 2 phrases of the unit's function required in a speaking task (`dialogue` fits best), ≥ 2 connectors in the essay | match_pairs, multiple_choice, read_aloud, writing_task |
 | Writing: genre | — | 1–2 | writing_task (letter / retell / picture) |
 | **Writing: essay** | — | **exactly 1, last task of the unit** | writing_task, mode `essay` |
@@ -90,6 +92,40 @@ in full (questions, key, transcript) and marked `- Статус: ждёт ауд
 lives in `exercises.pending.json` and is not seeded until the lesson is
 narrated (§10). The audit counts it as covered and lists it as pending —
 say so in the report, do not present the unit as having listening.
+
+## 2a. A typed answer for every rule
+
+The learner's profile counts a rule as known only when its memory lasts 21 days **and** the
+learner has answered it correctly at least once without ready options (owner's decision
+OQ-217, 30.12.2026). A rule trained only by choosing stays "learning" for ever, however well
+the learner knows it. So every rule with the track `GRAMMAR` in the course, new or from
+an earlier level, is examined (`focus`) by at least one exercise where both hold:
+
+1. **The learner types or builds the answer.** Nothing is picked from options, a bank or cards.
+2. **The machine scores it by the key.** Without a school the learner rates an essay or a
+   recording themselves, and one's own rating does not count.
+
+| Counts | Does not count |
+|---|---|
+| `word_bank_gap_fill` with `input: free`, no recording | `word_bank_gap_fill` with a bank, or with a recording |
+| `fill_in_blank`, `sentence_schema` | `multiple_choice`, `multiple_choice_group`, `match_pairs` |
+| `inflection_table` typed | `sort_into_buckets`, `text_order`, `highlight_in_text`, `inflection_table` with a bank |
+| `error_correction`, `translate_to_target`: an answer equal to the key passes by itself, so list every correct answer (§9) | `writing_task`, `read_aloud`: good practice, but no key to compare with |
+| `short_answer`, when its anchors need the rule, not only the facts | |
+
+- **Name the rule where it is tested.** In a gap task and in sorting put it on the gap or the
+  card (`ITEM_TARGETS`); named on the whole exercise it is ignored.
+- **The item must need the rule.** A gap filled correctly without knowing the rule proves nothing.
+- **Take the shape that fits:** a word's place → `sentence_schema`; a form → a typed gap;
+  a choice between two words (*noen / noe*, *alle / hele*) → a typed gap with no hint that names
+  the two; commas → `error_correction` with a `check` of its own, `ignorePunct: False`:
+  `errors()` ignores punctuation by default, and the uncorrected sentence would pass.
+- **One is the minimum.** 21 days take about three right answers on different days, so a rule
+  also returns in later units (norms.md).
+- Usually this is one more gap or sentence in an exercise of the unit, not a new exercise.
+
+`atom_practice.py <data_dir>` lists the rules that fail; 0 is the bar. norsk_it was written
+before this rule: 14 of its 105 failed, most of them commas and the atoms of the mixed repetition.
 
 ## 3. Platform templates
 
@@ -357,7 +393,8 @@ gets `lessonMeta`, `grammarMeta` and a `leksjon(N, …)` line in the course's se
    converted unit's `04_oppgaver.md` by hand** — the next render drops the edit.
 3. Run the kernel checks, 0 blockers and 0 leaks:
    `npx tsx prisma/tools/check-{short-answer,multiple-choice,multiple-choice-group,match-pairs,writing-task,sentence-schema,listening,kernel-issues}.ts --file <course>`.
-4. `task_audit.py`, `vocab_audit.py`, `grammar_audit.py`, `catalog_coverage.py` on the
+4. `atom_practice.py <data_dir>` — 0 rules without a typed answer (§2a). Then
+   `task_audit.py`, `vocab_audit.py`, `grammar_audit.py`, `catalog_coverage.py` on the
    course; `npx jest src/seed-support` in content-service (catalogue links).
 5. Seed a scratch database first (`seed.ts`, `seed-grammar-catalog.ts`,
    `seed-can-do.ts`, then the course) and drop it afterwards.
