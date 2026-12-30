@@ -3,7 +3,7 @@ import { LearnerCardPrismaReader } from '../../../../src/modules/learner-profile
 
 describe('LearnerCardPrismaReader (plan 105)', () => {
   it('leaves out cards a merge hid, keeps suspended ones, and splits rules from words', async () => {
-    const facts = { stability: 1, lastReviewedAt: null, lastRecalledAt: null };
+    const facts = { stability: 1, lastReviewedAt: null, lastRecalledAt: null, lastRecallMissedAt: null };
     const findMany = jest.fn(async (_args: any) => [
       { contentType: 'GRAMMAR_ATOM', contentId: 'nb:a', ...facts },
       { contentType: 'VOCABULARY_WORD', contentId: 'w1', ...facts },

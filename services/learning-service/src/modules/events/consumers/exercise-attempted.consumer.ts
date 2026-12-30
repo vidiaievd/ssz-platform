@@ -12,7 +12,7 @@ import {
 import { IntroduceCardCommand } from '../../srs/application/commands/introduce-card.command.js';
 import { KeepFlaggedAtomsNearCommand } from '../../srs/application/commands/keep-flagged-atoms-near.command.js';
 import { ReviewCardCommand } from '../../srs/application/commands/review-card.command.js';
-import { ATOM_CARD_TYPES } from '../../srs/domain/entities/review-card.entity.js';
+import { ATOM_CARD_TYPES, type RecallOutcome } from '../../srs/domain/entities/review-card.entity.js';
 import type { ReviewRatingValue } from '../../srs/domain/value-objects/review-rating.vo.js';
 // The table lives in the kernel (plan 55 §3.9): analytics weighs the same attempt into
 // the mastery profile, and a second copy of that judgement would drift from this one.
@@ -235,24 +235,24 @@ export function softenedForSelfRating(
 }
 
 /**
- * Whether this rating proves the learner can use the rule with nothing to choose from (plan 105,
- * OQ-217): the item asked about it, the answer had to be recalled or produced, and it was right.
+ * What this answer says about using the rule with nothing to choose from (plan 105, OQ-217,
+ * OQ-226): the item asked about it and the answer had to be recalled or produced. `null` — it says
+ * nothing either way.
  *
  * «Right» is read off the rating the card took, GOOD or EASY, and never HARD: a wrong typed answer
  * is held at HARD (`BY_RECALL`), and so is a success the learner was helped to
- * (`heldForAssistance`). The learner's own word is not a proof, whatever it was written as.
+ * (`heldForAssistance`). So «wrong» is read off the verdict itself. The learner's own word proves
+ * no success, but a miss they admit is one.
  */
-export function provesRecall(
+export function recallOutcome(
   p: Pick<ExerciseAttemptCompletedPayload, 'modality' | 'selfRated'>,
-  role: 'focus' | 'context',
-  rating: ReviewRatingValue,
-): boolean {
-  return (
-    role === 'focus' &&
-    (p.modality === 'recall' || p.modality === 'production') &&
-    p.selfRated !== true &&
-    (rating === 'GOOD' || rating === 'EASY')
-  );
+  observation: Pick<AtomObservation, 'role' | 'rating' | 'missed'>,
+): RecallOutcome | null {
+  if (observation.role !== 'focus') return null;
+  if (p.modality !== 'recall' && p.modality !== 'production') return null;
+  if (observation.missed) return 'wrong';
+  const good = observation.rating === 'GOOD' || observation.rating === 'EASY';
+  return good && p.selfRated !== true ? 'right' : null;
 }
 
 /**
@@ -275,6 +275,8 @@ interface AtomObservation {
   courseAtomId?: string;
   role: 'focus' | 'context';
   rating: ReviewRatingValue;
+  /** The verdict itself was a failure, whatever the rating made of it. */
+  missed: boolean;
   /** The piece of the exercise this verdict came from; null for the exercise as a whole. */
   itemKey: string | null;
   gapPosition: number | null;
@@ -297,7 +299,14 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
   const add = (observation: AtomObservation): void => {
     const key = `${observation.atomType}:${observation.atomId}`;
     const existing = byAtom.get(key);
-    byAtom.set(key, existing ? strongerClaim(existing, observation) : observation);
+    if (!existing) {
+      byAtom.set(key, observation);
+      return;
+    }
+    const kept = strongerClaim(existing, observation);
+    // A miss and a held-back success can carry the same rating: the miss is what counts.
+    const missed = [existing, observation].some((o) => o.role === kept.role && o.missed);
+    byAtom.set(key, { ...kept, missed });
   };
 
   const gapResults = p.gapResults ?? [];
@@ -312,6 +321,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
         courseAtomId: target.courseAtomId,
         role: target.role,
         rating: ratingForAtom(p, gapScore(gap), target.role, position),
+        missed: scoreToRating(gapScore(gap)) === 'AGAIN',
         itemKey: gap.gapKey,
         gapPosition: position,
         gapCount,
@@ -326,6 +336,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
       courseAtomId: target.courseAtomId,
       role: target.role,
       rating: ratingForAtom(p, p.score as number, target.role, null),
+      missed: scoreToRating(p.score as number) === 'AGAIN',
       itemKey: null,
       gapPosition: null,
       gapCount: null,
@@ -844,7 +855,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
           undefined,
           undefined,
           true,
-          provesRecall(p, observation.role, rating),
+          recallOutcome(p, observation) ?? undefined,
         ),
       );
       if (reviewResult.isFail) {

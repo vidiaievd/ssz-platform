@@ -12,6 +12,7 @@ const card = (contentId: string, over: Partial<LearnerCard> = {}): LearnerCard =
   stability: 30,
   lastReviewedAt: day(1),
   lastRecalledAt: day(1),
+  lastRecallMissedAt: null,
   ...over,
 });
 const down = Result.fail(new ContentClientError('timeout'));

@@ -12,17 +12,20 @@ export interface CardFacts {
   lastReviewedAt: Date | null;
   /** The last right answer with nothing to choose from; kept on rule cards only. */
   lastRecalledAt: Date | null;
+  /** The last wrong one. */
+  lastRecallMissedAt: Date | null;
 }
 
 /**
- * A grammar rule: known when it is remembered for three weeks *and* was used right at least once
- * with nothing to choose from (OQ-217) — picking the right form out of four is not using it.
+ * A grammar rule: known when it is remembered for three weeks *and* the last answer given with
+ * nothing to choose from was right (OQ-217, OQ-226). Picking the right form out of four is not using
+ * it; and stability alone cannot tell, since a wrong typed answer (HARD) still lengthens it.
  *
  * `missedInTest` — asked by the level test, answered wrong or «I don't know», and no card since.
  */
 export function ruleState(card: CardFacts | null, missedInTest = false): KnowledgeState {
   if (!card) return missedInTest ? 'not_known' : 'no_data';
-  return isLasting(card) && card.lastRecalledAt !== null ? 'known' : 'learning';
+  return isLasting(card) && recallsIt(card) ? 'known' : 'learning';
 }
 
 /**
@@ -37,6 +40,11 @@ export function wordState(card: CardFacts | null): KnowledgeState {
 /** Whether the learner has answered anything about it: a card only added proves nothing yet. */
 export function isChecked(state: KnowledgeState, card: CardFacts | null): boolean {
   return state === 'not_known' || (card !== null && card.lastReviewedAt !== null);
+}
+
+function recallsIt({ lastRecalledAt, lastRecallMissedAt }: CardFacts): boolean {
+  if (!lastRecalledAt) return false;
+  return !lastRecallMissedAt || lastRecalledAt.getTime() > lastRecallMissedAt.getTime();
 }
 
 function isLasting(card: CardFacts): boolean {

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import {
   ExerciseAttemptedConsumer,
-  provesRecall,
+  recallOutcome,
 } from '../../../../src/modules/events/consumers/exercise-attempted.consumer.js';
 import { IntroduceCardCommand } from '../../../../src/modules/srs/application/commands/introduce-card.command.js';
 import { KeepFlaggedAtomsNearCommand } from '../../../../src/modules/srs/application/commands/keep-flagged-atoms-near.command.js';
@@ -2318,31 +2318,46 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
   });
 });
 
-describe('provesRecall (plan 105, OQ-217)', () => {
+describe('recallOutcome (plan 105, OQ-217, OQ-226)', () => {
+  const seen = (rating: 'AGAIN' | 'HARD' | 'GOOD' | 'EASY', missed = false, role: 'focus' | 'context' = 'focus') => ({
+    role,
+    rating,
+    missed,
+  });
+
   it('takes a right answer that was recalled or produced', () => {
-    expect(provesRecall({ modality: 'recall' }, 'focus', 'GOOD')).toBe(true);
-    expect(provesRecall({ modality: 'production' }, 'focus', 'EASY')).toBe(true);
+    expect(recallOutcome({ modality: 'recall' }, seen('GOOD'))).toBe('right');
+    expect(recallOutcome({ modality: 'production' }, seen('EASY'))).toBe('right');
   });
 
-  it('takes no answer picked from a list, and none whose form nobody knows', () => {
-    expect(provesRecall({ modality: 'recognition' }, 'focus', 'GOOD')).toBe(false);
-    expect(provesRecall({ modality: 'unknown' }, 'focus', 'EASY')).toBe(false);
-    expect(provesRecall({}, 'focus', 'EASY')).toBe(false);
+  it('says nothing of an answer picked from a list, or one whose form nobody knows', () => {
+    expect(recallOutcome({ modality: 'recognition' }, seen('GOOD'))).toBeNull();
+    expect(recallOutcome({ modality: 'recognition' }, seen('AGAIN', true))).toBeNull();
+    expect(recallOutcome({ modality: 'unknown' }, seen('EASY'))).toBeNull();
+    expect(recallOutcome({}, seen('EASY'))).toBeNull();
   });
 
-  it('takes no HARD: a wrong typed answer is held there', () => {
-    expect(provesRecall({ modality: 'recall' }, 'focus', 'HARD')).toBe(false);
+  it('tells the two kinds of HARD apart: a failure held up, a success held down', () => {
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD', true))).toBe('wrong');
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD'))).toBeNull();
   });
 
-  it('takes neither a background atom nor the learner’s own word', () => {
-    expect(provesRecall({ modality: 'recall' }, 'context', 'GOOD')).toBe(false);
-    expect(provesRecall({ modality: 'production', selfRated: true }, 'focus', 'GOOD')).toBe(false);
+  it('says nothing of a background atom', () => {
+    expect(recallOutcome({ modality: 'recall' }, seen('GOOD', false, 'context'))).toBeNull();
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD', true, 'context'))).toBeNull();
+  });
+
+  it('believes the learner about a miss, not about a success', () => {
+    const own = { modality: 'production', selfRated: true } as const;
+    expect(recallOutcome(own, seen('GOOD'))).toBeNull();
+    expect(recallOutcome(own, seen('AGAIN', true))).toBe('wrong');
   });
 
   it.each([
-    [true, true],
-    [false, false],
-  ])('goes with the review of the atom card: gap right %s → %s', async (correct, recalled) => {
+    ['one right gap', [true], 'right'],
+    ['one wrong gap', [false], 'wrong'],
+    ['a right gap and a wrong one on the same rule', [true, false], 'wrong'],
+  ])('goes with the review of the atom card: %s', async (_name, gaps, outcome) => {
     const { consumer, commandBus } = makeConsumer();
     await (consumer as any).handleMessage(
       makeChannel(),
@@ -2354,21 +2369,19 @@ describe('provesRecall (plan 105, OQ-217)', () => {
           completed: true,
           templateCode: 'word_bank_gap_fill',
           modality: 'recall',
-          gapResults: [
-            {
-              gapKey: 's1#1',
-              correct,
-              targets: [{ atomType: 'grammar_rule_atom', atomId: 'nb:v2.main', role: 'focus' }],
-            },
-          ],
+          gapResults: gaps.map((correct, i) => ({
+            gapKey: `s${i}#1`,
+            correct,
+            targets: [{ atomType: 'grammar_rule_atom', atomId: 'nb:v2.main', role: 'focus' }],
+          })),
         }),
       ),
     );
     const reviews = commandBus.execute.mock.calls
       .map((c: unknown[]) => c[0])
       .filter((c: unknown) => c instanceof ReviewCardCommand) as ReviewCardCommand[];
-    expect(reviews.find((r) => r.shadow)?.recalled).toBe(recalled);
+    expect(reviews.filter((r) => r.shadow).map((r) => r.recall)).toEqual([outcome]);
     // The gap's own card is not a rule: nothing is noted on it.
-    expect(reviews.find((r) => !r.shadow)?.recalled).toBeUndefined();
+    expect(reviews.filter((r) => !r.shadow).every((r) => r.recall === undefined)).toBe(true);
   });
 });

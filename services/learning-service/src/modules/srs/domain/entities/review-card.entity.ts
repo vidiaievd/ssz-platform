@@ -61,6 +61,14 @@ const SEED_STABILITY_DAYS: Record<SrsSeedKind, number> = {
 // card with no review history.
 const SEED_DIFFICULTY = 5;
 
+/** How an answer given with nothing to choose from went — see `ReviewCard.noteRecall`. */
+export type RecallOutcome = 'right' | 'wrong';
+
+export function laterOf(a: Date | null, b: Date | null): Date | null {
+  if (!a || !b) return a ?? b;
+  return b.getTime() > a.getTime() ? b : a;
+}
+
 export interface SchedulingResult {
   state: ReviewCardState;
   dueAt: Date;
@@ -90,6 +98,7 @@ export interface ReviewCardPersistenceProps {
   lastReviewedAt: Date | null;
   /** See `ReviewCard.noteRecall`. */
   lastRecalledAt: Date | null;
+  lastRecallMissedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -112,6 +121,7 @@ export class ReviewCard extends AggregateRoot {
     private _learningSteps: number,
     private _lastReviewedAt: Date | null,
     private _lastRecalledAt: Date | null,
+    private _lastRecallMissedAt: Date | null,
     private readonly _createdAt: Date,
     private _updatedAt: Date,
   ) {
@@ -143,6 +153,7 @@ export class ReviewCard extends AggregateRoot {
       0,
       0,
       0,
+      null,
       null,
       null,
       now,
@@ -190,6 +201,7 @@ export class ReviewCard extends AggregateRoot {
       // from nothing (ts-fsrs >= 5.4.0 throws on it).
       now,
       null,
+      null,
       now,
       now,
     );
@@ -222,6 +234,7 @@ export class ReviewCard extends AggregateRoot {
       props.learningSteps,
       props.lastReviewedAt,
       props.lastRecalledAt,
+      props.lastRecallMissedAt,
       props.createdAt,
       props.updatedAt,
     );
@@ -280,12 +293,13 @@ export class ReviewCard extends AggregateRoot {
   }
 
   /**
-   * The learner gave the right answer with nothing to choose from (plan 105, OQ-217). Only the
-   * profile reads it — the schedule does not. An older attempt synced late never moves it back.
+   * The learner answered with nothing to choose from, right or wrong (plan 105, OQ-217, OQ-226).
+   * Only the profile reads the two dates — the schedule does not. An older attempt synced late
+   * never moves one back.
    */
-  noteRecall(at: Date): void {
-    if (this._lastRecalledAt && this._lastRecalledAt.getTime() >= at.getTime()) return;
-    this._lastRecalledAt = at;
+  noteRecall(outcome: RecallOutcome, at: Date): void {
+    if (outcome === 'right') this._lastRecalledAt = laterOf(this._lastRecalledAt, at);
+    else this._lastRecallMissedAt = laterOf(this._lastRecallMissedAt, at);
   }
 
   /**
@@ -341,6 +355,7 @@ export class ReviewCard extends AggregateRoot {
   get learningSteps(): number { return this._learningSteps; }
   get lastReviewedAt(): Date | null { return this._lastReviewedAt; }
   get lastRecalledAt(): Date | null { return this._lastRecalledAt; }
+  get lastRecallMissedAt(): Date | null { return this._lastRecallMissedAt; }
   get createdAt(): Date { return this._createdAt; }
   get updatedAt(): Date { return this._updatedAt; }
 }

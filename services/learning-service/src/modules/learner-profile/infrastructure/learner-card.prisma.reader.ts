@@ -19,6 +19,7 @@ export class LearnerCardPrismaReader implements ILearnerCardReader {
         stability: true,
         lastReviewedAt: true,
         lastRecalledAt: true,
+        lastRecallMissedAt: true,
       },
     });
     const of = (type: string) =>

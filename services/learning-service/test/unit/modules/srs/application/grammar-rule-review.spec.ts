@@ -50,6 +50,7 @@ function card(
     learningSteps: 0,
     lastReviewedAt: lastReviewedDaysAgo === null ? null : new Date(NOW.getTime() - lastReviewedDaysAgo * DAY),
     lastRecalledAt: null,
+    lastRecallMissedAt: null,
     createdAt: NOW,
     updatedAt: NOW,
   });

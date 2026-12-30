@@ -1,3 +1,4 @@
+import type { RecallOutcome } from '../../domain/entities/review-card.entity.js';
 import type { ReviewRatingValue } from '../../domain/value-objects/review-rating.vo.js';
 
 export class ReviewCardCommand {
@@ -24,7 +25,7 @@ export class ReviewCardCommand {
      * the streak exactly where a learner's own reviews left them.
      */
     public readonly shadow?: boolean,
-    /** A right answer with nothing to choose from (plan 105, OQ-217) — `ReviewCard.noteRecall`. */
-    public readonly recalled?: boolean,
+    /** Set when the answer had nothing to choose from (plan 105) — `ReviewCard.noteRecall`. */
+    public readonly recall?: RecallOutcome,
   ) {}
 }

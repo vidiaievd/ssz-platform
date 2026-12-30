@@ -16,6 +16,7 @@ const card = (over: Partial<CardFacts> = {}): CardFacts => ({
   stability: 30,
   lastReviewedAt: DAY,
   lastRecalledAt: DAY,
+  lastRecallMissedAt: null,
   ...over,
 });
 
@@ -29,6 +30,13 @@ describe('ruleState (plan 105, §3)', () => {
     expect(ruleState(card({ stability: 21 }))).toBe('known');
     expect(ruleState(card({ stability: 20.9 }))).toBe('learning');
     expect(ruleState(card({ stability: 200, lastRecalledAt: null }))).toBe('learning');
+  });
+
+  it('is not known while the last answer without options was wrong (OQ-226)', () => {
+    const before = new Date(DAY.getTime() - 1000);
+    const after = new Date(DAY.getTime() + 1000);
+    expect(ruleState(card({ lastRecallMissedAt: after }))).toBe('learning');
+    expect(ruleState(card({ lastRecallMissedAt: before }))).toBe('known');
   });
 
   it('believes the card over an older miss in the test', () => {

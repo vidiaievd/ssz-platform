@@ -501,11 +501,12 @@ Learner profile (plan 105, У1; module `learner-profile`): `GET internal/learner
 `grammar { levels[] { level, total, checked, known, learning, notKnown }, atoms[] { atomId, level, state } }` (catalogue atoms only; an atom absent from `atoms` is «no data», never «does
 not know»), `vocabulary { levels[] }` (no `total`), `speech: null` (plan 103, S4), `sounds.weak[]`, `estimate` per skill `{ level, reason }` (`too_little_data` / `not_confirmed` /
 `not_built` / `unavailable`; no overall level), `sources { test: null, works }`. Content down → that section `null`, still 200. Thresholds only in `domain/profile-settings.ts` (working
-numbers): a rule is known from 21 days of stability **and** a right answer without options (OQ-217), a word by stability alone; a level needs 10 checked and 80 % known, a checked and failed
+numbers): a rule is known from 21 days of stability **and** while its last answer without options was right (OQ-217, OQ-226), a word by stability alone (OQ-227); a level needs 10 checked and 80 % known, a checked and failed
 lower level stops the climb, an unchecked one does not. A card nobody answered is `learning` but not `checked`; suspended cards count, merged ones do not. The tutor (plan 94), the level
 screen and the course advice read this and count nothing themselves.
-`srs_review_cards.last_recalled_at` — the last right answer without options, on atom cards (`provesRecall` in the attempt consumer): focus, modality recall / production, rating GOOD or EASY.
-Never read HARD as right: a wrong typed answer is held at HARD. A self-rating and an assisted hand-in never set it; a merge keeps the later date. Past dates:
+`srs_review_cards.last_recalled_at` / `last_recall_missed_at` — the last right and the last wrong answer without options, on atom cards (`recallOutcome` in the attempt consumer): focus,
+modality recall / production; right = rating GOOD or EASY, wrong = the verdict itself failed (< 60). Never read a rating HARD as either: a wrong typed answer and an assisted success are both
+held there. A self-rating never proves a success, an admitted miss counts; a merge keeps the later dates. Past dates:
 `infrastructure/scripts/backfill-last-recalled-at.sh [--apply]` (from analytics `atom_evidence`, repeatable).
 
 ### 6. Exercise Engine Service (NestJS)

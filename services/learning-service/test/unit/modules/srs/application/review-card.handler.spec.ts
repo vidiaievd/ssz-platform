@@ -42,6 +42,7 @@ function makeCard(state: ReviewCard['state'] = 'REVIEW'): ReviewCard {
       learningSteps: 0,
       lastReviewedAt: new Date('2026-04-24T10:00:00Z'),
       lastRecalledAt: null,
+      lastRecallMissedAt: null,
       createdAt: NOW,
       updatedAt: NOW,
     });
@@ -171,6 +172,7 @@ describe('ReviewCardHandler', () => {
       learningSteps: 0,
       lastReviewedAt: NOW,
       lastRecalledAt: null,
+      lastRecallMissedAt: null,
       createdAt: NOW,
       updatedAt: NOW,
     });
@@ -436,8 +438,9 @@ describe('ReviewCardHandler — a review dated by the phone (VoxOrd offline plan
 
     const recalled = makeCard();
     await makeHandler({ card: recalled }).handler.execute(
-      new ReviewCardCommand(USER_ID, recalled.id, 'GOOD', undefined, undefined, undefined, true, true),
+      new ReviewCardCommand(USER_ID, recalled.id, 'GOOD', undefined, undefined, undefined, true, 'right'),
     );
     expect(recalled.lastRecalledAt).toEqual(recalled.lastReviewedAt);
+    expect(recalled.lastRecallMissedAt).toBeNull();
   });
 });

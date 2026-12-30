@@ -94,7 +94,7 @@ export class ReviewCardHandler
       return Result.fail(new SrsCardSuspendedError());
     }
 
-    if (cmd.recalled) card.noteRecall(reviewedAt);
+    if (cmd.recall) card.noteRecall(cmd.recall, reviewedAt);
 
     await this.repo.save(card);
     if (!cmd.shadow) {
