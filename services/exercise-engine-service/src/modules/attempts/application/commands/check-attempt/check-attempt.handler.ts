@@ -61,6 +61,7 @@ import {
   keySettles,
   readEcDraft,
   readTrDraft,
+  selfCheckAllowance,
   type SelfCheckPayload,
 } from '../../services/self-check-grading.js';
 import {
@@ -241,12 +242,15 @@ export class CheckAttemptHandler implements ICommandHandler<CheckAttemptCommand>
     let spendRefused: AttemptDomainError | null = null;
     if (capability.selfCheck) {
       const graded = this.grade(attempt, exercise, command.draftAnswer);
-      const spend = attempt.useSelfCheck(graded.budget);
+      const allowance = selfCheckAllowance(attempt, graded.budget);
+      const spend = attempt.useSelfCheck(allowance);
       if (spend.isOk) {
         await this.attempts.save(attempt);
+        // Past the author's own budget: held at HARD, as in `self-check`.
+        if (attempt.selfChecksUsed > graded.budget) await this.noteAssisted(attempt.id);
         selfCheck = {
           checksUsed: attempt.selfChecksUsed,
-          checksLeft: Math.max(0, graded.budget - attempt.selfChecksUsed),
+          checksLeft: Math.max(0, allowance - attempt.selfChecksUsed),
           ...graded.payload,
         };
         if (keySettles(graded.payload)) return Result.ok(answered(base, selfCheck, { status: 'not_asked', reason: 'key_settles' }));
