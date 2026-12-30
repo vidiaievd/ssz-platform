@@ -365,6 +365,9 @@ regel_c = both(errors('fo-1-regel-c', '', '', 'Finn feilen.', [
 ]), 'Исправьте ошибку.', 'Виправте помилку.')
 regel_c['targets'] = [FOCUS]
 regel_c['title'] = 'Finn feilen'  # this template has no title of its own in the document
+# A look one tap away, before the answers (the owner's remark, plan 903).
+for row, hint in zip(regel_c['content']['items'], ['Se på ordene etter «at»: hvem kommer først?', 'Et lite ord mangler etter «av».']):
+    row['hint'] = hint
 
 D2 = '\n'.join(f'{who}: {line}' for who, line in sound['lines']['d2'])
 d2 = both(mc('fo-1-d2', 'På kafeen — lytt først', '', 'Lytt to ganger, og svar.', [

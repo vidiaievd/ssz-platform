@@ -1093,11 +1093,13 @@
         "items": [
           {
             "id": "s-0",
-            "wrong": "Jeg tror at er du utslitt."
+            "wrong": "Jeg tror at er du utslitt.",
+            "hint": "Se på ordene etter «at»: hvem kommer først?"
           },
           {
             "id": "s-1",
-            "wrong": "Sara er lei av mamma jobber så mye."
+            "wrong": "Sara er lei av mamma jobber så mye.",
+            "hint": "Et lite ord mangler etter «av»."
           }
         ],
         "check": {
