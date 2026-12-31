@@ -688,13 +688,15 @@ def unit2():
                ('«I 2019» — bestemt tidspunkt', 'Jeg ___ Git på studiet i 2019.', ['lærte', 'har lært', 'har lærte'], 0,
                 'Et årstall er et bestemt tidspunkt → preteritum.', {1: 'Perfektum kan ikke stå sammen med «i 2019».'}),
            ], kind='grammar'),
-        gap('it-g2-form', 'Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке.', [
+        gap('it-g2-form', 'Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке. В двух последних предложениях добавьте и наречие — важно, куда оно встанет.', [
             ('Jeg har [lært] mye om systemet så langt.', '«Så langt» → perfektum: нужна форма причастия.', 'å lære — har lært.', [], 'å lære'),
             ('På mandag [satte] vi opp utviklingsmiljøet.', '«På mandag» — определённое время → preteritum.', 'å sette — satte — har satt.', [], 'å sette'),
             ('Du har [stilt] gode spørsmål i standup-møtene til nå.', '«Til nå» → perfektum: нужна форма причастия.', 'å stille — stilte — har stilt.', [], 'å stille'),
             ('I går [optimaliserte] jeg en treg spørring.', '«I går» → preteritum.', 'å optimalisere — optimaliserte.', [], 'å optimalisere'),
             ('Vi har [sett] god fremgang hos deg så langt.', '«Så langt» → perfektum: нужна форма причастия.', 'å se — så — har sett.', [], 'å se'),
             ('Jeg [begynte] hos Nordly Tech for tre uker siden.', '«For tre uker siden» → preteritum.', 'å begynne — begynte — har begynt.', [], 'å begynne'),
+            ('Jeg har [allerede] [lært] mange nye navn.', 'Наречие стоит сразу после har, потом причастие.', 'har + adverb + partisipp.', [], 'уже + å lære — два слова'),
+            ('Vi har [ikke] [møtt] den nye sjefen ennå.', 'Наречие стоит сразу после har, потом причастие.', 'har + adverb + partisipp.', [], 'не + å møte — два слова'),
         ], free=True, title='Sett verbet i riktig form',
             hint='«Så langt», «til nå», «allerede» → perfektum. «I går», «på mandag», «for … siden» → preteritum.'),
         errors('it-g2-err', 'В каждом предложении одна ошибка во времени глагола. Найдите и исправьте её.',
@@ -1239,6 +1241,8 @@ ITEM_TARGETS = {
         's4': ['2:perfect-vs-preterite'],
         's5': ['2:perfect-vs-preterite', '2:perfect-form'],
         's6': ['2:perfect-vs-preterite'],
+        's7': ['2:perfect-word-order', '2:perfect-form'],
+        's8': ['2:perfect-word-order', '2:perfect-form'],
     },
     'it-g3-form': {
         's1': ['3:s-passive', '3:s-or-bli'],

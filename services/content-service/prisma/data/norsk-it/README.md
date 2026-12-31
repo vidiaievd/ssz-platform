@@ -72,6 +72,9 @@ for t in short-answer multiple-choice multiple-choice-group match-pairs writing-
 npx tsx prisma/seed-norsk-it.ts
 ```
 
+A fresh database needs `seed.ts`, `seed-grammar-catalog.ts`, `seed-can-do.ts` and `seed-speech-tasks.ts` first: the course
+seed stops on a speech task that is not in the map.
+
 ## Status
 Leksjon 1–14: 56 texts, 41 grammar lessons, 495 exercises seeded (one listening
 task per text, plan 91 step 1a.6), 14 dictations waiting for a clip.

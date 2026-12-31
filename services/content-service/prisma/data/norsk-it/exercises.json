@@ -4503,7 +4503,7 @@
     {
       "key": "it-g1b-gap",
       "template": "word_bank_gap_fill",
-      "instruction": "Впишите одно маленькое слово. Банка слов нет: чего не хватает — å, at, ikke, предлога или подлежащего?",
+      "instruction": "Впишите одно маленькое слово. Банка слов нет: чего не хватает — å, at, ikke, предлога, подлежащего или модального глагола?",
       "content": {
         "sentences": [
           {
@@ -4569,6 +4569,22 @@
               6
             ],
             "hint": "не"
+          },
+          {
+            "id": "s9",
+            "text": "Kunne du vente et øyeblikk?",
+            "gaps": [
+              0
+            ],
+            "hint": "kan → вежливее"
+          },
+          {
+            "id": "s10",
+            "text": "Jeg vil gjerne ha et svar før fredag.",
+            "gaps": [
+              1
+            ],
+            "hint": "я бы хотел(а) — глагол перед gjerne"
           }
         ],
         "distractors": [],
@@ -4622,6 +4638,16 @@
             "fallback": "Нужно отрицание: чтобы не забыть.",
             "why": "for ikke å glemme (eller: for å ikke glemme).",
             "pairs": {}
+          },
+          "s9#0": {
+            "fallback": "Вежливая просьба: глагол kan в прошедшей форме.",
+            "why": "kan → kunne: høfligere, men det handler ikke om fortid.",
+            "pairs": {}
+          },
+          "s10#1": {
+            "fallback": "Вежливое желание: модальный глагол + gjerne.",
+            "why": "vil gjerne + infinitiv.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -4630,6 +4656,10 @@
           ],
           "s7#4": [
             "man"
+          ],
+          "s10#1": [
+            "ville",
+            "skulle"
           ]
         }
       },
@@ -4673,6 +4703,16 @@
           "atom": "1b:infinitive-negation",
           "role": "focus",
           "item": "s8#6"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "focus",
+          "item": "s9#0"
+        },
+        {
+          "atom": "1:polite-modal",
+          "role": "focus",
+          "item": "s10#1"
         }
       ]
     },
@@ -9165,7 +9205,7 @@
     {
       "key": "it-g2-form",
       "template": "word_bank_gap_fill",
-      "instruction": "Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке.",
+      "instruction": "Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке. В двух последних предложениях добавьте и наречие — важно, куда оно встанет.",
       "content": {
         "sentences": [
           {
@@ -9215,6 +9255,24 @@
               1
             ],
             "hint": "å begynne"
+          },
+          {
+            "id": "s7",
+            "text": "Jeg har allerede lært mange nye navn.",
+            "gaps": [
+              2,
+              3
+            ],
+            "hint": "уже + å lære — два слова"
+          },
+          {
+            "id": "s8",
+            "text": "Vi har ikke møtt den nye sjefen ennå.",
+            "gaps": [
+              2,
+              3
+            ],
+            "hint": "не + å møte — два слова"
           }
         ],
         "distractors": [],
@@ -9257,6 +9315,26 @@
           "s6#1": {
             "fallback": "«For tre uker siden» → preteritum.",
             "why": "å begynne — begynte — har begynt.",
+            "pairs": {}
+          },
+          "s7#2": {
+            "fallback": "Наречие стоит сразу после har, потом причастие.",
+            "why": "har + adverb + partisipp.",
+            "pairs": {}
+          },
+          "s7#3": {
+            "fallback": "Наречие стоит сразу после har, потом причастие.",
+            "why": "har + adverb + partisipp.",
+            "pairs": {}
+          },
+          "s8#2": {
+            "fallback": "Наречие стоит сразу после har, потом причастие.",
+            "why": "har + adverb + partisipp.",
+            "pairs": {}
+          },
+          "s8#3": {
+            "fallback": "Наречие стоит сразу после har, потом причастие.",
+            "why": "har + adverb + partisipp.",
             "pairs": {}
           }
         }
@@ -9307,6 +9385,46 @@
           "atom": "2:perfect-vs-preterite",
           "role": "focus",
           "item": "s6#1"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus",
+          "item": "s7#2"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s7#2"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus",
+          "item": "s7#3"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s7#3"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus",
+          "item": "s8#2"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s8#2"
+        },
+        {
+          "atom": "2:perfect-word-order",
+          "role": "focus",
+          "item": "s8#3"
+        },
+        {
+          "atom": "2:perfect-form",
+          "role": "focus",
+          "item": "s8#3"
         }
       ]
     },
@@ -16318,7 +16436,7 @@
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva finner Kristian ut etter en uke?",
-            "passage": "En uke senere har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med."
+            "passage": "På bare en uke har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med."
           }
         ],
         "settings": {
@@ -16449,7 +16567,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 4A — Idé og behovsanalyse",
-          "text": "Alt starter med en henvendelse fra en ny kunde: Fjordhandel AS, en kjede med\nnettbutikker for interiør. Kristian har hatt et innledende møte med dem og\nsamler nå teamet for å diskutere ideen.\n\n**Kristian:** Fjordhandel opplever at mange kunder legger varer i handlekurven,\nmen avbryter kjøpet før de betaler. De vil ha hjelp til å forstå hvorfor, og\nkanskje en løsning som reduserer dette.\n\n**Taras:** Har de noen data på hvor i prosessen kundene forsvinner?\n\n**Kristian:** Ikke ennå — det er nettopp det vi må finne ut i\nbehovsanalysen. Vi må snakke med dem om hvilke data de har tilgjengelig, og\nkanskje foreslå at de begynner å måle mer.\n\n**Taras:** Hvis jeg har forstått deg riktig, vet ingen ennå hvorfor kundene\navbryter kjøpet?\n\n**Kristian:** Nei, og derfor må vi spørre dem.\n\n**Silje:** Før vi foreslår en løsning, bør vi forstå problemet skikkelig.\nKunne vi be om tilgang til analysedataene deres og gjennomføre noen\nbrukerintervjuer?\n\nTeamet blir enige om en tilnærming i to steg: først en kort analysefase på to uker,\nder de kartlegger problemet sammen med kunden, før de bestemmer seg for en\nkonkret løsning. Kristian avtaler et møte med Fjordhandel for å diskutere\nhvilke data som finnes, og for å forstå hvem som faktisk bruker nettbutikken\n— unge, eldre, mobil eller PC. Etterpå skriver han en kort e-post til teamet,\nfor at alle skal forstå problemet på samme måte. Taras og Ingrid setter av tid\ntil å se på analysedataene når de kommer.\n\n**Kristian:** Målet med denne fasen er ikke å bygge noe ennå. Målet er å\nvære helt sikre på at vi løser det riktige problemet. En misforståelse i\nstarten blir dyr senere.\n\nEn uke senere har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med.\n"
+          "text": "Alt starter med en henvendelse fra en ny kunde: Fjordhandel AS, en kjede med\nnettbutikker for interiør. Kristian har hatt et innledende møte med dem og\nsamler nå teamet for å diskutere ideen.\n\n**Kristian:** Fjordhandel opplever at mange kunder legger varer i handlekurven,\nmen avbryter kjøpet før de betaler. De vil ha hjelp til å forstå hvorfor, og\nkanskje en løsning som reduserer dette.\n\n**Taras:** Har de noen data på hvor i prosessen kundene forsvinner?\n\n**Kristian:** Ikke ennå — det er nettopp det vi må finne ut i\nbehovsanalysen. Vi må snakke med dem om hvilke data de har tilgjengelig, og\nkanskje foreslå at de begynner å måle mer.\n\n**Taras:** Hvis jeg har forstått deg riktig, vet ingen ennå hvorfor kundene\navbryter kjøpet?\n\n**Kristian:** Nei, og derfor må vi spørre dem.\n\n**Silje:** Før vi foreslår en løsning, bør vi forstå problemet skikkelig.\nKunne vi be om tilgang til analysedataene deres og gjennomføre noen\nbrukerintervjuer?\n\nTeamet blir enige om en tilnærming i to steg: først en kort analysefase på to uker,\nder de kartlegger problemet sammen med kunden, før de bestemmer seg for en\nkonkret løsning. Kristian avtaler et møte med Fjordhandel for å diskutere\nhvilke data som finnes, og for å forstå hvem som faktisk bruker nettbutikken\n— unge, eldre, mobil eller PC. Etterpå skriver han en kort e-post til teamet,\nfor at alle skal forstå problemet på samme måte. Taras og Ingrid setter av tid\ntil å se på analysedataene når de kommer.\n\n**Kristian:** Målet med denne fasen er ikke å bygge noe ennå. Målet er å\nvære helt sikre på at vi løser det riktige problemet. En misforståelse i\nstarten blir dyr senere.\n\nPå bare en uke har Kristian samlet nok informasjon: Fraktkostnaden vises så\nsent i prosessen at mange kunder blir overrasket og avbryter kjøpet. Teamet\nhar nå et konkret problem å jobbe videre med.\n"
         },
         "columns": [
           {
@@ -19503,7 +19621,7 @@
     {
       "key": "it-g4-form",
       "template": "word_bank_gap_fill",
-      "instruction": "Образуйте от глагола в подсказке существительное: действие (-ing / -ning) или человека (-er).",
+      "instruction": "Образуйте от глагола в подсказке существительное — действие (-ing / -ning) или человека (-er) — либо причастие, которое описывает существительное.",
       "content": {
         "sentences": [
           {
@@ -19553,6 +19671,22 @@
               8
             ],
             "hint": "å planlegge"
+          },
+          {
+            "id": "s7",
+            "text": "Kunden venter på den bestilte varen.",
+            "gaps": [
+              4
+            ],
+            "hint": "å bestille → «заказанный»"
+          },
+          {
+            "id": "s8",
+            "text": "Alle lagrede filer blir slettet etter et år.",
+            "gaps": [
+              1
+            ],
+            "hint": "å lagre → «сохранённые»"
           }
         ],
         "distractors": [],
@@ -19563,7 +19697,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Fra verb til substantiv"
+        "title": "Fra verb til substantiv og adjektiv"
       },
       "expectedAnswers": {
         "feedback": {
@@ -19596,6 +19730,16 @@
             "fallback": "Действие от «å planlegge».",
             "why": "å planlegge → planlegging.",
             "pairs": {}
+          },
+          "s7#4": {
+            "fallback": "Причастие от «å bestille» как прилагательное: не забудьте окончание.",
+            "why": "den + partisipp med -e: den bestilte varen.",
+            "pairs": {}
+          },
+          "s8#1": {
+            "fallback": "Причастие от «å lagre» как прилагательное: множественное число.",
+            "why": "lagret → flertall: lagrede (eller lagrete) filer.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -19610,10 +19754,13 @@
           "s6#8": [
             "planleggingen",
             "planlegginga"
+          ],
+          "s8#1": [
+            "lagrete"
           ]
         }
       },
-      "hint": "Действие → -ing (у некоторых глаголов -ning). Человек → -er.",
+      "hint": "Действие → -ing (у некоторых глаголов -ning). Человек → -er. Причастие перед существительным изменяется, как прилагательное.",
       "targets": [
         {
           "atom": "4:noun-from-verb",
@@ -19644,6 +19791,16 @@
           "atom": "4:noun-from-verb",
           "role": "focus",
           "item": "s6#8"
+        },
+        {
+          "atom": "4:participle-adjective",
+          "role": "focus",
+          "item": "s7#4"
+        },
+        {
+          "atom": "4:participle-adjective",
+          "role": "focus",
+          "item": "s8#1"
         }
       ]
     }
@@ -25140,7 +25297,7 @@
     {
       "key": "it-g5-form",
       "template": "word_bank_gap_fill",
-      "instruction": "Образуйте от глагола в подсказке существительное и поставьте его в нужную форму.",
+      "instruction": "Образуйте от глагола в подсказке существительное и поставьте его в нужную форму. Последние два предложения — о людях вообще: подсказка там по-русски.",
       "content": {
         "sentences": [
           {
@@ -25198,6 +25355,23 @@
               1
             ],
             "hint": "å integrere"
+          },
+          {
+            "id": "s8",
+            "text": "Når man er syk, bør man holde seg hjemme.",
+            "gaps": [
+              1,
+              5
+            ],
+            "hint": "о людях вообще, не «ты» — одно слово два раза"
+          },
+          {
+            "id": "s9",
+            "text": "På flyplassen må man passe godt på tingene sine.",
+            "gaps": [
+              8
+            ],
+            "hint": "свои (вещи)"
           }
         ],
         "distractors": [],
@@ -25208,7 +25382,7 @@
           "caseSensitive": false,
           "input": "free"
         },
-        "title": "Fra verb til substantiv"
+        "title": "Substantiv fra verb, og folk generelt"
       },
       "expectedAnswers": {
         "feedback": {
@@ -25246,6 +25420,21 @@
             "fallback": "Здесь суффикс -sjon.",
             "why": "å integrere → en integrasjon.",
             "pairs": {}
+          },
+          "s8#1": {
+            "fallback": "Подлежащее «люди вообще», одно и то же слово два раза.",
+            "why": "Folk generelt: man (eller en).",
+            "pairs": {}
+          },
+          "s8#5": {
+            "fallback": "Подлежащее «люди вообще», одно и то же слово два раза.",
+            "why": "Folk generelt: man (eller en).",
+            "pairs": {}
+          },
+          "s9#8": {
+            "fallback": "Вещи принадлежат тому же «man»; tingene — множественное число.",
+            "why": "man … sin / si / sitt / sine: tingene sine.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -25263,6 +25452,12 @@
           ],
           "s7#1": [
             "integrering"
+          ],
+          "s8#1": [
+            "en"
+          ],
+          "s8#5": [
+            "en"
           ]
         }
       },
@@ -25337,6 +25532,21 @@
           "atom": "5c:noun-endings",
           "role": "focus",
           "item": "s7#1"
+        },
+        {
+          "atom": "5:man-general",
+          "role": "focus",
+          "item": "s8#1"
+        },
+        {
+          "atom": "5:man-general",
+          "role": "focus",
+          "item": "s8#5"
+        },
+        {
+          "atom": "5:man-general",
+          "role": "focus",
+          "item": "s9#8"
         }
       ]
     }
@@ -25709,6 +25919,14 @@
               7
             ],
             "hint": "du + bli"
+          },
+          {
+            "id": "s9",
+            "text": "Siden det er lørdag i morgen, kan vi sove lenge.",
+            "gaps": [
+              0
+            ],
+            "hint": "«раз», «поскольку» — не fordi"
           }
         ],
         "distractors": [],
@@ -25787,6 +26005,11 @@
             "fallback": "После «тем» + прилагательного: сначала глагол, потом подлежащее.",
             "why": "desto tryggere + verb + subjekt.",
             "pairs": {}
+          },
+          "s9#0": {
+            "fallback": "Причина известна обоим и стоит первой.",
+            "why": "Kjent grunn først: siden (eller ettersom).",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -25799,6 +26022,10 @@
           "s7#5": [
             "jo",
             "dess"
+          ],
+          "s9#0": [
+            "ettersom",
+            "da"
           ]
         }
       },
@@ -25868,6 +26095,11 @@
           "atom": "5b:jo-desto",
           "role": "focus",
           "item": "s8#7"
+        },
+        {
+          "atom": "5b:cause-siden",
+          "role": "focus",
+          "item": "s9#0"
         }
       ]
     },
@@ -29585,13 +29817,13 @@
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva skulle testes, ifølge referatet?",
-            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. oktober · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. oktober. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
+            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. januar · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. januar. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Når skal mobilløsningen implementeres, og hvem skal gjøre det?",
-            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. oktober · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. oktober. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
+            "passage": "> **Referat — Kategorifiltrering i søk**\n> **Dato:** 14. januar · **Til stede:** Taras, Ingrid, Mohammed, Kristian\n>\n> **Beslutning:** Avkrysningsbokser brukes på PC. På mobil brukes en\n> nedtrekksmeny med flervalg.\n>\n> **Begrunnelse:** Ingrid mente at avkrysningsbokser ga mest fleksibilitet.\n> Mohammed var bekymret for at det ble for mye på mobil. Taras foreslo at de\n> kunne ha en egen løsning for hver plattform, og det ble alle enige om.\n> Kristian understreket at søket på mobil måtte være like raskt som før, og ba\n> Mohammed om å teste det.\n>\n> **Oppfølgingspunkter:**\n> - Ingrid: Implementere løsningen på PC innen fredag (egen gren og pull\n>   request).\n> - Mohammed: Sende skisse av mobilløsningen 15. januar. Teste at søket på\n>   mobil er like raskt som før.\n> - Taras og Mohammed: Implementere mobilløsningen i neste sprint.\n> - Kristian: Informere Fjordhandel og skrive en brukerhistorie med\n>   akseptansekriterier."
           },
           {
             "id": "sa5",
@@ -33895,7 +34127,7 @@
             "id": "sa5",
             "kind": "reading",
             "prompt": "Hva ba Taras Mohammed om på Slack?",
-            "passage": "**Taras (Slack):** Ola fra Fjordhandel ringte. Feilen gjelder bare produkter med\nrabatt. De starter en kampanje klokka to, og det viktigste er at lageret er\nriktig før det. Han ba meg om å gi beskjed så snart vi vet mer. Kan du si det\nvidere til Ingrid?"
+            "passage": "**Taras (Slack):** Ola fra Fjordhandel ringte. Han fortalte at feilen bare gjaldt\nprodukter med rabatt. De starter en kampanje klokka to, og det viktigste er at lageret er\nriktig før det. Han ba meg om å gi beskjed så snart vi vet mer. Kan du si det\nvidere til Ingrid?"
           }
         ],
         "settings": {
@@ -39447,7 +39679,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 8A — Brukervennlighet",
-          "text": "Nordly Tech har ansatt en UX-designer. Hun heter Maja, og den første uka holder hun en\nkort presentasjon for teamet om brukervennlighet.\n\n**Maja:** I et brukervennlig system klarer folk oppgaven sin raskt, uten å måtte tenke\nfor mye. Med andre ord: Jo enklere og mer intuitivt grensesnittet er, desto bedre. Og vi\nmå ta hensyn til brukere som ikke er like vant til teknologi som oss.\n\n**Taras:** Hvordan måler dere egentlig om noe er brukervennlig?\n\n**Maja:** Vi ser først og fremst på tre ting: hvor lang tid en oppgave tar, hvor mange\nfeil brukeren gjør underveis, og hvor fornøyd brukeren er etterpå. Vi kaller det\neffektivitet, feilrate og tilfredshet.\n\n**Ingrid:** Har du sett på søket vårt?\n\n**Maja:** Ja. Søkefeltet er lett å finne, og det er bra. Men resultatene viser bare\nproduktnavn og pris. Da må kunden lese alt. Folk gjenkjenner et bilde mye raskere enn en\ntekst.\n\n**Taras:** Så du mener at bilder ville gjøre søket bedre?\n\n**Maja:** Ja, det er den enkleste endringen vi kan gjøre, og effekten på\nbrukeropplevelsen er stor.\n\n**Ingrid:** Det burde vi ha tenkt på før. Jeg kan legge inn bilder allerede denne uka.\n\n**Kristian:** Hvordan finner vi ut hva annet vi bør endre?\n\n**Maja:** Vi må teste med ekte brukere. Vi gir dem en konkret oppgave og observerer hva\nde gjør. Vi hjelper dem ikke, selv om de står fast. Slik slipper vi å gjette.\n\n**Kristian:** Det skulle vi ha gjort før lanseringen! Kan du begynne med søket? Da kan\njeg skrive bedre akseptansekriterier til brukerhistoriene.\n\n**Maja:** Gjerne. Fem brukere er nok til å finne de største problemene.\n\n**Kristian:** Bare fem?\n\n**Maja:** Ja. Grunnen til at fem er nok, er at de fleste står fast på de samme stedene.\nMen først vil jeg kartlegge hvordan folk bruker søket i dag.\n"
+          "text": "Nordly Tech har ansatt en UX-designer som heter Maja, og den første uka holder hun en kort\npresentasjon for teamet om brukervennlighet.\n\n**Maja:** I et brukervennlig system klarer folk oppgaven sin raskt, uten å måtte tenke\nfor mye. Med andre ord: Jo enklere og mer intuitivt grensesnittet er, desto bedre. Og vi\nmå ta hensyn til brukere som ikke er like vant til teknologi som oss.\n\n**Taras:** Hvordan måler dere egentlig om noe er brukervennlig?\n\n**Maja:** Vi ser først og fremst på tre ting: hvor lang tid en oppgave tar, hvor mange\nfeil brukeren gjør underveis, og hvor fornøyd brukeren er etterpå. Vi kaller det\neffektivitet, feilrate og tilfredshet.\n\n**Ingrid:** Har du sett på søket vårt?\n\n**Maja:** Ja. Søkefeltet er lett å finne, og det er bra. Men resultatene viser bare\nproduktnavn og pris. Da må kunden lese alt. Folk gjenkjenner et bilde mye raskere enn en\ntekst.\n\n**Taras:** Så du mener at bilder ville gjøre søket bedre?\n\n**Maja:** Ja, det er den enkleste endringen vi kan gjøre, og effekten på\nbrukeropplevelsen er stor.\n\n**Ingrid:** Det burde vi ha tenkt på før. Jeg kan legge inn bilder allerede denne uka.\n\n**Kristian:** Hvordan finner vi ut hva annet vi bør endre?\n\n**Maja:** Vi må teste med ekte brukere. Vi gir dem en konkret oppgave og observerer hva\nde gjør. Vi hjelper dem ikke, selv om de står fast. Slik slipper vi å gjette.\n\n**Kristian:** Det skulle vi ha gjort før lanseringen! Kan du begynne med søket? Da kan\njeg skrive bedre akseptansekriterier til brukerhistoriene.\n\n**Maja:** Gjerne. Fem brukere er nok til å finne de største problemene.\n\n**Kristian:** Bare fem?\n\n**Maja:** Ja. Grunnen til at fem er nok, er at de fleste står fast på de samme stedene.\nMen først vil jeg kartlegge hvordan folk bruker søket i dag.\n"
         },
         "columns": [
           {
@@ -56632,184 +56864,162 @@
     },
     {
       "key": "it-g10b-komma",
-      "template": "sort_into_buckets",
-      "instruction": "Нужна ли запятая там, где стоит квадратик? Разложите предложения.",
+      "template": "error_correction",
+      "instruction": "В каждом предложении одна ошибка в запятой: её не хватает или она лишняя. Нажмите на слово перед этим местом и допишите запятую сразу после него — или сотрите её.",
+      "hint": "Запятая нужна перед men, между двумя главными предложениями со своими подлежащими и после придаточного, которое стоит первым. Перед at и om она не нужна.",
       "content": {
-        "title": "Komma eller ikke?",
-        "instruction": "Skal det stå komma der du ser ▢? Legg setningen i riktig gruppe.",
-        "buckets": [
-          {
-            "id": "komma",
-            "label": "Her skal det stå komma",
-            "rule": "Se etter et nytt subjekt, «men» eller en leddsetning som står først."
-          },
-          {
-            "id": "ikke",
-            "label": "Ikke komma her",
-            "rule": "Se etter samme subjekt, et tidsuttrykk eller en leddsetning som står sist."
-          }
-        ],
-        "useNone": false,
-        "noneLabel": "",
+        "mode": "sentences",
+        "note": "Finn feilen. Det er alltid et komma som mangler, eller et komma for mye.",
         "items": [
           {
-            "id": "i1",
-            "text": "Han ringte ▢ men ingen svarte."
+            "id": "s-0",
+            "wrong": "Han ringte men ingen svarte."
           },
           {
-            "id": "i2",
-            "text": "Vi tror ▢ at det går bra."
+            "id": "s-1",
+            "wrong": "Vi tror, at det går bra."
           },
           {
-            "id": "i3",
-            "text": "Sola skinner ▢ og barna leker ute."
+            "id": "s-2",
+            "wrong": "Per lager middag og Kari dekker bordet."
           },
           {
-            "id": "i4",
-            "text": "Hun drakk kaffe ▢ og leste avisen."
+            "id": "s-3",
+            "wrong": "Hun drakk kaffe, og leste avisen."
           },
           {
-            "id": "i5",
-            "text": "I helgen ▢ skal vi på hytta."
+            "id": "s-4",
+            "wrong": "I helgen, skal vi på hytta."
           },
           {
-            "id": "i6",
-            "text": "Når jeg kommer hjem ▢ lager jeg middag."
+            "id": "s-5",
+            "wrong": "Når jeg kommer hjem lager jeg middag."
           },
           {
-            "id": "i7",
-            "text": "Jeg lurer på ▢ om butikken er åpen."
+            "id": "s-6",
+            "wrong": "Jeg lurer på, om butikken er åpen."
           },
           {
-            "id": "i8",
-            "text": "Jeg tar bussen ▢ for bilen er ødelagt."
+            "id": "s-7",
+            "wrong": "Jeg tar bussen for bilen er ødelagt."
           }
         ],
-        "settings": {
-          "shuffle": true,
-          "showRemaining": false,
-          "hints": true,
-          "revealKey": true,
-          "attempts": 0,
-          "threshold": 70
+        "check": {
+          "requireAllSpans": false,
+          "strayEdits": "ignore",
+          "typo": false,
+          "ignorePunct": false,
+          "caseInsensitive": true
         }
       },
       "expectedAnswers": {
         "items": {
-          "i1": {
-            "bucketId": "komma",
-            "also": [],
-            "why": "Foran «men» skal det alltid stå komma.",
-            "fb": {
-              "def": "Foran «men» skal det alltid stå komma.",
-              "ov": {}
+          "s-0": {
+            "ref": "Han ringte, men ingen svarte.",
+            "meta": {
+              "1:2:ringte,": {
+                "note": "Foran «men» skal det alltid stå komma."
+              }
+            },
+            "alts": [
+              "Han ringte , men ingen svarte."
+            ]
+          },
+          "s-1": {
+            "ref": "Vi tror at det går bra.",
+            "meta": {
+              "1:2:tror": {
+                "note": "Leddsetningen med «at» står sist: ikke komma."
+              }
+            },
+            "alts": [
+              "Vi tror det går bra."
+            ]
+          },
+          "s-2": {
+            "ref": "Per lager middag, og Kari dekker bordet.",
+            "meta": {
+              "2:3:middag,": {
+                "note": "To helsetninger med hvert sitt subjekt: Per og Kari."
+              }
+            },
+            "alts": [
+              "Per lager middag , og Kari dekker bordet."
+            ]
+          },
+          "s-3": {
+            "ref": "Hun drakk kaffe og leste avisen.",
+            "meta": {
+              "2:3:kaffe": {
+                "note": "Samme subjekt: Hun drakk, og hun leste."
+              }
+            },
+            "alts": [
+              "Hun drakk kaffe, og hun leste avisen."
+            ]
+          },
+          "s-4": {
+            "ref": "I helgen skal vi på hytta.",
+            "meta": {
+              "1:2:helgen": {
+                "note": "«I helgen» er bare et tidsuttrykk, ikke en leddsetning."
+              }
+            },
+            "alts": [
+              "Vi skal på hytta i helgen."
+            ]
+          },
+          "s-5": {
+            "ref": "Når jeg kommer hjem, lager jeg middag.",
+            "meta": {
+              "3:4:hjem,": {
+                "note": "Leddsetningen med «når» står først: komma etter den."
+              }
+            },
+            "alts": [
+              "Når jeg kommer hjem , lager jeg middag.",
+              "Når jeg kommer hjem(,| ,) så lager jeg middag.",
+              "Jeg lager middag når jeg kommer hjem."
+            ]
+          },
+          "s-6": {
+            "ref": "Jeg lurer på om butikken er åpen.",
+            "meta": {
+              "2:3:på": {
+                "note": "Leddsetningen med «om» står sist: ikke komma."
+              }
             }
           },
-          "i2": {
-            "bucketId": "ikke",
-            "also": [],
-            "why": "Leddsetningen med «at» står sist.",
-            "fb": {
-              "def": "Leddsetningen med «at» står sist.",
-              "ov": {}
-            }
-          },
-          "i3": {
-            "bucketId": "komma",
-            "also": [],
-            "why": "To helsetninger med hvert sitt subjekt: sola og barna.",
-            "fb": {
-              "def": "To helsetninger med hvert sitt subjekt: sola og barna.",
-              "ov": {}
-            }
-          },
-          "i4": {
-            "bucketId": "ikke",
-            "also": [],
-            "why": "Samme subjekt: Hun drakk, og hun leste.",
-            "fb": {
-              "def": "Samme subjekt: Hun drakk, og hun leste.",
-              "ov": {}
-            }
-          },
-          "i5": {
-            "bucketId": "ikke",
-            "also": [],
-            "why": "«I helgen» er bare et tidsuttrykk, ikke en leddsetning.",
-            "fb": {
-              "def": "«I helgen» er bare et tidsuttrykk, ikke en leddsetning.",
-              "ov": {}
-            }
-          },
-          "i6": {
-            "bucketId": "komma",
-            "also": [],
-            "why": "Leddsetningen med «når» står først.",
-            "fb": {
-              "def": "Leddsetningen med «når» står først.",
-              "ov": {}
-            }
-          },
-          "i7": {
-            "bucketId": "ikke",
-            "also": [],
-            "why": "Leddsetningen med «om» står sist.",
-            "fb": {
-              "def": "Leddsetningen med «om» står sist.",
-              "ov": {}
-            }
-          },
-          "i8": {
-            "bucketId": "komma",
-            "also": [],
-            "why": "To helsetninger med hvert sitt subjekt: jeg og bilen.",
-            "fb": {
-              "def": "To helsetninger med hvert sitt subjekt: jeg og bilen.",
-              "ov": {}
-            }
+          "s-7": {
+            "ref": "Jeg tar bussen, for bilen er ødelagt.",
+            "meta": {
+              "2:3:bussen,": {
+                "note": "To helsetninger med hvert sitt subjekt: jeg og bilen."
+              }
+            },
+            "alts": [
+              "Jeg tar bussen , for bilen er ødelagt.",
+              "Jeg tar bussen (fordi|siden|ettersom) bilen er ødelagt."
+            ]
           }
         }
       },
       "targets": [
         {
           "atom": "10b:comma-main-clauses",
-          "role": "focus",
-          "item": "i1"
-        },
-        {
-          "atom": "10b:comma-main-clauses",
-          "role": "focus",
-          "item": "i3"
-        },
-        {
-          "atom": "10b:comma-main-clauses",
-          "role": "focus",
-          "item": "i8"
-        },
-        {
-          "atom": "10b:no-comma",
-          "role": "focus",
-          "item": "i2"
-        },
-        {
-          "atom": "10b:no-comma",
-          "role": "focus",
-          "item": "i5"
-        },
-        {
-          "atom": "10b:no-comma",
-          "role": "focus",
-          "item": "i7"
-        },
-        {
-          "atom": "10b:shared-part",
-          "role": "focus",
-          "item": "i4"
+          "role": "focus"
         },
         {
           "atom": "10b:comma-after-clause",
-          "role": "focus",
-          "item": "i6"
+          "role": "focus"
+        },
+        {
+          "atom": "10b:no-comma",
+          "role": "focus"
+        },
+        {
+          "atom": "10b:shared-part",
+          "role": "focus"
         }
       ]
     },
@@ -63715,6 +63925,22 @@
               1
             ],
             "hint": "viktig → «самое важное»"
+          },
+          {
+            "id": "s12",
+            "text": "Vi har noen epler igjen, men ingen pærer.",
+            "gaps": [
+              2
+            ],
+            "hint": "несколько — их можно посчитать"
+          },
+          {
+            "id": "s13",
+            "text": "Har du noe erfaring med barn?",
+            "gaps": [
+              2
+            ],
+            "hint": "какой-нибудь — посчитать нельзя"
           }
         ],
         "distractors": [],
@@ -63823,6 +64049,16 @@
             "fallback": "Прилагательное viktig в превосходной степени.",
             "why": "det viktigste = det som er viktigst.",
             "pairs": {}
+          },
+          "s12#2": {
+            "fallback": "Яблоки можно посчитать.",
+            "why": "Det du kan telle: noen epler.",
+            "pairs": {}
+          },
+          "s13#2": {
+            "fallback": "Erfaring посчитать нельзя.",
+            "why": "Det du ikke kan telle: noe erfaring.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -63835,6 +64071,12 @@
           ],
           "s10#5": [
             "ungdommer"
+          ],
+          "s12#2": [
+            "flere"
+          ],
+          "s13#2": [
+            "litt"
           ]
         }
       },
@@ -63934,6 +64176,16 @@
           "atom": "11b:adjective-as-noun",
           "role": "focus",
           "item": "s11#1"
+        },
+        {
+          "atom": "11b:noen-or-noe",
+          "role": "focus",
+          "item": "s12#2"
+        },
+        {
+          "atom": "11b:noen-or-noe",
+          "role": "focus",
+          "item": "s13#2"
         }
       ]
     },
@@ -67586,7 +67838,7 @@
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hva takker Henrik de ansatte for?",
-            "passage": "**Henrik:** Kjære alle sammen! Dette har vært et travelt år. Noen ganger har vi kommet i mål i\nsiste liten, men vi har alltid hjulpet hverandre. Tusen takk til alle som har stilt opp! Nå\nskal dere bare kose dere. Skål!"
+            "passage": "**Henrik:** Kjære alle sammen! Dette har vært et travelt år med mange leveranser. Noen ganger\nhar vi kommet i mål i siste liten, men vi har alltid hjulpet hverandre. Tusen takk til alle som har stilt opp! Nå\nskal dere bare kose dere. Skål!"
           },
           {
             "id": "sa5",
@@ -70393,6 +70645,22 @@
               11
             ],
             "hint": "само собой — три слова"
+          },
+          {
+            "id": "s12",
+            "text": "Barnet sov hele natten, så vi fikk også sove.",
+            "gaps": [
+              2
+            ],
+            "hint": "с вечера до утра"
+          },
+          {
+            "id": "s13",
+            "text": "Alle vinduene i huset er åpne, så det er kaldt her.",
+            "gaps": [
+              0
+            ],
+            "hint": "каждое из окон"
           }
         ],
         "distractors": [],
@@ -70486,6 +70754,16 @@
             "fallback": "Три слова: «само собой».",
             "why": "av seg selv = uten at noen gjør noe.",
             "pairs": {}
+          },
+          "s12#2": {
+            "fallback": "Одна ночь от начала до конца.",
+            "why": "hele + bestemt form: én natt fra start til slutt.",
+            "pairs": {}
+          },
+          "s13#0": {
+            "fallback": "Много окон, и открыто каждое.",
+            "why": "Hver av mange: alle vinduene.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -70496,6 +70774,9 @@
             "bena",
             "beinene",
             "benene"
+          ],
+          "s13#0": [
+            "samtlige"
           ]
         }
       },
@@ -70580,6 +70861,16 @@
           "atom": "12b:self-emphasis",
           "role": "focus",
           "item": "s11#11"
+        },
+        {
+          "atom": "12b:alle-or-hele",
+          "role": "focus",
+          "item": "s12#2"
+        },
+        {
+          "atom": "12b:alle-or-hele",
+          "role": "focus",
+          "item": "s13#0"
         }
       ]
     },
@@ -72717,7 +73008,7 @@
         "questions": {
           "q1": {
             "correctOptionId": "b",
-            "why": "«Etter tre timer går han bort til Anders.»",
+            "why": "«Etter tre timer har han ikke kommet videre, og han går bort til Anders.»",
             "options": {
               "c": "Det var Anders som brukte to dager den første gangen."
             }
@@ -72771,7 +73062,7 @@
             "id": "sa5",
             "kind": "reading",
             "prompt": "Tenk deg at en container krasjer. Hva gjør Kubernetes da?",
-            "passage": "**Anders:** Orkestrering! Systemet vi bruker til det, heter Kubernetes. Det starter opp flere\ncontainere når trafikken øker, og hvis en av dem krasjer, starter det en ny automatisk."
+            "passage": "**Anders:** Orkestrering! Systemet vi bruker til det, heter Kubernetes. Det starter opp flere\ncontainere når trafikken øker, og hvis en av dem krasjer, så starter det en ny automatisk."
           }
         ],
         "settings": {
@@ -73024,7 +73315,7 @@
               }
             ],
             "model": "Da starter systemet en ny container automatisk.",
-            "why": "«… hvis en av dem krasjer, starter det en ny automatisk.»"
+            "why": "«… hvis en av dem krasjer, så starter det en ny automatisk.»"
           }
         }
       }
@@ -73039,7 +73330,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 13B — Containere og orkestrering",
-          "text": "To uker senere skal Taras pakke en liten testtjeneste i en container for første gang. Lokalt\nfungerer alt som det skal, men i testmiljøet starter ikke tjenesten. Etter tre timer går han\nbort til Anders.\n\n**Taras:** Har du et øyeblikk? Jeg skjønner ikke dette. Det fungerer jo på min maskin!\n\n**Anders:** Den setningen har jeg hørt mange ganger, og det er derfor vi bruker containere. Hva\nstår det i loggen?\n\n**Taras:** Det står at det mangler et bibliotek.\n\n**Anders:** Da har du svaret. Biblioteket ligger på maskinen du jobber på, men ikke i\ncontaineren. Den må inneholde alt tjenesten trenger, altså koden, innstillingene og alle\navhengighetene.\n\n**Taras:** Så klart! Det burde jeg ha sett selv.\n\nTaras legger til biblioteket, og denne gangen ser de tjenesten starte.\n\n**Taras:** Endelig! Jeg ble så skuffet over meg selv, for jeg brukte tre timer på én linje.\n\n**Anders:** Tre timer er bra! Første gang brukte jeg to dager. Nå må du bare sette en grense\nfor minnet, slik at tjenesten ikke bruker for mye.\n\n**Taras:** Holder det med 256 megabyte?\n\n**Anders:** Ja, det er nok til å kjøre en liten test. En ekte tjeneste trenger mye mer.\n\nTaras skriver tallet inn i filen og går til lunsj sammen med Anders. I kantina spør Sofia, som\njobber med markedsføring, hva Taras har gjort i dag.\n\n**Taras:** Jeg har pakket en tjeneste i en container.\n\n**Sofia:** En container? En sånn som de har på havna?\n\n**Taras:** Nei, men ideen er den samme. Se på matpakken min! Her ligger alt jeg trenger, så jeg\nkan spise hvor som helst. En container er litt som en matpakke for kode, det vil si at den\nfungerer likt på alle maskiner.\n\n**Sofia:** Det skjønner jeg! Men hva gjør dere når det kommer tusen sultne kunder på én gang?\n\n**Taras:** Da trenger vi flere matpakker og en slags dirigent som passer på dem. Det kalles …\nå, nå kommer jeg ikke på ordet.\n\n**Anders:** Orkestrering! Systemet vi bruker til det, heter Kubernetes. Det starter opp flere\ncontainere når trafikken øker, og hvis en av dem krasjer, starter det en ny automatisk.\n\n**Sofia:** Så ingen av dere trenger å våkne midt på natten?\n\n**Anders:** Som regel ikke.\n\n**Sofia:** For et smart system! Kan det lage en matpakke til meg også? Jeg har glemt min\nhjemme.\n"
+          "text": "To uker senere skal Taras pakke en liten testtjeneste i en container for første gang. Lokalt\nfungerer alt som det skal, men i testmiljøet starter ikke tjenesten. Etter tre timer har\nhan ikke kommet videre, og han går bort til Anders.\n\n**Taras:** Har du et øyeblikk? Jeg skjønner ikke dette. Det fungerer jo på min maskin!\n\n**Anders:** Den setningen har jeg hørt mange ganger, og det er derfor vi bruker containere. Hva\nstår det i loggen?\n\n**Taras:** Det står at det mangler et bibliotek.\n\n**Anders:** Da har du svaret. Biblioteket ligger på maskinen du jobber på, men ikke i\ncontaineren. Den må inneholde alt tjenesten trenger, altså koden, innstillingene og alle\navhengighetene.\n\n**Taras:** Så klart! Det burde jeg ha sett selv.\n\nTaras legger til biblioteket, og denne gangen ser de tjenesten starte.\n\n**Taras:** Endelig! Jeg ble så skuffet over meg selv, for jeg brukte tre timer på én linje.\n\n**Anders:** Tre timer er bra! Første gang brukte jeg to dager. Nå må du bare sette en grense\nfor minnet, slik at tjenesten ikke bruker for mye.\n\n**Taras:** Holder det med 256 megabyte?\n\n**Anders:** Ja, det er nok til å kjøre en liten test. En ekte tjeneste trenger mye mer.\n\nTaras skriver tallet inn i filen og går til lunsj sammen med Anders. I kantina spør Sofia, som\njobber med markedsføring, hva Taras har gjort i dag.\n\n**Taras:** Jeg har pakket en tjeneste i en container.\n\n**Sofia:** En container? En sånn som de har på havna?\n\n**Taras:** Nei, men ideen er den samme. Se på matpakken min! Her ligger alt jeg trenger, så jeg\nkan spise hvor som helst. En container er litt som en matpakke for kode, det vil si at den\nfungerer likt på alle maskiner.\n\n**Sofia:** Det skjønner jeg! Men hva gjør dere når det kommer tusen sultne kunder på én gang?\n\n**Taras:** Da trenger vi flere matpakker og en slags dirigent som passer på dem. Det kalles …\nå, nå kommer jeg ikke på ordet.\n\n**Anders:** Orkestrering! Systemet vi bruker til det, heter Kubernetes. Det starter opp flere\ncontainere når trafikken øker, og hvis en av dem krasjer, så starter det en ny automatisk.\n\n**Sofia:** Så ingen av dere trenger å våkne midt på natten?\n\n**Anders:** Som regel ikke.\n\n**Sofia:** For et smart system! Kan det lage en matpakke til meg også? Jeg har glemt min\nhjemme.\n"
         },
         "columns": [
           {
@@ -73657,19 +73948,19 @@
             "id": "sa2",
             "kind": "reading",
             "prompt": "Hvorfor sluttet handlekurven å virke, ifølge avisen?",
-            "passage": "> **Nettbutikk nede i to timer**\n>\n> *Publisert fredag 5. februar kl. 07.15*\n>\n> Mange kunder fikk en dårlig start på vintersalget til Fjordhandel. Salget startet ved\n> midnatt, men bare ti minutter senere brøt nettbutikken sammen.\n>\n> Fjordhandel bekrefter at trafikken var fem ganger så høy som vanlig, og at det førte til at\n> handlekurven sluttet å virke. Klokka 02.10 var problemet løst.\n>\n> – Vi beklager at så mange måtte vente. Ingen skal gå glipp av tilbudene, sier Ola Nilsen i\n> Fjordhandel.\n>\n> På grunn av problemene er salget forlenget til tirsdag. Nordly Tech, som har utviklet\n> nettbutikken, har identifisert feilen og undersøker nå hva som var årsaken."
+            "passage": "> **Nettbutikk nede i to timer**\n>\n> *Publisert fredag 5. februar kl. 07.15*\n>\n> Mange kunder fikk en dårlig start på vintersalget til Fjordhandel. Salget startet ved\n> midnatt, men bare ti minutter senere brøt nettbutikken sammen.\n>\n> Fjordhandel bekrefter at trafikken i forbindelse med salget var fem ganger så høy som vanlig,\n> og at det førte til at handlekurven sluttet å virke. Klokka 02.10 var problemet løst.\n>\n> – Vi beklager at så mange måtte vente. Ingen skal gå glipp av tilbudene, sier Ola Nilsen i\n> Fjordhandel.\n>\n> På grunn av problemene er salget forlenget til tirsdag. Nordly Tech, som har utviklet\n> nettbutikken, har identifisert feilen og undersøker nå hva som var årsaken."
           },
           {
             "id": "sa3",
             "kind": "reading",
             "prompt": "Hva gjør Fjordhandel for at kundene ikke skal gå glipp av tilbudene?",
-            "passage": "> **Nettbutikk nede i to timer**\n>\n> *Publisert fredag 5. februar kl. 07.15*\n>\n> Mange kunder fikk en dårlig start på vintersalget til Fjordhandel. Salget startet ved\n> midnatt, men bare ti minutter senere brøt nettbutikken sammen.\n>\n> Fjordhandel bekrefter at trafikken var fem ganger så høy som vanlig, og at det førte til at\n> handlekurven sluttet å virke. Klokka 02.10 var problemet løst.\n>\n> – Vi beklager at så mange måtte vente. Ingen skal gå glipp av tilbudene, sier Ola Nilsen i\n> Fjordhandel.\n>\n> På grunn av problemene er salget forlenget til tirsdag. Nordly Tech, som har utviklet\n> nettbutikken, har identifisert feilen og undersøker nå hva som var årsaken."
+            "passage": "> **Nettbutikk nede i to timer**\n>\n> *Publisert fredag 5. februar kl. 07.15*\n>\n> Mange kunder fikk en dårlig start på vintersalget til Fjordhandel. Salget startet ved\n> midnatt, men bare ti minutter senere brøt nettbutikken sammen.\n>\n> Fjordhandel bekrefter at trafikken i forbindelse med salget var fem ganger så høy som vanlig,\n> og at det førte til at handlekurven sluttet å virke. Klokka 02.10 var problemet løst.\n>\n> – Vi beklager at så mange måtte vente. Ingen skal gå glipp av tilbudene, sier Ola Nilsen i\n> Fjordhandel.\n>\n> På grunn av problemene er salget forlenget til tirsdag. Nordly Tech, som har utviklet\n> nettbutikken, har identifisert feilen og undersøker nå hva som var årsaken."
           },
           {
             "id": "sa4",
             "kind": "reading",
             "prompt": "Hvordan prøvde Taras å finne feilen før han ringte Anders?",
-            "passage": "**Taras:** Jeg leste logger i nesten en time. Det verste var at jeg satt helt alene på\nkjøkkenet og ikke forsto hva som skjedde. Klokka ett ringte jeg endelig Anders, og sammen fant\nvi feilen."
+            "passage": "**Taras:** Jeg leste logger i nesten en time. Det verste var at jeg satt helt alene på\nkjøkkenet og ikke forsto hva som skjedde. Først ventet jeg for ikke å vekke Anders. Klokka ett ringte jeg\nham endelig, og sammen fant vi feilen. Jeg skulle ønske jeg hadde ringt før."
           },
           {
             "id": "sa5",
@@ -73771,7 +74062,7 @@
               }
             ],
             "model": "Fordi trafikken var fem ganger så høy som vanlig.",
-            "why": "«Fjordhandel bekrefter at trafikken var fem ganger så høy som vanlig, og at det førte til at handlekurven sluttet å virke.»"
+            "why": "«Fjordhandel bekrefter at trafikken i forbindelse med salget var fem ganger så høy som vanlig, og at det førte til at handlekurven sluttet å virke.»"
           },
           "sa3": {
             "elements": [
@@ -74147,7 +74438,7 @@
           {
             "id": "p2",
             "label": "Taras forteller",
-            "text": "Jeg leste logger i nesten en time. Det verste var at jeg satt helt alene på kjøkkenet og ikke forsto hva som skjedde. Klokka ett ringte jeg endelig Anders, og sammen fant vi feilen.",
+            "text": "Jeg leste logger i nesten en time. Det verste var at jeg satt helt alene på kjøkkenet og ikke forsto hva som skjedde. Først ventet jeg for ikke å vekke Anders. Klokka ett ringte jeg ham endelig, og sammen fant vi feilen.",
             "image": {
               "assetId": "",
               "caption": "",
@@ -77208,6 +77499,30 @@
               1
             ],
             "hint": "høre → прошедшее время"
+          },
+          {
+            "id": "s12",
+            "text": "Hvilket tog skal vi ta, klokka ni eller klokka ti?",
+            "gaps": [
+              0
+            ],
+            "hint": "какой? (et tog)"
+          },
+          {
+            "id": "s13",
+            "text": "Hvilke land har du lyst til å besøke?",
+            "gaps": [
+              0
+            ],
+            "hint": "какие? (много стран)"
+          },
+          {
+            "id": "s14",
+            "text": "Det store treet i hagen må bort.",
+            "gaps": [
+              1
+            ],
+            "hint": "stor → нужная форма"
           }
         ],
         "distractors": [],
@@ -77286,6 +77601,21 @@
             "fallback": "Глагол høre в прошедшем.",
             "why": "høre – hører – hørte – har hørt.",
             "pairs": {}
+          },
+          "s12#0": {
+            "fallback": "Вопросительное слово «какой»; tog — et-слово.",
+            "why": "et tog → hvilket tog.",
+            "pairs": {}
+          },
+          "s13#0": {
+            "fallback": "Вопросительное слово «какие»: стран несколько.",
+            "why": "Flertall: hvilke land.",
+            "pairs": {}
+          },
+          "s14#1": {
+            "fallback": "Прилагательное stor после det.",
+            "why": "det store treet: -e etter den, det, de.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -77360,6 +77690,21 @@
           "atom": "13b:object-infinitive",
           "role": "focus",
           "item": "s11#1"
+        },
+        {
+          "atom": "13b:which",
+          "role": "focus",
+          "item": "s12#0"
+        },
+        {
+          "atom": "13b:which",
+          "role": "focus",
+          "item": "s13#0"
+        },
+        {
+          "atom": "13b:definite-adjective",
+          "role": "focus",
+          "item": "s14#1"
         }
       ]
     },
@@ -79511,7 +79856,7 @@
             "id": "sa2",
             "kind": "reading",
             "prompt": "Silje vil skrive de gamle retningslinjene om. Hvorfor?",
-            "passage": "**Silje:** Elleve sider. Nå har jeg bestemt meg for å skrive dem om, og denne gangen blir de så\nkorte at alle orker å lese dem."
+            "passage": "**Silje:** Elleve sider. Nå har jeg bestemt meg for å skrive dem om, og det burde jeg ha gjort for\nlenge siden. Denne gangen blir de så korte at alle orker å lese dem."
           },
           {
             "id": "sa3",
@@ -79687,7 +80032,7 @@
               }
             ],
             "model": "Fordi de er for lange, og ingen leser dem.",
-            "why": "«… denne gangen blir de så korte at alle orker å lese dem.»"
+            "why": "«Denne gangen blir de så korte at alle orker å lese dem.»"
           },
           "sa3": {
             "elements": [
@@ -79871,7 +80216,7 @@
         "source": {
           "mode": "inline",
           "label": "Tekst 14B — Retningslinjer for bruk av KI",
-          "text": "Uka etter kommer Sofia fra markedsføring bort til Taras med PC-en under armen.\n\n**Sofia:** Har du et øyeblikk? Jeg skal invitere kundene våre til et frokostmøte, og jeg har\nfunnet et gratis KI-verktøy som skriver slike e-poster. Da kan jeg bare lime inn kundelisten,\nikke sant?\n\n**Taras:** Vent litt! Hva står det på den listen?\n\n**Sofia:** Ikke noe spesielt. Navn, e-postadresser og telefonnumre.\n\n**Taras:** Men det er jo personopplysninger! Det kan hende at jeg er for forsiktig, men jeg tror\nikke vi har lov til å sende dem til et eksternt verktøy. I verste fall blir de brukt til å trene\nmodellen, og da får vi dem aldri tilbake.\n\n**Sofia:** Å nei! Da er jeg glad for at jeg spurte.\n\nDe går til Silje for å få vite hva som gjelder.\n\n**Silje:** Så bra at dere kommer! Vi har egne retningslinjer for KI, men det er visst ingen som\nleser dem.\n\n**Sofia:** Jeg visste ikke engang at de fantes. Hvor lange er de?\n\n**Silje:** Elleve sider. Nå har jeg bestemt meg for å skrive dem om, og denne gangen blir de så\nkorte at alle orker å lese dem.\n\nDagen etter henger de nye reglene ved kaffemaskinen, siden alle må innom der uansett:\n\n> **KI i Nordly Tech: fem regler**\n>\n> 1. **Bruk bedriftsversjonen av KI-assistenten, ikke gratis verktøy fra nettet.** I\n>    bedriftsversjonen kan du lime inn vanlig kode, for leverandøren bruker ikke dataene våre til\n>    å trene modellen.\n> 2. **Lim aldri inn passord, kontrakter eller andre sensitive data.** Det samme gjelder\n>    personopplysninger, det vil si alt som kan knyttes til en person. Det er et juridisk krav at\n>    de behandles i tråd med GDPR.\n> 3. **Sjekk kontrakten når du jobber for en kunde.** Noen kunder har egne krav til hvor dataene\n>    kan behandles.\n> 4. **Du har ansvaret for det du leverer,** uansett hvem eller hva som skrev det første\n>    utkastet.\n> 5. **Spør hvis du er i tvil.** Det er bedre å spørre én gang for mye enn én gang for lite.\n\n**Sofia:** Så jeg kan be KI-assistenten om å skrive e-posten så lenge jeg ikke limer inn listen?\n\n**Silje:** Nettopp. Be om en tekst som passer for alle, så legger e-postsystemet inn navnene\netterpå.\n\nFredag morgen har noen skrevet en sjette regel nederst på arket:\n\n> 6. **Kort oppsummert: Bruk hodet!** Og vask koppen din selv. Det får du ikke KI til å gjøre.\n\nIngen vet hvem som har skrevet den, men Mohammed ser veldig fornøyd ut.\n"
+          "text": "Uka etter kommer Sofia fra markedsføring bort til Taras med PC-en under armen.\n\n**Sofia:** Har du et øyeblikk? Jeg skal invitere kundene våre til et frokostmøte, og\npåmeldingen åpner på mandag. Nå har jeg funnet et gratis KI-verktøy som skriver slike e-poster. Da kan jeg bare lime inn kundelisten,\nikke sant?\n\n**Taras:** Vent litt! Hva står det på den listen?\n\n**Sofia:** Ikke noe spesielt. Navn, e-postadresser og telefonnumre.\n\n**Taras:** Men det er jo personopplysninger! Det kan hende at jeg er for forsiktig, men jeg tror\nikke vi har lov til å sende dem til et eksternt verktøy. I verste fall blir de brukt til å trene\nmodellen, og da får vi dem aldri tilbake.\n\n**Sofia:** Å nei! Da er jeg glad for at jeg spurte.\n\nDe går til Silje for å få vite hva som gjelder.\n\n**Silje:** Så bra at dere kommer! Vi har egne retningslinjer for KI, men det er visst ingen som\nleser dem.\n\n**Sofia:** Jeg visste ikke engang at de fantes. Hvor lange er de?\n\n**Silje:** Elleve sider. Nå har jeg bestemt meg for å skrive dem om, og det burde jeg ha gjort for\nlenge siden. Denne gangen blir de så korte at alle orker å lese dem.\n\nDagen etter henger de nye reglene ved kaffemaskinen, siden alle må innom der uansett:\n\n> **KI i Nordly Tech: fem regler**\n>\n> 1. **Bruk bedriftsversjonen av KI-assistenten, ikke gratis verktøy fra nettet.** I\n>    bedriftsversjonen kan du lime inn vanlig kode, for leverandøren bruker ikke dataene våre til\n>    å trene modellen.\n> 2. **Lim aldri inn passord, kontrakter eller andre sensitive data.** Det samme gjelder\n>    personopplysninger, det vil si alt som kan knyttes til en person. Det er et juridisk krav at\n>    de behandles i tråd med GDPR.\n> 3. **Sjekk kontrakten når du jobber for en kunde.** Noen kunder har egne krav til hvor dataene\n>    kan behandles.\n> 4. **Du har ansvaret for det du leverer,** uansett hvem eller hva som skrev det første\n>    utkastet.\n> 5. **Spør hvis du er i tvil.** Det er bedre å spørre én gang for mye enn én gang for lite.\n\n**Sofia:** Så jeg kan be KI-assistenten om å skrive e-posten så lenge jeg ikke limer inn listen?\n\n**Silje:** Nettopp. Be om en tekst som passer for alle, så legger e-postsystemet inn navnene\netterpå.\n\nFredag morgen har noen skrevet en sjette regel nederst på arket:\n\n> 6. **Kort oppsummert: Bruk hodet!** Og vask koppen din selv. Det får du ikke KI til å gjøre.\n\nIngen vet hvem som har skrevet den, men Mohammed ser veldig fornøyd ut.\n"
         },
         "columns": [
           {
@@ -80445,7 +80790,7 @@
           },
           "q3": {
             "correctOptionId": "a",
-            "why": "«… men du får et ordentlig estimat på fredag.»",
+            "why": "«… men du får et ordentlig estimat etter sprint-planleggingen på fredag.»",
             "options": {
               "b": "Tre uker er tiden Taras tror at arbeidet tar."
             }
@@ -80483,7 +80828,7 @@
             "id": "sa4",
             "kind": "reading",
             "prompt": "Er den enkle modellen god nok? Hvordan skal de finne ut av det?",
-            "passage": "**Kristian:** Jeg forstår bekymringen, men dette er målbart. Vi ser om forslagene fører til flere\nkjøp, og samtidig følger vi med på om noen klager. Hvis den enkle modellen ikke holder, kan vi\nalltid utvide den senere."
+            "passage": "**Kristian:** Jeg forstår bekymringen, men dette er målbart. Vi ser om forslagene fører til flere\nkjøp, og samtidig følger vi med på om noen klager. Hvis den enkle modellen ikke holder, kan vi\neventuelt utvide den senere."
           },
           {
             "id": "sa5",
@@ -81371,7 +81716,7 @@
         "questions": {
           "q1": {
             "correctOptionId": "c",
-            "why": "«Den siste fredagen i juni er det så varmt at alle spiser ute …»",
+            "why": "«Den siste fredagen i juni er kommet, og det er så varmt at alle spiser ute.»",
             "options": {}
           },
           "q2": {
@@ -84049,6 +84394,33 @@
               4
             ],
             "hint": "что"
+          },
+          {
+            "id": "s12",
+            "text": "I morgen skal jeg til frisøren klokka ti.",
+            "gaps": [
+              2
+            ],
+            "hint": "план (не обязанность) — модальный глагол"
+          },
+          {
+            "id": "s13",
+            "text": "Kle deg godt! Det kommer til å bli kaldt i kveld.",
+            "gaps": [
+              4,
+              5,
+              6
+            ],
+            "hint": "будет (прогноз) — три слова"
+          },
+          {
+            "id": "s14",
+            "text": "Det er kjedelig her. Har du noe å lese?",
+            "gaps": [
+              6,
+              7
+            ],
+            "hint": "что-нибудь почитать — два слова"
           }
         ],
         "distractors": [],
@@ -84127,6 +84499,36 @@
             "fallback": "Маленькое слово: после предлога его нельзя опустить.",
             "why": "Etter en preposisjon må «at» stå.",
             "pairs": {}
+          },
+          "s12#2": {
+            "fallback": "Договорённость, план: модальный глагол в настоящем.",
+            "why": "En plan: skal.",
+            "pairs": {}
+          },
+          "s13#4": {
+            "fallback": "Прогноз, а не план: три слова.",
+            "why": "Noe du regner med: kommer til å.",
+            "pairs": {}
+          },
+          "s13#5": {
+            "fallback": "Прогноз, а не план: три слова.",
+            "why": "Noe du regner med: kommer til å.",
+            "pairs": {}
+          },
+          "s13#6": {
+            "fallback": "Прогноз, а не план: три слова.",
+            "why": "Noe du regner med: kommer til å.",
+            "pairs": {}
+          },
+          "s14#6": {
+            "fallback": "Два слова перед глаголом lese.",
+            "why": "noe å + infinitiv: noe å lese.",
+            "pairs": {}
+          },
+          "s14#7": {
+            "fallback": "Два слова перед глаголом lese.",
+            "why": "noe å + infinitiv: noe å lese.",
+            "pairs": {}
           }
         },
         "alternatives": {
@@ -84204,6 +84606,36 @@
           "atom": "14b:at-omission",
           "role": "focus",
           "item": "s11#4"
+        },
+        {
+          "atom": "14b:future-choice",
+          "role": "focus",
+          "item": "s12#2"
+        },
+        {
+          "atom": "14b:future-choice",
+          "role": "focus",
+          "item": "s13#4"
+        },
+        {
+          "atom": "14b:future-choice",
+          "role": "focus",
+          "item": "s13#5"
+        },
+        {
+          "atom": "14b:future-choice",
+          "role": "focus",
+          "item": "s13#6"
+        },
+        {
+          "atom": "14b:noe-a",
+          "role": "focus",
+          "item": "s14#6"
+        },
+        {
+          "atom": "14b:noe-a",
+          "role": "focus",
+          "item": "s14#7"
         }
       ]
     },

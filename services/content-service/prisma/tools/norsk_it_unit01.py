@@ -88,7 +88,7 @@ def grammar():
                ('Etter «uten»', 'Taras sendte søknaden uten ___ den en gang til.', ['å lese', 'lese', 'at lese'], 0,
                 'uten + å + infinitiv: uten å lese.', {2: 'Etter «at» må det stå en hel setning.'}),
            ], kind='grammar'),
-        gap('it-g1b-gap', 'Впишите одно маленькое слово. Банка слов нет: чего не хватает — å, at, ikke, предлога или подлежащего?', [
+        gap('it-g1b-gap', 'Впишите одно маленькое слово. Банка слов нет: чего не хватает — å, at, ikke, предлога, подлежащего или модального глагола?', [
             ('Silje er interessert [i] å vite mer om bakgrunnen hans.', 'Нужен предлог после interessert.', 'interessert i å + infinitiv.', [], 'предлог'),
             ('Taras er vant [til] å jobbe alene.', 'Нужен предлог после vant.', 'vant til å + infinitiv.', ['med'], 'предлог'),
             ('Han gikk ut av rommet uten [å] si ha det.', 'После uten — глагол в инфинитиве.', 'uten å + infinitiv.', [], 'å или at?'),
@@ -98,6 +98,8 @@ def grammar():
             ('Erik forklarer Taras hvordan [han] skal skrive en norsk CV.', 'После вопросительного слова нужно подлежащее.', 'hvordan + subjekt + skal — ikke «hvordan å skrive».',
              ['man'], 'он'),
             ('Taras skriver ned spørsmålene sine for [ikke] å glemme noe.', 'Нужно отрицание: чтобы не забыть.', 'for ikke å glemme (eller: for å ikke glemme).', [], 'не'),
+            ('[Kunne] du vente et øyeblikk?', 'Вежливая просьба: глагол kan в прошедшей форме.', 'kan → kunne: høfligere, men det handler ikke om fortid.', [], 'kan → вежливее'),
+            ('Jeg [vil] gjerne ha et svar før fredag.', 'Вежливое желание: модальный глагол + gjerne.', 'vil gjerne + infinitiv.', ['ville', 'skulle'], 'я бы хотел(а) — глагол перед gjerne'),
         ], free=True, title='å, at eller et annet lite ord?'),
         errors('it-g1b-err', 'В каждом предложении одна ошибка: å, at, место ikke или вопросительное слово. Найдите и исправьте её.',
                'То же лицо → предлог + å; другое лицо → предлог + at; после вопросительного слова — подлежащее; ikke стоит рядом с å.',
@@ -279,6 +281,8 @@ ITEM_TARGETS = {
         's6': ['1b:infinitive-subject'],
         's7': ['1b:question-word-clause'],
         's8': ['1b:infinitive-negation'],
+        's9': ['1:polite-modal'],
+        's10': ['1:polite-modal'],
     },
     'it-g1c-person': {f's{n}': ['1c:er-noun-forms', '1c:person-words'] for n in range(1, 7)},
     'it-g1c-verbgap': {f's{n}': ['1c:particle-verbs-opp-ned'] for n in range(1, 7)},

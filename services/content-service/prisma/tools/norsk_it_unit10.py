@@ -2,12 +2,15 @@
 
 Laid out as leksjon 9 (norsk_it_unit09.py): the unit's own topic `10` (connectors and the word order after
 them), the B1 atoms `10b` (the comma, pairs, fractions, what is not repeated), words and verbs `10c`, and
-`10r` for the mixed repetition and the essay. The comma is asked by choice only: the check of
-`error_correction` ignores punctuation. «Derfor» and «dermed» fit many of the same sentences, so a closed
+`10r` for the mixed repetition and the essay. The comma has a correction of its own with
+`COMMA_COUNTS`: every other `error_correction` of the course ignores punctuation. «Derfor» and «dermed» fit many of the same sentences, so a closed
 item asks for one of them only where the other is wrong.
 """
-from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, W_LEXIS, adj, dictation,
+from norsk_it_author import (ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, ANY_LISTED_ANSWER, W_LEXIS, adj, dictation,
                              errors, gap, listen, match, mc, noun, order, other, rg, sa, schema, sort, speak, verb, write)
+
+# «hjemme» and «hjemme,» are two different words here; a comma put in as a word of its own is listed as « ,».
+COMMA_COUNTS = {**ANY_LISTED_ANSWER, 'ignorePunct': False}
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -479,20 +482,25 @@ def grammar():
                 ['Hvis det regner, blir vi hjemme.', 'Hvis det regner blir vi hjemme.', 'Hvis det regner blir, vi hjemme.'], 0,
                 'Kommaet står der leddsetningen slutter: Hvis det regner, …'),
            ], kind='grammar'),
-        sort('it-g10b-komma', 'Komma eller ikke?', 'Нужна ли запятая там, где стоит квадратик? Разложите предложения.',
-             'Skal det stå komma der du ser ▢? Legg setningen i riktig gruppe.', [
-                 ('komma', 'Her skal det stå komma', 'Se etter et nytt subjekt, «men» eller en leddsetning som står først.'),
-                 ('ikke', 'Ikke komma her', 'Se etter samme subjekt, et tidsuttrykk eller en leddsetning som står sist.'),
-             ], [
-                 ('Han ringte ▢ men ingen svarte.', 'komma', 'Foran «men» skal det alltid stå komma.'),
-                 ('Vi tror ▢ at det går bra.', 'ikke', 'Leddsetningen med «at» står sist.'),
-                 ('Sola skinner ▢ og barna leker ute.', 'komma', 'To helsetninger med hvert sitt subjekt: sola og barna.'),
-                 ('Hun drakk kaffe ▢ og leste avisen.', 'ikke', 'Samme subjekt: Hun drakk, og hun leste.'),
-                 ('I helgen ▢ skal vi på hytta.', 'ikke', '«I helgen» er bare et tidsuttrykk, ikke en leddsetning.'),
-                 ('Når jeg kommer hjem ▢ lager jeg middag.', 'komma', 'Leddsetningen med «når» står først.'),
-                 ('Jeg lurer på ▢ om butikken er åpen.', 'ikke', 'Leddsetningen med «om» står sist.'),
-                 ('Jeg tar bussen ▢ for bilen er ødelagt.', 'komma', 'To helsetninger med hvert sitt subjekt: jeg og bilen.'),
-             ]),
+        errors('it-g10b-komma', 'В каждом предложении одна ошибка в запятой: её не хватает или она лишняя. Нажмите на слово перед этим местом и допишите запятую сразу после него — или сотрите её.',
+               'Запятая нужна перед men, между двумя главными предложениями со своими подлежащими и после придаточного, которое стоит первым. Перед at и om она не нужна.',
+               'Finn feilen. Det er alltid et komma som mangler, eller et komma for mye.', [
+                   ('Han ringte men ingen svarte.', 'Han ringte, men ingen svarte.', 'Foran «men» skal det alltid stå komma.',
+                    ['Han ringte , men ingen svarte.']),
+                   ('Vi tror, at det går bra.', 'Vi tror at det går bra.', 'Leddsetningen med «at» står sist: ikke komma.',
+                    ['Vi tror det går bra.']),
+                   ('Per lager middag og Kari dekker bordet.', 'Per lager middag, og Kari dekker bordet.', 'To helsetninger med hvert sitt subjekt: Per og Kari.',
+                    ['Per lager middag , og Kari dekker bordet.']),
+                   ('Hun drakk kaffe, og leste avisen.', 'Hun drakk kaffe og leste avisen.', 'Samme subjekt: Hun drakk, og hun leste.',
+                    ['Hun drakk kaffe, og hun leste avisen.']),
+                   ('I helgen, skal vi på hytta.', 'I helgen skal vi på hytta.', '«I helgen» er bare et tidsuttrykk, ikke en leddsetning.',
+                    ['Vi skal på hytta i helgen.']),
+                   ('Når jeg kommer hjem lager jeg middag.', 'Når jeg kommer hjem, lager jeg middag.', 'Leddsetningen med «når» står først: komma etter den.',
+                    ['Når jeg kommer hjem , lager jeg middag.', 'Når jeg kommer hjem(,| ,) så lager jeg middag.', 'Jeg lager middag når jeg kommer hjem.']),
+                   ('Jeg lurer på, om butikken er åpen.', 'Jeg lurer på om butikken er åpen.', 'Leddsetningen med «om» står sist: ikke komma.'),
+                   ('Jeg tar bussen for bilen er ødelagt.', 'Jeg tar bussen, for bilen er ødelagt.', 'To helsetninger med hvert sitt subjekt: jeg og bilen.',
+                    ['Jeg tar bussen , for bilen er ødelagt.', 'Jeg tar bussen (fordi|siden|ettersom) bilen er ødelagt.']),
+               ], check=COMMA_COUNTS),
         gap('it-g10b-build', 'Допишите предложения. Под предложением — подсказка.', [
             ('Hun snakker [både] norsk og svensk.', 'Первая часть пары «и … и …».', 'både … og.', [], 'и норвежский, и шведский'),
             ('Du må velge: Du kan få [enten] is eller kake.', 'Первая часть пары «либо … либо …».', 'enten … eller.', [], 'либо …, либо …'),
@@ -743,6 +751,7 @@ FOCUS = {
     'it-g10-mc': ['10:connector-meaning', '10:derfor-or-fordi', '2:inversion'],
     'it-g10-ss': ['2:inversion'],
     'it-g10b-mc': ['10b:pairs', '10b:fraction', '10b:shared-part', '10b:comma-after-clause'],
+    'it-g10b-komma': ['10b:comma-main-clauses', '10b:comma-after-clause', '10b:no-comma', '10b:shared-part'],
     'it-g10b-err': ['2:inversion', '10:derfor-or-fordi', '10b:pairs', '10b:fraction'],
     'it-g10c-verbs': ['10c:particle-verbs-fram-gjennom-ned-om'],
     'it-g10-rep': ['7b:unless-or-in-case', '8b:enough-to', '5b:jo-desto', '6b:command', '9b:heller-ikke'],
@@ -754,12 +763,6 @@ ITEM_TARGETS = {
         **{f's{n}': ['10:connector-meaning'] for n in (2, 3, 4)},
         's5': ['10:derfor-or-fordi'],
         **{f's{n}': ['2:inversion'] for n in (6, 7, 8)},
-    },
-    'it-g10b-komma': {
-        **{f'i{n}': ['10b:comma-main-clauses'] for n in (1, 3, 8)},
-        **{f'i{n}': ['10b:no-comma'] for n in (2, 5, 7)},
-        'i4': ['10b:shared-part'],
-        'i6': ['10b:comma-after-clause'],
     },
     'it-g10b-build': {
         **{f's{n}': ['10b:pairs'] for n in (1, 2, 3, 4)},

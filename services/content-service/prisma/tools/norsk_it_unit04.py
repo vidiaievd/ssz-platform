@@ -375,15 +375,17 @@ def grammar():
                ('en-ord', 'Teamet trenger en ___ liste over feil.', ['oppdatert', 'oppdaterte', 'oppdaterer'], 0,
                 'En liste → oppdatert, uten -e.'),
            ], kind='grammar'),
-        gap('it-g4-form', 'Образуйте от глагола в подсказке существительное: действие (-ing / -ning) или человека (-er).', [
+        gap('it-g4-form', 'Образуйте от глагола в подсказке существительное — действие (-ing / -ning) или человека (-er) — либо причастие, которое описывает существительное.', [
             ('Nordly Tech jobber med [utvikling] av programvare.', 'Действие от «å utvikle».', 'å utvikle → utvikling.', ['utviklingen', 'utviklinga'], 'å utvikle'),
             ('Taras jobber som [utvikler] hos Nordly Tech.', 'Человек от «å utvikle».', 'å utvikle → en utvikler.', [], 'å utvikle'),
             ('Rett etter [lanseringen] ser teamet på tallene.', 'Действие от «å lansere».', 'å lansere → en lansering, lanseringen.', ['lansering', 'lanseringa'], 'å lansere'),
             ('Vi trenger en [tester] som kan gå gjennom funksjonen.', 'Человек от «å teste».', 'å teste → en tester.', [], 'å teste'),
             ('Teamet fant en god [løsning] på problemet.', 'Действие / результат от «å løse»: здесь -ning.', 'å løse → en løsning.', [], 'å løse'),
             ('Før hver sprint har teamet et møte om [planlegging].', 'Действие от «å planlegge».', 'å planlegge → planlegging.', ['planleggingen', 'planlegginga'], 'å planlegge'),
-        ], free=True, title='Fra verb til substantiv',
-            hint='Действие → -ing (у некоторых глаголов -ning). Человек → -er.'),
+            ('Kunden venter på den [bestilte] varen.', 'Причастие от «å bestille» как прилагательное: не забудьте окончание.', 'den + partisipp med -e: den bestilte varen.', [], 'å bestille → «заказанный»'),
+            ('Alle [lagrede] filer blir slettet etter et år.', 'Причастие от «å lagre» как прилагательное: множественное число.', 'lagret → flertall: lagrede (eller lagrete) filer.', ['lagrete'], 'å lagre → «сохранённые»'),
+        ], free=True, title='Fra verb til substantiv og adjektiv',
+            hint='Действие → -ing (у некоторых глаголов -ning). Человек → -er. Причастие перед существительным изменяется, как прилагательное.'),
     ]
     purpose = [
         mc('it-g4b-mc', 'for å, for at, slik at, så … at', 'Выберите единственно верный вариант: цель или следствие.',
@@ -662,6 +664,8 @@ ITEM_TARGETS = {
         's4': ['4:person-from-verb'],
         's5': ['4:noun-from-verb'],
         's6': ['4:noun-from-verb'],
+        's7': ['4:participle-adjective'],
+        's8': ['4:participle-adjective'],
     },
     'it-g4c-sort': {f'i{n}': ['4c:linking-s'] for n in range(1, 11)},
     'it-g4c-build': {

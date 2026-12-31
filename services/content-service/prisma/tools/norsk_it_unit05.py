@@ -418,7 +418,7 @@ def grammar():
                ('Etter «kan»', 'Kan du ___ hvordan søket fungerer?', ['beskrivelse', 'beskriver', 'beskrive'], 2,
                 'Etter «kan» kommer infinitiv: beskrive. «Beskrivelse» er substantivet.'),
            ], kind='grammar'),
-        gap('it-g5-form', 'Образуйте от глагола в подсказке существительное и поставьте его в нужную форму.', [
+        gap('it-g5-form', 'Образуйте от глагола в подсказке существительное и поставьте его в нужную форму. Последние два предложения — о людях вообще: подсказка там по-русски.', [
             ('Teamet har brukt en uke på [dokumentasjonen] av API-et.', 'Здесь суффикс -sjon.', 'å dokumentere → en dokumentasjon. Uten artikkel er også riktig.',
              ['dokumentasjon', 'dokumentering', 'dokumenteringen'], 'å dokumentere'),
             ('Hvilke [begrensninger] har gratisversjonen?', 'Мн. число: hvilke … Здесь суффикс -ning.', 'å begrense → en begrensning — begrensninger.', ['begrensinger'], 'å begrense'),
@@ -427,7 +427,9 @@ def grammar():
             ('Teamet ble enige om tre små [forbedringer] av koden.', 'Мн. число: tre små … Здесь суффикс -ing.', 'å forbedre → en forbedring — forbedringer.', [], 'å forbedre'),
             ('Hva var [begrunnelsen] for å bytte system?', 'Определённая форма. Здесь суффикс -else.', 'å begrunne → en begrunnelse — begrunnelsen.', [], 'å begrunne'),
             ('Kontinuerlig [integrasjon] gjør at feil blir oppdaget tidlig.', 'Здесь суффикс -sjon.', 'å integrere → en integrasjon.', ['integrering'], 'å integrere'),
-        ], free=True, title='Fra verb til substantiv',
+            ('Når [man] er syk, bør [man] holde seg hjemme.', 'Подлежащее «люди вообще», одно и то же слово два раза.', 'Folk generelt: man (eller en).', ['en'], 'о людях вообще, не «ты» — одно слово два раза'),
+            ('På flyplassen må man passe godt på tingene [sine].', 'Вещи принадлежат тому же «man»; tingene — множественное число.', 'man … sin / si / sitt / sine: tingene sine.', [], 'свои (вещи)'),
+        ], free=True, title='Substantiv fra verb, og folk generelt',
             hint='Возможные суффиксы: -ing, -ning, -else, -sjon. Все эти слова — en-ord.'),
     ]
     atoms = [
@@ -459,6 +461,7 @@ def grammar():
             ('Gode eksempler gjør reglene [tydelige].', 'Прилагательное согласуется с reglene (мн. число).', 'reglene (flertall) → tydelige. Også riktig: tydeligere.', ['tydeligere'], 'tydelig'),
             ('Jo tidligere vi finner feilen, [desto] billigere blir det å rette den.', 'Вторая часть конструкции «чем … тем».', 'jo … desto. Også riktig: jo … jo.', ['jo', 'dess'], 'чем … тем'),
             ('Jo mer du øver, desto tryggere [blir] [du].', 'После «тем» + прилагательного: сначала глагол, потом подлежащее.', 'desto tryggere + verb + subjekt.', [], 'du + bli'),
+            ('[Siden] det er lørdag i morgen, kan vi sove lenge.', 'Причина известна обоим и стоит первой.', 'Kjent grunn først: siden (eller ettersom).', ['ettersom', 'da'], '«раз», «поскольку» — не fordi'),
         ], free=True, title='Riktig rekkefølge og form — skriv selv',
             hint='Den / det / dem — между глаголом и частицей. Во второй части «чем …, тем …» глагол стоит перед подлежащим.'),
         errors('it-g5b-err', 'В каждом предложении одна ошибка: причина, порядок слов, место местоимения или форма прилагательного. Найдите и исправьте её.',
@@ -700,11 +703,13 @@ FOCUS = {
     'it-g5-essay': ['5b:cause-siden', '5b:cause-fordi-for', '5b:cause-pa-grunn-av', '5:man-general'],
 }
 ITEM_TARGETS = {
-    'it-g5-form': {f's{n}': ['5:nominalisation', '5c:noun-endings'] for n in range(1, 8)},
+    'it-g5-form': {**{f's{n}': ['5:nominalisation', '5c:noun-endings'] for n in range(1, 8)},
+                   's8': ['5:man-general'], 's9': ['5:man-general']},
     'it-g5b-build': {
         **{f's{n}': ['5b:pronoun-particle'] for n in range(1, 5)},
         **{f's{n}': ['5b:gjore-adjective'] for n in (5, 6)},
         **{f's{n}': ['5b:jo-desto'] for n in (7, 8)},
+        's9': ['5b:cause-siden'],
     },
     'it-g5c-sort': {f'i{n}': ['5c:noun-endings'] for n in range(1, 11)},
     'it-g5c-verbgap': {**{f's{n}': ['5c:particle-verbs-sammen-opp-inn'] for n in range(1, 7)}, 's7': ['4c:particle-verbs']},
