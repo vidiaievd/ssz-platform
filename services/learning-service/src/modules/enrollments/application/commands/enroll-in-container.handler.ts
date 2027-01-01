@@ -7,6 +7,7 @@ import { LEARNING_EVENT_PUBLISHER, type IEventPublisher } from '../../../../shar
 import { CLOCK, type IClock } from '../../../../shared/application/ports/clock.port.js';
 import { Enrollment } from '../../domain/entities/enrollment.entity.js';
 import { Result } from '../../../../shared/kernel/result.js';
+import { ContentRef } from '../../../../shared/domain/value-objects/content-ref.js';
 import { toEnrollmentDto, type EnrollmentDto } from '../dto/enrollment.dto.js';
 import {
   EnrollmentAlreadyExistsError,
@@ -59,9 +60,34 @@ export class EnrollInContainerHandler
       return Result.fail(new AccessDeniedForContainerError(tier));
     }
 
+    // The tier says on what terms a course is joined, not who may see it: a `shared` or `private`
+    // course with a free tier took anyone who knew its id, and the enrolment then opened the
+    // contents of its modules (plan 91, 1.8-227). Content answers by the same `view` rule as its
+    // own routes; an unreadable answer is no right.
+    const ref = ContentRef.create('CONTAINER', cmd.containerId);
+    if (ref.isFail) {
+      return Result.fail(new AccessDeniedForContainerError('not visible'));
+    }
+    const visibility = await this.contentClient.checkVisibilityForUser(ref.value, cmd.userId);
+    if (visibility.isFail) {
+      return Result.fail(new ContentServiceUnavailableError(visibility.error.message));
+    }
+    if (!visibility.value.isVisible) {
+      return Result.fail(new AccessDeniedForContainerError('not visible'));
+    }
+
     if (tier === 'FREE_WITHIN_SCHOOL') {
       if (!cmd.schoolId) {
         return Result.fail(new AccessDeniedForContainerError('FREE_WITHIN_SCHOOL requires school membership'));
+      }
+      // Free within the school that owns the course — not within any school the caller is in and
+      // names, which would then be filed as the payer of this learner's study.
+      const owner = await this.contentClient.getContainerOwner(cmd.containerId);
+      if (owner.isFail) {
+        return Result.fail(new ContentServiceUnavailableError(owner.error.message));
+      }
+      if (owner.value.ownerSchoolId !== cmd.schoolId) {
+        return Result.fail(new AccessDeniedForContainerError('The course belongs to another school'));
       }
       const roleResult = await this.orgClient.getMemberRole(cmd.schoolId, cmd.userId);
       if (roleResult.isFail) {
