@@ -27,6 +27,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
+import { SchoolClaimGuard } from '../../../../shared/access-control/presentation/guards/school-claim.guard.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
@@ -116,6 +117,7 @@ export class ContainerController {
   ) {}
 
   @Post()
+  @UseGuards(SchoolClaimGuard)
   @ApiOperation({ summary: 'Create a new container with an initial draft version' })
   @ApiCreatedResponse({ type: ContainerResponseDto })
   async create(

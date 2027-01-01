@@ -55,6 +55,7 @@ function makeService(mocks?: {
   const shareLookup: IContentShareLookup = {
     hasActiveShare: mocks?.hasActiveShare ?? jest.fn().mockResolvedValue(false),
     hasActiveEditShare: mocks?.hasActiveEditShare ?? jest.fn().mockResolvedValue(false),
+    hasEditShareInSchool: jest.fn().mockResolvedValue(false),
   };
   const entitlementLookup: IEntitlementLookup = {
     hasActiveEntitlement: mocks?.hasActiveEntitlement ?? jest.fn().mockResolvedValue(false),

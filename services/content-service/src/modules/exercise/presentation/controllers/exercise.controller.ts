@@ -28,6 +28,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
+import { SchoolClaimGuard } from '../../../../shared/access-control/presentation/guards/school-claim.guard.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { AccessGrant } from '../../../../shared/access-control/presentation/decorators/access-grant.decorator.js';
 import { AccessDeniedException } from '../../../../shared/access-control/presentation/exceptions/access-denied.exception.js';
@@ -126,6 +127,7 @@ export class ExerciseController {
   // ── Exercise CRUD ──────────────────────────────────────────────────────────
 
   @Post()
+  @UseGuards(SchoolClaimGuard)
   @ApiOperation({ summary: 'Create a new exercise' })
   @ApiCreatedResponse({ description: 'Returns the new exercise ID' })
   async create(

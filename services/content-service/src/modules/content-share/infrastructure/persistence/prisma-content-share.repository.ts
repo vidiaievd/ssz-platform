@@ -119,6 +119,28 @@ export class PrismaContentShareRepository implements IContentShareRepository {
     return count > 0;
   }
 
+  async hasEditShareInSchool(userId: string, schoolId: string): Promise<boolean> {
+    const shares = await this.prisma.contentShare.findMany({
+      where: {
+        entityType: 'CONTAINER',
+        sharedWithUserId: userId,
+        permission: 'EDIT',
+        revokedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { entityId: true },
+    });
+    if (shares.length === 0) return false;
+    const count = await this.prisma.container.count({
+      where: {
+        id: { in: shares.map((share) => share.entityId) },
+        ownerSchoolId: schoolId,
+        deletedAt: null,
+      },
+    });
+    return count > 0;
+  }
+
   async save(entity: ContentShareEntity): Promise<ContentShareEntity> {
     const exists = await this.prisma.contentShare.findUnique({
       where: { id: entity.id },
