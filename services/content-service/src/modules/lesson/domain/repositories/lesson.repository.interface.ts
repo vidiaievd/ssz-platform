@@ -27,7 +27,7 @@ export interface ILessonRepository {
   isSlugTaken(slug: string): Promise<boolean>;
   /**
    * Returns true if the lesson is referenced by any container_item
-   * whose parent container_version has status IN ('published', 'deprecated').
+   * whose parent container_version has status IN ('published', 'deprecated') and a live container.
    *
    * Cross-module read is intentional: Content Service owns a single database (content_db)
    * and querying across tables within the same service is acceptable here.

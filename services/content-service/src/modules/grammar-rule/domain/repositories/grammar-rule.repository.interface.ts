@@ -35,7 +35,7 @@ export interface IGrammarRuleRepository {
 
   /**
    * Returns true if any container_item row references this grammar rule
-   * with a version whose status is 'published' or 'deprecated'.
+   * with a version whose status is 'published' or 'deprecated', in a container that is not deleted.
    */
   hasPublishedContainerReferences(ruleId: string): Promise<boolean>;
 

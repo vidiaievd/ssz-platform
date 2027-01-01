@@ -27,7 +27,7 @@ export interface IVocabularyListRepository {
   isSlugTaken(slug: string): Promise<boolean>;
   /**
    * Returns true if this vocabulary list is referenced by any container_item
-   * whose parent container_version has status IN ('published', 'deprecated').
+   * whose parent container_version has status IN ('published', 'deprecated') and a live container.
    *
    * Cross-module read within content_db: intentional — querying across tables
    * inside the same service is acceptable. item_type = 'vocabulary_list' filter applied.
