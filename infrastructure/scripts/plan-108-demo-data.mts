@@ -9,6 +9,8 @@
 // already taught (attendance, journal, marks).
 // Step 3: what the learners have done — exercises handed in (with mistakes), essays a teacher
 // marked with the rules to repeat, the lone learner's words, the tutor's own course.
+// Step 4: English and Norwegian for what the learner's screens show (OQ-231) — the course is
+// explained in Russian only, and no screenshot may carry Russian. Only what gets into a frame.
 //
 // The school's AI is switched off while the essays are handed in, so that no model drafts them.
 //
@@ -254,7 +256,22 @@ async function account(p: Person): Promise<Account> {
     });
     did(`name ${p.name}`);
   }
+  if (p.role === 'tutor') await tutorProfile(p, token);
   return { ...p, id: userIdOf(token), token };
+}
+
+/** Without it the web sends a tutor to the questionnaire instead of the workspace. */
+async function tutorProfile(p: Person, token: string): Promise<void> {
+  try {
+    await api('GET', 'profiles/me/tutor', token);
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)) throw error;
+    await api('POST', 'profiles/me/tutor', token, {
+      yearsOfExperience: 6,
+      teachingLanguages: [{ code: 'nb', proficiency: 'NATIVE' }],
+    });
+    did(`tutor profile of ${p.name}`);
+  }
 }
 
 // --- Tariffs ----------------------------------------------------------------------------------
@@ -850,6 +867,191 @@ async function tutorCourse(tutor: Account, soloId: string) {
   did(`the tutor's course «${TUTOR_COURSE}»`);
 }
 
+// --- What the screenshots show, in English and Norwegian (OQ-231) ------------------------------
+
+const LESSON_1A = '4b655ec0-9839-50bd-ab23-d0d29a467782';
+
+/** The words the learner keeps: [English, Norwegian]. */
+const WORDS: Record<string, [string, string]> = {
+  'backend-utvikler': ['backend developer', 'en som programmerer serverdelen av et system'],
+  hjemmekontor: ['home office, remote work', 'en arbeidsplass hjemme'],
+  netthandelsløsning: ['e-commerce solution', 'et system for å selge varer på nett'],
+  'fordelt (på)': ['divided (into)', 'delt mellom flere grupper eller steder'],
+  smidig: ['agile, flexible', 'i korte steg, og lett å endre underveis'],
+  grunnleggende: ['basic, fundamental', 'det viktigste, som alt annet bygger på'],
+  relasjonsdatabase: ['relational database', 'en database med tabeller som er koblet sammen'],
+  arbeidsflyt: ['workflow', 'rekkefølgen en jobb blir gjort i'],
+  profiltekst: ['profile summary (in a CV)', 'en kort tekst øverst i CV-en om hvem du er'],
+  kulepunkt: ['bullet point', 'en linje i en liste, med en prikk foran'],
+  forespørsel: ['request', 'et spørsmål om å få noe eller få noe gjort'],
+  håndtere: ['to handle', 'å ta seg av og løse'],
+  strukturere: ['to structure', 'å sette noe i en klar orden'],
+  søknadsbrev: ['cover letter', 'brevet der du forteller hvorfor du søker jobben'],
+  overdrive: ['to exaggerate', 'å få noe til å virke større enn det er'],
+};
+
+/** The instructions of the exercises a frame can show: [English, Norwegian]. */
+const INSTRUCTIONS: Record<string, [string, string]> = {
+  'b4bce0d0-370c-545d-b9e8-740298828c93': [
+    'Listen to text 1A (without reading it) and answer the questions.',
+    'Hør på tekst 1A (uten å lese) og svar på spørsmålene.',
+  ],
+  '5eefee00-1008-58f7-9ac5-936ceeed9777': [
+    'Choose the meaning of the word from text 1A.',
+    'Velg hva ordet fra tekst 1A betyr.',
+  ],
+  'f6ae9653-dec2-59f8-87f4-59d64bed302c': [
+    'True or false? Answer from text 1A.',
+    'Riktig eller galt? Svar ut fra tekst 1A.',
+  ],
+  'ff3bdfea-3104-5a75-8f82-11fc6a3eea4a': [
+    'Put the right word from the bank into each gap.',
+    'Sett inn riktig ord fra ordbanken.',
+  ],
+  [PROFILE_ESSAY]: [
+    'Write a short profile for your CV (40–60 words).',
+    'Skriv en kort profiltekst til CV-en (40–60 ord).',
+  ],
+};
+
+/** English under the paragraphs of text 1A, in the order of the text. */
+const LESSON_1A_ENGLISH = [
+  'Taras has worked as a backend developer for five years, the last two from home for a foreign company. Now he lives in Norway and would like to work locally — both to get better at Norwegian and to be part of a real team again. One evening he is scrolling through job ads on Finn.no. Suddenly he stops.',
+  'Backend developer wanted at Nordly Tech AS. Nordly Tech makes e-commerce solutions for Norwegian and Nordic companies. We are fifteen developers in three teams, working with Scrum. We are now looking for a backend developer for our team in Oslo.',
+  'Taras reads the ad three times. He has exactly the experience they ask for, and he likes that the company mentions a flat structure and flexible hours. The only thing he is a little unsure about is the requirement of Norwegian at B1 level.',
+  'He calls his friend Erik, who already works at a Norwegian IT company.',
+  'Taras: I would like to apply for a position, but I don’t know if my Norwegian is good enough.',
+  'Erik: Apply anyway! B1 means you can manage in everyday conversations — and you can. And remember: it is fine to ask if there is something you don’t understand.',
+  'Taras: But my application has to be written in proper Norwegian, doesn’t it?',
+  'Erik: Yes, but it does not have to be perfect. Writing without mistakes is hard for many Norwegians too. What matters is that it is clear and shows who you are. I can read through it for you afterwards.',
+  'Taras accepts the help and decides to start on the application that same evening.',
+];
+
+async function frameWords(listIds: string[]) {
+  let added = 0;
+  for (const listId of listIds) {
+    const items = list(await api('GET', `vocabulary-lists/${listId}/items?limit=100`, adminToken()));
+    for (const item of items) {
+      const texts = WORDS[item.word];
+      if (!texts) continue;
+      const url = `vocabulary-lists/${listId}/items/${item.id}/translations`;
+      for (const [lang, primaryTranslation] of [['en', texts[0]], ['nb', texts[1]]] as const) {
+        const shown = await api('GET', `vocabulary-lists/${listId}/items/${item.id}`, adminToken());
+        if (shown.translations?.some((t: any) => t.language === lang)) continue;
+        await api('PUT', `${url}/${lang}`, adminToken(), { primaryTranslation });
+        added++;
+      }
+    }
+  }
+  if (added) did(`${added} word translations`);
+}
+
+async function frameInstructions() {
+  for (const [exerciseId, texts] of Object.entries(INSTRUCTIONS)) {
+    const url = `exercises/${exerciseId}/instructions`;
+    const has = list(await api('GET', url, adminToken()));
+    for (const [instructionLanguage, instructionText] of [['en', texts[0]], ['nb', texts[1]]] as const) {
+      if (has.some((i) => i.instructionLanguage === instructionLanguage)) continue;
+      await api('POST', url, adminToken(), { instructionLanguage, instructionText });
+      did(`instruction (${instructionLanguage}) of exercise ${exerciseId.slice(0, 8)}`);
+    }
+  }
+}
+
+/** Text 1A explained in English: the same body, the same words marked, English under it. */
+async function frameLesson() {
+  const base = `lessons/${LESSON_1A}/variants`;
+  const variants = list(await api('GET', base, adminToken()));
+  const source = variants.find((v) => v.explanationLanguage === 'ru');
+  let variant = variants.find((v) => v.explanationLanguage === 'en');
+  const url = () => `${base}/${variant.id}`;
+  if (!variant) {
+    const full = await api('GET', `${base}/${source.id}`, adminToken());
+    variant = await api('POST', base, adminToken(), {
+      explanationLanguage: 'en',
+      minLevel: full.minLevel,
+      maxLevel: full.maxLevel,
+      displayTitle: full.displayTitle,
+      bodyMarkdown: full.bodyMarkdown,
+    });
+    variant.id ??= variant.variantId;
+    did('English variant of text 1A');
+  }
+
+  const marked = new Set(
+    list(await api('GET', `${url()}/glossary-marks`, adminToken())).map((m) => m.vocabularyItemId),
+  );
+  for (const mark of list(await api('GET', `${base}/${source.id}/glossary-marks`, adminToken()))) {
+    if (marked.has(mark.vocabularyItemId)) continue;
+    await api('POST', `${url()}/glossary-marks`, adminToken(), {
+      vocabularyItemId: mark.vocabularyItemId,
+    });
+    did(`word marked in the English text`);
+  }
+  if (!list(await api('GET', `${url()}/spans`, adminToken())).length) {
+    for (const span of list(await api('GET', `${base}/${source.id}/spans`, adminToken()))) {
+      const { paragraphIndex, charStart, charEnd, kind, refId, note } = span;
+      await api('POST', `${url()}/spans`, adminToken(), {
+        paragraphIndex,
+        charStart,
+        charEnd,
+        kind,
+        ...(refId && { refId }),
+        ...(note && { note }),
+      });
+      did(`span in the English text`);
+    }
+  }
+
+  const paragraphs = list(await api('GET', `${url()}/paragraphs`, adminToken()));
+  if (!paragraphs[0]?.translation) {
+    await api('POST', `${url()}/paragraphs`, adminToken(), {
+      translations: LESSON_1A_ENGLISH.map((translation, paragraphIndex) => ({
+        paragraphIndex,
+        translation,
+      })),
+    });
+    did('English paragraphs of text 1A');
+  }
+  if (variant.status !== 'published') {
+    await api('POST', `${url()}/publish`, adminToken(), {});
+    did('English variant published');
+  }
+}
+
+// --- The lone learner's essay, to check by themselves -------------------------------------------
+
+const LEARNER_ESSAY =
+  'Backend-utvikler med fire års erfaring med Python og SQL. Har laget API-er for en nettbutikk ' +
+  'og rettet feil i eldre kode. Bruker Git hver dag. Liker å jobbe i et lite team, spørre når ' +
+  'noe er uklart og dele det jeg har lært. Nå vil jeg jobbe på norsk.';
+
+/**
+ * Handed in for the self-check screen. The learner's plan includes advice from a model, which is a
+ * paid call: for the hand-in they are moved to the free plan and their AI is switched off.
+ */
+async function selfCheck(learner: Account) {
+  if ((await attemptsOf(learner, PROFILE_ESSAY)).some((a) => a.status !== 'IN_PROGRESS')) return;
+  const aiSwitchOf = (aiEnabled: boolean) =>
+    api('PUT', `admin/ai/payer-policies/user/${learner.id}`, adminToken(), {
+      aiEnabled,
+      allowedRegions: null,
+      reason: REASON,
+    });
+  await aiSwitchOf(false);
+  await plan('user', learner.id, 'free_individual');
+  try {
+    // The rights reach the other services by an event.
+    await sleep(8_000);
+    await handIn(learner, PROFILE_ESSAY, { text: LEARNER_ESSAY }, 780);
+    did(`essay by ${learner.name}, to check by themselves`);
+    await sleep(8_000);
+  } finally {
+    await plan('user', learner.id, 'student_plus');
+    await aiSwitchOf(true);
+  }
+}
+
 // --- The run ----------------------------------------------------------------------------------
 
 async function accounts(people: Person[]): Promise<Account[]> {
@@ -917,6 +1119,11 @@ async function main() {
     });
     did('learner questionnaire');
   }
+  // The reader picks the text's explanations by the native language: English for the screenshots.
+  if ((await api('GET', 'profiles/me/student', learner.token)).nativeLanguage !== 'en') {
+    await api('PATCH', 'profiles/me/student', learner.token, { nativeLanguage: 'en' });
+    did('the learner reads explanations in English');
+  }
 
   console.log('what they have done');
   const { units, words } = await courseExercises();
@@ -933,6 +1140,12 @@ async function main() {
   await review(teachers[0]!, await essays(schoolId, groupA));
   await selfStudy(learner, units, words);
   await tutorCourse(tutor, soloId);
+
+  console.log('what the screenshots show');
+  await frameWords(words.slice(0, 2).map((w) => w.listId));
+  await frameInstructions();
+  await frameLesson();
+  await selfCheck(learner);
 
   console.log(made.length ? `\n${made.length} things made.` : '\nNothing to add: all of it is there.');
   console.log(JSON.stringify({ schoolId, groupA: a, groupB: b, soloId, learnerId: learner.id }, null, 2));
