@@ -43,7 +43,7 @@ services:
       Auth__PublicKeyPath: /app/keys/jwt_public_key.pem
       Auth__MfaChallengeSecret: ${MFA_CHALLENGE_SECRET:-dev-mfa-secret}
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY:-dev-totp-key-32-chars-minimum!!}
-      Auth__TotpIssuer: SSZPlatform
+      Auth__TotpIssuer: Voxamica
       Auth__AppBaseUrl: ${APP_BASE_URL:-http://localhost:3000}
       InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN:-internal-dev-token}
     volumes:
@@ -261,9 +261,9 @@ services:
       SMTP_SECURE: "false"
       SMTP_USER: ""
       SMTP_PASS: ""
-      EMAIL_FROM_NAME: SSZ Platform
+      EMAIL_FROM_NAME: Voxamica
       EMAIL_FROM_ADDRESS: noreply@ssz.local
-      BRAND_NAME: ${BRAND_NAME:-SSZ}
+      BRAND_NAME: ${BRAND_NAME:-Voxamica}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
       # The review digest (plan 47.5): the engine knows what is waiting, organization
       # knows who reviews it. Off unless asked for — a job that writes to teachers is

@@ -710,7 +710,7 @@ owner's / tutor's `uiLocale` (event `ownerId` / `tutorId`), else en. Never throw
 Registration letters (plan 97, step 5): `email-verification` (the six-digit code large and first, then the button and the link;
 `code: null` → the link only) and `welcome` (the questionnaire paragraph for students only, by the event's `roles`) in uk / ru / nb /
 en by the event's `locale`, else en. The code is never in the subject or in `notifications.template_data` (`withCode`, `locale`
-only). Subject `<BRAND_NAME>: …`; env `BRAND_NAME` (default `SSZ`; `EMAIL_FROM_NAME` is separate — change both with the brand, OQ-23).
+only). Subject `<BRAND_NAME>: …`; env `BRAND_NAME` (default `Voxamica`; `EMAIL_FROM_NAME` is separate — change both with the brand, OQ-23).
 
 Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollment.approved` / `school.enrollment.group_assigned`
 carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`

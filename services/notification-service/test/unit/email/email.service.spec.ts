@@ -15,7 +15,7 @@ const makeConfig = (overrides: object = {}): ConfigService<any> => ({
     port: 1025,
     secure: false,
     fromAddress: 'noreply@ssz.local',
-    fromName: 'SSZ Platform',
+    fromName: 'Voxamica',
     user: undefined,
     pass: undefined,
     ...overrides,
@@ -75,7 +75,7 @@ describe('EmailService', () => {
     });
 
     expect(mockSendMail).toHaveBeenCalledWith({
-      from: '"SSZ Platform" <noreply@ssz.local>',
+      from: '"Voxamica" <noreply@ssz.local>',
       to: 'recipient@example.com',
       subject: 'Test Subject',
       html: '<p>Hello</p>',

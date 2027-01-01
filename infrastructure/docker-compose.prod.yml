@@ -59,7 +59,7 @@ services:
       Auth__PublicKeyPath: /app/keys/jwt_public_key.pem
       Auth__MfaChallengeSecret: ${MFA_CHALLENGE_SECRET}
       Auth__EncryptionKey: ${TOTP_ENCRYPTION_KEY}
-      Auth__TotpIssuer: SSZPlatform
+      Auth__TotpIssuer: Voxamica
       Auth__AppBaseUrl: ${APP_BASE_URL}
       InternalAuth__Token: ${INTERNAL_SERVICE_TOKEN}
     volumes:
@@ -319,7 +319,7 @@ services:
       SMTP_PASS: ${SMTP_PASS}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME}
       EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS}
-      BRAND_NAME: ${BRAND_NAME:-SSZ}
+      BRAND_NAME: ${BRAND_NAME:-Voxamica}
       APP_BASE_URL: ${APP_BASE_URL}
       # Review digest (plan 47.5) and lesson reminders (plan 62): off unless asked for —
       # a job that writes to people is turned on deliberately, not by being deployed.

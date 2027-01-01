@@ -1,17 +1,17 @@
 import { welcomeTemplate } from '../../../../src/infrastructure/email/templates/welcome.template.js';
 
 describe('welcomeTemplate', () => {
-  it('defaults to English and the SSZ brand', () => {
+  it('defaults to English and the Voxamica brand', () => {
     const r = welcomeTemplate({ email: 'user@example.com' });
-    expect(r.subject).toBe('Welcome to SSZ');
+    expect(r.subject).toBe('Welcome to Voxamica');
     expect(r.html).toContain('user@example.com');
   });
 
   it.each([
-    ['uk', 'Ласкаво просимо до SSZ'],
-    ['ru', 'Добро пожаловать в SSZ'],
-    ['nb', 'Velkommen til SSZ'],
-    ['en', 'Welcome to SSZ'],
+    ['uk', 'Ласкаво просимо до Voxamica'],
+    ['ru', 'Добро пожаловать в Voxamica'],
+    ['nb', 'Velkommen til Voxamica'],
+    ['en', 'Welcome to Voxamica'],
   ])('writes %s', (locale, subject) => {
     const r = welcomeTemplate({ email: 'user@example.com', locale });
     expect(r.subject).toBe(subject);
