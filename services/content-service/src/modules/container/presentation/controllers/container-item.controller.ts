@@ -29,6 +29,8 @@ import {
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { ContainerScopeGuard } from '../guards/container-scope.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
+import { PlacementGuard } from '../../../../shared/access-control/presentation/guards/placement.guard.js';
+import { PlacesMaterial } from '../../../../shared/access-control/presentation/decorators/places-material.decorator.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
@@ -63,6 +65,11 @@ import { UpdateContainerItemRequestDto } from '../dto/requests/update-container-
 import { ReorderItemsRequestDto } from '../dto/requests/reorder-items.request.dto.js';
 import { MoveContainerItemRequestDto } from '../dto/requests/move-container-item.request.dto.js';
 import { throwHttpException } from '../utils/domain-error.mapper.js';
+
+/** Both enums carry the same values; anything else is the DTO's to refuse. */
+function entityTypeOfItem(itemType: unknown): TaggableEntityType | undefined {
+  return Object.values(TaggableEntityType).find((type) => type === itemType);
+}
 
 @ApiTags('Container Items')
 @ApiBearerAuth()
@@ -112,8 +119,9 @@ export class ContainerItemController {
   }
 
   @Post()
-  @UseGuards(VisibilityGuard)
+  @UseGuards(VisibilityGuard, PlacementGuard)
   @RequireAccess('edit', { entityType: TaggableEntityType.CONTAINER, idParam: 'containerId' })
+  @PlacesMaterial(({ body }) => [{ type: entityTypeOfItem(body.itemType), id: body.itemId }])
   @ApiOperation({ summary: 'Add an item to a draft version' })
   @ApiCreatedResponse({ type: ContainerItemResponseDto })
   async addItem(

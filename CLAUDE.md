@@ -388,6 +388,16 @@ blocker `ITEM_OUTSIDE_MODULE` (learners and the phone reach a course through its
 only seeds and the raw API). `NO_GRAMMAR` / `EXERCISE_COUNT_LOW` count the modules' items too. Demo «Stein på stein»
 (`prisma/seed-demo-norwegian.ts`) is `SINGLE`: three chapter modules, sections Lesetekst / Ordforråd / Grammatikk / Test.
 
+A course opens what it holds (plan 91, 1.8-227 / 1.8-190, OQ-187): when `VisibilityCheckerService` refuses `view` or `edit` by the material's own row, it asks
+`CONTENT_HOLDER_LOOKUP` for the courses and modules above it (modules, rule pools, listening stages, `practiced_by` of texts, rules and words) **of the same owner**
+(same school; without a school — the same `owner_user_id`) and answers by them: `course_view` (a learner, only what stands in the published version) / `course_staff`
+(draft too) / `co_author_edit`. So the visibility of a course's modules and materials need not follow the course's. Never for `enroll`, deleted material or a non-active
+school. Shares: `READ` is a learner's grant (no draft, no full key), `READ_AND_REVIEW` is staff, `EDIT` on a course also edits what it holds. A route that shows
+drafts or keys asks `isStaffReader(user, entity, grant)`, not `isStaffGrant` alone. A learner saves a word of a `private` list by its item id when its course is readable.
+Checked on the way in (1.8-228): `SchoolClaimGuard` on every create that takes `ownerSchoolId` (school staff, a co-author in that school or `platform_admin`; else 403
+`not_school_staff`), `PlacementGuard` + `@PlacesMaterial` on every route that puts material by id into a course, text or rule (the caller needs `view` of it; else 403
+`material_not_visible`). A new such route takes the same guards.
+
 Share by e-mail (plan 90, session 16 remark 4, variant A): `POST content-shares/by-email { entityType, entityId, email, permission }` —
 edit right + visibility `shared` checked first, then the caller's lookup limit (Redis `content:user-lookup:rl:<userId>`, same env names
 and defaults as organization) → 429 `LOOKUP_RATE_LIMITED`, then user-profile `internal/users/lookup` (`PROFILE_SERVICE_URL`); no account
@@ -475,6 +485,8 @@ only for a verdict without a human). `advisoryRequested` is not read here.
 Rule mastery (plan 91, 1.8-211; `summariseRule`): the mean over the rule's atom cards, an atom not started = 0; an atom no pool exercise asks
 about counts only once practised elsewhere; a rule without atoms — by all its pool's exercises (gap cards stand for a gap-graded one). «Due» looks at
 the practised part only. Content gives `atoms [{ atomId, inPool }]` with `internal/grammar-rules/:id/pool-exercise-ids`.
+Enrolling (plan 91, 1.8-227): `POST enrollments` asks content's `view` rule after the tier — not visible → 403, content down → 502; `FREE_WITHIN_SCHOOL` also needs
+the course to belong to the `schoolId` sent. Enrolment through a group is not asked.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
 Unit contents (plan 903): `GET progress/units/:moduleId/contents` items carry `lastScore` — the score of the last handed-in work that did not pass (status stays `in_progress`; else `null`); clients show
 «with mistakes · N %» and lead to begun and new items before it.
@@ -562,7 +574,7 @@ the next sound; a ladder with nothing passed closes as `skipped`. A word that ca
 Right to the exercise (plan 91, 1.8-205): a **new** attempt asks content-service's `view` rule (`canViewExercise` → `internal/content-items/EXERCISE/:id/visibility`,
 not cached) after the school gate → 403 `EXERCISE_NOT_ACCESSIBLE`; unreadable → 503 `ACCESS_UNKNOWN` (fail closed); somebody else's probe → 404. Work replayed
 from a phone is asked the same way (VoxOrd keeps it on 409 / 5xx, drops it on 403). An attempt already open is resumed and handed in without asking. An enrolment is
-not a right; exercises of a `shared` course are refused to those it was shared with (1.8-227). `internal/exercises/:id` itself asks nobody: a new route that reads by id must.
+not a right; a course the learner may read opens its exercises (content-service, «A course opens what it holds»). `internal/exercises/:id` itself asks nobody: a new route that reads by id must.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner

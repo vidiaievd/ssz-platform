@@ -26,6 +26,9 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
+import { SchoolClaimGuard } from '../../../../shared/access-control/presentation/guards/school-claim.guard.js';
+import { PlacementGuard } from '../../../../shared/access-control/presentation/guards/placement.guard.js';
+import { PlacesMaterial } from '../../../../shared/access-control/presentation/decorators/places-material.decorator.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
@@ -128,6 +131,7 @@ export class GrammarRuleController {
   // ── GrammarRule CRUD ───────────────────────────────────────────────────────
 
   @Post()
+  @UseGuards(SchoolClaimGuard)
   @ApiOperation({ summary: 'Create a new grammar rule' })
   @ApiCreatedResponse({ description: 'Returns the new rule ID' })
   async create(
@@ -493,8 +497,9 @@ export class GrammarRuleController {
   // ── Exercise pool sub-resource ─────────────────────────────────────────────
 
   @Post(':id/pool')
-  @UseGuards(VisibilityGuard)
+  @UseGuards(VisibilityGuard, PlacementGuard)
   @RequireAccess('edit', { entityType: TaggableEntityType.GRAMMAR_RULE })
+  @PlacesMaterial(({ body }) => [{ type: TaggableEntityType.EXERCISE, id: body.exerciseId }])
   @ApiOperation({ summary: 'Add an exercise to the grammar rule exercise pool' })
   @ApiCreatedResponse({ description: 'Returns the new pool entry ID' })
   async addPoolEntry(

@@ -8,7 +8,11 @@ import { EntityResolverRegistry } from './infrastructure/registry/entity-resolve
 import { HttpOrganizationClient } from './infrastructure/clients/http-organization-client.js';
 import { SCHOOL_LEARNER_LOOKUP } from './domain/ports/school-learner-lookup.port.js';
 import { HttpSchoolLearnerLookup } from './infrastructure/clients/http-school-learner-lookup.js';
+import { CONTENT_HOLDER_LOOKUP } from './domain/ports/content-holder-lookup.port.js';
+import { PrismaContentHolderLookup } from './infrastructure/persistence/prisma-content-holder.lookup.js';
 import { VisibilityGuard } from './presentation/guards/visibility.guard.js';
+import { SchoolClaimGuard } from './presentation/guards/school-claim.guard.js';
+import { PlacementGuard } from './presentation/guards/placement.guard.js';
 import type { AppConfig } from '../../config/configuration.js';
 
 // ─── Module graph note ───────────────────────────────────────────────────────
@@ -54,10 +58,20 @@ import type { AppConfig } from '../../config/configuration.js';
   providers: [
     { provide: ORGANIZATION_CLIENT, useClass: HttpOrganizationClient },
     { provide: SCHOOL_LEARNER_LOOKUP, useClass: HttpSchoolLearnerLookup },
+    { provide: CONTENT_HOLDER_LOOKUP, useClass: PrismaContentHolderLookup },
     EntityResolverRegistry,
     VisibilityCheckerService,
     VisibilityGuard,
+    SchoolClaimGuard,
+    PlacementGuard,
   ],
-  exports: [ORGANIZATION_CLIENT, EntityResolverRegistry, VisibilityCheckerService, VisibilityGuard],
+  exports: [
+    ORGANIZATION_CLIENT,
+    EntityResolverRegistry,
+    VisibilityCheckerService,
+    VisibilityGuard,
+    SchoolClaimGuard,
+    PlacementGuard,
+  ],
 })
 export class AccessControlModule {}

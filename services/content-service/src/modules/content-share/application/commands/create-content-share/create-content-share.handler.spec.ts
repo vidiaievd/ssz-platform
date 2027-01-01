@@ -57,7 +57,6 @@ function makeHandler(
     findActiveByEntity: jest.fn(),
     findActiveBySharedWithUser: jest.fn(),
     findExpiredAndNotRevoked: jest.fn(),
-    hasActiveShare: jest.fn(),
     save,
     saveMany: jest.fn(),
   };

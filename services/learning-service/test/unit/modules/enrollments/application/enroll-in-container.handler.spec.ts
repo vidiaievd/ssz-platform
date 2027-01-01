@@ -39,6 +39,9 @@ const makeHandler = (overrides: Partial<{
   learnerWorkspaceId: string | null;
   workspaceLookupError: boolean;
   ownerLookupError: boolean;
+  ownerSchoolId: string | null;
+  isVisible: boolean;
+  visibilityError: boolean;
 }> = {}) => {
   const {
     existingEnrollment = null,
@@ -50,6 +53,9 @@ const makeHandler = (overrides: Partial<{
     learnerWorkspaceId = LEARNER_WORKSPACE_ID,
     workspaceLookupError = false,
     ownerLookupError = false,
+    ownerSchoolId = SCHOOL_ID,
+    isVisible = true,
+    visibilityError = false,
   } = overrides;
 
   const repo = {
@@ -62,14 +68,16 @@ const makeHandler = (overrides: Partial<{
 
   const contentClient = {
     getContentMetadata: jest.fn(),
-    checkVisibilityForUser: jest.fn(),
+    checkVisibilityForUser: visibilityError
+      ? mockFn().mockResolvedValue(Result.fail(new ContentClientError('timeout')))
+      : mockFn().mockResolvedValue(Result.ok({ isVisible })),
     getAccessTier: tierError
       ? mockFn().mockResolvedValue(Result.fail(new ContentClientError('timeout')))
       : mockFn().mockResolvedValue(Result.ok({ accessTier, maintenanceStatus })),
     getContainerLeafItems: jest.fn(),
     getContainerOwner: ownerLookupError
       ? mockFn().mockResolvedValue(Result.fail(new ContentClientError('timeout')))
-      : mockFn().mockResolvedValue(Result.ok({ ownerUserId: OWNER_ID, ownerSchoolId: null })),
+      : mockFn().mockResolvedValue(Result.ok({ ownerUserId: OWNER_ID, ownerSchoolId })),
   } as unknown as IContentClient;
 
   const orgClient = {
@@ -271,6 +279,68 @@ describe('EnrollInContainerHandler', () => {
 
       expect(result.isOk).toBe(true);
       expect(result.value.schoolId).toBeNull();
+    });
+  });
+
+  // Plan 91, 1.8-227: a tier is not a right to see the course.
+  describe('the right to see the course', () => {
+    it('refuses a free course the learner may not view, saving nothing', async () => {
+      const { handler, repo, publisher, contentClient } = makeHandler({ isVisible: false });
+
+      const result = await handler.execute(new EnrollInContainerCommand(USER_ID, CONTAINER_ID));
+
+      expect(result.error).toBeInstanceOf(AccessDeniedForContainerError);
+      expect(contentClient.checkVisibilityForUser).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'CONTAINER', id: CONTAINER_ID }),
+        USER_ID,
+      );
+      expect(repo.save).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
+    });
+
+    it('does not let a learner who left back into a course closed to them since', async () => {
+      const existing = Enrollment.create({ userId: USER_ID, containerId: CONTAINER_ID }, NOW);
+      existing.unenroll();
+      const { handler, repo } = makeHandler({ existingEnrollment: existing, isVisible: false });
+
+      const result = await handler.execute(new EnrollInContainerCommand(USER_ID, CONTAINER_ID));
+
+      expect(result.error).toBeInstanceOf(AccessDeniedForContainerError);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('fails closed when the right cannot be read', async () => {
+      const { handler, repo } = makeHandler({ visibilityError: true });
+
+      const result = await handler.execute(new EnrollInContainerCommand(USER_ID, CONTAINER_ID));
+
+      expect(result.error).toBeInstanceOf(ContentServiceUnavailableError);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it("refuses another school's course named under the caller's own school", async () => {
+      const { handler, repo, orgClient } = makeHandler({
+        accessTier: 'FREE_WITHIN_SCHOOL',
+        ownerSchoolId: 'ffffffff-0000-4000-8000-000000000006',
+      });
+
+      const result = await handler.execute(
+        new EnrollInContainerCommand(USER_ID, CONTAINER_ID, SCHOOL_ID),
+      );
+
+      expect(result.error).toBeInstanceOf(AccessDeniedForContainerError);
+      expect(orgClient.getMemberRole).not.toHaveBeenCalled();
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('fails closed when the owning school cannot be read', async () => {
+      const { handler } = makeHandler({ accessTier: 'FREE_WITHIN_SCHOOL', ownerLookupError: true });
+
+      const result = await handler.execute(
+        new EnrollInContainerCommand(USER_ID, CONTAINER_ID, SCHOOL_ID),
+      );
+
+      expect(result.error).toBeInstanceOf(ContentServiceUnavailableError);
     });
   });
 

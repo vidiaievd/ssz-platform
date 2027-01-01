@@ -1,6 +1,9 @@
 import { Inject, Logger } from '@nestjs/common';
 import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Result } from '../../../../../shared/kernel/result.js';
+import { VisibilityCheckerService } from '../../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import { TaggableEntityType } from '../../../../../shared/access-control/domain/types/taggable-entity-type.js';
+import { EntityResolverRegistry } from '../../../../../shared/access-control/infrastructure/registry/entity-resolver-registry.js';
 import { DifficultyLevel } from '../../../../container/domain/value-objects/difficulty-level.vo.js';
 import { Visibility } from '../../../../container/domain/value-objects/visibility.vo.js';
 import { VocabularyDomainError } from '../../../../vocabulary/domain/exceptions/vocabulary-domain.exceptions.js';
@@ -63,6 +66,8 @@ export class CaptureWordHandler implements ICommandHandler<
     @Inject(PERSONAL_VOCABULARY_READER)
     private readonly reader: IPersonalVocabularyReader,
     private readonly commandBus: CommandBus,
+    private readonly visibility: VisibilityCheckerService,
+    private readonly entities: EntityResolverRegistry,
   ) {}
 
   async execute(command: CaptureWordCommand): Promise<Result<CaptureWordResult, CaptureWordError>> {
@@ -119,6 +124,18 @@ export class CaptureWordHandler implements ICommandHandler<
     return Result.ok({ form, match });
   }
 
+  /** A private list is read only through a course that holds it — the ordinary `view` rule. */
+  private async mayReadList(userId: string, listId: string): Promise<boolean> {
+    const list = await this.entities.resolve(TaggableEntityType.VOCABULARY_LIST, listId);
+    if (!list) return false;
+    const decision = await this.visibility.canAccess(
+      { userId, roles: [], isPlatformAdmin: false },
+      list,
+      'view',
+    );
+    return decision.allowed;
+  }
+
   /**
    * A catalogue item the student added itself — from a course list or a text's glossary
    * (VoxOrd, platform plan 91, 1.8-158). No guessing by form: this item, phrase or not. The
@@ -134,6 +151,9 @@ export class CaptureWordHandler implements ICommandHandler<
       command.userId,
     );
     if (!item || item.targetLanguage !== command.targetLanguage) {
+      return Result.fail(PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND);
+    }
+    if (item.privateListId && !(await this.mayReadList(command.userId, item.privateListId))) {
       return Result.fail(PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND);
     }
     const tapped = SurfaceForm.from(command.surfaceForm);

@@ -18,11 +18,6 @@ export interface IContentShareRepository {
     filter: ContentShareFilter,
   ): Promise<PaginatedResult<ContentShareEntity>>;
   findExpiredAndNotRevoked(now: Date): Promise<ContentShareEntity[]>;
-  hasActiveShare(
-    entityType: TaggableEntityType,
-    entityId: string,
-    userId: string,
-  ): Promise<boolean>;
   save(entity: ContentShareEntity): Promise<ContentShareEntity>;
   saveMany(entities: ContentShareEntity[]): Promise<void>;
 }

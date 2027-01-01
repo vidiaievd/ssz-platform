@@ -26,6 +26,12 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard.js';
 import { VisibilityGuard } from '../../../../shared/access-control/presentation/guards/visibility.guard.js';
+import { SchoolClaimGuard } from '../../../../shared/access-control/presentation/guards/school-claim.guard.js';
+import { PlacementGuard } from '../../../../shared/access-control/presentation/guards/placement.guard.js';
+import {
+  PlacesMaterial,
+  type PlacedMaterial,
+} from '../../../../shared/access-control/presentation/decorators/places-material.decorator.js';
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator.js';
@@ -132,6 +138,15 @@ import { LessonExerciseLinkResponseDto } from '../dto/responses/lesson-exercise-
 // Error mapper
 import { throwHttpException } from '../utils/domain-error.mapper.js';
 
+/** The exercises a stage list names; read before validation, so the shape is not trusted. */
+function stagedExercises(stages: unknown): PlacedMaterial[] {
+  if (!Array.isArray(stages)) return [];
+  return stages.map((stage: { exerciseId?: unknown } | null) => ({
+    type: TaggableEntityType.EXERCISE,
+    id: stage?.exerciseId,
+  }));
+}
+
 @ApiTags('Lessons')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -145,6 +160,7 @@ export class LessonController {
   // ── Lesson CRUD ────────────────────────────────────────────────────────────
 
   @Post()
+  @UseGuards(SchoolClaimGuard)
   @ApiOperation({ summary: 'Create a new lesson' })
   @ApiCreatedResponse({ description: 'Returns the new lesson ID' })
   async createLesson(
@@ -508,8 +524,9 @@ export class LessonController {
   }
 
   @Put(':id/variants/:variantId/comprehension-question')
-  @UseGuards(VisibilityGuard)
+  @UseGuards(VisibilityGuard, PlacementGuard)
   @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @PlacesMaterial(({ body }) => [{ type: TaggableEntityType.EXERCISE, id: body.exerciseId }])
   @ApiOperation({
     summary: 'Link (or replace) the comprehension-check exercise for a VIDEO lesson variant',
   })
@@ -572,8 +589,9 @@ export class LessonController {
   // variants stage the same way for a post-reading check (spec 17 §2.1).
 
   @Post(':id/variants/:variantId/listening-stages')
-  @UseGuards(VisibilityGuard)
+  @UseGuards(VisibilityGuard, PlacementGuard)
   @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @PlacesMaterial(({ body }) => stagedExercises(body.stages))
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary:
@@ -904,8 +922,11 @@ export class LessonController {
   }
 
   @Put(':id/exercises/:exerciseId')
-  @UseGuards(VisibilityGuard)
+  @UseGuards(VisibilityGuard, PlacementGuard)
   @RequireAccess('edit', { entityType: TaggableEntityType.LESSON })
+  @PlacesMaterial(({ params }) => [
+    { type: TaggableEntityType.EXERCISE, id: params.exerciseId },
+  ])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Link an exercise to this text. Idempotent; places it nowhere' })
   @ApiNoContentResponse()

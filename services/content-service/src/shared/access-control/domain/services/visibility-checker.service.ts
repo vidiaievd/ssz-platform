@@ -15,6 +15,9 @@ import { ENTITLEMENT_LOOKUP } from '../ports/entitlement-lookup.port.js';
 import type { IEntitlementLookup } from '../ports/entitlement-lookup.port.js';
 import { SCHOOL_LEARNER_LOOKUP } from '../ports/school-learner-lookup.port.js';
 import type { ISchoolLearnerLookup } from '../ports/school-learner-lookup.port.js';
+import { CONTENT_HOLDER_LOOKUP } from '../ports/content-holder-lookup.port.js';
+import type { ContentHolder, IContentHolderLookup } from '../ports/content-holder-lookup.port.js';
+import { SharePermission } from '../../../../modules/content-share/domain/value-objects/share-permission.vo.js';
 
 const SCHOOL_STATUS_CACHE_MS = 30_000;
 
@@ -23,9 +26,11 @@ const DENY = (reason: string): AccessDecision => ({ allowed: false, reason });
 
 /**
  * The grants that come from making, teaching or co-authoring the material rather than from
- * studying it: everything `canAccess` allows except `public`, `school_student_view` and
- * `former_school_learner`.
- * Shares are collaborator grants (the web calls them «Collaborators»), so they count here.
+ * studying it: everything `canAccess` allows except `public`, `school_student_view`,
+ * `former_school_learner`, `active_share` and `course_view`.
+ * A share counts when it lets one edit or review. The plain one — the web's «Reader» — is how a
+ * `shared` course is opened to a learner: it used to hand over drafts and full answer keys
+ * (plan 91, 1.8-227).
  *
  * Kept next to the algorithm on purpose — a new ALLOW reason added above is a question
  * this list has to answer, and here it cannot be missed.
@@ -37,8 +42,16 @@ const STAFF_REASONS: ReadonlySet<string> = new Set([
   'co_author_edit',
   'school_member',
   'school_editor',
-  'active_share',
+  'review_share',
+  'course_staff',
 ]);
+
+/** Why a share lets one look: the permission says whether as a learner or as staff. */
+const SHARED_VIEW_REASON: Record<SharePermission, string> = {
+  [SharePermission.READ]: 'active_share',
+  [SharePermission.READ_AND_REVIEW]: 'review_share',
+  [SharePermission.EDIT]: 'co_author_edit',
+};
 
 /** Whether an allowed decision was granted to staff rather than to a learner. */
 export function isStaffGrant(decision: AccessDecision): boolean {
@@ -56,9 +69,24 @@ export class VisibilityCheckerService {
     @Inject(CONTENT_SHARE_LOOKUP) private readonly shareLookup: IContentShareLookup,
     @Inject(ENTITLEMENT_LOOKUP) private readonly entitlementLookup: IEntitlementLookup,
     @Inject(SCHOOL_LEARNER_LOOKUP) private readonly schoolLearners: ISchoolLearnerLookup,
+    @Inject(CONTENT_HOLDER_LOOKUP) private readonly holderLookup: IContentHolderLookup,
   ) {}
 
   async canAccess(
+    user: AuthenticatedUser,
+    entity: AccessibleEntity,
+    action: AccessAction,
+  ): Promise<AccessDecision> {
+    const own = await this.decideByItself(user, entity, action);
+    if (own.allowed || entity.deletedAt !== null || action === 'enroll') return own;
+    // The school's state refuses everybody, a co-author included.
+    if (own.reason === SCHOOL_NOT_ACTIVE_REASON) return own;
+
+    return (await this.decideByCourse(user, entity, action)) ?? own;
+  }
+
+  /** The entity's own visibility, owner and shares — nothing about where it stands. */
+  private async decideByItself(
     user: AuthenticatedUser,
     entity: AccessibleEntity,
     action: AccessAction,
@@ -70,12 +98,7 @@ export class VisibilityCheckerService {
     // write a document it was refused to read. Asked only after a refusal: an extra lookup on
     // every learner's view would buy nothing.
     if (action === 'view' && !decision.allowed && entity.deletedAt === null) {
-      const hasEditShare = await this.shareLookup.hasActiveEditShare(
-        entity.entityType,
-        entity.id,
-        user.userId,
-      );
-      if (hasEditShare) return ALLOW('co_author_edit');
+      if (await this.isCoAuthor(user, entity)) return ALLOW('co_author_edit');
     }
 
     if (action === 'view' && !decision.allowed && (await this.isFormerSchoolLearner(user, entity))) {
@@ -83,6 +106,62 @@ export class VisibilityCheckerService {
     }
 
     return decision;
+  }
+
+  /**
+   * What the course gives to the material in it (plan 91, 1.8-227, 1.8-190, OQ-187). Access is
+   * given on the course — its visibility, a share — while every module, lesson and exercise
+   * carries a visibility of its own, set when it was created: a course opened later stayed shut
+   * inside. So a refused `view` is asked once more of the courses and modules that hold the
+   * material in their published versions, and `edit` belongs to the co-author of a course that
+   * holds it, drafts included.
+   *
+   * Only holders of the same owner count (`IContentHolderLookup`), and only a refusal gets here:
+   * material open by itself costs nothing more.
+   */
+  private async decideByCourse(
+    user: AuthenticatedUser,
+    entity: AccessibleEntity,
+    action: 'view' | 'edit',
+  ): Promise<AccessDecision | null> {
+    const holders: ContentHolder[] = await this.holderLookup.holdersOf(entity);
+
+    if (action === 'view') {
+      for (const { container, live } of holders) {
+        if (!live) continue;
+        const decision = await this.decideByItself(user, container, 'view');
+        if (decision.allowed) {
+          return ALLOW(isStaffGrant(decision) ? 'course_staff' : 'course_view');
+        }
+      }
+    }
+
+    for (const { container } of holders) {
+      if (await this.isCoAuthor(user, container)) return ALLOW('co_author_edit');
+    }
+    return null;
+  }
+
+  /**
+   * Whether this reader is staff to the material, when it was opened to them as to anybody: a
+   * co-author of a public course is let in as `public`, and the builder still needs the draft.
+   * For the routes that show staff more; costs lookups only when the grant is a learner's.
+   */
+  async isStaffReader(
+    user: AuthenticatedUser,
+    entity: AccessibleEntity,
+    grant: AccessDecision,
+  ): Promise<boolean> {
+    return isStaffGrant(grant) || (await this.canAccess(user, entity, 'edit')).allowed;
+  }
+
+  private async isCoAuthor(user: AuthenticatedUser, entity: AccessibleEntity): Promise<boolean> {
+    const permission = await this.shareLookup.activePermission(
+      entity.entityType,
+      entity.id,
+      user.userId,
+    );
+    return permission === SharePermission.EDIT;
   }
 
   /**
@@ -151,12 +230,7 @@ export class VisibilityCheckerService {
     // independent of visibility/school ownership. Checked before the school
     // branch so co-authors don't need school membership at all.
     if (action === 'edit') {
-      const hasEditShare = await this.shareLookup.hasActiveEditShare(
-        entity.entityType,
-        entity.id,
-        user.userId,
-      );
-      if (hasEditShare) return ALLOW('co_author_edit');
+      if (await this.isCoAuthor(user, entity)) return ALLOW('co_author_edit');
     }
 
     // 4. School content — resolve member role once and cache for this request.
@@ -210,13 +284,13 @@ export class VisibilityCheckerService {
       }
 
       case Visibility.SHARED: {
-        const hasShare = await this.shareLookup.hasActiveShare(
+        const permission = await this.shareLookup.activePermission(
           entity.entityType,
           entity.id,
           user.userId,
         );
-        if (hasShare) {
-          if (action === 'view') return ALLOW('active_share');
+        if (permission !== null) {
+          if (action === 'view') return ALLOW(SHARED_VIEW_REASON[permission]);
           return this.checkAccessTier(user, entity, cachedRole);
         }
         return DENY('no_active_share');
