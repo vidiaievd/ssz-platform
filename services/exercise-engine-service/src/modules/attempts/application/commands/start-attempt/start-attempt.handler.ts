@@ -127,6 +127,10 @@ import type { ExercisePathSnapshot } from '../../../domain/entities/attempt.enti
 export type StartAttemptError =
   | ContentClientError
   | { code: 'ALREADY_IN_PROGRESS'; attemptId: string }
+  /** The learner may not read this exercise, so they may not work on it (plan 91, 1.8-205). */
+  | { code: 'EXERCISE_NOT_ACCESSIBLE' }
+  /** Whether they may could not be found out. Not a refusal: the same start may pass later. */
+  | { code: 'ACCESS_UNKNOWN' }
   /**
    * `minimal_pairs`: the author allows this many sittings and the learner has handed in that
    * many already (plan 72, Q4-A). `0` sittings is unlimited and never refuses.
@@ -812,6 +816,21 @@ export class StartAttemptHandler implements ICommandHandler<StartAttemptCommand>
     // and the check of that attempt stay gated; only a fresh attempt is refused here.
     if (existing === null) {
       await this.schoolGate?.assertExerciseOpen(command.exerciseId);
+
+      // The definition below is read service to service, where nobody asks whose request it is:
+      // an id was enough to work on a school's closed exercise and land in its review queue
+      // (plan 91, 1.8-205). After the school gate, so that a learner of a closed school still
+      // hears 409 — the phone keeps offline work on that answer and drops it on a 403. Fails
+      // closed: an unknown right is no right, and a 5xx leaves offline work in the phone's queue.
+      const access = await this.contentClient.canViewExercise(command.exerciseId, command.userId);
+      if (access.isFail) {
+        return Result.fail<StartAttemptResult, StartAttemptError>(
+          access.error.statusCode === 404 ? access.error : { code: 'ACCESS_UNKNOWN' },
+        );
+      }
+      if (!access.value) {
+        return Result.fail<StartAttemptResult, StartAttemptError>({ code: 'EXERCISE_NOT_ACCESSIBLE' });
+      }
     }
 
     // A sitting dealt on the phone (VoxOrd offline plan, B6). Only a PRACTICE `minimal_pairs`

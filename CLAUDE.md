@@ -559,6 +559,10 @@ the next sound; a ladder with nothing passed closes as `skipped`. A word that ca
 `reference_not_ready` stay a retry. A not-measured verdict carries `unmeasured` (`quiet` / `unreadable` /
 `not_heard` / `between_tones` / `melody_unclear`) — the clients say why.
 `SOUND_SESSION_KEEP_TAKES=true` (dev only, plan 91, 1.8-122): a measured take is not discarded — kept in media for a toneme analysis.
+Right to the exercise (plan 91, 1.8-205): a **new** attempt asks content-service's `view` rule (`canViewExercise` → `internal/content-items/EXERCISE/:id/visibility`,
+not cached) after the school gate → 403 `EXERCISE_NOT_ACCESSIBLE`; unreadable → 503 `ACCESS_UNKNOWN` (fail closed); somebody else's probe → 404. Work replayed
+from a phone is asked the same way (VoxOrd keeps it on 409 / 5xx, drops it on 403). An attempt already open is resumed and handed in without asking. An enrolment is
+not a right; exercises of a `shared` course are refused to those it was shared with (1.8-227). `internal/exercises/:id` itself asks nobody: a new route that reads by id must.
 School not active (plan 90, phase 5, step 7): `SchoolActivityGate` (cache 30 s, fail open when organization is down) → 409
 `SCHOOL_NOT_ACTIVE { schoolStatus }` on start of a new attempt (an attempt opened before is still resumed, draft included, and the resume answer carries
 `schoolStatus` — the web shows that draft read only), `submit`, `check`, `claim`, `review`, `batch-approve`. The school is the owner

@@ -272,8 +272,16 @@ export class AttemptsController {
   @Post()
   @ApiOperation({ summary: 'Start a new exercise attempt' })
   @ApiResponse({ status: 201, type: StartAttemptResponseDto })
-  @ApiResponse({ status: 404, description: 'Exercise not found' })
+  @ApiResponse({
+    status: 403,
+    description: '`EXERCISE_NOT_ACCESSIBLE` — the caller may not read this exercise (new attempts only)',
+  })
+  @ApiResponse({ status: 404, description: "Exercise not found, or somebody else's probe" })
   @ApiResponse({ status: 409, description: 'Attempt already in progress' })
+  @ApiResponse({
+    status: 503,
+    description: '`ACCESS_UNKNOWN` — the right to the exercise could not be checked; try again',
+  })
   @ApiResponse({
     status: 422,
     description:
@@ -309,6 +317,18 @@ export class AttemptsController {
       if (err instanceof ContentClientError) {
         if (err.statusCode === 404) throw new NotFoundException(err.message);
         throw new UnprocessableEntityException(err.message);
+      }
+      if ('code' in err && err.code === 'EXERCISE_NOT_ACCESSIBLE') {
+        throw new ForbiddenException({
+          message: 'This exercise is not open to you',
+          code: 'EXERCISE_NOT_ACCESSIBLE',
+        });
+      }
+      if ('code' in err && err.code === 'ACCESS_UNKNOWN') {
+        throw new ServiceUnavailableException({
+          message: 'The right to this exercise could not be checked',
+          code: 'ACCESS_UNKNOWN',
+        });
       }
       if ('code' in err && err.code === 'ALREADY_IN_PROGRESS') {
         // The id goes in a field, not only in the sentence: a caller re-opening

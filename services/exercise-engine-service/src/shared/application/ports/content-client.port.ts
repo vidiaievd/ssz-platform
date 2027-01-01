@@ -155,6 +155,14 @@ export interface IContentClient {
     mode: CheckMode,
   ): Promise<Result<ExerciseDefinition, ContentClientError>>;
 
+  /**
+   * May this person read the exercise — content-service's own `view` rule, the one behind
+   * `GET exercises/:id` (plan 91, 1.8-205). Every other read here is a service asking on its own
+   * account, so a start has to put the question itself. 404 = no such exercise, or somebody
+   * else's probe; any other failure = not known, which is not a yes.
+   */
+  canViewExercise(exerciseId: string, userId: string): Promise<Result<boolean, ContentClientError>>;
+
   /** Snapshotted once at attempt start so scoring never makes a cross-service call. */
   getPracticedAtoms(exerciseId: string): Promise<Result<PracticedAtomRef[], ContentClientError>>;
 

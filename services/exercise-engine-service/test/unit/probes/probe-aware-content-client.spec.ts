@@ -60,6 +60,7 @@ function makeClient(probe: ProbeTask | null) {
         instruction: null,
       }),
     ),
+    canViewExercise: jest.fn(async () => Result.ok(false)),
     getPracticedAtoms: jest.fn(async () =>
       Result.ok([{ atomType: 'vocabulary_item', atomId: 'hus' }]),
     ),
@@ -189,6 +190,37 @@ describe('ProbeAwareContentClient', () => {
 
     expect(result.isFail).toBe(true);
     expect((result.error as ContentClientError).statusCode).toBe(503);
+  });
+
+  // Plan 91, 1.8-205: knowing a probe's id is not owning it.
+  describe('who may work on it', () => {
+    it('its own learner, without asking content-service', async () => {
+      const probe = makeProbe();
+      const { client, catalogue } = makeClient(probe);
+
+      const result = await client.canViewExercise(probe.id, 'learner-1');
+
+      expect(result.isOk && result.value).toBe(true);
+      expect(catalogue.canViewExercise).not.toHaveBeenCalled();
+    });
+
+    it('nobody else: to them there is no such exercise', async () => {
+      const probe = makeProbe();
+      const { client } = makeClient(probe);
+
+      const result = await client.canViewExercise(probe.id, 'learner-2');
+
+      expect(result.isFail && result.error).toMatchObject({ statusCode: 404 });
+    });
+
+    it('a catalogue exercise is content-service’s to answer', async () => {
+      const { client, catalogue } = makeClient(null);
+
+      const result = await client.canViewExercise('catalogue-1', 'learner-1');
+
+      expect(result.isOk && result.value).toBe(false);
+      expect(catalogue.canViewExercise).toHaveBeenCalledWith('catalogue-1', 'learner-1');
+    });
   });
 
   // Plan 86, step 13.4c: a template the engine owns has no catalogue row to ask for.

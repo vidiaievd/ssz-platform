@@ -164,6 +164,7 @@ function makeHandlerByMode(templateCode: string, byMode: DefinitionByMode) {
         }),
       );
     }),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: jest.fn(() => Promise.resolve(Result.ok([]))),
     // Not under test here — resolved to a miss so the review-context snapshot
     // (plan 44 §44.4) stays a no-op and this file can focus on withholding.

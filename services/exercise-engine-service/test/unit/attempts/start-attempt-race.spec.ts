@@ -39,6 +39,7 @@ function makeHandler(saveError: Error) {
   };
   const contentClient = {
     getExerciseForAttempt: jest.fn(() => Promise.resolve(Result.ok(ENVELOPE))),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: jest.fn(() => Promise.resolve(Result.ok([]))),
     getExercisePlacement: jest.fn(() =>
       Promise.resolve(Result.fail({ statusCode: 404, message: 'Not placed' })),

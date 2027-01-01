@@ -71,6 +71,29 @@ describe('HttpContentClient', () => {
     );
   });
 
+  it('asks whether this person may view the exercise', async () => {
+    mockHttpService.get.mockReturnValue(of({ data: { isVisible: false, reason: 'private', title: null } }));
+
+    const result = await makeClient().canViewExercise('ex-1', 'user-1');
+
+    expect(result.isOk && result.value).toBe(false);
+    expect(mockHttpService.get).toHaveBeenCalledWith(
+      'http://content:3003/api/v1/internal/content-items/EXERCISE/ex-1/visibility',
+      expect.objectContaining({
+        params: { userId: 'user-1' },
+        headers: { 'x-internal-token': 'test-token' },
+      }),
+    );
+  });
+
+  it('does not read a failed answer about the right as a yes', async () => {
+    mockHttpService.get.mockReturnValue(throwError(() => makeAxiosError(500, 'organization is away')));
+
+    const result = await makeClient().canViewExercise('ex-1', 'user-1');
+
+    expect(result.isFail && result.error).toMatchObject({ statusCode: 500 });
+  });
+
   it('returns Result.fail with status 404 when exercise not found', async () => {
     mockHttpService.get.mockReturnValue(throwError(() => makeAxiosError(404, 'Not found')));
     const client = makeClient();
