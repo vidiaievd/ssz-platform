@@ -46,6 +46,8 @@ export interface GenerateLessonsInput {
 @Injectable()
 export class LessonGeneratorService {
   private readonly logger = new Logger(LessonGeneratorService.name);
+  /** The last run queued per group. In memory: the service runs as one instance. */
+  private readonly runs = new Map<string, Promise<unknown>>();
 
   constructor(
     @Inject(LESSON_REPOSITORY) private readonly lessons: ILessonRepository,
@@ -71,8 +73,23 @@ export class LessonGeneratorService {
    *
    * Called when the pattern changes, when the course changes, and when the group
    * is published — all three ask the same question of the same facts.
+   *
+   * One run at a time per group: publishing arrives from a queue while a person
+   * may be re-laying the same plan, and two runs reading the same rows would
+   * delete them twice (a 500) or write the sessions twice.
    */
   async regenerateTail(input: GenerateLessonsInput): Promise<Lesson[]> {
+    const previous = this.runs.get(input.groupId) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(() => this.relayTail(input));
+    this.runs.set(input.groupId, run);
+    try {
+      return await run;
+    } finally {
+      if (this.runs.get(input.groupId) === run) this.runs.delete(input.groupId);
+    }
+  }
+
+  private async relayTail(input: GenerateLessonsInput): Promise<Lesson[]> {
     const existing = await this.lessons.findAllByGroup(input.groupId);
     const today = utcMidnight(new Date());
 
