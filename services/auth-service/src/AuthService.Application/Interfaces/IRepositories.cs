@@ -143,7 +143,7 @@ public sealed record AdminUserRow(
 public sealed record AdminUserPage(IReadOnlyList<AdminUserRow> Items, int Total);
 
 /// <summary>The card of one account.</summary>
-/// <param name="ActiveTokens">Refresh tokens neither revoked nor expired — one per open session, newest first.</param>
+/// <param name="ActiveTokens">The live refresh token of each open session, newest first.</param>
 /// <param name="LastIssuedByClient">When each client last got a refresh token, revoked or not.</param>
 public sealed record AdminUserRecord(
     AdminUserRow Row,

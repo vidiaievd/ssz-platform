@@ -192,6 +192,58 @@ public sealed class User : AggregateRoot
         return token;
     }
 
+    /// <summary>
+    /// Whether a token already replaced may be exchanged once more: the answer with its successor
+    /// was lost on the way, and the client still holds the old one (plan 91, 1.8-216). Only within
+    /// <paramref name="window"/> of the replacement, and only while nobody has used a successor —
+    /// a used one means two parties hold the session, which is theft. A session ended by sign-out,
+    /// block or password change has no live successor, so it never comes back this way.
+    /// </summary>
+    public bool CanExchangeAgain(RefreshToken token, TimeSpan window, DateTimeOffset now)
+    {
+        if (window <= TimeSpan.Zero) return false;
+        if (token.RevokedAt is not { } replacedAt || now - replacedAt > window) return false;
+
+        var successors = _refreshTokens.Where(t => t.ReplacedTokenId == token.Id).ToList();
+        return successors.Count > 0 && successors.All(t => !t.IsRevoked);
+    }
+
+    /// <summary>
+    /// Exchanges a token for a new one of the same session. A live token ends together with every
+    /// other live token of the session: using one of two successors settles which of them the client
+    /// holds, and the other, if it ever turns up, is reuse. A token exchanged again
+    /// (<see cref="CanExchangeAgain"/>) ends nothing — the first answer may have arrived after all,
+    /// and the client may keep either successor.
+    /// </summary>
+    public RefreshToken RotateRefreshToken(
+        RefreshToken token,
+        string newTokenHash,
+        DateTimeOffset expiresAt)
+    {
+        if (!token.IsRevoked)
+        {
+            token.Revoke();
+            foreach (var other in _refreshTokens.Where(t => t.FamilyId == token.FamilyId && !t.IsRevoked))
+                other.Revoke();
+        }
+
+        var successor = RefreshToken.Create(
+            Id, newTokenHash, token.FamilyId, expiresAt, token.DeviceInfo, token.ClientType, token.Id);
+        _refreshTokens.Add(successor);
+        return successor;
+    }
+
+    /// <summary>
+    /// The live token of every open session, newest first. A session holds two live ones between an
+    /// exchange made again and the next refresh; it is still one session.
+    /// </summary>
+    public IReadOnlyList<RefreshToken> OpenSessions() =>
+        _refreshTokens
+            .Where(t => t.IsActive)
+            .OrderByDescending(t => t.CreatedAt)
+            .DistinctBy(t => t.FamilyId)
+            .ToList();
+
     public void RevokeRefreshTokenFamily(string familyId)
     {
         foreach (var token in _refreshTokens.Where(t => t.FamilyId == familyId))

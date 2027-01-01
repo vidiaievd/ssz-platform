@@ -1,3 +1,5 @@
+using AuthService.Domain.Entities;
+
 namespace AuthService.Application.Options;
 
 public sealed class AuthOptions
@@ -14,6 +16,13 @@ public sealed class AuthOptions
 
     public int AccessTokenLifetimeMinutes { get; set; } = 15;
     public int RefreshTokenLifetimeDays { get; set; } = 7;
+    /// <summary>
+    /// Plan 91, 1.8-216: how long a replaced refresh token is still exchanged while its successor is
+    /// unused — the answer with the successor was lost. A phone loses it together with the
+    /// connection, so it gets a day; the admin panel gets nothing. 0 turns it off.
+    /// </summary>
+    public int RefreshExchangeAgainMobileMinutes { get; set; } = 1440;
+    public int RefreshExchangeAgainWebSeconds { get; set; } = 60;
     public int MfaChallengeLifetimeMinutes { get; set; } = 5;
     /// <summary>Plan 90: how long an administrator without MFA has to set it up after the password.</summary>
     public int MfaSetupLifetimeMinutes { get; set; } = 10;
@@ -40,6 +49,12 @@ public sealed class AuthOptions
         TimeSpan.FromMinutes(AccessTokenLifetimeMinutes);
     public TimeSpan RefreshTokenLifetime =>
         TimeSpan.FromDays(RefreshTokenLifetimeDays);
+    public TimeSpan RefreshExchangeAgainWindow(string clientType) => clientType switch
+    {
+        ClientTypes.Mobile => TimeSpan.FromMinutes(RefreshExchangeAgainMobileMinutes),
+        ClientTypes.Web => TimeSpan.FromSeconds(RefreshExchangeAgainWebSeconds),
+        _ => TimeSpan.Zero,
+    };
     public TimeSpan LockoutDuration =>
         TimeSpan.FromMinutes(LockoutDurationMinutes);
     public TimeSpan MfaChallengeLifetime =>

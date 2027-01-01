@@ -383,8 +383,12 @@ public sealed class RefreshTokenCommandHandler(
             .FindByIdWithTokensAsync(existingToken.UserId, ct)
             ?? throw new UserNotFoundException();
 
-        // Token reuse detected — revoke entire family (theft scenario)
-        if (existingToken.IsRevoked)
+        // Token reuse detected — revoke entire family (theft scenario). A token replaced just now
+        // whose successor nobody has used is not reuse: the answer with it was lost (1.8-216).
+        if (existingToken.IsRevoked && !user.CanExchangeAgain(
+                existingToken,
+                authOptions.Value.RefreshExchangeAgainWindow(existingToken.ClientType),
+                DateTimeOffset.UtcNow))
         {
             user.RevokeRefreshTokenFamily(existingToken.FamilyId);
             await unitOfWork.SaveChangesAsync(ct);
@@ -430,14 +434,8 @@ public sealed class RefreshTokenCommandHandler(
             await lifetimes.ResolveAsync(roles, existingToken.ClientType, ct));
 
         // Rotate — revoke old, issue new in same family
-        existingToken.Revoke();
         var (rawRefreshToken, newTokenHash, _) = tokenService.GenerateRefreshToken();
-        var refreshToken = user.AddRefreshToken(
-            newTokenHash,
-            existingToken.FamilyId,
-            refreshExpiresAt,
-            existingToken.DeviceInfo,
-            existingToken.ClientType);
+        var refreshToken = user.RotateRefreshToken(existingToken, newTokenHash, refreshExpiresAt);
 
         userRepository.AddRefreshToken(refreshToken);
         var accessToken = tokenService.GenerateAccessToken(user.Id, user.Email, roles, adminLevel);

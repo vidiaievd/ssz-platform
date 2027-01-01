@@ -91,13 +91,21 @@ public sealed class AdminUserReader(AuthDbContext db) : IAdminUserReader
 
         var levels = await LevelsAsync([userId], ct);
 
-        // One open session holds one live token: a refresh revokes the token it replaces.
-        var active = await db.RefreshTokens
+        // One open session is one family. It may hold two live tokens for a while, when a refresh
+        // was answered twice (1.8-216): the newest stands for it.
+        var active = (await db.RefreshTokens
             .AsNoTracking()
             .Where(t => t.UserId == userId && !t.IsRevoked && t.ExpiresAt > now)
             .OrderByDescending(t => t.CreatedAt)
-            .Select(t => new AdminSessionToken(t.ClientType, t.CreatedAt, t.ExpiresAt, t.DeviceInfo))
-            .ToListAsync(ct);
+            .Select(t => new
+            {
+                t.FamilyId,
+                Session = new AdminSessionToken(t.ClientType, t.CreatedAt, t.ExpiresAt, t.DeviceInfo),
+            })
+            .ToListAsync(ct))
+            .DistinctBy(t => t.FamilyId)
+            .Select(t => t.Session)
+            .ToList();
 
         var lastIssued = await db.RefreshTokens
             .AsNoTracking()
