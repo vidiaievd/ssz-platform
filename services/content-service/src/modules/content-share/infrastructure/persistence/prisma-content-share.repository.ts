@@ -9,11 +9,14 @@ import type {
 import { ContentShareEntity } from '../../domain/entities/content-share.entity.js';
 import type { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import type { PaginatedResult } from '../../../../shared/kernel/pagination.js';
+import type { SharePermission } from '../../domain/value-objects/share-permission.vo.js';
+import type { IContentShareLookup } from '../../../../shared/access-control/domain/ports/content-share-lookup.port.js';
+import { prismaSharePermissionToDomain } from './mappers/content-share-enum-converters.js';
 import { ContentShareMapper } from './mappers/content-share.mapper.js';
 import { domainEntityTypeToPrisma } from '../../../tag/infrastructure/persistence/mappers/tag-enum-converters.js';
 
 @Injectable()
-export class PrismaContentShareRepository implements IContentShareRepository {
+export class PrismaContentShareRepository implements IContentShareRepository, IContentShareLookup {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CONTENT_EVENT_PUBLISHER) private readonly eventPublisher: IEventPublisher,
@@ -82,41 +85,23 @@ export class PrismaContentShareRepository implements IContentShareRepository {
     return rows.map((r) => ContentShareMapper.toDomain(r));
   }
 
-  async hasActiveShare(
+  async activePermission(
     entityType: TaggableEntityType,
     entityId: string,
     userId: string,
-  ): Promise<boolean> {
-    const now = new Date();
-    const count = await this.prisma.contentShare.count({
+  ): Promise<SharePermission | null> {
+    // One live share per user and entity (content_shares_active_uniq).
+    const share = await this.prisma.contentShare.findFirst({
       where: {
         entityType: domainEntityTypeToPrisma(entityType),
         entityId,
         sharedWithUserId: userId,
         revokedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
+      select: { permission: true },
     });
-    return count > 0;
-  }
-
-  async hasActiveEditShare(
-    entityType: TaggableEntityType,
-    entityId: string,
-    userId: string,
-  ): Promise<boolean> {
-    const now = new Date();
-    const count = await this.prisma.contentShare.count({
-      where: {
-        entityType: domainEntityTypeToPrisma(entityType),
-        entityId,
-        sharedWithUserId: userId,
-        permission: 'EDIT',
-        revokedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
-    });
-    return count > 0;
+    return share ? prismaSharePermissionToDomain(share.permission) : null;
   }
 
   async hasEditShareInSchool(userId: string, schoolId: string): Promise<boolean> {

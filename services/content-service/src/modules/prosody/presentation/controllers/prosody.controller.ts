@@ -32,7 +32,9 @@ import { VisibilityGuard } from '../../../../shared/access-control/presentation/
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { AccessGrant } from '../../../../shared/access-control/presentation/decorators/access-grant.decorator.js';
 import { AccessDeniedException } from '../../../../shared/access-control/presentation/exceptions/access-denied.exception.js';
-import { isStaffGrant } from '../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import { VisibilityCheckerService } from '../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import { AccessEntity } from '../../../../shared/access-control/presentation/decorators/access-entity.decorator.js';
+import type { AccessibleEntity } from '../../../../shared/access-control/domain/types/accessible-entity.js';
 import type { AccessDecision } from '../../../../shared/access-control/domain/types/access-decision.js';
 import { TaggableEntityType } from '../../../../shared/access-control/domain/types/taggable-entity-type.js';
 import type { Result } from '../../../../shared/kernel/result.js';
@@ -91,6 +93,7 @@ export class ProsodyController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly access: VisibilityCheckerService,
   ) {}
 
   // ── Lessons (TEXT variants) ───────────────────────────────────────────────
@@ -194,9 +197,11 @@ export class ProsodyController {
   async findExerciseProsody(
     @Param('id') exerciseId: string,
     @AccessGrant() grant: AccessDecision,
+    @AccessEntity() entity: AccessibleEntity,
+    @CurrentUser() user: AuthenticatedUser,
     @Query('scope') scope?: string,
   ): Promise<ExerciseProsodyResponseDto> {
-    if (scope === 'draft' && !isStaffGrant(grant))
+    if (scope === 'draft' && !(await this.access.isStaffReader(user, entity, grant)))
       throw new AccessDeniedException('draft_is_staff_only');
     const result = await this.queryBus.execute<
       GetExerciseProsodyQuery,

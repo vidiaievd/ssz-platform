@@ -7,6 +7,11 @@ import type { AuthenticatedUser } from '../../../../infrastructure/auth/jwt-veri
 import type { IOrganizationClient } from '../ports/organization-client.port.js';
 import type { IContentShareLookup } from '../ports/content-share-lookup.port.js';
 import type { IEntitlementLookup } from '../ports/entitlement-lookup.port.js';
+import type {
+  ContentHolder,
+  IContentHolderLookup,
+} from '../ports/content-holder-lookup.port.js';
+import { SharePermission } from '../../../../modules/content-share/domain/value-objects/share-permission.vo.js';
 import type { ISchoolLearnerLookup } from '../ports/school-learner-lookup.port.js';
 
 // ── Fixtures ───────────────────────────────────────────────────────────────────
@@ -40,8 +45,8 @@ function makeUser(overrides: Partial<AuthenticatedUser> = {}): AuthenticatedUser
 function makeService(mocks?: {
   getMemberRole?: jest.Mock;
   getSchoolStatus?: jest.Mock;
-  hasActiveShare?: jest.Mock;
-  hasActiveEditShare?: jest.Mock;
+  activePermission?: jest.Mock;
+  holdersOf?: jest.Mock;
   hasActiveEntitlement?: jest.Mock;
   wasSchoolLearner?: jest.Mock;
 }): VisibilityCheckerService {
@@ -53,8 +58,7 @@ function makeService(mocks?: {
     getSchoolReviewAiPolicy: jest.fn().mockResolvedValue(null),
   };
   const shareLookup: IContentShareLookup = {
-    hasActiveShare: mocks?.hasActiveShare ?? jest.fn().mockResolvedValue(false),
-    hasActiveEditShare: mocks?.hasActiveEditShare ?? jest.fn().mockResolvedValue(false),
+    activePermission: mocks?.activePermission ?? jest.fn().mockResolvedValue(null),
     hasEditShareInSchool: jest.fn().mockResolvedValue(false),
   };
   const entitlementLookup: IEntitlementLookup = {
@@ -63,8 +67,19 @@ function makeService(mocks?: {
   const schoolLearners: ISchoolLearnerLookup = {
     wasSchoolLearner: mocks?.wasSchoolLearner ?? jest.fn().mockResolvedValue(false),
   };
-  return new VisibilityCheckerService(orgClient, shareLookup, entitlementLookup, schoolLearners);
+  const holderLookup: IContentHolderLookup = {
+    holdersOf: mocks?.holdersOf ?? jest.fn().mockResolvedValue([]),
+  };
+  return new VisibilityCheckerService(
+    orgClient,
+    shareLookup,
+    entitlementLookup,
+    schoolLearners,
+    holderLookup,
+  );
 }
+
+const shared = (permission: SharePermission) => jest.fn().mockResolvedValue(permission);
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
@@ -181,7 +196,7 @@ describe('VisibilityCheckerService', () => {
       const svc = makeService({
         getSchoolStatus: jest.fn().mockResolvedValue('suspended'),
         getMemberRole: jest.fn().mockResolvedValue('content_admin'),
-        hasActiveEditShare: jest.fn().mockResolvedValue(true),
+        activePermission: shared(SharePermission.EDIT),
       });
       expect((await svc.canAccess(makeUser(), schoolEntity(), 'edit')).reason).toBe('school_not_active');
     });
@@ -262,8 +277,8 @@ describe('VisibilityCheckerService', () => {
 
   // 6b. Co-author with active EDIT share, edit on private (no school) entity → ALLOWED
   it('allows a co-author with an active EDIT share to edit a private entity', async () => {
-    const hasActiveEditShare = jest.fn().mockResolvedValue(true);
-    const svc = makeService({ hasActiveEditShare });
+    const activePermission = shared(SharePermission.EDIT);
+    const svc = makeService({ activePermission });
     const entity = makeEntity({ visibility: Visibility.PRIVATE });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'edit');
@@ -274,8 +289,8 @@ describe('VisibilityCheckerService', () => {
   // 6c. Co-author with active EDIT share bypasses school role checks entirely
   it('allows a co-author with an active EDIT share to edit school-owned content without school membership', async () => {
     const getMemberRole = jest.fn().mockResolvedValue(null);
-    const hasActiveEditShare = jest.fn().mockResolvedValue(true);
-    const svc = makeService({ getMemberRole, hasActiveEditShare });
+    const activePermission = shared(SharePermission.EDIT);
+    const svc = makeService({ getMemberRole, activePermission });
     const entity = makeEntity({ ownerSchoolId: SCHOOL_ID, visibility: Visibility.SCHOOL_PRIVATE });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'edit');
@@ -286,9 +301,7 @@ describe('VisibilityCheckerService', () => {
 
   // 6d. READ-only share (no EDIT) does not grant edit access
   it('denies edit for a user with only a view-level share', async () => {
-    const hasActiveShare = jest.fn().mockResolvedValue(true);
-    const hasActiveEditShare = jest.fn().mockResolvedValue(false);
-    const svc = makeService({ hasActiveShare, hasActiveEditShare });
+    const svc = makeService({ activePermission: shared(SharePermission.READ) });
     const entity = makeEntity({ visibility: Visibility.SHARED });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'edit');
@@ -298,8 +311,8 @@ describe('VisibilityCheckerService', () => {
   // 6e. Whoever may edit may also look: a co-author outside the owning school
   it('lets a co-author with an EDIT share view school content they are not a member of', async () => {
     const getMemberRole = jest.fn().mockResolvedValue(null);
-    const hasActiveEditShare = jest.fn().mockResolvedValue(true);
-    const svc = makeService({ getMemberRole, hasActiveEditShare });
+    const activePermission = shared(SharePermission.EDIT);
+    const svc = makeService({ getMemberRole, activePermission });
     const entity = makeEntity({ ownerSchoolId: SCHOOL_ID, visibility: Visibility.SCHOOL_PRIVATE });
     const result = await svc.canAccess(makeUser(), entity, 'view');
     expect(result).toEqual({ allowed: true, reason: 'co_author_edit' });
@@ -307,11 +320,11 @@ describe('VisibilityCheckerService', () => {
 
   // 6f. The edit-share lookup is a fallback, not a toll on every learner's view
   it('does not look up an edit share when the view is already allowed', async () => {
-    const hasActiveEditShare = jest.fn().mockResolvedValue(true);
-    const svc = makeService({ hasActiveEditShare });
+    const activePermission = shared(SharePermission.EDIT);
+    const svc = makeService({ activePermission });
     const result = await svc.canAccess(makeUser(), makeEntity(), 'view');
     expect(result.reason).toBe('public');
-    expect(hasActiveEditShare).not.toHaveBeenCalled();
+    expect(activePermission).not.toHaveBeenCalled();
   });
 
   // 6g. A refused view stays refused without an edit share
@@ -451,8 +464,8 @@ describe('VisibilityCheckerService', () => {
 
   // 17. shared + active share → ALLOWED
   it('allows view on shared entity with active share', async () => {
-    const hasActiveShare = jest.fn().mockResolvedValue(true);
-    const svc = makeService({ hasActiveShare });
+    const activePermission = shared(SharePermission.READ);
+    const svc = makeService({ activePermission });
     const entity = makeEntity({ visibility: Visibility.SHARED });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'view');
@@ -462,8 +475,8 @@ describe('VisibilityCheckerService', () => {
 
   // 18. shared + no share → DENIED
   it('denies view on shared entity with no active share', async () => {
-    const hasActiveShare = jest.fn().mockResolvedValue(false);
-    const svc = makeService({ hasActiveShare });
+    const activePermission = jest.fn().mockResolvedValue(null);
+    const svc = makeService({ activePermission });
     const entity = makeEntity({ visibility: Visibility.SHARED });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'view');
@@ -473,8 +486,8 @@ describe('VisibilityCheckerService', () => {
 
   // 19. shared + expired share (share lookup returns false) → DENIED
   it('denies view on shared entity when share is expired', async () => {
-    const hasActiveShare = jest.fn().mockResolvedValue(false);
-    const svc = makeService({ hasActiveShare });
+    const activePermission = jest.fn().mockResolvedValue(null);
+    const svc = makeService({ activePermission });
     const entity = makeEntity({ visibility: Visibility.SHARED });
     const user = makeUser();
     const result = await svc.canAccess(user, entity, 'view');
@@ -515,15 +528,137 @@ describe('VisibilityCheckerService', () => {
   });
 });
 
+// Plan 91, 1.8-227 / 1.8-190: access is given on the course, material carries its own visibility.
+describe('VisibilityCheckerService — material inside a course', () => {
+  const lesson = (overrides: Partial<AccessibleEntity> = {}) =>
+    makeEntity({
+      id: 'lesson-1',
+      entityType: TaggableEntityType.LESSON,
+      visibility: Visibility.PRIVATE,
+      accessTier: undefined,
+      ...overrides,
+    });
+  const course = (overrides: Partial<AccessibleEntity> = {}, live = true): ContentHolder => ({
+    container: makeEntity({ id: 'course-1', ...overrides }),
+    live,
+  });
+  const inside = (...holders: ContentHolder[]) => jest.fn().mockResolvedValue(holders);
+  /** The share is on the course, as the web gives it — never on the lesson. */
+  const courseShare = (permission: SharePermission) =>
+    jest.fn((_type: TaggableEntityType, id: string) =>
+      Promise.resolve(id === 'course-1' ? permission : null),
+    );
+
+  it('opens private material of a public course as to a learner', async () => {
+    const svc = makeService({ holdersOf: inside(course()) });
+    const result = await svc.canAccess(makeUser(), lesson(), 'view');
+    expect(result).toEqual({ allowed: true, reason: 'course_view' });
+    expect(isStaffGrant(result)).toBe(false);
+  });
+
+  it("opens a school's course to its student, whatever the lesson was created as", async () => {
+    const school = { ownerSchoolId: SCHOOL_ID, visibility: Visibility.SCHOOL_PRIVATE };
+    const svc = makeService({
+      getMemberRole: jest.fn().mockResolvedValue('student'),
+      holdersOf: inside(course(school)),
+    });
+    const result = await svc.canAccess(makeUser(), lesson({ ownerSchoolId: SCHOOL_ID }), 'view');
+    expect(result).toEqual({ allowed: true, reason: 'course_view' });
+  });
+
+  it('opens a shared course to its reader, as a learner and for reading only', async () => {
+    const svc = makeService({
+      activePermission: courseShare(SharePermission.READ),
+      holdersOf: inside(course({ visibility: Visibility.SHARED })),
+    });
+    const entity = lesson({ visibility: Visibility.SHARED });
+    expect(await svc.canAccess(makeUser(), entity, 'view')).toEqual({
+      allowed: true,
+      reason: 'course_view',
+    });
+    expect((await svc.canAccess(makeUser(), entity, 'edit')).allowed).toBe(false);
+  });
+
+  it('keeps it shut when the course is shut to this reader', async () => {
+    const svc = makeService({ holdersOf: inside(course({ visibility: Visibility.PRIVATE })) });
+    const result = await svc.canAccess(makeUser(), lesson(), 'view');
+    expect(result).toEqual({ allowed: false, reason: 'private' });
+  });
+
+  it('does not show what stands only in a draft', async () => {
+    const svc = makeService({ holdersOf: inside(course({}, false)) });
+    expect((await svc.canAccess(makeUser(), lesson(), 'view')).allowed).toBe(false);
+  });
+
+  it('lets a co-author of the course read and edit what it holds, drafts included', async () => {
+    const svc = makeService({
+      activePermission: courseShare(SharePermission.EDIT),
+      holdersOf: inside(course({ visibility: Visibility.SHARED }, false)),
+    });
+    for (const action of ['view', 'edit'] as const) {
+      const result = await svc.canAccess(makeUser(), lesson(), action);
+      expect(result).toEqual({ allowed: true, reason: 'co_author_edit' });
+    }
+  });
+
+  it('gives no edit right through a course that is merely open', async () => {
+    const svc = makeService({ holdersOf: inside(course()) });
+    expect(await svc.canAccess(makeUser(), lesson(), 'edit')).toEqual({
+      allowed: false,
+      reason: 'not_owner',
+    });
+  });
+
+  it('refuses a co-author while the school is not active', async () => {
+    const holdersOf = inside(course({ ownerSchoolId: SCHOOL_ID }));
+    const svc = makeService({
+      getSchoolStatus: jest.fn().mockResolvedValue('suspended'),
+      activePermission: courseShare(SharePermission.EDIT),
+      holdersOf,
+    });
+    const result = await svc.canAccess(makeUser(), lesson({ ownerSchoolId: SCHOOL_ID }), 'edit');
+    expect(result).toEqual({ allowed: false, reason: 'school_not_active' });
+    expect(holdersOf).not.toHaveBeenCalled();
+  });
+
+  it('asks about the course only after a refusal, and never for deleted material or enrol', async () => {
+    const holdersOf = inside(course());
+    const svc = makeService({ holdersOf });
+    await svc.canAccess(makeUser(), lesson({ visibility: Visibility.PUBLIC }), 'view');
+    await svc.canAccess(makeUser(), lesson({ deletedAt: new Date() }), 'view');
+    await svc.canAccess(makeUser(), makeEntity({ visibility: Visibility.PRIVATE }), 'enroll');
+    expect(holdersOf).not.toHaveBeenCalled();
+  });
+
+  it('counts a co-author of a public course as staff though anybody may read it', async () => {
+    const svc = makeService({
+      activePermission: courseShare(SharePermission.EDIT),
+      holdersOf: inside(course()),
+    });
+    const entity = lesson({ visibility: Visibility.PUBLIC });
+    const grant = await svc.canAccess(makeUser(), entity, 'view');
+    expect(grant.reason).toBe('public');
+    expect(await svc.isStaffReader(makeUser(), entity, grant)).toBe(true);
+    expect(await makeService().isStaffReader(makeUser(), entity, grant)).toBe(false);
+  });
+});
+
 describe('isStaffGrant', () => {
-  it.each(['platform_admin', 'owner', 'co_author_edit', 'school_member', 'active_share'])(
+  it.each([
+    'platform_admin',
+    'owner',
+    'co_author_edit',
+    'school_member',
+    'review_share',
+    'course_staff',
+  ])(
     'counts %s as staff',
     (reason) => {
       expect(isStaffGrant({ allowed: true, reason })).toBe(true);
     },
   );
 
-  it.each(['public', 'school_student_view'])('counts %s as a learner', (reason) => {
+  it.each(['public', 'school_student_view', 'active_share', 'course_view'])('counts %s as a learner', (reason) => {
     expect(isStaffGrant({ allowed: true, reason })).toBe(false);
   });
 

@@ -32,7 +32,12 @@ import { SchoolClaimGuard } from '../../../../shared/access-control/presentation
 import { RequireAccess } from '../../../../shared/access-control/presentation/decorators/require-access.decorator.js';
 import { AccessGrant } from '../../../../shared/access-control/presentation/decorators/access-grant.decorator.js';
 import { AccessDeniedException } from '../../../../shared/access-control/presentation/exceptions/access-denied.exception.js';
-import { isStaffGrant } from '../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import {
+  isStaffGrant,
+  VisibilityCheckerService,
+} from '../../../../shared/access-control/domain/services/visibility-checker.service.js';
+import { AccessEntity } from '../../../../shared/access-control/presentation/decorators/access-entity.decorator.js';
+import type { AccessibleEntity } from '../../../../shared/access-control/domain/types/accessible-entity.js';
 import type { AccessDecision } from '../../../../shared/access-control/domain/types/access-decision.js';
 import { learnerAnswerKey } from '../../domain/services/learner-answer-key.js';
 
@@ -122,6 +127,7 @@ export class ExerciseController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly access: VisibilityCheckerService,
   ) {}
 
   // ── Exercise CRUD ──────────────────────────────────────────────────────────
@@ -247,9 +253,16 @@ export class ExerciseController {
   async findWithAnswers(
     @Param('id') id: string,
     @AccessGrant() grant: AccessDecision,
+    @AccessEntity() entity: AccessibleEntity,
+    @CurrentUser() user: AuthenticatedUser,
     @Query('scope') scope?: string,
   ): Promise<ExerciseWithAnswersResponseDto> {
-    const staff = isStaffGrant(grant);
+    // `live` is asked by every learner who checks an answer: the full question costs lookups, so
+    // it is put only where a learner's grant would be refused.
+    const staff =
+      scope === 'draft'
+        ? await this.access.isStaffReader(user, entity, grant)
+        : isStaffGrant(grant);
     // An author's unpublished edit is for whoever reopens it in the builder, never a learner.
     if (scope === 'draft' && !staff) throw new AccessDeniedException('draft_is_staff_only');
 
@@ -550,6 +563,8 @@ export class ExerciseController {
   async getTargets(
     @Param('id') exerciseId: string,
     @AccessGrant() grant: AccessDecision,
+    @AccessEntity() entity: AccessibleEntity,
+    @CurrentUser() user: AuthenticatedUser,
     @Query('locale') locale?: string,
   ): Promise<ExerciseTargetsResponseDto> {
     const result = await this.queryBus.execute<
@@ -559,7 +574,8 @@ export class ExerciseController {
 
     if (result.isFail) throwHttpException(result.error);
     // What a passed speech task looks like is the reviewer's, not the learner's (plan 103).
-    return ExerciseTargetsResponseDto.from(result.value, isStaffGrant(grant));
+    const staff = await this.access.isStaffReader(user, entity, grant);
+    return ExerciseTargetsResponseDto.from(result.value, staff);
   }
 
   @Put(':id/targets')

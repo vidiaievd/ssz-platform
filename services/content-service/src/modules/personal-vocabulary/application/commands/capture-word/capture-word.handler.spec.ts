@@ -22,7 +22,8 @@ type AnyCommand = object;
 function setup(
   opts: {
     match?: CatalogMatch | null;
-    item?: (CatalogMatch & { targetLanguage: string }) | null;
+    item?: (CatalogMatch & { targetLanguage: string; privateListId?: string }) | null;
+    listReadable?: boolean;
     personalListId?: string | null;
     listItemId?: string | null;
     existingEntry?: PersonalVocabularyEntryEntity | null;
@@ -47,7 +48,9 @@ function setup(
   const listItemIds = [opts.listItemId ?? null];
   const reader = {
     findCatalogMatch: jest.fn(() => Promise.resolve(opts.match ?? null)),
-    findCatalogItem: jest.fn(() => Promise.resolve(opts.item ?? null)),
+    findCatalogItem: jest.fn(() => 
+      Promise.resolve(opts.item ? { privateListId: null, ...opts.item } : null),
+    ),
     findListItemId: jest.fn(() => Promise.resolve(listItemIds.shift() ?? null)),
     listWords: jest.fn((_u: string, f: { entryIds?: string[] }) =>
       Promise.resolve([{ entryId: f.entryIds?.[0] } as PersonalWordView]),
@@ -65,10 +68,20 @@ function setup(
       return Promise.resolve(Result.ok({}));
     }),
   };
-  const handler = new CaptureWordHandler(repo as never, reader as never, commandBus as never);
+  const visibility = {
+    canAccess: jest.fn(() => Promise.resolve({ allowed: opts.listReadable ?? false })),
+  };
+  const entities = { resolve: jest.fn((_type: string, id: string) => Promise.resolve({ id })) };
+  const handler = new CaptureWordHandler(
+    repo as never,
+    reader as never,
+    commandBus as never,
+    visibility as never,
+    entities as never,
+  );
   const of = <T extends object>(type: new (...args: never[]) => T) =>
     commands.filter((c): c is T => c instanceof type);
-  return { handler, repo, reader, saved, of };
+  return { handler, repo, reader, saved, of, visibility };
 }
 
 const command = (
@@ -270,6 +283,22 @@ describe('CaptureWordHandler', () => {
 
       expect(of(CreateVocabularyItemCommand)[0].word).toBe('pull request');
       expect(saved[0].vocabularyItemId).toBe('own-item');
+    });
+
+    it('takes a word of a private list only when its course is readable (1.8-227)', async () => {
+      const item = { ...pullRequest, privateListId: 'list-1' };
+      const open = setup({ item, listReadable: true });
+      expect((await open.handler.execute(byId('pull request'))).isOk).toBe(true);
+      expect(open.visibility.canAccess).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'u1', isPlatformAdmin: false }),
+        { id: 'list-1' },
+        'view',
+      );
+
+      const shut = setup({ item, listReadable: false });
+      const refused = await shut.handler.execute(byId('pull request'));
+      expect(refused.error).toBe(PersonalVocabularyDomainError.CATALOG_ITEM_NOT_FOUND);
+      expect(shut.saved).toHaveLength(0);
     });
 
     it('refuses an item it cannot read, or of another language', async () => {
