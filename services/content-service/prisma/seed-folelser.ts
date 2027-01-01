@@ -5,7 +5,7 @@
  *
  * Data: prisma/data/folelser, written by prisma/tools/folelser_leksjon01.py from the written lesson. Lesson pages,
  * words, the rule and instructions are in Russian and Ukrainian; the exercises themselves are Norwegian only.
- * Clips are uploaded by prisma/tools/upload-folelser-lyd.py; `clip:<name>` in the data becomes the asset id here.
+ * Clips are uploaded by tools/course-audio/upload-folelser-lyd.py; `clip:<name>` in the data becomes the asset id here.
  * The page's clip is written to `lesson_variant_media_refs` too: the phone plays a page's recording from those rows,
  * not from the `[audio:…]` token in the body.
  *

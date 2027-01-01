@@ -2,14 +2,16 @@
  * Sheets for voicing «Norsk på jobb — IT» by hand in ElevenLabs: one Markdown file per leksjon in
  * docs/courses/norsk_it/elevenlabs, with the same text the platform synthesizer reads, plus the
  * dictation sentences. Overwrites the sheets; recordings in `lyd/` are left alone.
- * Run from services/content-service:  npx tsx prisma/tools/norsk-it-elevenlabs.ts
+ * Run from anywhere:  node tools/course-audio/norsk-it-elevenlabs.mts
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { toNarrationScript } from '@ssz/shared-kernel/narration';
+// The content-service's own copy of the kernel: this folder installs nothing.
+import { toNarrationScript } from '../../services/content-service/node_modules/@ssz/shared-kernel/dist/narration/index.js';
 
-const DATA = join(process.cwd(), 'prisma/data/norsk-it');
-const OUT = join(process.cwd(), '../../docs/courses/norsk_it/elevenlabs');
+const ROOT = join(import.meta.dirname, '../..');
+const DATA = join(ROOT, 'services/content-service/prisma/data/norsk-it');
+const OUT = join(ROOT, 'docs/courses/norsk_it/elevenlabs');
 const NARRATOR = 'Рассказчик';
 
 interface Dictation {
@@ -50,7 +52,7 @@ for (const unit of [...new Set(lessons.map((l) => l.unit))]) {
   total += chars;
 
   const md: string[] = [
-    '<!-- Built by services/content-service/prisma/tools/norsk-it-elevenlabs.ts: change the text in the course data, not here. -->',
+    '<!-- Built by tools/course-audio/norsk-it-elevenlabs.mts: change the text in the course data, not here. -->',
     '',
     `# ElevenLabs · Norsk på jobb — IT · leksjon ${unit}`,
     '',
