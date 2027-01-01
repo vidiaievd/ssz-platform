@@ -151,7 +151,7 @@ public sealed class BlockUserCommandHandler(
             await LastSuperRule.EnsureAnotherRemainsAsync(
                 Levels, user, "The last super administrator cannot be blocked.", ct);
 
-        var activeSessions = user.RefreshTokens.Count(t => t.IsActive);
+        var activeSessions = user.OpenSessions().Count;
         var now = DateTimeOffset.UtcNow;
         user.Block(command.ActorId, command.Reason, now);
 
@@ -285,8 +285,8 @@ public sealed class RevokeUserSessionsCommandHandler(
             ? null
             : command.ClientType.Trim().ToLowerInvariant();
 
-        var open = user.RefreshTokens
-            .Where(t => t.IsActive && (client is null || t.ClientType == client))
+        var open = user.OpenSessions()
+            .Where(t => client is null || t.ClientType == client)
             .ToList();
         if (open.Count == 0)
             throw new NothingToChangeException(client is null
@@ -338,7 +338,7 @@ public sealed class ResetUserMfaCommandHandler(
         var before = Snapshot(user);
         before["twoFactorEnabled"] = user.TwoFactorEnabled;
         before["backupCodesLeft"] = user.BackupCodes.Count(c => !c.IsUsed);
-        before["adminSessions"] = user.RefreshTokens.Count(t => t.IsActive && t.ClientType == ClientTypes.Admin);
+        before["adminSessions"] = user.OpenSessions().Count(t => t.ClientType == ClientTypes.Admin);
 
         user.DisableTwoFactor();
         Users.RemoveBackupCodesForUser(user.Id);

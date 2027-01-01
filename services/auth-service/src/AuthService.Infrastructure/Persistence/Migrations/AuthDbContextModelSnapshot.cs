@@ -193,6 +193,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_revoked");
 
+                    b.Property<Guid?>("ReplacedTokenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replaced_token_id");
+
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");

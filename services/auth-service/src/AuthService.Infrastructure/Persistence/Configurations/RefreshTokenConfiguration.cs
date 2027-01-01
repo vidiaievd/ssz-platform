@@ -42,6 +42,9 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
             .HasDefaultValue(ClientTypes.Web)
             .IsRequired();
 
+        // 1.8-216: no foreign key — it only tells a lost answer from a stolen token.
+        builder.Property(rt => rt.ReplacedTokenId).HasColumnName("replaced_token_id");
+
         builder.Property(rt => rt.CreatedAt).HasColumnName("created_at");
 
         builder.HasIndex(rt => rt.TokenHash)

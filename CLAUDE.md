@@ -140,6 +140,12 @@ without a level gets 403). `PUT { policies, reason }` — `reason` required (≤
 (role, client) pair (action `token_lifetime.changed`, targetType `token_lifetime`, targetId `<role>:<client>`, `before` /
 `after { hours }`; a new pair has no `before`; a pair with the same value writes nothing and leaves `updatedBy`) in the same
 transaction, then `admin.action.performed` after commit, one event per row. Applies to tokens issued or refreshed afterwards.
+Lost refresh answer (plan 91, 1.8-216): a refresh token already replaced (`refresh_tokens.replaced_token_id` on its successor) is exchanged once more
+while no successor has been used and within `Auth:RefreshExchangeAgainMobileMinutes` (1440) / `RefreshExchangeAgainWebSeconds` (60) of the replacement; the
+admin panel has no such window. Both successors live until one is used; using one revokes the other, and any other repeat is still reuse → 401 and the whole
+family is revoked. Sign-out, block and password change leave nothing to exchange. A session = a family, so count sessions by `User.OpenSessions()`, not by live
+tokens. Web: `attemptRefresh()` answers `refreshed` / `refused` / `unavailable` — cookies are cleared only on `refused` (1.8-224), exchanges are shared per token
+(1.8-225).
 Users in the panel (plan 90, phase 6): block by an administrator — `users.blocked_at` / `blocked_by` / `block_reason`, separate
 from the sign-in lockout (`is_locked`, which `RecordSuccessfulLogin` clears). `EnsureNotBlocked()` → 403 `ACCOUNT_BLOCKED` (reason
 never shown) on every path that issues a session: login (after the password — a wrong one is still 401), MFA code and backup
