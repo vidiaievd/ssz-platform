@@ -1,6 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import type { Prisma } from '../../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { IN_USE_VERSION } from '../../../../infrastructure/database/in-use-version.where.js';
 import {
   IVocabularyListRepository,
   VocabularyListFilter,
@@ -94,16 +95,14 @@ export class PrismaVocabularyListRepository implements IVocabularyListRepository
   /**
    * Cross-module read within content_db: queries container_items + container_versions.
    * Returns true if this vocabulary list is referenced by any container_item whose
-   * parent container_version has status IN ('published', 'deprecated').
+   * parent container_version has status IN ('published', 'deprecated') and a live container.
    */
   async hasPublishedContainerReferences(listId: string): Promise<boolean> {
     const hit = await this.prisma.containerItem.findFirst({
       where: {
         itemType: 'VOCABULARY_LIST',
         itemId: listId,
-        containerVersion: {
-          status: { in: ['PUBLISHED', 'DEPRECATED'] },
-        },
+        containerVersion: IN_USE_VERSION,
       },
       select: { id: true },
     });

@@ -1,6 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import type { Prisma } from '../../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { IN_USE_VERSION } from '../../../../infrastructure/database/in-use-version.where.js';
 import {
   IGrammarRuleRepository,
   GrammarRuleFilter,
@@ -93,9 +94,7 @@ export class PrismaGrammarRuleRepository implements IGrammarRuleRepository {
       where: {
         itemType: 'GRAMMAR_RULE',
         itemId: ruleId,
-        containerVersion: {
-          status: { in: ['PUBLISHED', 'DEPRECATED'] },
-        },
+        containerVersion: IN_USE_VERSION,
       },
       select: { id: true },
     });

@@ -33,7 +33,7 @@ export interface IExerciseRepository {
 
   /**
    * Returns true if any container_item row references this exercise with a
-   * version whose status is 'published' or 'deprecated'.
+   * version whose status is 'published' or 'deprecated', in a container that is not deleted.
    * Used to block hard-delete / soft-delete when the exercise is in active content.
    */
   hasPublishedContainerReferences(exerciseId: string): Promise<boolean>;
