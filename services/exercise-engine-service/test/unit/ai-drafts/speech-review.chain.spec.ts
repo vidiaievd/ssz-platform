@@ -111,6 +111,7 @@ function stand(doc = dialogue()) {
         template: { code: 'read_aloud', answerSchema: { type: 'object' }, defaultCheckSettings: {} },
         instruction: null,
       }),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: async () => Result.ok([]),
     getExercisePlacement: async () => Result.fail({ statusCode: 404, message: 'Not placed' }),
   };

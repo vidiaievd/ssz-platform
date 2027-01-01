@@ -45,6 +45,14 @@ export class CachedContentClient implements IContentClient {
     return result;
   }
 
+  // Not cached: a right taken away has to be gone at the next start, not a TTL later.
+  async canViewExercise(
+    exerciseId: string,
+    userId: string,
+  ): Promise<Result<boolean, ContentClientError>> {
+    return this.http.canViewExercise(exerciseId, userId);
+  }
+
   // Not cached — fetched once per attempt start, and the relation graph changes
   // rarely enough that a stale cache isn't worth the complexity here.
   async getPracticedAtoms(

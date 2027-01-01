@@ -92,6 +92,7 @@ describe('AttemptsController (integration)', () => {
   };
   const mockContentClient = {
     getExerciseForAttempt: jest.fn(),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: jest.fn().mockResolvedValue(Result.ok([])),
     getExercisePlacement: jest
       .fn()
@@ -163,6 +164,32 @@ describe('AttemptsController (integration)', () => {
         .send({ language: 'no' });
 
       expect(res.status).toBe(HttpStatus.NOT_FOUND);
+    });
+
+    it('403 — an exercise the caller may not read', async () => {
+      mockRepo.findInProgress.mockResolvedValue(null);
+      mockContentClient.canViewExercise.mockResolvedValueOnce(Result.ok(false));
+
+      const res = await request(app.getHttpServer())
+        .post('/exercises/ex-1/attempts')
+        .send({ language: 'no' });
+
+      expect(res.status).toBe(HttpStatus.FORBIDDEN);
+      expect(res.body.code).toBe('EXERCISE_NOT_ACCESSIBLE');
+    });
+
+    it('503 — the right could not be checked', async () => {
+      mockRepo.findInProgress.mockResolvedValue(null);
+      mockContentClient.canViewExercise.mockResolvedValueOnce(
+        Result.fail(new ContentClientError(500, 'away')) as never,
+      );
+
+      const res = await request(app.getHttpServer())
+        .post('/exercises/ex-1/attempts')
+        .send({ language: 'no' });
+
+      expect(res.status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+      expect(res.body.code).toBe('ACCESS_UNKNOWN');
     });
 
     it('409 — when attempt already in progress', async () => {

@@ -57,6 +57,27 @@ export class HttpContentClient implements IContentClient {
     }
   }
 
+  async canViewExercise(
+    exerciseId: string,
+    userId: string,
+  ): Promise<Result<boolean, ContentClientError>> {
+    try {
+      const { data } = await firstValueFrom(
+        this.httpService.get<{ isVisible: boolean }>(
+          `${this.baseUrl}/api/v1/internal/content-items/EXERCISE/${encodeURIComponent(exerciseId)}/visibility`,
+          {
+            params: { userId },
+            headers: { 'x-internal-token': this.token },
+            timeout: this.timeout,
+          },
+        ),
+      );
+      return Result.ok(data.isVisible === true);
+    } catch (err) {
+      return this.mapError(err, `canViewExercise(${exerciseId})`);
+    }
+  }
+
   async getPracticedAtoms(
     exerciseId: string,
   ): Promise<Result<PracticedAtomRef[], ContentClientError>> {

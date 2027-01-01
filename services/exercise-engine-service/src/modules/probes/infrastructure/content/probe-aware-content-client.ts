@@ -101,6 +101,22 @@ export class ProbeAwareContentClient implements IContentClient {
   }
 
   /**
+   * A probe is its learner's alone (plan 91, 1.8-205). Somebody else's reads as no such
+   * exercise, as on `GET probes/:id`. An expired one is the definition's to refuse, above.
+   */
+  async canViewExercise(
+    exerciseId: string,
+    userId: string,
+  ): Promise<Result<boolean, ContentClientError>> {
+    const probe = await this.probes.findById(exerciseId);
+    if (!probe) return this.catalogue.canViewExercise(exerciseId, userId);
+    if (probe.userId !== userId) {
+      return Result.fail(new ContentClientError(404, `Exercise ${exerciseId} not found`));
+    }
+    return Result.ok(true);
+  }
+
+  /**
    * Nothing. A probe is not in the relation graph and never will be.
    *
    * Answered without a round trip, and this is not only an optimisation: the graph would

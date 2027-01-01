@@ -104,6 +104,9 @@ const makeRepo = (): jest.Mocked<IAttemptRepository> => ({
 
 const makeContentClient = (): jest.Mocked<IContentClient> => ({
   getExerciseForAttempt: jest.fn<IContentClient['getExerciseForAttempt']>(),
+  canViewExercise: jest
+    .fn<IContentClient['canViewExercise']>()
+    .mockResolvedValue(Result.ok(true)),
   getPracticedAtoms: jest
     .fn<IContentClient['getPracticedAtoms']>()
     .mockResolvedValue(Result.ok([])),

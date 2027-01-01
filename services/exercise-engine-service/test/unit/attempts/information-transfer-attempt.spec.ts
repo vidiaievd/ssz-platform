@@ -141,6 +141,7 @@ function setup(
       }
       return Result.ok(defOf(doc, mode, opts.targets ?? []));
     }),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: jest.fn(async () => Result.ok(opts.relationAtoms ?? [])),
     getExercisePlacement: jest.fn(async () =>
       Result.fail({ statusCode: 404, message: 'Not placed' }),

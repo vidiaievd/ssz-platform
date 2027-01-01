@@ -52,6 +52,7 @@ function makeHandler() {
 
   const contentClient = {
     getExerciseForAttempt: jest.fn(async () => Result.ok(definition)),
+    canViewExercise: jest.fn(async () => Result.ok(true)),
     getPracticedAtoms: jest.fn(async () => Result.ok([])),
   } as never;
 
