@@ -3,7 +3,7 @@ import { Inject } from '@nestjs/common';
 import { GetLessonReaderContentQuery } from './get-lesson-reader-content.query.js';
 import { Result } from '../../../../../shared/kernel/result.js';
 import { LessonDomainError } from '../../../domain/exceptions/lesson-domain.exceptions.js';
-import { LessonKind } from '../../../domain/value-objects/lesson-kind.vo.js';
+import { isProseKind, LessonKind } from '../../../domain/value-objects/lesson-kind.vo.js';
 import { BestVariantSelectorService } from '../../../domain/services/best-variant-selector.service.js';
 import { MarkdownParagraphSplitterService } from '../../../domain/services/markdown-paragraph-splitter.service.js';
 import { LESSON_REPOSITORY } from '../../../domain/repositories/lesson.repository.interface.js';
@@ -18,6 +18,15 @@ import { LESSON_LISTENING_STAGE_REPOSITORY } from '../../../domain/repositories/
 import type { ILessonListeningStageRepository } from '../../../domain/repositories/lesson-listening-stage.repository.interface.js';
 import { LESSON_PARAGRAPH_TRANSLATION_REPOSITORY } from '../../../domain/repositories/lesson-paragraph-translation.repository.interface.js';
 import type { ILessonParagraphTranslationRepository } from '../../../domain/repositories/lesson-paragraph-translation.repository.interface.js';
+import { LESSON_PARAGRAPH_TIMING_REPOSITORY } from '../../../domain/repositories/lesson-paragraph-timing.repository.interface.js';
+import type {
+  ILessonParagraphTimingRepository,
+  IParagraphTimingRow,
+} from '../../../domain/repositories/lesson-paragraph-timing.repository.interface.js';
+import { LESSON_TEXT_SPAN_REPOSITORY } from '../../../domain/repositories/lesson-text-span.repository.interface.js';
+import type { ILessonTextSpanRepository } from '../../../domain/repositories/lesson-text-span.repository.interface.js';
+import type { LessonTextSpanEntity } from '../../../domain/entities/lesson-text-span.entity.js';
+import { LessonSpanKind } from '../../../domain/value-objects/lesson-span-kind.vo.js';
 import { LESSON_GLOSSARY_MARK_REPOSITORY } from '../../../domain/repositories/lesson-glossary-mark.repository.interface.js';
 import type { ILessonGlossaryMarkRepository } from '../../../domain/repositories/lesson-glossary-mark.repository.interface.js';
 import { EXERCISE_REPOSITORY } from '../../../../exercise/domain/repositories/exercise.repository.interface.js';
@@ -33,9 +42,22 @@ export interface ReaderGlossaryEntry {
   translation: { language: string; text: string; definition: string | null } | null;
 }
 
+/** A lesson word in a dialogue line; the pieces of a split phrase («ser … ut») share the item. */
+export interface ReaderParagraphWord {
+  /** UTF-16 offsets into `target`, end exclusive. */
+  start: number;
+  end: number;
+  vocabularyItemId: string;
+}
+
 export interface ReaderParagraph {
   target: string;
   translation: string | null;
+  /** DIALOGUE only: where the line sounds in the recording; null when it is not timed. */
+  startMs?: number | null;
+  endMs?: number | null;
+  /** DIALOGUE and TEXT: the lesson's words in the paragraph, in reading order. */
+  words?: ReaderParagraphWord[];
 }
 
 export interface ReaderVideoCue {
@@ -84,6 +106,30 @@ export interface LessonReaderContent {
   live: ReaderLiveInfo | null;
 }
 
+interface WordSpan extends ReaderParagraphWord {
+  paragraphIndex: number;
+}
+
+const isWordSpan = (span: LessonTextSpanEntity): span is LessonTextSpanEntity & { refId: string } =>
+  span.kind === LessonSpanKind.VOCAB && span.refId !== null;
+
+function withLineLayer(
+  paragraphs: ReaderParagraph[],
+  timings: IParagraphTimingRow[],
+  wordSpans: WordSpan[],
+): ReaderParagraph[] {
+  const timingByIndex = new Map(timings.map((t) => [t.paragraphIndex, t]));
+  return paragraphs.map((paragraph, index) => ({
+    ...paragraph,
+    startMs: timingByIndex.get(index)?.startMs ?? null,
+    endMs: timingByIndex.get(index)?.endMs ?? null,
+    words: wordSpans
+      .filter((s) => s.paragraphIndex === index)
+      .map(({ start, end, vocabularyItemId }) => ({ start, end, vocabularyItemId }))
+      .sort((a, b) => a.start - b.start),
+  }));
+}
+
 @QueryHandler(GetLessonReaderContentQuery)
 export class GetLessonReaderContentHandler implements IQueryHandler<
   GetLessonReaderContentQuery,
@@ -106,6 +152,10 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
     @Inject(EXERCISE_REPOSITORY) private readonly exerciseRepo: IExerciseRepository,
     @Inject(VOCABULARY_ITEM_REPOSITORY)
     private readonly vocabularyItemRepo: IVocabularyItemRepository,
+    @Inject(LESSON_PARAGRAPH_TIMING_REPOSITORY)
+    private readonly timingRepo: ILessonParagraphTimingRepository,
+    @Inject(LESSON_TEXT_SPAN_REPOSITORY)
+    private readonly textSpanRepo: ILessonTextSpanRepository,
   ) {}
 
   async execute(
@@ -157,8 +207,13 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
       this.glossaryMarkRepo.findByVariantId(variant.id),
     ]);
 
-    const [paragraphs, cues, listeningStages] = await Promise.all([
-      lesson.kind === LessonKind.TEXT
+    const mediaIds = mediaRefs.map((m) => m.mediaId);
+    const isDialogue = lesson.kind === LessonKind.DIALOGUE;
+    // The lesson's words stand in the text by their places; most texts have only glossary marks.
+    const hasWordPlaces = isDialogue || lesson.kind === LessonKind.TEXT;
+
+    const [prose, cues, listeningStages, timings, wordSpans] = await Promise.all([
+      isProseKind(lesson.kind)
         ? this.resolveParagraphs(variant.id, variant.bodyMarkdown)
         : Promise.resolve(null),
       lesson.kind === LessonKind.VIDEO ? this.resolveCues(variant.id) : Promise.resolve(null),
@@ -167,12 +222,30 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
       lesson.kind === LessonKind.AUDIO || lesson.kind === LessonKind.TEXT
         ? this.resolveListeningStages(variant.id)
         : Promise.resolve(null),
+      isDialogue ? this.timingRepo.findByVariantId(variant.id) : Promise.resolve([]),
+      hasWordPlaces ? this.resolveWordSpans(variant.id, variant.bodyMarkdown) : Promise.resolve([]),
     ]);
 
     const glossary = await this.resolveGlossary(
-      glossaryMarks.map((m) => m.vocabularyItemId),
+      [
+        ...new Set([
+          ...glossaryMarks.map((m) => m.vocabularyItemId),
+          ...wordSpans.map((s) => s.vocabularyItemId),
+        ]),
+      ],
       query.glossaryLanguage ?? query.studentNativeLanguage,
     );
+
+    const paragraphs =
+      (isDialogue || wordSpans.length > 0) && prose
+        ? withLineLayer(
+            prose,
+            // Times measured on another recording would play the wrong line.
+            timings.filter((t) => mediaIds.includes(t.mediaId)),
+            // A word whose item is gone has no card to open.
+            wordSpans.filter((s) => glossary.some((g) => g.id === s.vocabularyItemId)),
+          )
+        : prose;
 
     return Result.ok({
       lessonId: lesson.id,
@@ -180,8 +253,8 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
       kind: lesson.kind,
       title: lesson.title,
       displayTitle: variant.displayTitle,
-      bodyMarkdown: lesson.kind === LessonKind.TEXT ? variant.bodyMarkdown : null,
-      mediaIds: mediaRefs.map((m) => m.mediaId),
+      bodyMarkdown: isProseKind(lesson.kind) ? variant.bodyMarkdown : null,
+      mediaIds,
       paragraphs,
       cues,
       transcript: lesson.kind === LessonKind.AUDIO ? variant.transcript : null,
@@ -202,6 +275,21 @@ export class GetLessonReaderContentHandler implements IQueryHandler<
       target,
       translation: translationByIndex.get(index) ?? null,
     }));
+  }
+
+  /** The word annotations that still hold against the body as it stands now. */
+  private async resolveWordSpans(variantId: string, bodyMarkdown: string): Promise<WordSpan[]> {
+    const paragraphs = MarkdownParagraphSplitterService.split(bodyMarkdown);
+    const spans = await this.textSpanRepo.findByVariantId(variantId);
+    return spans
+      .filter(isWordSpan)
+      .filter((s) => s.brokenReasonAgainst(paragraphs) === null)
+      .map((s) => ({
+        paragraphIndex: s.paragraphIndex,
+        start: s.charStart,
+        end: s.charEnd,
+        vocabularyItemId: s.refId,
+      }));
   }
 
   private async resolveCues(variantId: string): Promise<ReaderVideoCue[]> {

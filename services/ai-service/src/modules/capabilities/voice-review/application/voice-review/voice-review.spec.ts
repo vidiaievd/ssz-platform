@@ -127,7 +127,7 @@ function setup({
   const gateway = {
     callSpeech: async (capability: string, context: CallContext, request: SpeechGatewayRequest) => {
       asked.push({ capability, context, request });
-      return queues[capability]?.shift() ?? heard(request.referenceText.toLowerCase());
+      return queues[capability]?.shift() ?? heard(request.referenceText!.toLowerCase());
     },
     call: async (capability: string, context: CallContext, input: GatewayInput) => {
       const request = typeof input === 'function' ? input('pronunciation_explain@1') : input;

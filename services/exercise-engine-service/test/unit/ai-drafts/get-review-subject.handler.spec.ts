@@ -65,6 +65,7 @@ function setup({ attempt, draft = false, content = 'ok', submitted, exercise }: 
           templateCode: 'translate_to_target',
           submittedAnswer: submitted ?? { answers: [{ itemId: 's1', text: 'Jeg bor her i tre år' }] },
           rubricSnapshot: null,
+          speechTasks: [],
           ...attempt,
         };
   const attempts = { findById: async () => row } as unknown as IAttemptRepository;
@@ -459,6 +460,20 @@ describe('GetReviewSubjectHandler — review_advisory', () => {
     expect(result.value.skip).toBeNull();
     expect(result.value.subject).toMatchObject({ template: 'translate' });
     expect(reads).toEqual(['ex-1:nb:PRACTICE']);
+  });
+
+  it('hands over the speech tasks a model can mark, and to no other capability (plan 104, К4)', async () => {
+    const speechTasks = [
+      { itemKey: null, taskKey: 'be.raad', criteria: { yes: 'Ber om råd.', partly: 'Bare problemet.' } },
+      { itemKey: null, taskKey: 'avslutte', criteria: null },
+    ];
+    const { handler } = setup({ attempt: { ...advisoryAttempt({ status: 'pending' }), speechTasks } as never });
+    expect((await run(handler, 'review_advisory')).value.speechTasks).toEqual([
+      { itemKey: null, taskKey: 'be.raad', yes: 'Ber om råd.', partly: 'Bare problemet.' },
+    ]);
+
+    const draft = setup({ attempt: { speechTasks } as never });
+    expect((await run(draft.handler)).value).not.toHaveProperty('speechTasks');
   });
 
   it('stops a redelivery at a settled record without reading content', async () => {

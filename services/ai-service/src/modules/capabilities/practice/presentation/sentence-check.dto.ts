@@ -6,11 +6,14 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
   Length,
+  Max,
   MaxLength,
+  Min,
   MinLength,
   ValidateIf,
   ValidateNested,
@@ -49,6 +52,20 @@ export class SentenceCheckTargetDto {
   @IsString({ each: true })
   @MaxLength(64, { each: true })
   explained?: string[];
+}
+
+export class SentenceCheckWordDto {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 50,
+    description: "The learner's credits per calendar month (UTC) at the school, rehearsals included; null = no limit",
+  })
+  @ValidateIf((o: SentenceCheckWordDto) => o.perLearnerMonthlyCredits !== null)
+  @IsNumber({ maxDecimalPlaces: 6 })
+  @Min(0)
+  @Max(1_000_000)
+  perLearnerMonthlyCredits!: number | null;
 }
 
 export class SentenceCheckRequestDto {
@@ -128,6 +145,17 @@ export class SentenceCheckRequestDto {
   @IsOptional()
   @IsUUID()
   explainMemoryId?: string;
+
+  @ApiPropertyOptional({
+    type: SentenceCheckWordDto,
+    description:
+      "A dictionary word's take (plan 106): paid from surface `word_check` and counted against the learner's monthly " +
+      'credits at the school (`learner_limit`). Absent — not a word',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SentenceCheckWordDto)
+  wordCheck?: SentenceCheckWordDto;
 }
 
 export class TargetSoundDto {
@@ -168,6 +196,7 @@ export class SentenceCheckResponseDto {
       'language_not_supported',
       'attempt_limit',
       'session_limit',
+      'learner_limit',
       'pool_empty',
       'not_available',
       'no_speech',
@@ -182,7 +211,7 @@ export class SentenceCheckResponseDto {
   @ApiPropertyOptional({
     type: String,
     format: 'date-time',
-    description: "On `pool_empty`, when known: when the payer's allowance renews (plan 96, step 5)",
+    description: "On `pool_empty`, when known, and on `learner_limit`: when the allowance renews (plan 96, step 5)",
   })
   periodEnd?: string;
   @ApiPropertyOptional({ example: 'recording_inaudible', description: 'When failed' }) errorCode?: string;

@@ -33,6 +33,8 @@ export interface ISrsRepository {
     contentType: SrsContentType,
     contentIds: string[],
   ): Promise<ReviewCard[]>;
+  /** The learner's `EXERCISE_GAP` cards inside these exercises. */
+  findGapCardsOfExercises(userId: string, exerciseIds: string[]): Promise<ReviewCard[]>;
   /**
    * Every card of one content type the user has, due or not, suspended included — the copy
    * a client keeps to schedule offline (VoxOrd offline plan, B1). Never shadow cards.
@@ -52,6 +54,12 @@ export interface ISrsRepository {
     track?: SrsTrack,
   ): Promise<ReviewCard[]>;
   save(card: ReviewCard): Promise<void>;
+  /**
+   * Writes a due date `ReviewCard.pullDueTo` moved, and nothing else — only if the stored one is
+   * still later and the card is not suspended. A flag arrives beside the hand-in that rates the
+   * same card: a whole-card `save` of a copy read before that rating would undo it.
+   */
+  savePulledDue(card: ReviewCard): Promise<void>;
   countNewToday(userId: string, since: Date): Promise<number>;
   countReviewedToday(userId: string, since: Date): Promise<number>;
   getStatsByUser(userId: string, now: Date): Promise<SrsStats>;

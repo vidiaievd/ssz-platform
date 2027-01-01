@@ -197,12 +197,63 @@ describe('ReviewerResolver', () => {
     it.each<[string, (doc: ReturnType<typeof sampleDocument>) => void]>([
       ['the AI stage is off', (doc) => void (doc.review.aiStage = false)],
       ['the transcript check is off', (doc) => void (doc.review.ai.transcript = false)],
-      ['the mode is dialogue (Q7)', (doc) => void (doc.mode = 'dialogue')],
       ['a prompt has no passage', (doc) => void (doc.prompts[1]!.text = '  ')],
     ])('says nobody, without asking, when %s', async (_why, edit) => {
       const { resolver, isEnabled } = keys({ [VOICE_REVIEW_FEATURE]: Result.ok(true) });
       expect(await resolver.resolve(reading(edit))).toBe('none');
       expect(isEnabled).not.toHaveBeenCalled();
+    });
+
+    // Plan 104, К1: a live answer has one road — advice, on the key the text forms use.
+    describe.each(['dialogue', 'monologue'] as const)('a %s', (mode) => {
+      const speaking = (edit: (doc: ReturnType<typeof sampleDocument>) => void = () => {}) =>
+        reading((doc) => {
+          doc.mode = mode;
+          for (const p of doc.prompts) {
+            p.text = '';
+            p.turn = { situation: 'På jobben.', partner: 'Er du ferdig?' };
+            p.plan = [{ id: 'a', text: 'Hva du gjorde i går', required: true }];
+          }
+          edit(doc);
+        });
+
+      it('goes to advisory mode on ai.review_advisory, and no other key is asked', async () => {
+        const { resolver, isEnabled } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+        expect(await resolver.resolve(speaking())).toBe('advisory');
+        expect(isEnabled.mock.calls.map(([, key]) => key)).toEqual(['ai.review_advisory']);
+      });
+
+      it('says nobody on a plan with the voice check and the direct review alone', async () => {
+        const { resolver } = keys({ [VOICE_REVIEW_FEATURE]: Result.ok(true), [REVIEW_DIRECT_FEATURE]: Result.ok(true) });
+        expect(await resolver.resolve(speaking())).toBe('none');
+      });
+
+      it('asks for the review when subscription-service does not answer', async () => {
+        const { resolver } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.fail(new EntitlementsClientError(503, 'down')) });
+        expect(await resolver.resolve(speaking())).toBe('advisory');
+      });
+
+      it('stays with the teacher at a school', async () => {
+        const { resolver, isEnabled } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+        expect(await resolver.resolve({ ...speaking(), schoolId: 'school-1' })).toBe('teacher');
+        expect(isEnabled).not.toHaveBeenCalled();
+      });
+
+      it.each<[string, (doc: ReturnType<typeof sampleDocument>) => void]>([
+        ['the AI stage is off', (doc) => void (doc.review.aiStage = false)],
+        ['the transcript is off', (doc) => void (doc.review.ai.transcript = false)],
+        [
+          'a prompt has nothing to answer',
+          (doc) => {
+            doc.prompts[1]!.turn = { situation: 'x', partner: ' ' };
+            doc.prompts[1]!.plan = [];
+          },
+        ],
+      ])('says nobody, without asking, when %s', async (_why, edit) => {
+        const { resolver, isEnabled } = keys({ [REVIEW_ADVISORY_FEATURE]: Result.ok(true) });
+        expect(await resolver.resolve(speaking(edit))).toBe('none');
+        expect(isEnabled).not.toHaveBeenCalled();
+      });
     });
   });
 });

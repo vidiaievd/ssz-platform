@@ -120,6 +120,10 @@ enum LessonKind {
   VIDEO @map("video")
   AUDIO @map("audio")
   LIVE  @map("live")
+  // An explanation in the learner's language, not a text to study: read, then «Next».
+  GUIDE @map("guide")
+  // A conversation to understand by ear: every line is played on its own (plan 107).
+  DIALOGUE @map("dialogue")
 
   @@map("lesson_kind")
 }
@@ -454,6 +458,7 @@ model LessonContentVariant {
   videoQuestion         LessonVideoQuestion?
   listeningStages       LessonListeningStage[]
   paragraphTranslations LessonParagraphTranslation[]
+  paragraphTimings      LessonParagraphTiming[]
   glossaryMarks         LessonVariantGlossaryMark[]
   textSpans             LessonTextSpan[]
   prosodyLayer          LessonProsodyLayer?
@@ -567,6 +572,29 @@ model LessonParagraphTranslation {
   @@unique([lessonContentVariantId, paragraphIndex])
   @@index([lessonContentVariantId])
   @@map("lesson_paragraph_translations")
+}
+
+// Where a paragraph of a DIALOGUE variant sounds in the variant's recording (plan 107).
+// Same 0-based paragraph numbering as LessonParagraphTranslation, and like it untouched
+// by a body edit. media_id is the recording the times were measured on: once the variant
+// plays another one, the reader withholds them until the new clip is timed.
+model LessonParagraphTiming {
+  id                     String   @id @default(uuid()) @db.Uuid
+  lessonContentVariantId String   @map("lesson_content_variant_id") @db.Uuid
+  paragraphIndex         Int      @map("paragraph_index")
+  startMs                Int      @map("start_ms")
+  endMs                  Int      @map("end_ms")
+  mediaId                String   @map("media_id") @db.Uuid
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // CHECK constraints (raw SQL, in the same migration):
+  //   start_ms >= 0 AND end_ms > start_ms
+  //   paragraph_index >= 0
+  variant LessonContentVariant @relation(fields: [lessonContentVariantId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonContentVariantId, paragraphIndex])
+  @@map("lesson_paragraph_timings")
 }
 
 // Author-marked glossary words for a lesson variant (TEXT or VIDEO). Explicitly
@@ -1421,6 +1449,8 @@ enum AtomType {
   GRAMMAR_RULE_ATOM @map("grammar_rule_atom")
   // `sound_atoms.id` — a natural key (`nb:kj`), not a uuid (plan 86, step 8.2).
   SOUND             @map("sound")
+  // `can_do_descriptors.key` — a speech task (plan 103). Creates no review card.
+  SPEECH_TASK       @map("speech_task")
 
   @@map("atom_type")
 }
@@ -1477,6 +1507,9 @@ model ExerciseItemTarget {
   // the format per type.
   atomId     String     @map("atom_id") @db.Text
   role       TargetRole
+  // SPEECH_TASK only: `{ yes, partly }`, what a passed and a half-passed task look like (plan 103).
+  // Staff and services read it; the learner never before the hand-in.
+  criteria   Json?
 
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   createdByUserId String   @map("created_by_user_id") @db.Uuid
@@ -1722,6 +1755,8 @@ enum CanDoScope {
 }
 
 // CHECK: (scope='global' AND owner_school_id IS NULL) OR (scope='school' AND owner_school_id IS NOT NULL)
+// A row with a `key` is a speech task (plan 103): `key`, `line` and `position` go together. The key is
+// unique among platform rows and within one school — two partial indexes, written in the migration.
 model CanDoDescriptor {
   id              String          @id @default(uuid()) @db.Uuid
   cefrLevel       DifficultyLevel @map("cefr_level")
@@ -1732,8 +1767,15 @@ model CanDoDescriptor {
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
   deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz
   createdByUserId String          @map("created_by_user_id") @db.Uuid
+  /// `forstaa.bekrefte`; never changes. Null on the CEFR "I can" statements.
+  key             String?         @db.VarChar(80)
+  line            String?         @db.VarChar(20)
+  position        Int?
+  /// The task only happens aloud (plan 103, OQ-197).
+  spokenOnly      Boolean         @default(false) @map("spoken_only")
 
   localizations CanDoDescriptorLocalization[]
+  phrases       SpeechTaskPhrase[]
 
   @@index([cefrLevel, skill, scope])
   @@index([ownerSchoolId])
@@ -1751,6 +1793,19 @@ model CanDoDescriptorLocalization {
 
   @@unique([descriptorId, language])
   @@map("can_do_descriptor_localizations")
+}
+
+// Model phrases of a speech task, in the language being learnt. Samples, never an answer key.
+model SpeechTaskPhrase {
+  descriptorId String @map("descriptor_id") @db.Uuid
+  language     String @db.VarChar(10)
+  position     Int
+  phrase       String @db.VarChar(200)
+
+  descriptor CanDoDescriptor @relation(fields: [descriptorId], references: [id], onDelete: Cascade)
+
+  @@id([descriptorId, language, position])
+  @@map("speech_task_phrases")
 }
 
 // ─── Audit log ────────────────────────────────────────────────────────────────

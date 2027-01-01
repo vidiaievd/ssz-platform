@@ -33,6 +33,11 @@ export interface UnitContentsItem {
   durationMinutes: number | null;
   xpReward: number | null;
   status: UnitItemStatus;
+  /**
+   * The last attempt's score of work handed in and not passed yet; `null` otherwise. `in_progress` alone
+   * cannot tell «begun» from «done with mistakes» (plan 903): with a score here it is the second.
+   */
+  lastScore: number | null;
 }
 
 export interface UnitContentsSection {
@@ -86,12 +91,6 @@ export class GetUnitContentsHandler
     );
     const progressByContentId = new Map(progressRows.map((p) => [p.contentRef.id, p]));
 
-    const statusByItemId = new Map<string, UnitItemStatus>();
-    for (const item of flattened) {
-      const progress = progressByContentId.get(item.ref.id);
-      statusByItemId.set(item.id, this.resolveStatus(progress));
-    }
-
     const toDto = (item: ModuleReaderStructureItemRef): UnitContentsItem => ({
       id: item.id,
       contentType: item.ref.type,
@@ -101,7 +100,8 @@ export class GetUnitContentsHandler
       lessonKind: item.lessonKind,
       durationMinutes: item.durationMinutes,
       xpReward: item.xpReward,
-      status: statusByItemId.get(item.id) ?? 'locked',
+      status: this.resolveStatus(progressByContentId.get(item.ref.id)),
+      lastScore: this.lastScore(progressByContentId.get(item.ref.id)),
     });
 
     return {
@@ -141,6 +141,10 @@ export class GetUnitContentsHandler
       if (leaves.isOk && leaves.value.some((leaf) => leaf.moduleId === moduleId)) return true;
     }
     return false;
+  }
+
+  private lastScore(progress: UserProgress | undefined): number | null {
+    return progress?.status === 'IN_PROGRESS' && progress.attemptsCount > 0 ? progress.score : null;
   }
 
   private resolveStatus(progress: UserProgress | undefined): UnitItemStatus {

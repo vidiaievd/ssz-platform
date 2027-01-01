@@ -62,10 +62,13 @@ def passage(sub, snippet):
     as written: its quotes, lists and bold stay Markdown, which the runners draw (plan 91, 1.8-64 —
     a flattened passage ran a job ad's lists into one line)."""
     want = flat(snippet)
-    for para in re.split(r'\n\s*\n', lesson_text(sub)):
-        if want in flat(para):
-            return para.strip()
-    raise SystemExit(f'{sub}: passage not found for «{snippet}»')
+    found = [para.strip() for para in re.split(r'\n\s*\n', lesson_text(sub)) if want in flat(para)]
+    if not found:
+        raise SystemExit(f'{sub}: passage not found for «{snippet}»')
+    # A short snippet that stands in two paragraphs silently showed the learner the wrong one.
+    if len(found) > 1:
+        raise SystemExit(f'{sub}: «{snippet}» stands in {len(found)} paragraphs; quote more of the one meant')
+    return found[0]
 
 
 def quote(sub, snippet):
@@ -218,9 +221,20 @@ def sort(key, title, instr_ru, instr_nb, buckets, items):
                                           for i, it in enumerate(items, 1)}}}
 
 
-def errors(key, instr_ru, hint, note, items):
+# An answer passes when it is one of the listed sentences, wherever the learner made the change. The
+# kernel's default also wants the change in the place the key expects, and so passes almost none of the
+# other answers (1.8-208). `typo`: otherwise a one-letter mistake counts as corrected when the word is only
+# marked (1.8-210). `ignorePunct`: a word put in after the last one lands behind the full stop.
+# `caseInsensitive`: a new or moved first word is typed small («den som kommer …», «å Skrive …»); an item about
+# capital letters needs a `check` of its own.
+ANY_LISTED_ANSWER = {'requireAllSpans': False, 'strayEdits': 'ignore', 'typo': False, 'ignorePunct': True,
+                     'caseInsensitive': True}
+
+
+def errors(key, instr_ru, hint, note, items, check=ANY_LISTED_ANSWER):
     """error_correction. items: (wrong sentence, right sentence, note[, [other accepted sentences]]).
-    One contiguous error each."""
+    One contiguous error each. Another accepted sentence may be a pattern: «(Hvis|Dersom) …, (|så )må du …».
+    `check` — the kernel's check settings that differ from its defaults."""
     content, answers = [], {}
     for i, (wrong, ref, why, *more) in enumerate(items):
         w, r = wrong.split(), ref.split()
@@ -239,7 +253,7 @@ def errors(key, instr_ru, hint, note, items):
         if more:
             answers[f's-{i}']['alts'] = list(more[0])
     return {'key': key, 'template': 'error_correction', 'instruction': instr_ru, 'hint': hint,
-            'content': {'mode': 'sentences', 'note': note, 'items': content},
+            'content': {'mode': 'sentences', 'note': note, 'items': content, **({'check': dict(check)} if check else {})},
             'expectedAnswers': {'items': answers}}
 
 
@@ -252,22 +266,35 @@ SUB_SCHEMA = [
 ]
 
 
-def schema(key, title, instr_ru, instr_nb, hint, rows, sub_hint=None):
-    """sentence_schema, subordinate clause. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback}).
+# Weak pronouns stand with the subject, before «ikke»: Jeg kjenner dem ikke. Dessverre rekker jeg det ikke.
+MAIN_SCHEMA = [
+    {'id': 'forfelt', 'short': 'F', 'label': 'Forfelt', 'hint': 'Bare ett ledd', 'optional': False},
+    {'id': 'verbal', 'short': 'v', 'label': 'Verbal', 'hint': 'Verbet med tid', 'optional': False},
+    {'id': 'subjekt', 'short': 'n', 'label': 'Subjekt og små pronomen', 'hint': 'jeg, vi … og det, den, dem', 'optional': True},
+    {'id': 'adverbial', 'short': 'a', 'label': 'Adverbial', 'hint': 'ikke, aldri', 'optional': True},
+    {'id': 'sluttfelt', 'short': 'N', 'label': 'Sluttfelt', 'hint': 'Det andre verbet og resten', 'optional': True},
+]
+
+
+def schema(key, title, instr_ru, instr_nb, hint, rows, sub_hint=None, clause='sub'):
+    """sentence_schema, one kind of clause: `sub` or `main`. rows: (source, [(chunk, field)], [extras], why, {chunk index: feedback});
+    the index counts from 0.
     `sub_hint` — the hint of the first field when the clause is not an indirect question."""
-    fields = [{**f, 'hint': sub_hint} if sub_hint and f['id'] == 'subjunksjon' else f for f in SUB_SCHEMA]
+    fields = [{**f, 'hint': sub_hint} if sub_hint and f['id'] == 'subjunksjon' else f for f in (SUB_SCHEMA if clause == 'sub' else MAIN_SCHEMA)]
     crows, answers = [], {}
     for i, (source, chunks, extras, why, fb) in enumerate(rows, 1):
         rid = f'r{i}'
-        crows.append({'id': rid, 'clause': 'sub', 'source': source,
+        if not set(fb) <= set(range(len(chunks))):
+            raise SystemExit(f'{key} {rid}: feedback for a chunk that is not there {sorted(fb)}')
+        crows.append({'id': rid, 'clause': clause, 'source': source,
                       'chunks': [{'id': f'{rid}c{j}', 'text': c[0]} for j, c in enumerate(chunks, 1)],
                       'extras': [{'id': f'{rid}x{j}', 'text': e} for j, e in enumerate(extras, 1)]})
         answers[rid] = {'text': ' '.join(c[0] for c in chunks), 'why': why,
                         'fields': {f'{rid}c{j}': c[1] for j, c in enumerate(chunks, 1)},
-                        'alt': {}, 'fb': {f'{rid}c{j}': t for j, t in fb.items()}}
+                        'alt': {}, 'fb': {f'{rid}c{j + 1}': t for j, t in fb.items()}}
     return {'key': key, 'template': 'sentence_schema', 'instruction': instr_ru, 'hint': hint,
-            'content': {'title': title, 'instruction': instr_nb, 'presetId': 'blank', 'clauses': ['sub'],
-                        'schema': {'sub': fields}, 'rows': crows,
+            'content': {'title': title, 'instruction': instr_nb, 'presetId': 'blank', 'clauses': [clause],
+                        'schema': {clause: fields}, 'rows': crows,
                         'settings': {'labels': True, 'hints': True, 'counts': False, 'prefill': 'none',
                                      'markEmpty': False, 'perField': True, 'hintAfterMistake': True,
                                      'shuffle': True, 'extras': True, 'order': 'strict'}},
@@ -282,10 +309,10 @@ CRIT = {
                       'Svaret er delvis riktig; viktig informasjon mangler.',
                       'Riktig svar, men uklart eller med en liten feil i fakta.',
                       'Riktig og fullstendig svar i en hel setning.']),
-    'content_self': ('Innhold', 'Svarer på spørsmålet med egne eksempler.',
-                     ['Svarer ikke på spørsmålet.', 'Svarer kort, uten eksempler.',
-                      'Svarer på spørsmålet med ett konkret eksempel.',
-                      'Svarer fullt, med konkrete eksempler og en naturlig avslutning.']),
+    'content_self': ('Innhold', 'Svarer på spørsmålet og forteller noe om seg selv.',
+                     ['Svarer ikke på spørsmålet.', 'Svarer bare med ett ord eller en halv setning.',
+                      'Svarer på spørsmålet, men forteller ikke noe mer.',
+                      'Svarer på spørsmålet og forteller noe konkret i tillegg.']),
     'content_plan': ('Innhold', 'Dekker punktene i planen, i en rekkefølge som er lett å følge.',
                      ['Dekker ingen av punktene.', 'Dekker ett punkt, eller bare stikkord.',
                       'Dekker de obligatoriske punktene, men kort eller ujevnt.',
@@ -301,6 +328,21 @@ CRIT = {
             ['Mange ord mangler eller er byttet ut.', 'Flere feil som endrer meningen.',
              'Én-to små feil som ikke endrer meningen.', 'Leser teksten nøyaktig som den står.']),
 }
+
+# Rubric levels of a dialogue. Each answer is marked by itself, so a level must be reachable in one
+# answer: "in all four answers" or "three set phrases" never is (finding 1.8-206).
+ANSWER_DOES_ITS_JOB = [
+    'Svarer ikke på det den andre sier.',
+    'Svarer, men gjør ikke det situasjonen ber om.',
+    'Gjør noe av det situasjonen ber om, eller alt, men uklart.',
+    'Gjør det situasjonen ber om, konkret og lett å forstå.',
+]
+ANSWER_IS_WELL_SAID = [
+    'Feilene gjør svaret vanskelig å forstå.',
+    'Bare enkeltord, eller gjennomgående feil i ordstilling.',
+    'Lett å forstå, men uten et uttrykk som passer i situasjonen, eller med feil i ordstilling etter uttrykket.',
+    'Minst ett uttrykk som passer i situasjonen, med riktig ordstilling; få andre feil. Andre uttrykk enn eksemplene teller også.',
+]
 
 
 def speak(key, mode, title, instr_ru, instr_nb, prompts, rubric, pass_score):
@@ -355,11 +397,11 @@ W_LEXIS = ['Svært begrenset ordforråd, mange skrivefeil.', 'Enkelt ordforråd,
 
 
 def write(key, mode, instr_ru, instr_nb, prompt, points, phrases, rubric, words, pass_score, model,
-          recipient='', register='formal'):
-    """writing_task. points: (text, [keywords]); rubric: (name, desc, weight, metric, levels 0–3) × 4."""
+          recipient='', register='formal', source=''):
+    """writing_task. `source` — the text to retell (mode `retell`). points: (text, [keywords]); rubric: (name, desc, weight, metric, levels 0–3) × 4."""
     lo, hi = words
     return {'key': key, 'template': 'writing_task', 'instruction': instr_ru,
-            'content': {'mode': mode, 'instruction': instr_nb, 'prompt': prompt, 'source': '',
+            'content': {'mode': mode, 'instruction': instr_nb, 'prompt': prompt, 'source': source,
                         'image': {'caption': '', 'alt': ''},
                         'letter': {'register': register, 'recipient': recipient},
                         'points': [{'id': f'p{i}', 'text': p[0], 'required': True} for i, p in enumerate(points, 1)],
@@ -453,31 +495,67 @@ def speech_task_keys():
 
 
 SPEECH_TASKS_PER_ITEM = 2
+SPEECH_CRITERIA_MAX = 500  # SpeechCriteriaDto of content-service
+
+
+def is_free(doc):
+    """The learner says or writes something of their own: the only place a speech task can show."""
+    return doc['template'] == 'writing_task' or (
+        doc['template'] == 'read_aloud' and doc['content']['mode'] in ('monologue', 'dialogue'))
 
 
 def speech_tasks(doc, rows):
-    """The `speechTasks` of an exercise (plan 103 §4a): what the learner does with the language in it.
-    rows: (function, prompt id or None for the whole task). Only tasks where the learner says or writes
-    something of their own; one or two functions each — the one the task is about, not all it touches."""
+    """The `speechTasks` of an exercise (plan 103 §4a, plan 104 §6): what the learner does with the language in it.
+    rows: (function, prompt id or None for a written task, yes, partly). `yes` / `partly` say what the answer does
+    when the function is done and half done — by the learner's action, never by a phrase to be heard. One or two
+    functions each — the one the task is about, not all it touches."""
     key, known = doc['key'], speech_task_keys()
-    free = doc['template'] == 'writing_task' or (
-        doc['template'] == 'read_aloud' and doc['content']['mode'] in ('monologue', 'dialogue'))
-    if not free:
+    if not is_free(doc):
         raise SystemExit(f'{key}: speech tasks belong to free speech and writing, not to {doc["template"]}')
     items = {p['id'] for p in doc['content'].get('prompts', [])}
-    if len(set(rows)) != len(rows):
+    places = [(task, item) for task, item, *_ in rows]
+    if len(set(places)) != len(places):
         raise SystemExit(f'{key}: a speech task is named twice')
-    whole = sum(item is None for _, item in rows)
     out = []
-    for task, item in rows:
+    for task, item, *criteria in rows:
+        where = f'{key} {item or ""}'.strip()
         if task not in known and not re.fullmatch(r'egen\.[a-z0-9-]+', task):
             raise SystemExit(f'{key}: no speech task «{task}» in speech_map.md; the author\'s own one is `egen.<slug>`')
+        # Every prompt is recorded and marked by itself, so its function and criteria are its own.
+        if items and item is None:
+            raise SystemExit(f'{key}: name the prompt of the speech task {task} ({", ".join(sorted(items))})')
         if item is not None and item not in items:
             raise SystemExit(f'{key}: no prompt «{item}» for the speech task {task}')
-        if (whole if item is None else whole + sum(i == item for _, i in rows)) > SPEECH_TASKS_PER_ITEM:
-            raise SystemExit(f'{key} {item or ""}: more than {SPEECH_TASKS_PER_ITEM} speech tasks')
-        out.append({'task': task, **({'item': item} if item else {})})
+        if sum(i == item for _, i in places) > SPEECH_TASKS_PER_ITEM:
+            raise SystemExit(f'{where}: more than {SPEECH_TASKS_PER_ITEM} speech tasks')
+        if len(criteria) != 2 or not all(isinstance(c, str) and c.strip() for c in criteria):
+            raise SystemExit(f'{where}: the speech task {task} does not say what «done» and «half done» look like')
+        yes, partly = (c.strip() for c in criteria)
+        if yes == partly or max(len(yes), len(partly)) > SPEECH_CRITERIA_MAX:
+            raise SystemExit(f'{where}: «done» and «half done» of {task} are the same or over {SPEECH_CRITERIA_MAX} characters')
+        out.append({'task': task, **({'item': item} if item else {}), 'yes': yes, 'partly': partly})
     return out
+
+
+def check_speech_coverage(docs, without):
+    """Every free task, prompt by prompt, has a speech task or a reason in `without` why it has none."""
+    left = dict(without)
+    for doc in filter(is_free, docs):
+        key = doc['key']
+        marked = {t.get('item') for t in doc.get('speechTasks', [])}
+        items = [p['id'] for p in doc['content'].get('prompts', [])]
+        whole = left.pop(key, None)
+        if whole and marked:
+            raise SystemExit(f'{key}: has a speech task and a reason to have none')
+        for item in items or [None]:
+            where = f'{key} {item}' if item else key
+            reason = left.pop(where, None) if item else None
+            if item in marked and reason:
+                raise SystemExit(f'{where}: has a speech task and a reason to have none')
+            if item not in marked and not (reason or whole):
+                raise SystemExit(f'{where}: no speech task; add one to SPEECH_TASKS or a reason to NO_SPEECH_TASK')
+    if left:
+        raise SystemExit(f'NO_SPEECH_TASK names no free task: {sorted(left)}')
 
 
 # ─── Writing the data files ──────────────────────────────────────────────────

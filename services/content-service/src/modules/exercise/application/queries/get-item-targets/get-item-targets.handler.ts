@@ -20,6 +20,8 @@ export interface ResolvedTarget {
   catalogAtomId: string | null;
   /** Why this target cannot be used, or null when it is fine. */
   broken: 'atom_missing' | 'item_missing' | null;
+  /** Speech tasks only; the controller withholds it from learners. */
+  criteria: { yes: string; partly: string } | null;
 }
 
 export interface ItemTargets {
@@ -79,6 +81,7 @@ export class GetItemTargetsHandler implements IQueryHandler<
     const atoms = await this.targetRepo.describeAtoms(
       targets.map((target) => ({ atomType: target.atomType, atomId: target.atomId })),
       query.locale,
+      exercise.ownerSchoolId,
     );
     const atomByRef = new Map(atoms.map((atom) => [`${atom.atomType}:${atom.atomId}`, atom]));
 
@@ -113,6 +116,7 @@ export class GetItemTargetsHandler implements IQueryHandler<
         atomType: target.atomType,
         atomId: target.atomId,
         role: target.role,
+        criteria: target.criteria,
         atomTitle: atom?.title ?? null,
         track: atom?.track ?? null,
         catalogAtomId: atom?.catalogAtomId ?? null,

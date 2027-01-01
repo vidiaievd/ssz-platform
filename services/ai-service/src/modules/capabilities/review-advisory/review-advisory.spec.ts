@@ -8,13 +8,18 @@ import type { CallContext } from '../../ledger/domain/ai-call.js';
 import { Result } from '../../../shared/kernel/result.js';
 import { AI_FEATURE_KEYS, featureKeyOf } from '../../access/domain/entitlement.js';
 import { findCapability } from '../catalog.js';
+import type { AtomCatalogResolver } from '../grammar-atoms/application/atom-catalog.resolver.js';
+import type { AtomCatalog } from '../grammar-atoms/domain/atom-catalog.js';
 import type { DraftWriteMeta, ReviewSubjectResult, TranslateSubject } from '../review-draft/application/ports/review-attempts.client.js';
 import { LearnerPayerResolver } from '../review-direct/application/learner-payer.resolver.js';
 import type { ILearnerLanguageReader } from '../review-direct/application/ports/learner-language.reader.js';
 import { REVIEW_DIRECT_PROMPT_VERSIONS } from '../review-direct/prompts/prompts.js';
 import { AdvisoryReviewCommand } from './application/advisory-review/advisory-review.command.js';
-import { AdvisoryReviewHandler, SELF_STUDY_ADVISORY_SURFACE } from './application/advisory-review/advisory-review.handler.js';
+import { AdvisoryReviewHandler } from './application/advisory-review/advisory-review.handler.js';
+import { AdvisoryWriter } from './application/advisory-writer.js';
+import { SELF_STUDY_ADVISORY_SURFACE } from './application/call-settlement.js';
 import type { AdvisoryToWrite, IAdvisoryAttemptsClient } from './application/ports/advisory-attempts.client.js';
+import { HttpAdvisoryAttemptsClient } from './infrastructure/http-advisory-attempts.client.js';
 import { AdvisoryRequestedConsumer } from './presentation/events/advisory-requested.consumer.js';
 import { REVIEW_ADVISORY } from './review-advisory.capability.js';
 
@@ -91,13 +96,22 @@ interface Setup {
   call?: GatewayCall;
   language?: string | null | 'throws';
   put?: Answer[];
+  atoms?: AtomCatalog;
+  version?: string;
 }
 
-function setup({ subject = subjectResult(), call = answered(RETURNED), language = 'en', put = ['ok'] }: Setup = {}) {
+function setup({
+  subject = subjectResult(),
+  call = answered(RETURNED),
+  language = 'en',
+  put = ['ok'],
+  atoms = [],
+  version = 'review_direct@2',
+}: Setup = {}) {
   const calls: Array<{ capability: string; context: CallContext; request: ReturnType<Extract<GatewayInput, Function>> }> = [];
   const gateway = {
     call: async (capability: string, context: CallContext, input: GatewayInput) => {
-      calls.push({ capability, context, request: typeof input === 'function' ? input('review_direct@2') : input });
+      calls.push({ capability, context, request: typeof input === 'function' ? input(version) : input });
       return call;
     },
   } as unknown as AiGateway;
@@ -109,6 +123,7 @@ function setup({ subject = subjectResult(), call = answered(RETURNED), language 
       if (subject === 'throws') throw new Error('engine down');
       return subject;
     },
+    getSpeechSubject: async () => null,
     putAdvisory: async (_id, advisory, meta) => {
       const next = puts.shift() ?? 'ok';
       if (next === 'throws') throw new Error('engine down');
@@ -122,8 +137,16 @@ function setup({ subject = subjectResult(), call = answered(RETURNED), language 
       return language;
     },
   };
-  const handler = new AdvisoryReviewHandler(gateway, new LearnerPayerResolver(), attempts, learners, 0);
-  return { handler, calls, writes };
+  const catalogs = { forLearner: jest.fn(async () => atoms) };
+  const handler = new AdvisoryReviewHandler(
+    gateway,
+    new LearnerPayerResolver(),
+    attempts,
+    learners,
+    new AdvisoryWriter(attempts, 0),
+    catalogs as unknown as AtomCatalogResolver,
+  );
+  return { handler, calls, writes, catalogs };
 }
 
 const command = () => new AdvisoryReviewCommand(ATTEMPT, LEARNER, 'translate_to_target');
@@ -174,6 +197,73 @@ describe('AdvisoryReviewHandler', () => {
     ]);
   });
 
+  describe('what the confirmation sends on (plan 104, К4)', () => {
+    const ATOM = 'nb:perfektum';
+    const atoms: AtomCatalog = [{ atomId: ATOM, status: 'in_queue', ruleTitle: 'Tenses', title: 'Perfect', description: null }];
+    const task = (itemKey: string | null, taskKey: string) => ({ itemKey, taskKey, yes: 'done', partly: 'half' });
+    const subject = subjectResult({
+      courseId: 'course-1',
+      // `s9` is not among the sentences the model is shown.
+      speechTasks: [task('s9', 'avslutte'), task('s1', 'forstaa.bekrefte'), task(null, 'be.raad')],
+    });
+    const REVIEWED = {
+      ...RETURNED,
+      items: [
+        { ...RETURNED.items[0], atomId: ATOM },
+        { ...RETURNED.items[0], atomId: 'nb:invented' },
+      ],
+      tasks: { task_1: { reason: ' You asked back. ', result: 'yes' }, task_2: { reason: 'No question.', result: 'no' } },
+    };
+
+    it('asks with the rules the learner has reached and the tasks, and writes both', async () => {
+      const { handler, calls, writes, catalogs } = setup({ subject, atoms, call: answered(REVIEWED), version: 'review_direct@3' });
+      await handler.execute(command());
+
+      expect(catalogs.forLearner).toHaveBeenCalledWith({ userId: LEARNER, courseId: 'course-1', language: 'en' });
+      expect(calls[0]!.request.system).toContain(ATOM);
+      expect(calls[0]!.request.system).toContain('tasks.task_K');
+      const advisory = writes[0]!.advisory as Extract<AdvisoryToWrite, { status: 'ready' }>;
+      expect(advisory.items.map((i) => i.atomRef)).toEqual([{ atomType: 'grammar_rule_atom', atomId: ATOM }, null]);
+      expect(advisory).toMatchObject({
+        speechMarks: [
+          { itemKey: 's1', taskKey: 'forstaa.bekrefte', result: 'yes', reason: 'You asked back.' },
+          { itemKey: null, taskKey: 'be.raad', result: 'no', reason: 'No question.' },
+        ],
+      });
+    });
+
+    it('marks no task while the binding still names a version that does not ask for them', async () => {
+      const { handler, calls, writes } = setup({ subject, version: 'review_direct@2' });
+      expect(await handler.execute(command())).toMatchObject({ kind: 'settled', status: 'ready' });
+      expect(calls[0]!.request.system).not.toContain('tasks.task_K');
+      expect(writes[0]!.advisory).toMatchObject({ speechMarks: [] });
+    });
+
+    it('reads no catalogue when no grammar aspect is checked', async () => {
+      const { handler, catalogs } = setup({ subject: subjectResult({}, { on: true, checks: { grammar: false, order: false, lexis: true } }) });
+      await handler.execute(command());
+      expect(catalogs.forLearner).not.toHaveBeenCalled();
+    });
+
+    it('carries the marks of a text work in the body, beside the verdict', async () => {
+      const fetched = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
+      try {
+        const speechMarks = [{ itemKey: null, taskKey: 'be.raad', result: 'no' as const, reason: 'r' }];
+        const verdict = { outcome: 'approved' as const, decisions: [] };
+        await new HttpAdvisoryAttemptsClient('http://engine', 't').putAdvisory(
+          ATTEMPT,
+          { status: 'ready', items: [], summary: 's', marks: null, verdict, speechMarks },
+          null,
+        );
+        expect(JSON.parse(fetched.mock.calls[0]![1]!.body as string)).toEqual({
+          status: 'ready', items: [], summary: 's', marks: null, verdict, speechMarks,
+        });
+      } finally {
+        fetched.mockRestore();
+      }
+    });
+  });
+
   it("asks without a language when the learner's profile is unreadable", async () => {
     const { handler, calls } = setup({ language: 'throws' });
     expect(await handler.execute(command())).toMatchObject({ kind: 'settled', status: 'ready' });
@@ -216,7 +306,6 @@ describe('AdvisoryReviewHandler', () => {
 
   it.each<[string, GatewayCall, 'refused' | 'failed', string]>([
     ['the key off for the learner', notRouted({ kind: 'refused', code: 'not_entitled' }), 'refused', 'not_entitled'],
-    ['the credits spent', notRouted({ kind: 'refused', code: 'quota_exhausted' }), 'refused', 'quota_exhausted'],
     ['the AI switched off by policy', notRouted({ kind: 'refused', code: 'ai_disabled' }), 'refused', 'ai_disabled'],
     ['the capability not bound', notRouted({ kind: 'disabled', binding: null }), 'refused', 'disabled'],
     ['every model skipped', notRouted({ kind: 'unavailable' }), 'failed', 'unavailable'],
@@ -226,11 +315,18 @@ describe('AdvisoryReviewHandler', () => {
     expect(await handler.execute(command())).toEqual({ kind: 'settled', status, cause, remarks: 0, aiCallId: 'call-1' });
     expect(writes).toEqual([
       {
-        advisory: status === 'refused' ? { status, reason: cause } : { status, errorCode: cause },
+        advisory: status === 'refused' ? { status, reason: cause, availableAt: null } : { status, errorCode: cause },
         // Not bound → no prompt version either.
         meta: { aiCallId: 'call-1', providerId: null, modelId: null, promptVersion: cause === 'disabled' ? null : 'review_direct@2' },
       },
     ]);
+  });
+
+  it('says when the reviews come back once the credits are spent', async () => {
+    const periodEnd = new Date('2027-01-14T00:00:00Z');
+    const { handler, writes } = setup({ call: notRouted({ kind: 'refused', code: 'quota_exhausted', periodEnd }) });
+    expect(await handler.execute(command())).toMatchObject({ kind: 'settled', status: 'refused', cause: 'quota_exhausted' });
+    expect(writes[0]!.advisory).toEqual({ status: 'refused', reason: 'quota_exhausted', availableAt: periodEnd });
   });
 
   it('records a failed call without text', async () => {
@@ -307,6 +403,13 @@ describe('AdvisoryRequestedConsumer', () => {
     const { target, executed, acks, channel } = consumer(async () => ({ kind: 'skipped', reason: 'advisory_exists' }));
     await target.handle(channel as never, message({ eventId: 'ev-1', payload }));
     expect(executed).toEqual([new AdvisoryReviewCommand(ATTEMPT, LEARNER, 'writing_task')]);
+    expect(acks).toEqual(['ack']);
+  });
+
+  it('leaves a live answer to the speech review’s own queue', async () => {
+    const { target, executed, acks, channel } = consumer(async () => ({}));
+    await target.handle(channel as never, message({ payload: { ...payload, templateCode: 'read_aloud' } }));
+    expect(executed).toHaveLength(0);
     expect(acks).toEqual(['ack']);
   });
 

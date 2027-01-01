@@ -40,7 +40,8 @@ export interface PayerEntitlements {
  * each pool stays a static entry here. A word's toneme heard in a pronunciation drill (step 8.3, Q15) spends
  * the same `ai.practice`. The phrase marks suggested to the prosody editor (plan 86, step 5c) are
  * the first agent of `ai.authoring`, a pool with no agent of its own name: authoring tools to come
- * (exercise generation) join it here.
+ * (exercise generation) join it here. The review of a live answer and
+ * its two hearings (plan 104) spend one allowance with the review of written work (Р6).
  */
 const SOLD_UNDER: Readonly<Record<string, string>> = {
   practice_voice: 'practice',
@@ -48,6 +49,9 @@ const SOLD_UNDER: Readonly<Record<string, string>> = {
   voice_review_explain: 'voice_review_pronunciation',
   toneme_check: 'practice',
   prosody_markup: 'authoring',
+  speech_review: 'review_advisory',
+  speech_review_hearing: 'review_advisory',
+  speech_review_second_hearing: 'review_advisory',
 };
 
 /**

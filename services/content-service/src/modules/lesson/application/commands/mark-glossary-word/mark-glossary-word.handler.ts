@@ -19,7 +19,7 @@ import { CONTENT_RELATION_REPOSITORY } from '../../../../content-relation/domain
 import type { IContentRelationRepository } from '../../../../content-relation/domain/repositories/content-relation.repository.interface.js';
 import { syncModuleGlossary } from '../../services/module-glossary-sync.service.js';
 
-const GLOSSARY_ELIGIBLE_KINDS = new Set([LessonKind.TEXT, LessonKind.VIDEO]);
+const GLOSSARY_ELIGIBLE_KINDS = new Set([LessonKind.TEXT, LessonKind.DIALOGUE, LessonKind.VIDEO]);
 
 export interface MarkGlossaryWordResult {
   mark: GlossaryMarkRow;

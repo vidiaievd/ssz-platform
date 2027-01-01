@@ -1,4 +1,5 @@
 import { reviewSchema, toReviewDraft, verifyReview, type ReviewFrame, type ReviewRemark } from '../../review-draft/domain/review-remarks.js';
+import { EMPTY_CATALOG, type AtomCatalog } from '../../grammar-atoms/domain/atom-catalog.js';
 import type { RubricCriterion, RubricHint } from '../../review-draft/domain/rubric-marks.js';
 
 /** A model's ruling on one item of the set — a sentence, a question, the essay. */
@@ -137,10 +138,10 @@ export function verifyDirectReview(frame: ReviewFrame): (data: unknown) => strin
 }
 
 /** The verified answer as a review: indices resolved to item and criterion ids, text trimmed. */
-export function toDirectReview(data: unknown, frame: ReviewFrame): DirectReview {
+export function toDirectReview(data: unknown, frame: ReviewFrame, catalog: AtomCatalog = EMPTY_CATALOG): DirectReview {
   const review = data as RawDirectReview;
   // Remarks are read as the draft's are; the marks it would look for are in another shape here.
-  const { items } = toReviewDraft({ items: (data as { items: unknown }).items, summary: null }, frame);
+  const { items } = toReviewDraft({ items: (data as { items: unknown }).items, summary: null }, frame, catalog);
   const rubric = rubricOf(frame);
   return {
     items,

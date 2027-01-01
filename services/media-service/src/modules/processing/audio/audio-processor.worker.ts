@@ -21,8 +21,9 @@ import type { MediaProcessedPayload, MediaProcessingFailedPayload } from '@ssz/c
 import { isPublicEntityType } from '../../../shared/application/ports/storage.port.js';
 import { AUDIO_INSPECTOR } from '../../../shared/application/ports/audio-inspector.port.js';
 import type { IAudioInspector } from '../../../shared/application/ports/audio-inspector.port.js';
-import { isRecordingEntityType } from '../../assets/domain/policies/recording-policy.js';
+import { SPEECH_VARIANT, isRecordingEntityType } from '../../assets/domain/policies/recording-policy.js';
 import { isReferenceClip } from '../../assets/domain/policies/reference-clip-policy.js';
+import { settleGoneAsset } from '../settle-gone-asset.js';
 import { SpeechVariantWriter } from '../../assets/application/services/speech-variant-writer.js';
 
 // Bins in the waveform the review queue draws under a recording (README «Playback in the queue»).
@@ -92,9 +93,11 @@ export class AudioProcessorWorker extends WorkerHost {
 
     const tmpDir = await mkdtemp(join(tmpdir(), `ssz-audio-${assetId}-`));
 
+    let held: MediaAssetEntity | null = null;
     try {
       const asset = await this.assetRepo.findById(assetId);
       if (!asset) throw new Error(`Asset ${assetId} not found`);
+      held = asset;
 
       const isPublic = isPublicEntityType(asset.entityType);
       const originalBuffer = await this.storage.getObject(asset.storageKey.value, isPublic);
@@ -106,7 +109,7 @@ export class AudioProcessorWorker extends WorkerHost {
 
       const startResult = asset.startProcessing();
       if (startResult.isFail) throw new Error(`Cannot start processing: ${startResult.error}`);
-      await this.assetRepo.save(asset);
+      if (!(await this.assetRepo.updateLive(asset))) return await this.settleGone(assetId, jobId, asset);
 
       const variantInfos: Array<{ variantType: string; storageKey: string; mimeType: string; sizeBytes: bigint }> = [];
 
@@ -150,7 +153,7 @@ export class AudioProcessorWorker extends WorkerHost {
 
       const readyResult = asset.markReady(variantInfos);
       if (readyResult.isFail) throw new Error(`Cannot mark ready: ${readyResult.error}`);
-      await this.assetRepo.save(asset);
+      if (!(await this.assetRepo.updateLive(asset))) return await this.settleGone(assetId, jobId, asset);
 
       const payload: MediaProcessedPayload = {
         assetId,
@@ -172,16 +175,18 @@ export class AudioProcessorWorker extends WorkerHost {
       this.logger.log(`Audio processing complete for asset ${assetId}: ${variantInfos.length} variants created`);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
+      // `undefined` — the row could not be read, which is not «deleted».
+      const asset = await this.assetRepo.findById(assetId).catch(() => undefined);
+      if (asset === null || asset?.isDeleted) return await this.settleGone(assetId, jobId, asset ?? held);
       this.logger.error(`Audio processing failed for asset ${assetId}: ${reason}`);
 
       await this.prisma.processingJob
         .update({ where: { id: jobId }, data: { status: 'FAILED', lastError: reason } })
         .catch(() => undefined);
 
-      const asset = await this.assetRepo.findById(assetId).catch(() => null);
-      if (asset && !asset.isDeleted) {
+      if (asset) {
         asset.markFailed();
-        await this.assetRepo.save(asset).catch(() => undefined);
+        await this.assetRepo.updateLive(asset).catch(() => undefined);
 
         const failedPayload: MediaProcessingFailedPayload = {
           assetId,
@@ -196,6 +201,20 @@ export class AudioProcessorWorker extends WorkerHost {
     } finally {
       await this.cleanupTmpDir(tmpDir);
     }
+  }
+
+  /** `asset` is null when its row was gone before anything was written. */
+  private async settleGone(assetId: string, jobId: string, asset: MediaAssetEntity | null): Promise<void> {
+    const variantKeys = asset === null
+      ? []
+      : [
+          ...AUDIO_VARIANTS.map((v) => asset.storageKey.variantKey(v.type, v.extension).value),
+          asset.storageKey.variantKey(SPEECH_VARIANT, 'wav').value,
+        ];
+    await settleGoneAsset(
+      { storage: this.storage, prisma: this.prisma, logger: this.logger },
+      { assetId, jobId, variantKeys, isPublic: isPublicEntityType(asset?.entityType ?? null) },
+    );
   }
 
   // Peaks are a drawing aid, not the asset: a waveform that fails to decode leaves the

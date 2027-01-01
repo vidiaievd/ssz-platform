@@ -15,7 +15,8 @@ import {
   type IAttemptAiDraftRepository,
 } from '../../../domain/repositories/attempt-ai-draft.repository.js';
 import { GetReviewSubjectQuery } from './get-review-subject.query.js';
-import { capabilityReads, reviewSubject, type ReviewSubject } from './review-subject.js';
+import { advisoryReads, capabilityReads, reviewSubject, type ReviewSubject } from './review-subject.js';
+import { speechSubject, tasksToMark, type SpeechSubject, type SpeechSubjectTask } from './speech-subject.js';
 
 /** Why there is nothing to review — answered as a 200, since none of these is a fault. */
 export type ReviewSubjectSkip =
@@ -31,14 +32,15 @@ export type ReviewSubjectSkip =
   | 'DRAFT_EXISTS'
   /**
    * The capability does not read this template — no review prompt, a recording asked of a
-   * text capability or text of the voice check — or a `short_answer` of the old form.
+   * text capability or text of the voice check — or a `short_answer` of the old form, or a
+   * passage read aloud asked of `speech_review`.
    */
   | 'TEMPLATE_NOT_SUPPORTED'
   /** The exercise was deleted: there is no key to review against. */
   | 'EXERCISE_GONE'
-  /** `review_advisory`: the advisory record is settled already — a redelivered event stops here. */
+  /** `review_advisory`, `speech_review`: the advisory record is settled already — a redelivered event stops here. */
   | 'ADVISORY_EXISTS'
-  /** `review_advisory`: no advisory review was asked for this attempt at hand-in. */
+  /** `review_advisory`, `speech_review`: no advisory review was asked for this attempt at hand-in. */
   | 'NO_ADVISORY_REQUESTED';
 
 export interface ReviewSubjectResult {
@@ -51,7 +53,13 @@ export interface ReviewSubjectResult {
   templateCode: string;
   skip: ReviewSubjectSkip | null;
   /** Null exactly when `skip` is set. */
-  subject: ReviewSubject | null;
+  subject: ReviewSubject | SpeechSubject | null;
+  /**
+   * `review_advisory` only: the speech tasks of the text work to mark beside the verdict (plan 104,
+   * К4). Beside the subject, not in it — the subject is also what a rehearsal reads, and a task's
+   * criteria are a hint to the answer. A live answer's are its subject's own `tasks`.
+   */
+  speechTasks?: SpeechSubjectTask[];
 }
 
 export type GetReviewSubjectError =
@@ -89,14 +97,13 @@ export class GetReviewSubjectHandler implements IQueryHandler<GetReviewSubjectQu
     };
     const skip = (reason: ReviewSubjectSkip) => Result.ok<ReviewSubjectResult, GetReviewSubjectError>({ ...base, skip: reason, subject: null });
 
-    if (query.capability === 'review_advisory') {
+    if (query.capability === 'review_advisory' || query.capability === 'speech_review') {
       // The work is closed (`NO_REVIEWER`) and stays so; what is asked is only whether the
       // advisory record still waits for its one write.
       const advisory = attempt.aiAdvisory;
       if (advisory === null) return skip('NO_ADVISORY_REQUESTED');
       if (advisory.status !== 'pending') return skip('ADVISORY_EXISTS');
-      // The text review's prompts: advisory mode reads the text forms only (first round, 05.12).
-      if (!capabilityReads('review_direct', attempt.templateCode)) return skip('TEMPLATE_NOT_SUPPORTED');
+      if (!advisoryReads(query.capability, attempt.templateCode)) return skip('TEMPLATE_NOT_SUPPORTED');
     } else {
       const capability = query.capability;
       const refusal = draftRefusal(attempt, capability);
@@ -117,7 +124,16 @@ export class GetReviewSubjectHandler implements IQueryHandler<GetReviewSubjectQu
       return exercise.error.statusCode === 404 ? skip('EXERCISE_GONE') : Result.fail({ code: 'CONTENT_UNAVAILABLE' });
     }
 
-    const subject = reviewSubject(attempt.templateCode, exercise.value.exercise, attempt);
-    return subject === null ? skip('TEMPLATE_NOT_SUPPORTED') : Result.ok({ ...base, skip: null, subject });
+    const subject =
+      query.capability === 'speech_review'
+        ? speechSubject(exercise.value.exercise, attempt)
+        : reviewSubject(attempt.templateCode, exercise.value.exercise, attempt);
+    if (subject === null) return skip('TEMPLATE_NOT_SUPPORTED');
+    return Result.ok({
+      ...base,
+      skip: null,
+      subject,
+      ...(query.capability === 'review_advisory' ? { speechTasks: tasksToMark(attempt.speechTasks) } : {}),
+    });
   }
 }

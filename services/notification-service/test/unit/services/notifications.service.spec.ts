@@ -52,7 +52,7 @@ describe('NotificationsService', () => {
       expect(repo.incrementAttempts).toHaveBeenCalledWith('notif-1');
       expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
         to: 'user@example.com',
-        subject: 'Welcome to SSZ',
+        subject: 'Welcome to Voxamica',
       }));
       expect(repo.update).toHaveBeenCalledWith('notif-1', expect.objectContaining({
         status: 'SENT',
@@ -86,7 +86,7 @@ describe('NotificationsService', () => {
       }));
       expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
         to: 'verify@example.com',
-        subject: 'SSZ: Confirm your email address',
+        subject: 'Voxamica: Confirm your email address',
       }));
     });
 
@@ -110,7 +110,7 @@ describe('NotificationsService', () => {
       expect(JSON.stringify(created)).not.toContain('654321');
       expect(created.templateData).toEqual(expect.objectContaining({ withCode: true, locale: 'nb' }));
       expect(email.send).toHaveBeenCalledWith(expect.objectContaining({
-        subject: 'SSZ: Bekreft e-postadressen din',
+        subject: 'Voxamica: Bekreft e-postadressen din',
         text: expect.stringContaining('654321'),
       }));
     });

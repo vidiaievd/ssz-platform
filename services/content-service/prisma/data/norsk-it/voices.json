@@ -1,0 +1,13 @@
+{
+  "default": {
+    "Taras": "nvcc-mnv",
+    "Erik": "nvcc-mon",
+    "Kristian": "nvcc-mon",
+    "Mohammed": "nvcc-mon",
+    "Silje": "nvcc-ksv",
+    "Ingrid": "nvcc-knn"
+  },
+  "lessons": {
+    "3D": { "Mohammed": "nvcc-msv" }
+  }
+}

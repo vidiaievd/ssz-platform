@@ -47,6 +47,7 @@ function makeHandler(asset: MediaAssetEntity | null = makePendingAsset()) {
     findSupersededBefore: jest.fn(),
     findReplacedBy: jest.fn(),
     save: jest.fn().mockResolvedValue(undefined),
+    updateLive: jest.fn(),
     delete: jest.fn(),
   };
 

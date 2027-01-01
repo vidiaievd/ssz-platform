@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import {
   readSubmission as raReadSubmission,
   TEMPLATE_CODE as READ_ALOUD,
@@ -15,6 +15,7 @@ import {
   type IEventPublisher,
 } from '../../../../../shared/application/ports/event-publisher.port.js';
 import { Result } from '../../../../../shared/kernel/result.js';
+import { atomsFlagged, publishAtomsFlagged } from '../../services/flagged-atoms.js';
 import { publishAttemptEvents } from '../../services/review-verdict.js';
 
 export type SelfRateError =
@@ -38,9 +39,15 @@ export interface SelfRateResult {
  * takes the one word the learner says about it and hands it to memory. The rating is the
  * learner's and the server cannot check it — what it guards is that it is given once, on
  * the learner's own closed work, and that it lands on the cards a verdict would have rated.
+ *
+ * Rating the work also confirms the advisory review read before it (plan 104, Р11): the rules its
+ * remarks name go to memory as a nudge — sooner, never a grade — whichever of the three ratings
+ * was chosen. A remark the learner withdrew names nothing.
  */
 @CommandHandler(SelfRateCommand)
 export class SelfRateHandler implements ICommandHandler<SelfRateCommand> {
+  private readonly logger = new Logger(SelfRateHandler.name);
+
   constructor(
     @Inject(ATTEMPT_REPOSITORY) private readonly attempts: IAttemptRepository,
     @Inject(EVENT_PUBLISHER) private readonly publisher: IEventPublisher,
@@ -69,14 +76,34 @@ export class SelfRateHandler implements ICommandHandler<SelfRateCommand> {
       return Result.fail({ code: 'NOT_SELF_RATABLE', status: attempt.status });
     }
 
+    // A review that lands after this read was not in front of the learner: it confirms nothing.
+    const reviewRead = attempt.aiAdvisory?.status === 'ready';
+
     await this.attempts.save(attempt);
     await publishAttemptEvents(this.publisher, attempt);
+    if (reviewRead) await this.sendRules(attempt);
 
     return Result.ok({
       attemptId: attempt.id,
       rating: command.rating,
       ratedAt: (attempt.selfRatedAt ?? new Date()).toISOString(),
     });
+  }
+
+  /**
+   * Read again after the save: a remark withdrawn while the rating was on its way is in the row,
+   * and none can be withdrawn once the rating is stored. The rating stands whatever happens here.
+   */
+  private async sendRules(attempt: Attempt): Promise<void> {
+    try {
+      const remarks = (await this.attempts.findById(attempt.id))?.aiAdvisory?.items ?? [];
+      const named = remarks.filter((r) => !r.disputedAt).map((r) => r.atomRef);
+      await publishAtomsFlagged(this.publisher, this.logger, atomsFlagged(attempt, 'ai_advisory', named, new Date()));
+    } catch (err) {
+      this.logger.warn(
+        `Rules of the advisory review on attempt ${attempt.id} not sent: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 }
 

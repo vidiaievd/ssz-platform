@@ -1,6 +1,7 @@
 import type { AttemptModel } from '../../../../../generated/prisma/models/Attempt.js';
 import { Attempt, SELF_RATINGS, type SelfRating } from '../../domain/entities/attempt.entity.js';
 import { readAiAdvisory, type AiAdvisory } from '../../domain/ai-advisory.js';
+import { readSpeechTasks } from '../../domain/speech-task.js';
 import type {
   AttemptItemTarget,
   AttemptReviewAiPolicy,
@@ -8,7 +9,8 @@ import type {
   WorkContext,
 } from '../../domain/entities/attempt.entity.js';
 import type { Focus, Modality, Skill } from '@ssz/contracts';
-import { readRubricMarks, readRubricSnapshot } from '@ssz/shared-kernel/writing-task';
+import { readSpeakingSnapshot, TEMPLATE_CODE as READ_ALOUD } from '@ssz/shared-kernel/read-aloud';
+import { readRubricMarks, readRubricSnapshot, type RubricSnapshot } from '@ssz/shared-kernel/writing-task';
 import { readPlacement } from '../../../../shared/application/services/sentence-schema-rows.js';
 import type {
   AnsweredQuestion,
@@ -120,6 +122,15 @@ function readIds(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 }
 
+/**
+ * A `read_aloud` snapshot carries more than an essay's: the mode the work was recorded under and
+ * who may see each criterion. The essay's reader drops both, and the next whole-row save then
+ * wrote the row back without them (plan 91, 1.8-204).
+ */
+function readSnapshot(templateCode: string, value: unknown): RubricSnapshot | null {
+  return templateCode === READ_ALOUD ? readSpeakingSnapshot(value) : readRubricSnapshot(value);
+}
+
 export class AttemptMapper {
   static toDomain(row: AttemptModel): Attempt {
     return Attempt.reconstitute({
@@ -142,6 +153,7 @@ export class AttemptMapper {
       // vocabulary, and an attempt that refused to load over a stranger in the column
       // would cost the learner their work rather than protect anything.
       itemTargets: (row.itemTargets as AttemptItemTarget[] | null) ?? [],
+      speechTasks: readSpeechTasks(row.speechTasks),
       ephemeral: row.ephemeral,
       modality: (row.modality as Modality | null) ?? 'unknown',
       workContext: (row.workContext as WorkContext | null) ?? null,
@@ -189,7 +201,7 @@ export class AttemptMapper {
       // take the rubric branch on it. The kernel's readers answer null for anything
       // that is not a usable rubric, which is the honest "grade this one out of items".
       rubricMarks: row.rubricMarks === null ? null : readRubricMarks(row.rubricMarks),
-      rubricSnapshot: readRubricSnapshot(row.rubricSnapshot),
+      rubricSnapshot: readSnapshot(row.templateCode, row.rubricSnapshot),
       reviewAiPolicy: readReviewAiPolicy(row),
       provisionalAiVerdict: readProvisionalAiVerdict(row.reviewAiVerdict),
       reviewStartedAt: row.reviewStartedAt,
@@ -232,6 +244,7 @@ export class AttemptMapper {
       skills: attempt.skills,
       focus: attempt.focus,
       itemTargets: attempt.itemTargets as unknown as AttemptModel['itemTargets'],
+      speechTasks: attempt.speechTasks as unknown as AttemptModel['speechTasks'],
       ephemeral: attempt.ephemeral,
       modality: attempt.modality,
       workContext: attempt.workContext,
@@ -299,6 +312,7 @@ function advisoryJson(advisory: AiAdvisory): AttemptModel['aiAdvisory'] {
     ...advisory,
     requestedAt: advisory.requestedAt.toISOString(),
     settledAt: advisory.settledAt?.toISOString() ?? null,
+    availableAt: advisory.availableAt?.toISOString() ?? null,
   } as unknown as AttemptModel['aiAdvisory'];
 }
 

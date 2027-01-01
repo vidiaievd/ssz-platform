@@ -51,7 +51,7 @@ import { GetGrammarRuleExplanationHandler } from './application/queries/get-gram
 import { GetBestExplanationHandler } from './application/queries/get-best-explanation/get-best-explanation.handler.js';
 import { GetPoolEntriesHandler } from './application/queries/get-pool-entries/get-pool-entries.handler.js';
 import { GetRandomPoolExerciseHandler } from './application/queries/get-random-pool-exercise/get-random-pool-exercise.handler.js';
-import { GetPoolExerciseIdsHandler } from './application/queries/get-pool-exercise-ids/get-pool-exercise-ids.handler.js';
+import { GetRulePoolHandler } from './application/queries/get-rule-pool/get-rule-pool.handler.js';
 import { GetExerciseRuleLinksHandler } from './application/queries/get-exercise-rule-links/get-exercise-rule-links.handler.js';
 import { GetAtomsHandler } from './application/queries/get-atoms/get-atoms.handler.js';
 
@@ -88,7 +88,7 @@ const QueryHandlers = [
   GetBestExplanationHandler,
   GetPoolEntriesHandler,
   GetRandomPoolExerciseHandler,
-  GetPoolExerciseIdsHandler,
+  GetRulePoolHandler,
   GetExerciseRuleLinksHandler,
   GetAtomsHandler,
 ];

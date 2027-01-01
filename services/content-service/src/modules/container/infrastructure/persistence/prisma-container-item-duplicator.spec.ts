@@ -108,6 +108,7 @@ const LESSON = {
         { exerciseId: 'exercise-gone', position: 2, stageType: 'COMPREHENSION' },
       ],
       paragraphTranslations: [{ paragraphIndex: 0, translation: 'Kari goes to the shop.' }],
+      paragraphTimings: [{ paragraphIndex: 0, startMs: 200, endMs: 1500, mediaId: 'audio-1' }],
       glossaryMarks: [{ vocabularyItemId: 'word-1', occurrenceCount: 2 }],
       textSpans: [
         {
@@ -244,6 +245,7 @@ function makeDuplicator(opts?: {
     lessonVariantMediaRef: { createMany: jest.fn() },
     lessonVideoCue: { createMany: jest.fn() },
     lessonParagraphTranslation: { createMany: jest.fn() },
+    lessonParagraphTiming: { createMany: jest.fn() },
     lessonVariantGlossaryMark: { createMany: jest.fn() },
     lessonTextSpan: { createMany: jest.fn() },
     lessonGrammarExample: { createMany: jest.fn() },
@@ -449,6 +451,15 @@ describe('PrismaContainerItemDuplicator', () => {
       ]);
       expect(tx.lessonParagraphTranslation.createMany.mock.calls[0][0].data).toEqual([
         expect.objectContaining({ lessonContentVariantId: variantId, paragraphIndex: 0 }),
+      ]);
+      expect(tx.lessonParagraphTiming.createMany.mock.calls[0][0].data).toEqual([
+        {
+          lessonContentVariantId: variantId,
+          paragraphIndex: 0,
+          startMs: 200,
+          endMs: 1500,
+          mediaId: 'audio-1',
+        },
       ]);
       expect(tx.lessonVariantGlossaryMark.createMany.mock.calls[0][0].data).toEqual([
         { lessonContentVariantId: variantId, vocabularyItemId: 'word-1', occurrenceCount: 2 },

@@ -191,6 +191,35 @@ describe('GetUnitContentsHandler', () => {
     expect(result.sections[0].items[1].status).toBe('available');
   });
 
+  it('gives the last score of work handed in and not passed, and of nothing else (plan 903)', async () => {
+    const row = (contentId: string, status: string, attemptsCount: number, score: number | null) =>
+      UserProgress.reconstitute({
+        id: contentId,
+        userId: USER_ID,
+        contentType: 'EXERCISE',
+        contentId,
+        status: status as never,
+        attemptsCount,
+        lastAttemptAt: new Date(),
+        timeSpentSeconds: 60,
+        score,
+        completedAt: null,
+        needsReviewSince: null,
+        reviewResolvedAt: null,
+        completedByAi: false,
+      });
+    const scoreOf = async (status: string, attempts: number, score: number | null) => {
+      const { handler } = makeHandler({ progressRows: [row(EXERCISE_ID, status, attempts, score)] });
+      const result = await handler.execute(new GetUnitContentsQuery(USER_ID, MODULE_ID));
+      return result.ungroupedItems[0].lastScore;
+    };
+
+    expect(await scoreOf('IN_PROGRESS', 1, 60)).toBe(60);
+    expect(await scoreOf('IN_PROGRESS', 1, 0)).toBe(0);
+    expect(await scoreOf('IN_PROGRESS', 0, null)).toBeNull();
+    expect(await scoreOf('COMPLETED', 2, 90)).toBeNull();
+  });
+
   it('throws BadRequestException when the content client fails', async () => {
     const { handler, contentClient } = makeHandler();
     (contentClient.getModuleReaderStructure as jest.Mock<() => Promise<unknown>>).mockResolvedValue(

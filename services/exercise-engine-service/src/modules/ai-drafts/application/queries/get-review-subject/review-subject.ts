@@ -4,6 +4,7 @@ import { TEMPLATE_CODE as SHORT_ANSWER } from '@ssz/shared-kernel/short-answer';
 import { isTranslateCode } from '@ssz/shared-kernel/translate';
 import { TEMPLATE_CODE as WRITING_TASK, type RubricSnapshot } from '@ssz/shared-kernel/writing-task';
 import type { AiDraftCapability } from '../../../domain/entities/attempt-ai-draft.entity.js';
+import type { AdvisoryCapability } from './get-review-subject.query.js';
 import { errorCorrectionSubject, type ErrorCorrectionSubject } from './error-correction-subject.js';
 import { readAloudSubject, type ReadAloudSubject } from './read-aloud-subject.js';
 import { shortAnswerSubject, type ShortAnswerSubject } from './short-answer-subject.js';
@@ -45,6 +46,14 @@ export function hasVoiceCheck(templateCode: string): boolean {
  */
 export function capabilityReads(capability: AiDraftCapability, templateCode: string): boolean {
   return capability === 'voice_review' ? hasVoiceCheck(templateCode) : hasReviewPrompt(templateCode);
+}
+
+/**
+ * The advisory counterpart: `speech_review` reads recordings, `review_advisory` text. Whether a
+ * recording is a live answer at all — not a passage read aloud — only the document tells.
+ */
+export function advisoryReads(capability: AdvisoryCapability, templateCode: string): boolean {
+  return capability === 'speech_review' ? hasVoiceCheck(templateCode) : hasReviewPrompt(templateCode);
 }
 
 /**

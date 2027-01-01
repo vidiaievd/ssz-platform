@@ -28,10 +28,10 @@ export const envSchema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
 
-  EMAIL_FROM_NAME: z.string().default('SSZ Platform'),
+  EMAIL_FROM_NAME: z.string().default('Voxamica'),
   EMAIL_FROM_ADDRESS: z.string().default('noreply@ssz.local'),
   /** Product name inside letters (plan 97, R9); one setting until the brand is settled (OQ-23). */
-  BRAND_NAME: z.string().default('SSZ'),
+  BRAND_NAME: z.string().default('Voxamica'),
 
   APP_BASE_URL: z.string().default('http://localhost:3000'),
 

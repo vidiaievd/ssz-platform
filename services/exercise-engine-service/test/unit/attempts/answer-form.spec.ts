@@ -192,6 +192,17 @@ describe('the per-gap verdicts in the attempt completed event', () => {
     ]);
   });
 
+  it('leaves out a gap that was empty at the check — it says nothing about the word (plan 903)', async () => {
+    const payload = await publishedPayload('word_bank_gap_fill', gapFillContent(), {
+      gaps: [
+        { gapKey: 's1:3', correct: false, filled: true, explanation: null },
+        { gapKey: 's2:3', correct: false, filled: false, explanation: null },
+      ],
+    });
+
+    expect(payload?.['gapResults']).toEqual([{ gapKey: 's1:3', correct: false }]);
+  });
+
   it('leaves the explanation behind', async () => {
     // The explanation is feedback owed to the learner. The scheduler has no use for
     // it, and events are not the place for text that nothing reads.

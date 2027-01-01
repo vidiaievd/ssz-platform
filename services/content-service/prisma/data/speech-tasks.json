@@ -1,0 +1,1292 @@
+{
+  "tasks": [
+    {
+      "key": "kontakt.hilse",
+      "line": "kontakt",
+      "level": "A1",
+      "position": 1,
+      "spokenOnly": false,
+      "source": "L 13; C 7",
+      "titles": {
+        "en": "greet, thank and say goodbye",
+        "nb": "hilse, takke, ta farvel",
+        "ru": "поздороваться, поблагодарить, попрощаться",
+        "uk": "привітатися, подякувати, попрощатися"
+      },
+      "phrases": {
+        "nb": [
+          "Hvordan går det?",
+          "Hyggelig å møte deg.",
+          "Takk for hjelpen.",
+          "Ha det! / Vi ses."
+        ]
+      }
+    },
+    {
+      "key": "fortelle.hvem",
+      "line": "fortelle",
+      "level": "A1",
+      "position": 2,
+      "spokenOnly": false,
+      "source": "L 13; C 8",
+      "titles": {
+        "en": "say who you are",
+        "nb": "si hvem en er",
+        "ru": "сказать, кто ты",
+        "uk": "сказати, хто ти"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg heter …",
+          "Jeg kommer fra …",
+          "Jeg bor i …",
+          "Jeg jobber som …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.hverdag",
+      "line": "fortelle",
+      "level": "A1",
+      "position": 3,
+      "spokenOnly": false,
+      "source": "L 13; C 9",
+      "titles": {
+        "en": "describe people, things and daily life",
+        "nb": "beskrive mennesker, ting og hverdag",
+        "ru": "описать людей, вещи, обычный день",
+        "uk": "описати людей, речі, звичайний день"
+      },
+      "phrases": {
+        "nb": [
+          "Dette er …",
+          "Hun er … år.",
+          "Jeg står opp klokka …",
+          "Om kvelden …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.like",
+      "line": "fortelle",
+      "level": "A1",
+      "position": 4,
+      "spokenOnly": false,
+      "source": "L 13",
+      "titles": {
+        "en": "say what you like and dislike",
+        "nb": "si hva en liker og ikke liker",
+        "ru": "сказать, что нравится, а что нет",
+        "uk": "сказати, що подобається, а що ні"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg liker (ikke) …",
+          "Jeg er glad i …",
+          "Liker du …?"
+        ]
+      }
+    },
+    {
+      "key": "be.trenge",
+      "line": "be",
+      "level": "A1",
+      "position": 5,
+      "spokenOnly": false,
+      "source": "L 13",
+      "titles": {
+        "en": "say what you need",
+        "nb": "si hva en trenger",
+        "ru": "сказать, что тебе нужно",
+        "uk": "сказати, що тобі потрібно"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg vil gjerne ha …",
+          "Jeg trenger …",
+          "Kan jeg få …?",
+          "Har dere …?"
+        ]
+      }
+    },
+    {
+      "key": "be.tall",
+      "line": "be",
+      "level": "A1",
+      "position": 6,
+      "spokenOnly": false,
+      "source": "L 13; C 3, 4, 5",
+      "titles": {
+        "en": "handle time, numbers and prices",
+        "nb": "tid, tall og pris",
+        "ru": "время, числа, цена",
+        "uk": "час, числа, ціна"
+      },
+      "phrases": {
+        "nb": [
+          "Hva er klokka?",
+          "Hva koster det?",
+          "Når begynner …?",
+          "Det blir … kroner."
+        ]
+      }
+    },
+    {
+      "key": "be.vei",
+      "line": "be",
+      "level": "A1",
+      "position": 7,
+      "spokenOnly": false,
+      "source": "C 6",
+      "titles": {
+        "en": "ask the way",
+        "nb": "spørre om vei og sted",
+        "ru": "спросить дорогу и место",
+        "uk": "запитати дорогу й місце"
+      },
+      "phrases": {
+        "nb": [
+          "Unnskyld, hvor er …?",
+          "Hvordan kommer jeg til …?",
+          "Gå rett fram.",
+          "ved siden av …"
+        ]
+      }
+    },
+    {
+      "key": "avtale.forslag",
+      "line": "avtale",
+      "level": "A1",
+      "position": 8,
+      "spokenOnly": false,
+      "source": "L 13",
+      "titles": {
+        "en": "make a simple suggestion",
+        "nb": "foreslå noe enkelt",
+        "ru": "предложить что-то простое",
+        "uk": "запропонувати щось просте"
+      },
+      "phrases": {
+        "nb": [
+          "Skal vi …?",
+          "Ja, gjerne!",
+          "Nei, dessverre."
+        ]
+      }
+    },
+    {
+      "key": "forstaa.vise",
+      "line": "forstaa",
+      "level": "A1",
+      "position": 9,
+      "spokenOnly": true,
+      "source": "L 13",
+      "titles": {
+        "en": "show whether you understand",
+        "nb": "vise om en forstår",
+        "ru": "показать, понял ли ты",
+        "uk": "показати, чи ти зрозумів"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg forstår ikke.",
+          "Hva betyr …?",
+          "Unnskyld, hva sa du?",
+          "Forstår du?"
+        ]
+      }
+    },
+    {
+      "key": "kontakt.invitere",
+      "line": "kontakt",
+      "level": "A2",
+      "position": 10,
+      "spokenOnly": false,
+      "source": "L 15; C 15",
+      "titles": {
+        "en": "invite, congratulate, apologise – and reply",
+        "nb": "invitere, gratulere, beklage – og svare",
+        "ru": "пригласить, поздравить, извиниться и ответить",
+        "uk": "запросити, привітати, вибачитися й відповісти"
+      },
+      "phrases": {
+        "nb": [
+          "Har du lyst til å …?",
+          "Takk for invitasjonen.",
+          "Gratulerer med …!",
+          "Beklager at …",
+          "Det gjør ingenting."
+        ]
+      }
+    },
+    {
+      "key": "kontakt.kort-samtale",
+      "line": "kontakt",
+      "level": "A2",
+      "position": 11,
+      "spokenOnly": true,
+      "source": "L 15",
+      "titles": {
+        "en": "open and close a short conversation",
+        "nb": "begynne og avslutte en kort samtale",
+        "ru": "начать и закончить короткий разговор",
+        "uk": "почати й закінчити коротку розмову"
+      },
+      "phrases": {
+        "nb": [
+          "Lenge siden sist!",
+          "Hvordan var helgen?",
+          "Nå må jeg dessverre gå.",
+          "Hyggelig å snakke med deg.",
+          "Hils …!"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.bakgrunn",
+      "line": "fortelle",
+      "level": "A2",
+      "position": 12,
+      "spokenOnly": false,
+      "source": "L 15",
+      "titles": {
+        "en": "talk about background, wishes and plans",
+        "nb": "fortelle om bakgrunn, ønsker og planer",
+        "ru": "рассказать о своём опыте, желаниях, планах",
+        "uk": "розповісти про досвід, бажання, плани"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg har jobbet som … i to år.",
+          "Jeg har lyst til å …",
+          "Jeg har tenkt å …",
+          "Jeg håper at …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.hendelse",
+      "line": "fortelle",
+      "level": "A2",
+      "position": 13,
+      "spokenOnly": false,
+      "source": "L 15; C 20",
+      "titles": {
+        "en": "tell about something that happened",
+        "nb": "fortelle om noe som har hendt",
+        "ru": "рассказать о случившемся",
+        "uk": "розповісти про те, що сталося"
+      },
+      "phrases": {
+        "nb": [
+          "For to år siden …",
+          "Det var første gang …",
+          "Plutselig …",
+          "Først …, så … Til slutt …"
+        ]
+      }
+    },
+    {
+      "key": "be.hoflig",
+      "line": "be",
+      "level": "A2",
+      "position": 14,
+      "spokenOnly": false,
+      "source": "L 15; C 12, 18",
+      "titles": {
+        "en": "ask politely, say what you have to do",
+        "nb": "be høflig, si hva en må",
+        "ru": "вежливо попросить, сказать, что необходимо",
+        "uk": "ввічливо попросити, сказати, що необхідно"
+      },
+      "phrases": {
+        "nb": [
+          "Kunne du …?",
+          "Er det mulig å …?",
+          "Kan du hjelpe meg med …?",
+          "Du trenger ikke å …"
+        ]
+      }
+    },
+    {
+      "key": "avtale.sporre",
+      "line": "avtale",
+      "level": "A2",
+      "position": 15,
+      "spokenOnly": false,
+      "source": "L 15; C 13, 17",
+      "titles": {
+        "en": "suggest and ask what others think",
+        "nb": "foreslå og spørre hva andre mener",
+        "ru": "предложить и спросить мнение других",
+        "uk": "запропонувати й запитати думку інших"
+      },
+      "phrases": {
+        "nb": [
+          "Hva med å …?",
+          "Hva synes du?",
+          "Passer det …?",
+          "Det passer fint.",
+          "Da sier vi det."
+        ]
+      }
+    },
+    {
+      "key": "forstaa.gjenta",
+      "line": "forstaa",
+      "level": "A2",
+      "position": 16,
+      "spokenOnly": true,
+      "source": "L 15",
+      "titles": {
+        "en": "ask to repeat or rephrase",
+        "nb": "be om gjentakelse eller omformulering",
+        "ru": "попросить повторить или сказать иначе",
+        "uk": "попросити повторити або сказати інакше"
+      },
+      "phrases": {
+        "nb": [
+          "Kan du si det en gang til?",
+          "Kan du snakke litt saktere?",
+          "Hvordan sier man … på norsk?",
+          "Kan du forklare hva … betyr?"
+        ]
+      }
+    },
+    {
+      "key": "mening.enkel",
+      "line": "mening",
+      "level": "A2",
+      "position": 17,
+      "spokenOnly": false,
+      "source": "L 15",
+      "titles": {
+        "en": "say simply what you think and feel",
+        "nb": "si enkelt hva en mener og føler",
+        "ru": "просто сказать, что думаешь и чувствуешь",
+        "uk": "просто сказати, що думаєш і відчуваєш"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg synes …",
+          "Jeg tror …",
+          "Jeg er enig. / Jeg er ikke enig.",
+          "Jeg ble så glad da …"
+        ]
+      }
+    },
+    {
+      "key": "formidle.beskjed",
+      "line": "formidle",
+      "level": "A2",
+      "position": 18,
+      "spokenOnly": false,
+      "source": "L 15",
+      "titles": {
+        "en": "pass on a simple message",
+        "nb": "gi videre en enkel beskjed",
+        "ru": "передать простое сообщение",
+        "uk": "передати просте повідомлення"
+      },
+      "phrases": {
+        "nb": [
+          "… sa at …",
+          "Jeg skulle hilse fra …",
+          "Kan du si til … at …?",
+          "beskjed fra …"
+        ]
+      }
+    },
+    {
+      "key": "presentere.kort",
+      "line": "presentere",
+      "level": "A2",
+      "position": 19,
+      "spokenOnly": true,
+      "source": "L 15",
+      "titles": {
+        "en": "give a short presentation",
+        "nb": "holde en kort presentasjon",
+        "ru": "коротко рассказать о знакомой теме",
+        "uk": "коротко розповісти про знайому тему"
+      },
+      "phrases": {
+        "nb": [
+          "I dag skal jeg fortelle om …",
+          "Først vil jeg …",
+          "Her ser dere …",
+          "Er det noen spørsmål?"
+        ]
+      }
+    },
+    {
+      "key": "kontakt.samtale",
+      "line": "kontakt",
+      "level": "B1",
+      "position": 20,
+      "spokenOnly": true,
+      "source": "L 18; C 40",
+      "titles": {
+        "en": "start, keep up and close a conversation",
+        "nb": "starte, holde i gang og avslutte en samtale",
+        "ru": "начать, поддержать и закончить разговор",
+        "uk": "почати, підтримати й закінчити розмову"
+      },
+      "phrases": {
+        "nb": [
+          "Har du et øyeblikk?",
+          "Har du hørt at …?",
+          "Hvordan gikk det med …?",
+          "Jeg skal ikke forstyrre deg lenger.",
+          "Takk for praten."
+        ]
+      }
+    },
+    {
+      "key": "fortelle.erfaringer",
+      "line": "fortelle",
+      "level": "B1",
+      "position": 21,
+      "spokenOnly": false,
+      "source": "L 17; C 20, 21",
+      "titles": {
+        "en": "talk about experiences, feelings and plans",
+        "nb": "fortelle om erfaringer, følelser og planer",
+        "ru": "рассказать об опыте, чувствах, планах",
+        "uk": "розповісти про досвід, почуття, плани"
+      },
+      "phrases": {
+        "nb": [
+          "Det jeg husker best, er …",
+          "Jeg ble skuffet over …",
+          "Jeg har bestemt meg for å …",
+          "Jeg gleder meg til å …",
+          "Jeg angrer på at …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.kompetanse",
+      "line": "fortelle",
+      "level": "B1",
+      "position": 22,
+      "spokenOnly": false,
+      "source": "L 18",
+      "titles": {
+        "en": "present yourself and your skills",
+        "nb": "presentere seg og egen kompetanse",
+        "ru": "представить себя и свои умения",
+        "uk": "представити себе й свої вміння"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg har erfaring med …",
+          "Jeg er vant til å …",
+          "Jeg har ansvar for …",
+          "Mine sterke sider er …",
+          "Jeg er god til å …"
+        ]
+      }
+    },
+    {
+      "key": "be.raad",
+      "line": "be",
+      "level": "B1",
+      "position": 23,
+      "spokenOnly": false,
+      "source": "L 18",
+      "titles": {
+        "en": "describe a problem and ask for advice",
+        "nb": "beskrive et problem og be om råd",
+        "ru": "описать проблему и попросить совета",
+        "uk": "описати проблему й попросити поради"
+      },
+      "phrases": {
+        "nb": [
+          "Problemet er at …",
+          "Jeg får det ikke til.",
+          "Hva ville du ha gjort?",
+          "Har du noen tips?",
+          "Har du prøvd å …?",
+          "Jeg anbefaler deg å …"
+        ]
+      }
+    },
+    {
+      "key": "avtale.innspill",
+      "line": "avtale",
+      "level": "B1",
+      "position": 24,
+      "spokenOnly": false,
+      "source": "L 18",
+      "titles": {
+        "en": "draw others in, add input, ask why",
+        "nb": "få med andre, komme med innspill, spørre hvorfor",
+        "ru": "подключить других, внести предложение, спросить «почему»",
+        "uk": "залучити інших, внести пропозицію, запитати «чому»"
+      },
+      "phrases": {
+        "nb": [
+          "Hva tenker du om …?",
+          "Kan jeg foreslå noe?",
+          "Hva om vi …?",
+          "Hvorfor mener du det?",
+          "Noen innspill?"
+        ]
+      }
+    },
+    {
+      "key": "forstaa.bekrefte",
+      "line": "forstaa",
+      "level": "B1",
+      "position": 25,
+      "spokenOnly": false,
+      "source": "L 18; C 41",
+      "titles": {
+        "en": "confirm a shared understanding",
+        "nb": "bekrefte en felles forståelse",
+        "ru": "подтвердить, что поняли одинаково",
+        "uk": "підтвердити, що зрозуміли однаково"
+      },
+      "phrases": {
+        "nb": [
+          "Hvis jeg har forstått deg riktig, …",
+          "Mener du at …?",
+          "Så du mener at …?",
+          "Da er vi enige om at …",
+          "Bare for å være sikker: …"
+        ]
+      }
+    },
+    {
+      "key": "forstaa.omskrive",
+      "line": "forstaa",
+      "level": "B1",
+      "position": 26,
+      "spokenOnly": true,
+      "source": "L 17, 18",
+      "titles": {
+        "en": "put it another way",
+        "nb": "si det på en annen måte",
+        "ru": "сказать иначе, когда нет слова",
+        "uk": "сказати інакше, коли бракує слова"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg kommer ikke på ordet.",
+          "Det er en slags …",
+          "noe man bruker til å …",
+          "Med andre ord …",
+          "Det jeg mener, er at …"
+        ]
+      }
+    },
+    {
+      "key": "ordet.ta",
+      "line": "ordet",
+      "level": "B1",
+      "position": 27,
+      "spokenOnly": true,
+      "source": "L 18; C 42",
+      "titles": {
+        "en": "take the floor, interrupt, change topic and return",
+        "nb": "ta ordet, avbryte, skifte tema og komme tilbake",
+        "ru": "взять слово, прервать, сменить тему и вернуться",
+        "uk": "взяти слово, перервати, змінити тему й повернутися"
+      },
+      "phrases": {
+        "nb": [
+          "Kan jeg få si noe?",
+          "Unnskyld at jeg avbryter, men …",
+          "Kan jeg legge til noe?",
+          "Forresten, …",
+          "Tilbake til …",
+          "Når det gjelder …"
+        ]
+      }
+    },
+    {
+      "key": "mening.grunngi",
+      "line": "mening",
+      "level": "B1",
+      "position": 28,
+      "spokenOnly": false,
+      "source": "L 18; C 29, 31",
+      "titles": {
+        "en": "give your opinion and why – agree or disagree",
+        "nb": "si hva en mener, og hvorfor – enig eller uenig",
+        "ru": "мнение с причиной, согласие и несогласие",
+        "uk": "думка з причиною, згода й незгода"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg mener at …",
+          "Jeg er enig i at …",
+          "Jeg er ikke helt enig.",
+          "Det har du rett i.",
+          "Det kommer an på …",
+          "Godt poeng, men …"
+        ]
+      }
+    },
+    {
+      "key": "begrunne.handling",
+      "line": "begrunne",
+      "level": "B1",
+      "position": 29,
+      "spokenOnly": false,
+      "source": "L 18",
+      "titles": {
+        "en": "explain and justify what you do",
+        "nb": "forklare og begrunne det en gjør",
+        "ru": "объяснить и обосновать, что делаешь",
+        "uk": "пояснити й обґрунтувати, що робиш"
+      },
+      "phrases": {
+        "nb": [
+          "Grunnen til at …, er at …",
+          "Vi valgte å … fordi …",
+          "Det er derfor …",
+          "Poenget er at …"
+        ]
+      }
+    },
+    {
+      "key": "formidle.informasjon",
+      "line": "formidle",
+      "level": "B1",
+      "position": 30,
+      "spokenOnly": false,
+      "source": "L 18",
+      "titles": {
+        "en": "pass information on",
+        "nb": "videreformidle informasjon",
+        "ru": "передать информацию дальше",
+        "uk": "передати інформацію далі"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg fikk beskjed om at …",
+          "Ifølge …",
+          "… ba meg om å …",
+          "Det viktigste er at …",
+          "Det står at …",
+          "Jeg skal gi beskjed til …"
+        ]
+      }
+    },
+    {
+      "key": "presentere.forberedt",
+      "line": "presentere",
+      "level": "B1",
+      "position": 31,
+      "spokenOnly": true,
+      "source": "L 17",
+      "titles": {
+        "en": "give a prepared presentation",
+        "nb": "holde en forberedt presentasjon",
+        "ru": "выступить с подготовленным рассказом",
+        "uk": "виступити з підготовленою розповіддю"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg skal si litt om …",
+          "La meg begynne med …",
+          "Da går vi over til …",
+          "Som dere ser, …",
+          "La meg gi et eksempel.",
+          "For å oppsummere: …"
+        ]
+      }
+    },
+    {
+      "key": "kontakt.reagere",
+      "line": "kontakt",
+      "level": "B2",
+      "position": 32,
+      "spokenOnly": false,
+      "source": "L 20; C 45",
+      "titles": {
+        "en": "show interest, sympathy and surprise",
+        "nb": "vise interesse, medfølelse og overraskelse",
+        "ru": "показать интерес, сочувствие, удивление",
+        "uk": "виявити зацікавлення, співчуття, подив"
+      },
+      "phrases": {
+        "nb": [
+          "Det skjønner jeg godt.",
+          "Så kjedelig for deg!",
+          "Det må ha vært tøft.",
+          "Det sier du ikke!",
+          "Si fra hvis det er noe jeg kan gjøre."
+        ]
+      }
+    },
+    {
+      "key": "fortelle.nyansert",
+      "line": "fortelle",
+      "level": "B2",
+      "position": 33,
+      "spokenOnly": false,
+      "source": "L 20; C 20, 21",
+      "titles": {
+        "en": "describe with nuance what something meant",
+        "nb": "beskrive nyansert hva noe betydde",
+        "ru": "описать с оттенками, чем это было важно",
+        "uk": "описати з відтінками, чим це було важливо"
+      },
+      "phrases": {
+        "nb": [
+          "Det som gjorde sterkest inntrykk, var …",
+          "Det betydde mye for meg at …",
+          "Jeg satt igjen med en følelse av …",
+          "I ettertid ser jeg at …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.intervju",
+      "line": "fortelle",
+      "level": "B2",
+      "position": 34,
+      "spokenOnly": true,
+      "source": "L 20",
+      "titles": {
+        "en": "answer fully in an interview",
+        "nb": "svare utfyllende i et intervju",
+        "ru": "развёрнуто ответить на собеседовании",
+        "uk": "розгорнуто відповісти на співбесіді"
+      },
+      "phrases": {
+        "nb": [
+          "Et godt eksempel på det er …",
+          "Det har lært meg å …",
+          "Det jeg kan bidra med, er …",
+          "Jeg trives best når …"
+        ]
+      }
+    },
+    {
+      "key": "be.instruksjon",
+      "line": "be",
+      "level": "B2",
+      "position": 35,
+      "spokenOnly": false,
+      "source": "L 20",
+      "titles": {
+        "en": "give detailed instructions",
+        "nb": "gi detaljerte instruksjoner",
+        "ru": "дать подробную инструкцию",
+        "uk": "дати докладну інструкцію"
+      },
+      "phrases": {
+        "nb": [
+          "Forsikre deg om at …",
+          "Vær oppmerksom på at …",
+          "Vær nøye med å …",
+          "Pass på at …",
+          "Ta kontakt med …"
+        ]
+      }
+    },
+    {
+      "key": "avtale.alternativer",
+      "line": "avtale",
+      "level": "B2",
+      "position": 36,
+      "spokenOnly": false,
+      "source": "L 21",
+      "titles": {
+        "en": "weigh options and respond to proposals",
+        "nb": "diskutere alternativer og svare på andres forslag",
+        "ru": "обсудить варианты и ответить на чужие предложения",
+        "uk": "обговорити варіанти й відповісти на чужі пропозиції"
+      },
+      "phrases": {
+        "nb": [
+          "Et alternativ er å …",
+          "Kan vi heller …?",
+          "Jeg liker forslaget ditt, men …",
+          "Kan vi møtes på halvveien?"
+        ]
+      }
+    },
+    {
+      "key": "forstaa.presisere",
+      "line": "forstaa",
+      "level": "B2",
+      "position": 37,
+      "spokenOnly": false,
+      "source": "L 21; C 41",
+      "titles": {
+        "en": "clarify and clear up misunderstandings",
+        "nb": "presisere og rydde opp i misforståelser",
+        "ru": "уточнить и исправить недопонимание",
+        "uk": "уточнити й виправити непорозуміння"
+      },
+      "phrases": {
+        "nb": [
+          "Kan du presisere …?",
+          "Har jeg misforstått, eller …?",
+          "Misforstå meg rett, men …",
+          "La meg si det på en annen måte.",
+          "Jeg uttrykte meg nok litt uklart."
+        ]
+      }
+    },
+    {
+      "key": "ordet.initiativ",
+      "line": "ordet",
+      "level": "B2",
+      "position": 38,
+      "spokenOnly": true,
+      "source": "L 20; C 43, 44",
+      "titles": {
+        "en": "take the initiative, follow up, let others in",
+        "nb": "ta initiativ, følge opp og slippe andre til",
+        "ru": "взять инициативу, развить сказанное, дать слово другим",
+        "uk": "узяти ініціативу, розвинути сказане, дати слово іншим"
+      },
+      "phrases": {
+        "nb": [
+          "Kan du utdype det?",
+          "For å følge opp det du sa: …",
+          "Jeg vil gjerne høre hva … tenker.",
+          "Hva legger du i …?",
+          "La oss komme tilbake til det."
+        ]
+      }
+    },
+    {
+      "key": "mening.saklig",
+      "line": "mening",
+      "level": "B2",
+      "position": 39,
+      "spokenOnly": false,
+      "source": "L 20; C 29, 31",
+      "titles": {
+        "en": "argue to the point, with nuance",
+        "nb": "diskutere saklig og nyansert",
+        "ru": "спорить по делу и с оттенками",
+        "uk": "сперечатися по суті й з відтінками"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg ser poenget ditt, men …",
+          "Jeg er delvis enig.",
+          "Slik jeg ser det, …",
+          "Jeg er skeptisk til …",
+          "Jeg har forståelse for at …"
+        ]
+      }
+    },
+    {
+      "key": "sikkerhet.anta",
+      "line": "sikkerhet",
+      "level": "B2",
+      "position": 40,
+      "spokenOnly": false,
+      "source": "C 25, 28",
+      "titles": {
+        "en": "assume and speculate",
+        "nb": "anta og spekulere",
+        "ru": "предполагать, рассуждать о вероятном",
+        "uk": "припускати, міркувати про ймовірне"
+      },
+      "phrases": {
+        "nb": [
+          "Det kan skyldes …",
+          "Det ser ut til at …",
+          "Jeg går ut fra at …",
+          "Mest sannsynlig …",
+          "Det er lite trolig at …"
+        ]
+      }
+    },
+    {
+      "key": "begrunne.argument",
+      "line": "begrunne",
+      "level": "B2",
+      "position": 41,
+      "spokenOnly": false,
+      "source": "L 20; C 34",
+      "titles": {
+        "en": "build an argument with examples",
+        "nb": "bygge opp et argument med eksempler",
+        "ru": "развить довод и подкрепить примерами",
+        "uk": "розгорнути доказ і підкріпити прикладами"
+      },
+      "phrases": {
+        "nb": [
+          "For det første … For det andre …",
+          "Det henger sammen med …",
+          "Et eksempel på dette er …",
+          "Dette viser at …",
+          "Det viktigste argumentet for … er …"
+        ]
+      }
+    },
+    {
+      "key": "begrunne.fordeler",
+      "line": "begrunne",
+      "level": "B2",
+      "position": 42,
+      "spokenOnly": false,
+      "source": "L 20",
+      "titles": {
+        "en": "discuss pros and cons",
+        "nb": "drøfte fordeler og ulemper",
+        "ru": "взвесить плюсы и минусы",
+        "uk": "зважити переваги й недоліки"
+      },
+      "phrases": {
+        "nb": [
+          "På den ene siden … På den andre siden …",
+          "Fordelen med … er at …",
+          "Ulempen er at …",
+          "Sammenlignet med …",
+          "Alt i alt …"
+        ]
+      }
+    },
+    {
+      "key": "formidle.kilder",
+      "line": "formidle",
+      "level": "B2",
+      "position": 43,
+      "spokenOnly": false,
+      "source": "L 20, 21; C overview",
+      "titles": {
+        "en": "summarise and assess sources",
+        "nb": "sammenfatte og vurdere kilder",
+        "ru": "обобщить и оценить источники",
+        "uk": "узагальнити й оцінити джерела"
+      },
+      "phrases": {
+        "nb": [
+          "Kort fortalt …",
+          "Hovedpoenget er at …",
+          "Rapporten konkluderer med at …",
+          "Tallene tyder på at …",
+          "Det framgår av … at …"
+        ]
+      }
+    },
+    {
+      "key": "presentere.struktur",
+      "line": "presentere",
+      "level": "B2",
+      "position": 44,
+      "spokenOnly": true,
+      "source": "L 20",
+      "titles": {
+        "en": "give a well-structured presentation",
+        "nb": "holde en velstrukturert presentasjon",
+        "ru": "выступить с чёткой структурой",
+        "uk": "виступити з чіткою структурою"
+      },
+      "phrases": {
+        "nb": [
+          "Presentasjonen er delt i tre.",
+          "Som jeg nevnte …",
+          "La oss se nærmere på …",
+          "Dette bringer meg til …",
+          "Avslutningsvis …"
+        ]
+      }
+    },
+    {
+      "key": "vurdere.anmelde",
+      "line": "vurdere",
+      "level": "B2",
+      "position": 45,
+      "spokenOnly": false,
+      "source": "C 33",
+      "titles": {
+        "en": "review and criticise",
+        "nb": "anmelde og kritisere",
+        "ru": "сделать обзор, назвать слабые места",
+        "uk": "зробити огляд, назвати слабкі місця"
+      },
+      "phrases": {
+        "nb": [
+          "Det som fungerer godt, er …",
+          "Jeg savner …",
+          "Styrken ved … er …",
+          "Det som trekker ned, er …",
+          "Det kunne vært tydeligere."
+        ]
+      }
+    },
+    {
+      "key": "kontakt.tone",
+      "line": "kontakt",
+      "level": "C1",
+      "position": 46,
+      "spokenOnly": false,
+      "source": "E joking",
+      "titles": {
+        "en": "play with tone: humour, hints, distance",
+        "nb": "leke med tonen: humor, antydning, avstand",
+        "ru": "управлять тоном: юмор, намёк, дистанция",
+        "uk": "керувати тоном: гумор, натяк, дистанція"
+      },
+      "phrases": {
+        "nb": [
+          "For å si det forsiktig …",
+          "Mellom oss sagt …",
+          "Det var ikke ment som kritikk.",
+          "Med all respekt …",
+          "Satt på spissen …"
+        ]
+      }
+    },
+    {
+      "key": "fortelle.holdning",
+      "line": "fortelle",
+      "level": "C1",
+      "position": 47,
+      "spokenOnly": false,
+      "source": "C 21",
+      "titles": {
+        "en": "express attitudes precisely",
+        "nb": "uttrykke holdninger presist",
+        "ru": "точно выразить отношение",
+        "uk": "точно висловити ставлення"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg er ambivalent til …",
+          "Det provoserer meg at …",
+          "Jeg har full tillit til …",
+          "Jeg kan ikke fri meg fra tanken på …"
+        ]
+      }
+    },
+    {
+      "key": "forstaa.antydning",
+      "line": "forstaa",
+      "level": "C1",
+      "position": 48,
+      "spokenOnly": false,
+      "source": "E implicit",
+      "titles": {
+        "en": "bring out what is left unsaid",
+        "nb": "avklare det som ikke blir sagt",
+        "ru": "прояснить то, что не сказано прямо",
+        "uk": "прояснити те, чого не сказано прямо"
+      },
+      "phrases": {
+        "nb": [
+          "Skal jeg forstå det slik at …?",
+          "Antyder du at …?",
+          "Hva ligger det i …?",
+          "Jeg aner en viss skepsis."
+        ]
+      }
+    },
+    {
+      "key": "ordet.holde",
+      "line": "ordet",
+      "level": "C1",
+      "position": 49,
+      "spokenOnly": true,
+      "source": "E floor",
+      "titles": {
+        "en": "keep the floor and pull a discussion together",
+        "nb": "holde på ordet og samle diskusjonen",
+        "ru": "удержать слово и свести обсуждение к итогу",
+        "uk": "утримати слово й підбити підсумок обговорення"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg bare tenker høyt nå.",
+          "La meg få fullføre.",
+          "La meg prøve å samle trådene.",
+          "Kan vi lande på at …?",
+          "Da konkluderer vi med at …"
+        ]
+      }
+    },
+    {
+      "key": "mening.innromme",
+      "line": "mening",
+      "level": "C1",
+      "position": 50,
+      "spokenOnly": false,
+      "source": "C 35",
+      "titles": {
+        "en": "concede a point",
+        "nb": "innrømme et poeng",
+        "ru": "признать правоту в чём-то",
+        "uk": "визнати чиюсь правоту в чомусь"
+      },
+      "phrases": {
+        "nb": [
+          "Riktignok …, men …",
+          "Det skal sies at …",
+          "Jeg må gi deg rett i at …",
+          "Argumentet har noe for seg."
+        ]
+      }
+    },
+    {
+      "key": "mening.motargument",
+      "line": "mening",
+      "level": "C1",
+      "position": 51,
+      "spokenOnly": false,
+      "source": "C 37, 38",
+      "titles": {
+        "en": "answer counterarguments",
+        "nb": "svare på motargumenter",
+        "ru": "ответить на возражения",
+        "uk": "відповісти на заперечення"
+      },
+      "phrases": {
+        "nb": [
+          "Det kan innvendes at …",
+          "Innvendingen holder ikke.",
+          "Det er en utbredt misforståelse at …",
+          "Det rokker ikke ved …",
+          "Snarere tvert imot."
+        ]
+      }
+    },
+    {
+      "key": "sikkerhet.forbehold",
+      "line": "sikkerhet",
+      "level": "C1",
+      "position": 52,
+      "spokenOnly": false,
+      "source": "C 25, 29, 30",
+      "titles": {
+        "en": "hedge and make reservations",
+        "nb": "ta forbehold",
+        "ru": "сделать оговорку, смягчить",
+        "uk": "зробити застереження, пом'якшити"
+      },
+      "phrases": {
+        "nb": [
+          "Så vidt jeg vet …",
+          "Med forbehold om at …",
+          "Det er grunn til å tro at …",
+          "I utgangspunktet …",
+          "Det er nærliggende å …"
+        ]
+      }
+    },
+    {
+      "key": "sikkerhet.hypotese",
+      "line": "sikkerhet",
+      "level": "C1",
+      "position": 53,
+      "spokenOnly": false,
+      "source": "C 28",
+      "titles": {
+        "en": "discuss causes and effects hypothetically",
+        "nb": "drøfte årsaker og følger hypotetisk",
+        "ru": "рассуждать о гипотетических причинах и следствиях",
+        "uk": "міркувати про гіпотетичні причини й наслідки"
+      },
+      "phrases": {
+        "nb": [
+          "Gitt at …",
+          "Hadde det ikke vært for …",
+          "I verste fall …",
+          "Det kunne tenkes at …"
+        ]
+      }
+    },
+    {
+      "key": "begrunne.system",
+      "line": "begrunne",
+      "level": "C1",
+      "position": 54,
+      "spokenOnly": false,
+      "source": "C 34, 36",
+      "titles": {
+        "en": "argue systematically and stress what matters",
+        "nb": "argumentere systematisk og framheve det viktigste",
+        "ru": "систематично доказывать и выделять главное",
+        "uk": "систематично доводити й виокремлювати головне"
+      },
+      "phrases": {
+        "nb": [
+          "Det avgjørende er …",
+          "Jeg vil understreke at …",
+          "Poenget er ikke …, men …",
+          "Nettopp derfor …",
+          "Av dette følger det at …"
+        ]
+      }
+    },
+    {
+      "key": "formidle.tolke",
+      "line": "formidle",
+      "level": "C1",
+      "position": 55,
+      "spokenOnly": false,
+      "source": "C 27",
+      "titles": {
+        "en": "bring sources together and interpret them",
+        "nb": "sammenstille og tolke kilder",
+        "ru": "свести источники и истолковать их",
+        "uk": "звести джерела й витлумачити їх"
+      },
+      "phrases": {
+        "nb": [
+          "Sett under ett …",
+          "Kildene spriker når det gjelder …",
+          "I lys av …",
+          "Med dette menes …"
+        ]
+      }
+    },
+    {
+      "key": "presentere.tekst",
+      "line": "presentere",
+      "level": "C1",
+      "position": 56,
+      "spokenOnly": false,
+      "source": "C 54",
+      "titles": {
+        "en": "guide the reader through a long text",
+        "nb": "markere gangen i en lang tekst",
+        "ru": "вести читателя по длинному тексту",
+        "uk": "вести читача довгим текстом"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg kommer tilbake til dette.",
+          "Som nevnt innledningsvis …",
+          "Dette reiser spørsmålet om …",
+          "I det følgende …"
+        ]
+      }
+    },
+    {
+      "key": "vurdere.kritikk",
+      "line": "vurdere",
+      "level": "C1",
+      "position": 57,
+      "spokenOnly": false,
+      "source": "C 33",
+      "titles": {
+        "en": "give constructive criticism",
+        "nb": "gi konstruktiv kritikk",
+        "ru": "дать конструктивную критику",
+        "uk": "дати конструктивну критику"
+      },
+      "phrases": {
+        "nb": [
+          "Jeg har et par innvendinger.",
+          "Det som kan styrkes, er …",
+          "Intensjonen er god, men …",
+          "Har du vurdert å …?",
+          "Jeg setter pris på …, samtidig …"
+        ]
+      }
+    }
+  ]
+}

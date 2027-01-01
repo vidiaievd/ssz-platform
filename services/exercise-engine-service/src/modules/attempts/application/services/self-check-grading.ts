@@ -38,6 +38,23 @@ export type SelfCheckPayload =
       passing: number;
     };
 
+/**
+ * Self-checks of an `error_correction` for a learner without a school (plan 903). The author's
+ * budget (0–3) keeps the check from becoming a search before a teacher reads the work; on one's
+ * own nobody reads it, and «check, fix, check again» is the exercise. A ceiling, not «unlimited»:
+ * it only stops a loop. An exercise whose author switched the check off stays without one.
+ */
+export const SELF_STUDY_SELF_CHECKS = 30;
+
+/** How many self-checks this attempt may make, given what the author allowed. */
+export function selfCheckAllowance(
+  attempt: { templateCode: string; schoolId: string | null },
+  authored: number,
+): number {
+  if (attempt.templateCode !== TEMPLATE_CODE || attempt.schoolId !== null || authored === 0) return authored;
+  return SELF_STUDY_SELF_CHECKS;
+}
+
 /** The budget for this exercise, and what the check has to say. */
 export interface Graded {
   budget: number;

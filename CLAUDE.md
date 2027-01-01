@@ -336,6 +336,18 @@ alone gets no reference (the voices say it with toneme 1, 1.8-145) — a second 
 `nb:h` (cards in four locales; `nb:h` names Ukrainian [ɦ] in `commonError` / `ukNote`). After cutting a word, rebuild the phrases file
 (`sound-drill.ts`; `--check` says «stale»).
 
+Dialogue lessons (plan 107): lesson kind `dialogue` — a conversation to understand by ear. Each paragraph of the reader answer also has `startMs` / `endMs`
+(table `lesson_paragraph_timings`, keyed by variant + paragraph number + recording id; another recording → `null`) and `words[] { start, end,
+vocabularyItemId }` (offsets into `target`; `vocab` text spans that still match the body; their items join the glossary; a split phrase is two words with
+one item). Paragraph numbers count the instruction, `[audio:]` and remarks. Editing the body does not move timings or translations — time the text again.
+VoxOrd and web (`DialoguePage`) show a line per row; ▷ and the translation button always stand at its right edge, a wave rule parts the task from the dialogue, remarks are italic and muted, lesson words underlined; no
+highlighting, reading modes or pronunciation theory. Seeds only: the authoring picker does not offer the kind (the text editor opens it).
+
+A `text` lesson answers `words[]` too (plan 903), without `startMs` / `endMs`: the clients underline the lesson's words.
+
+Explanation pages (plan 903): lesson kind `guide` (`isProseKind` = `text` / `guide`) — how a course works, what the day's steps are for; the reader answers `paragraphs` as for a
+text, never narration, stages or prosody. VoxOrd closes it with «Next · <step>»; the web has its own page (`GuidePage`, `MaterialKind` `guide`); the authoring picker does not offer it (seeds and the raw API do).
+
 School lifecycle (plan 90, phase 5, steps 4a–4c): `containers.maintenance_status` `maintained` / `unmaintained` / `obsolete`,
 `maintenance_source` `author` / `school`, snapshot `owner_school_name` (written on `closed`). `PUT containers/:id/maintenance
 { status }` (courses only; edit rights; school not active → 409 `SCHOOL_NOT_ACTIVE`; journal `content_audit_log`). `GET
@@ -427,6 +439,13 @@ the envelope and the reader's stages. `POST exercises/:id/instructions` — `ins
 `prisma/tools/relabel-instructions.ts` (`--dry-run` by default; an `en`-labelled text that is not English gets its real label, a duplicate row
 is deleted, `ua` → `uk`). Phase B (translation layer `content_translations`, outside the constructors) is not built yet.
 
+Word for a pronunciation check (plan 106, К3): `GET internal/vocabulary-items/:id/readable?userId=` (`x-internal-token`) → `{ itemId, word, language }`; readable = kept
+in the learner's «My words» or its list opens to them by the ordinary `view` rule (no admin powers); anything else → 404, never why.
+
+Levels for the learner profile (plan 105, У1; `x-internal-token`): `GET internal/grammar-catalog?language=&locale=` — the public catalogue answer with `level` on every
+atom, same Redis cache; no catalogue → empty `topics`. `POST internal/vocabulary-items/levels { vocabularyItemIds (≤ 1000) }` → `[{ itemId, language, level }]`: a word's level is
+its list's; words of personal lists are left out (their `A1` was chosen by nobody), soft-deleted ones are answered.
+
 ### 5. Learning Service (NestJS)
 Material assignment, progress tracking, SRS, adaptive review queue.
 Follows Clean Architecture.
@@ -440,11 +459,19 @@ Catalogue address changes (plan 101, G5): table `atom_aliases (from_id, to_id, c
 `processed_events`) moves cards and `atom_flags` to the new key; a merge sets the loser `SUSPENDED` with `merged_into` and `state_before_pause`
 (unlink restores that state). Rules shared with analytics: `packages/contracts/src/utils/grammar-atom-address.ts`. A failed event is retried every
 5 s, never dropped. Writes that name an old id resolve it on entry, before the observation is merged.
+`atoms_flagged` with source `ai_advisory` (plan 104, К4) is treated as the other model sources. It and the `attempt.completed` of the same work come on
+two queues: the pull writes `dueAt` alone (`savePulledDue`), and once an attempt has rated its atoms `KeepFlaggedAtomsNearCommand` pulls again the
+rules `ai_review` / `ai_advisory` named on it (`attemptId` of `attempt.completed`), so the order does not matter.
 Confirmed advice (plan 91, 1.8-91, step 5): an `attempt.completed` with `selfRated` + `aiSuggestion` is rated by `clampByEvidence(rating,
 ADVISORY_CONFIRMED)` — the weaker of the learner's rating and the model's scale (`GOOD`, `AGAIN` passes unclamped), on the exercise card
 and on `focus` atoms; W2 for grammar atoms stays. Unconfirmed work moves nothing; a confirmed essay is GOOD, not HARD (HARD/HARD is
 only for a verdict without a human). `advisoryRequested` is not read here.
+Rule mastery (plan 91, 1.8-211; `summariseRule`): the mean over the rule's atom cards, an atom not started = 0; an atom no pool exercise asks
+about counts only once practised elsewhere; a rule without atoms — by all its pool's exercises (gap cards stand for a gap-graded one). «Due» looks at
+the practised part only. Content gives `atoms [{ atomId, inPool }]` with `internal/grammar-rules/:id/pool-exercise-ids`.
 Learner adds a reached atom: `POST srs/atoms/:atomId/add { courseId }` (shadow card until plan 63 phase 7).
+Unit contents (plan 903): `GET progress/units/:moduleId/contents` items carry `lastScore` — the score of the last handed-in work that did not pass (status stays `in_progress`; else `null`); clients show
+«with mistakes · N %» and lead to begun and new items before it.
 Self-rating (plan 91, step 1a.3c): an `attempt.completed` with `selfRated: true` rates memory only — no progress write; cards as
 a teacher's verdict (no `FREE_PRODUCTION` ceiling, AGAIN is a lapse), except W2: GOOD / EASY on a `GRAMMAR_ATOM` card is written as
 HARD; `context` atoms keep their ceiling. `learning.attempt.rated` forwards `selfRated`.
@@ -473,6 +500,18 @@ and assignments to `school.purged` (COMPLETED, silent) and unenrols only the oth
 `internal/content/active-learners` is what content asks before its cleanup deletes a course the author retired;
 `GET internal/content/schools/:schoolId/learners/:userId` → `{ learner }` (an enrolment or assignment with that `school_id`, any
 status, not soft-deleted) is what content asks before it lets a former learner read a closed or purged school's material (Q11).
+
+Learner profile (plan 105, У1; module `learner-profile`): `GET internal/learners/:userId/profile?language=` (`x-service-token`) — computed on reading, nothing stored or changed →
+`grammar { levels[] { level, total, checked, known, learning, notKnown }, atoms[] { atomId, level, state } }` (catalogue atoms only; an atom absent from `atoms` is «no data», never «does
+not know»), `vocabulary { levels[] }` (no `total`), `speech: null` (plan 103, S4), `sounds.weak[]`, `estimate` per skill `{ level, reason }` (`too_little_data` / `not_confirmed` /
+`not_built` / `unavailable`; no overall level), `sources { test: null, works }`. Content down → that section `null`, still 200. Thresholds only in `domain/profile-settings.ts` (working
+numbers): a rule is known from 21 days of stability **and** while its last answer without options was right (OQ-217, OQ-226), a word by stability alone (OQ-227); a level needs 10 checked and 80 % known, a checked and failed
+lower level stops the climb, an unchecked one does not. A card nobody answered is `learning` but not `checked`; suspended cards count, merged ones do not. The tutor (plan 94), the level
+screen and the course advice read this and count nothing themselves.
+`srs_review_cards.last_recalled_at` / `last_recall_missed_at` — the last right and the last wrong answer without options, on atom cards (`recallOutcome` in the attempt consumer): focus,
+modality recall / production; right = rating GOOD or EASY, wrong = the verdict itself failed (< 60). Never read a rating HARD as either: a wrong typed answer and an assisted success are both
+held there. A self-rating never proves a success, an admitted miss counts; a merge keeps the later dates. Past dates:
+`infrastructure/scripts/backfill-last-recalled-at.sh [--apply]` (from analytics `atom_evidence`, repeatable).
 
 ### 6. Exercise Engine Service (NestJS)
 Exercise generation and validation, scoring logic, LLM integration.
@@ -539,6 +578,9 @@ Definition cache (`exercise-def:<id>:<lang>:<mode>`, key included, TTL 300 s) is
 Model first at a school (plan 80; OQ-110): work routed with a review policy (`ai_then_teacher` / `ai_with_sampling`) answers `aiFirst: true`
 beside `reviewer: 'teacher'` in the submit answer, on the attempt read (with `provisionalVerdict`) and on `my-submissions` rows (with
 `provisional`) — the clients wait for the model's provisional verdict and show it as not counting yet; a dispute stays for a final one.
+Checking before all is done (plan 903): `word_bank_gap_fill` details give each gap `filled`; a gap left empty counts in the score but sends no `gapResults` entry (no evidence for memory). `error_correction` of a
+learner without a school: 30 self-checks instead of the author's budget when the author allows any (`selfCheckAllowance`); past that budget the work is `assisted` (a success is held at HARD). VoxOrd keeps unsent work
+of both on the phone, per account (`localDraft.ts`).
 Learner without a school (plan 91, phase 1a):
 - «Проверить» (step 1a.2): an attempt with `schoolId: null` rehearses on `ai.practice` of the `user` payer (`ownPlanAccess`): off →
   `not_entitled`, unreadable → `access_unknown`; on → `SELF_STUDY_PER_EXERCISE_LIMIT` (3) checks per exercise and the plan's own
@@ -573,6 +615,35 @@ Learner without a school (plan 91, phase 1a):
   modelId, promptVersion }` only when the review was `ready` before the rating, and `advisoryRequested: true`. Reads (submit answer,
   `GET …/attempts/:id`) carry `advisory { status, suggestedRating, comment, remarks, marks }`, «Мои работы» rows `{ status,
   suggestedRating }`; submit answers `reviewer: 'advisory'`. The author's key (1а.3a) opens as before. No appeal.
+- Live speech (plan 104, К1): a `read_aloud` in `monologue` / `dialogue` of a learner without a school → `advisory` on
+  `ai.review_advisory` alone (author's `review.aiStage` + `ai.transcript` on, every prompt has its material; else `none`); `read` and
+  schools route as before. `attempts.speech_tasks` = the envelope's `speechTasks` at start (never on a learner's route). Subject:
+  `ai-review-subject?capability=speech_review` — per prompt situation / partner / plan / example (not a key) / `assetId`, criteria without
+  the ones judged by ear (`isByEar`, kernel `read-aloud/speech-review.ts`: ids `pron` / `flow` or the name), tasks with `yes` / `partly`
+  only; `review_advisory` still answers `TEMPLATE_NOT_SUPPORTED` for `read_aloud`. The same `PUT …/ai-advisory` takes `speech { prompts[]
+  { itemId, status: reviewed | unclear, words[] { text, agreed, other }, marks }, speechMarks[] { itemKey, taskKey, result: yes | partly |
+  no, reason } }` (verdict omitted when nothing was made out; `outcome: 'returned'` = off the task → AGAIN) and, for `refused`,
+  `availableAt`. `ruleOnSpeech` holds the rules whatever is sent: an `unclear` prompt has no marks, remarks or task mark and is out of the
+  points; marks by ear and `pronunciation` remarks are dropped; no suggestion when under half the prompts were made out; task marks and
+  points never move each other. The learner's `advisory` adds `speech` (points, max, criteria with `marked`, prompts; hidden criteria left
+  out), `speechMarks`, `availableAt`; `ready` may carry `suggestedRating: null`.
+- After the advice (plan 104, К4), text works and live speech alike. Self-rating (any of the three) sends the rules of the remarks as `atoms_flagged`
+  with source `ai_advisory` — only when the review was `ready` before the rating. `PUT …/attempts/:id/advisory/remarks/:index { disputed }` («Я сказал
+  другое») withdraws a remark: its rule is not sent; 409 `ALREADY_RATED` once rated. `PUT …/advisory/speech-marks/:index { disputed }` («Не согласен»)
+  only records, at any time. Index = place in the answer's list; both answer the `advisory`, rows carry `disputed`; 404 `NO_ADVISORY_REVIEW` /
+  `ROW_NOT_FOUND`. Stored as `disputedAt` inside `ai_advisory` by one `jsonb_set`; the points, the mark and the suggestion never change. Text works have
+  task marks too: `speechTasks` beside the subject of `review_advisory` (tasks with criteria only), top-level `speechMarks` in the write.
+
+Dictionary word said on its card (plan 106, К3; module `word-checks`, outside any attempt; gateway `location /api/v1/word-checks`):
+- `POST word-checks { vocabularyItemId, word?, recordingAssetId, explain?, explanationLanguage? }` — the text is content's word cleaned by `spokenText` (shared kernel `text/spoken-text.ts`,
+  the same function VoxOrd's card voice uses); `word` = one word of the expression (trainer). The take is a `submission_recording` of the caller with `entityId` = the
+  `vocabularyItemId` (else 422 `RECORDING_NOT_FOUND`, untouched). Always 200 with `ok` / `refused` / `failed` of `sentence-checks`; 404 `WORD_NOT_FOUND`, 422
+  `WORD_NOT_IN_ENTRY` / `NOTHING_TO_SAY` / `RECORDING_FAILED`, 503 `PAYER_UNKNOWN` / `CONTENT_UNAVAILABLE` / `MEDIA_UNAVAILABLE`. The take is deleted after every outcome except
+  `recording_not_ready` (send it again). No table, no event, no card, no progress. `explain` is `false` unless asked (≈ ten times the price).
+- `GET word-checks/access` → `{ available, reason, periodEnd, languages }` (nothing called or counted; unknown → 503, never «no»). `GET word-checks/items/:id/reference?word=` — the
+  trainer's word reference; a whole expression → `none` / `not_a_word`.
+- Payer (`WordCheckPayer`): `SoundSessionPayer.termsForLearner` — the school when its `ai-precheck` is on, with the lower of its and its plan's `perLearnerMonthlyCredits`; else the
+  learner. Organization, setting or plan unreadable → `PAYER_UNKNOWN`, nobody is charged.
 
 ### 7. Media Service (NestJS)
 Upload, storage, processing of media files. S3-compatible storage.
@@ -612,6 +683,8 @@ journal: `admin_audit` + `outbox` in `media_db` (relay from `@ssz/messaging`), e
 action `media.sweep.deleted`, targetType `media_sweep`, targetId = kind, `after` = report + `runId` (a failed run: `after { error }`).
 The journal is written after the run in its own transaction; a failure is only logged (files are already gone, the answer is 200).
 Gateway: `location /api/v1/admin/media` in both nginx configs.
+Deleted while it is converted (plan 106, К3): the audio and image workers write the asset with `updateLive` (only a row that is there and not deleted; `save` would bring it back,
+or create an erased row anew); nothing updated → `settleGoneAsset` deletes the variants written since, the job is `COMPLETED`, no `media.processed`.
 Learner's data archive (plan 96, step 15): `POST internal/media/data-exports?ownerId=&exportId=&filename=` (`x-internal-token`,
 body = the zip itself, `Content-Type: application/zip`, ≤ 100 MB; raw parser in `main.ts`) → `{ assetId, sizeBytes, created }`;
 asset kind `data_export` (`DATA_EXPORT_ASSET_KIND`), owned by the user, READY at once, private bucket, no variants; a repeat for
@@ -637,7 +710,7 @@ owner's / tutor's `uiLocale` (event `ownerId` / `tutorId`), else en. Never throw
 Registration letters (plan 97, step 5): `email-verification` (the six-digit code large and first, then the button and the link;
 `code: null` → the link only) and `welcome` (the questionnaire paragraph for students only, by the event's `roles`) in uk / ru / nb /
 en by the event's `locale`, else en. The code is never in the subject or in `notifications.template_data` (`withCode`, `locale`
-only). Subject `<BRAND_NAME>: …`; env `BRAND_NAME` (default `SSZ`; `EMAIL_FROM_NAME` is separate — change both with the brand, OQ-23).
+only). Subject `<BRAND_NAME>: …`; env `BRAND_NAME` (default `Voxamica`; `EMAIL_FROM_NAME` is separate — change both with the brand, OQ-23).
 
 Learner notices of a tutor's SOLO workspace (plan 91, 1.8-49): `school.enrollment.approved` / `school.enrollment.group_assigned`
 carry `schoolKind` and `tutorName` (owner's display name, null when unknown). Accepting a SOLO invitation sends one notice — `approved`
@@ -743,7 +816,8 @@ verdict is computed by exercise-engine from the transcript, not by ai-service. K
 Empty hearing (plan 91, 1.8-79): a plain recognition (no pronunciation assessment asked) that hears no word in an audible
 take (`heardNothingInVoice`, `recording-level`) is refused by the router as a billed `invalid_response`, retryable — the
 fallback is asked, else the call fails (the review gives up, never "0 % read"). The whisper sidecar decodes an empty
-window again phrase by phrase (VAD, 250 ms pauses). `voice_review` falls back to Azure. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
+window again phrase by phrase (VAD, 250 ms pauses); since plan 104, К2 also any stretch of voice ≥ 1.5 s left without a word in a
+recording that was otherwise heard (`fill_gaps` — a long recording loses whole windows). `voice_review` falls back to Azure. Shadow run: `POST /api/v1/admin/ai/evals/voice_review/run { modelId, pronunciation? }`.
 Model comparison (plan 79, step 1.6): `POST /api/v1/admin/ai/evals/review_draft/run { modelId, promptVersion? }`
 reruns teachers' settled drafts (exercise-engine `GET /api/v1/internal/ai-review-cases`) on a candidate
 via `ModelCaller` (named model, no gate/fallback/breaker, surface `admin_eval`) and scores it against
@@ -915,12 +989,38 @@ Sound families `l` and `h` (plan 91, pronunciation phase 5, F5; `nb-sounds.data.
 (`assess.word` 80, `fluent: null` — not judged in a phrase), atoms `nb:l` / `nb:h`. Both thresholds come from synthesised voices; a
 native speaker's recordings are to check them (plan 91-pronunciation, phase 7).
 Advisory review (plan 91, 1.8-91, step 3): agent `review_advisory` (module `capabilities/review-advisory`; own pool → key
-`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@2` with audience `self_study`, surface
+`ai.review_advisory`, in `AI_FEATURE_KEYS` and `ai/usage/me`; prompts `review_direct@3` with audience `self_study`, surface
 `self_study_advisory`; seed binding `google/gemini-3.5-flash`). `AdvisoryRequestedConsumer` (queue `ai-service.review-advisory`,
 prefetch 1) takes `exercise.attempt.advisory_requested`, reads the subject from the engine, calls the gateway with the learner as payer
 and writes `PUT internal/attempts/:id/ai-advisory` (`ready` / `failed` / `refused`). No `processed_events` (not in `ai_db`): a repeat
 gets `ADVISORY_EXISTS` from the engine and the model is not called. A gate refusal or a failure closes nothing — the learner keeps the
 plain self-check.
+Prompt `review_direct@3` (plan 104, К4) = `@2` + the learner's grammar atoms (`atomRef` on remarks) and the work's speech tasks; `review_direct` itself passes
+neither, so for it `@3` is `@2`. Task rules, schema and reading are one module for text and speech: `capabilities/speech-tasks` — a change of wording there
+changes `speech_review` too, so it needs a new version of both.
+Live speech, two hearings (plan 104, К2; module `capabilities/speech-review`): `LiveSpeechHearing.hear(context,
+language, wav)` has a take of a monologue or dialogue heard at once by `speech_review_hearing` (NB-Whisper, the whole take: cut close it makes up endings)
+and `speech_review_second_hearing` (Azure, plain recognition, `trimTake`, times put back). Both are sold under `ai.review_advisory` (`SOLD_UNDER`) and must
+have **no fallback** and different models (`same_recognizer` → `failed`). Neither gets the example or the situation: `SpeechRequest.referenceText` may be
+`null` (then `pronunciation` is `invalid_request`). `compareHearings` (pure): words in order, ≤ 500 ms apart, compounds written apart joined; a word is
+`agreed` or not, `text` is Azure's where they differ, `marked` is the model's form `{first | second}`; share = agreed / the longer hearing, below
+`MADE_OUT_SHARE` (0.40, working value) → `unclear`. No voice or a click → `unclear` with nobody asked; no word heard by one of them → `unclear`, not a
+failure; both agents pass the gate before the paid one is called; busy (`overloaded` / `rate_limited` / `unavailable` / open breaker) → asked again after
+3 / 5 / 10 / 15 / 30 s; one hearing alone is `failed`. Speech models take 190 s (`maxAudioSeconds`; was 120). Fixture of the 27 measured takes:
+`two-hearings.fixture.ts`. Live check: `infrastructure/scripts/plan-104-hearing-live.mjs` (free without `PAID=1`).
+Live speech, the review (plan 104, К3): agent `speech_review` (own binding `google/gemini-3.5-flash`, no fallback, prompt `speech_review@3`, sold under
+`ai.review_advisory`). `SpeechReviewConsumer` (queue `ai-service.speech-review`, prefetch 1) takes `exercise.attempt.advisory_requested` of `read_aloud` only;
+`AdvisoryRequestedConsumer` passes `read_aloud` over (shared base `AdvisoryQueueConsumer`, writer `AdvisoryWriter`). Order: subject → gate (`admits`, before
+anything is paid) → recordings (`fetchRecordings`; `recording_missing` / `recording_not_ready` → `failed`) → every take heard one by one (the first refusal or
+failure settles the whole record) → one model call about all answers made out → `PUT …/ai-advisory`. No answer made out → `ready` with `verdict: null`, the model is
+not asked. A task of the whole work is marked only when every answer was heard. A busy model is waited for (3–30 s), an unusable answer is asked for once more.
+Aspects `grammar` / `order` / `lexis` / `register` — never spelling, pronunciation or pace. `ruleOnRemark` (`domain/remark-filter.ts`) holds the rule the prompt only
+asks for: a remark is kept only on words both recognizers heard (`contested`, `not_in_answer`), not when the correction sounds the same (*og* / *å*, *-tion-* / *-sjon-*, a compound
+written apart: `sounds_the_same`; add a language's look-alikes there), and not without a correction (`no_correction` — such a remark was words both
+recognizers misheard alike). Nothing in the code reads a `reason` or the `summary`: that they name no error outside `items` is held by the prompt alone. The log carries counts, never the learner's words. `ready` remarks carry `atomRef` when the
+course has a catalogue. `refused` carries `availableAt` (the gate's `periodEnd`), for the text agent too. Live: `infrastructure/scripts/plan-104-speech-live.mts`
+(free: a tone, no model is asked); the prompt on known transcripts — `plan-104-review-live.mjs` (free without `PAID=1`, 10 calls, ≈ 60 credits with it). Change of wording =
+a new prompt version, and the seven correct texts are run again (bar: at most one false remark in all seven).
 Explanation language (OPEN-QUESTIONS П-10; plan 97, Р5): every agent explains in the school's `defaultExplanationLanguage`, else
 the learner's `explanationLanguage`, else their `uiLocale` (both from one read of user-profile `internal/profiles/:userId`; port
 `ILearnerLanguageReader.explanationLanguage`; an older profile without the field → `uiLocale`), else its own default — one
@@ -940,6 +1040,10 @@ Follows Clean Architecture.
 Port: `3010`. Database: `ai_db`. Exchange: `ai.events` (`ai.call.completed`, folded by
 analytics-service into `ai_usage_daily`). Redis DB `6`, key prefix `ai:`.
 Gateway routes: `/api/v1/ai/*`, `/api/v1/admin/ai/*` (`platform_admin`).
+
+Dictionary words (plan 106, К3): `sentence-checks` takes `wordCheck { perLearnerMonthlyCredits }` → surface `word_check` and refusal `learner_limit { periodEnd }` (before a daily try is
+counted); the learner's monthly credits at a school are now counted over `precheck` + `word_check` together (`LEARNER_CAPPED_SURFACES`). `POST internal/word-checks/access`
+(`x-internal-token`, always 200) → `available { languages }` / `refused { not_available | pool_empty | learner_limit, periodEnd? }` / `failed { gate_unavailable }`.
 
 ### 13. Subscription Service (NestJS)
 Plans, subscriptions and feature keys for every payer (plan 78, umbrella plan 48). Entitlements are

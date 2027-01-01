@@ -138,6 +138,26 @@ describe('GetExerciseEnvelopeHandler targets', () => {
     ]);
   });
 
+  it('keeps speech tasks out of the targets that feed cards (plan 103)', async () => {
+    const task = ExerciseItemTarget.create({
+      exerciseId: 'ex-1',
+      itemKey: 'p2',
+      atomType: AtomType.SPEECH_TASK,
+      atomId: 'be.raad',
+      role: TargetRole.FOCUS,
+      criteria: { yes: 'a', partly: 'b' },
+      createdByUserId: 'user-1',
+    });
+    const handler = build(LISTENING, [task.value]);
+
+    const result = await handler.execute(new GetExerciseEnvelopeQuery('ex-1', 'ru', 'graded'));
+
+    expect(result.value.targets).toEqual([]);
+    expect(result.value.speechTasks).toEqual([
+      { itemKey: 'p2', taskKey: 'be.raad', criteria: { yes: 'a', partly: 'b' } },
+    ]);
+  });
+
   it('answers an empty list for an exercise nobody has addressed', async () => {
     // Most of the catalogue. Not a failure, and not a reason to refuse the attempt.
     const handler = build(LISTENING);

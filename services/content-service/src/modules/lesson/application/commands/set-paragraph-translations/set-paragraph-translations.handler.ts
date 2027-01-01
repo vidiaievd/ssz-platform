@@ -37,7 +37,7 @@ export class SetParagraphTranslationsHandler implements ICommandHandler<
       return Result.fail(LessonDomainError.LESSON_NOT_FOUND);
     }
 
-    if (lesson.kind !== LessonKind.TEXT) {
+    if (lesson.kind !== LessonKind.TEXT && lesson.kind !== LessonKind.DIALOGUE) {
       return Result.fail(LessonDomainError.LESSON_KIND_MISMATCH);
     }
 

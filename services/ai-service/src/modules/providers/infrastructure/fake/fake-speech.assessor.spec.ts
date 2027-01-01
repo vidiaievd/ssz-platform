@@ -83,6 +83,14 @@ describe('FakeSpeechAssessor', () => {
     expect(pronunciation!.prosody).toBeNull();
   });
 
+  it('hears a stock answer where there was nothing to read, two fakes differing on it (plan 104)', async () => {
+    const live = request({ referenceText: null });
+    const [a, b] = await Promise.all([fake.assess(live, model()), fake.assess(live, model('fake-speech-misses'))]);
+    expect(a.words.length).toBeGreaterThan(b.words.length);
+    expect(b.words.length).toBeGreaterThan(0);
+    await expect(fake.assess(request({ referenceText: null, pronunciation: true }), model())).rejects.toMatchObject({ code: 'invalid_request' });
+  });
+
   it('leaves word times at zero for a model without timings', async () => {
     const { words } = await fake.assess(request(), model('fake-speech', { wordTimings: false }));
     expect(words.every((w) => w.startMs === 0 && w.endMs === 0)).toBe(true);

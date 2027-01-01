@@ -9,9 +9,9 @@ describe('emailVerificationTemplate', () => {
     codeExpiresInMinutes: 30,
   };
 
-  it('defaults to English and the SSZ brand', () => {
+  it('defaults to English and the Voxamica brand', () => {
     const r = emailVerificationTemplate(data);
-    expect(r.subject).toBe('SSZ: Confirm your email address');
+    expect(r.subject).toBe('Voxamica: Confirm your email address');
     expect(r.text).toContain('valid for 30 minutes');
   });
 
@@ -51,7 +51,7 @@ describe('emailVerificationTemplate', () => {
     ['en', 'Confirm your email address', 'valid for 30 minutes'],
   ])('writes %s', (locale, subject, codeLine) => {
     const r = emailVerificationTemplate({ ...data, locale });
-    expect(r.subject).toBe(`SSZ: ${subject}`);
+    expect(r.subject).toBe(`Voxamica: ${subject}`);
     expect(r.text).toContain(codeLine);
   });
 

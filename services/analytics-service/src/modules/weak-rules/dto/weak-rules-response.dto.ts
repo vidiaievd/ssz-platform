@@ -15,6 +15,9 @@ export class WeakRuleSourcesDto {
 
   @ApiProperty({ example: 0, description: 'A pronunciation session, on sounds it heard as weak and did not rate (plan 86)' })
   aiSession!: number;
+
+  @ApiProperty({ example: 0, description: 'Model, on work of a learner alone, once the learner rated it with the review at hand (plan 104)' })
+  aiAdvisory!: number;
 }
 
 export class WeakRuleDto {

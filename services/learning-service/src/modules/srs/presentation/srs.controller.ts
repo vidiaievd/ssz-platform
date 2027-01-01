@@ -72,8 +72,6 @@ import {
   CardStatesResponse,
   GetCardStatesRequest,
 } from './dto/card-states.dto.js';
-import { ApplyPlacementCommand } from '../application/commands/apply-placement/apply-placement.command.js';
-import type { ApplyPlacementResult } from '../application/commands/apply-placement/apply-placement.handler.js';
 import { ParseGrammarAtomIdPipe } from './pipes/parse-grammar-atom-id.pipe.js';
 
 @ApiTags('srs')
@@ -362,29 +360,6 @@ export class SrsController {
       new AddReachedAtomCommand(user.userId, atomId, body.courseId),
     );
     return this.unwrap(result);
-  }
-
-  @Post('placement/apply')
-  @HttpCode(200)
-  @ApiOperation({
-    summary: 'Apply a placement result — seeds all course vocabulary as DIAGNOSTIC_KNOWN',
-    description:
-      'Walks the course container recursively, collects all vocabulary lists, and seeds every ' +
-      "item as DIAGNOSTIC_KNOWN so the learner's SRS queue skips vocabulary they already know.",
-  })
-  async applyPlacement(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() body: { courseId: string; placedLevel: string },
-  ): Promise<ApplyPlacementResult> {
-    const result = await this.commandBus.execute<
-      ApplyPlacementCommand,
-      Result<ApplyPlacementResult, Error>
-    >(new ApplyPlacementCommand(user.userId, body.courseId, body.placedLevel));
-
-    if (result.isFail) {
-      throw new UnprocessableEntityException(result.error.message);
-    }
-    return result.value;
   }
 
   // ─── Error mapping ────────────────────────────────────────────────────────────

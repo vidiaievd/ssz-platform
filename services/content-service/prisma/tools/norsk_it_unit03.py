@@ -11,7 +11,7 @@ two missing atoms (s-or-bli, state-vaere) joined the rule `3`. This file holds t
     3c             Ord og verb — nouns in -ing and the particle verbs of the unit's texts
     3r             the repetition of leksjon 1 and 2 and the essay, which belong to no single rule
 """
-from norsk_it_author import W_LEXIS, W_STRUCT, gap, match, mc, other, sort, speak, verb, write
+from norsk_it_author import ANSWER_IS_WELL_SAID, W_LEXIS, W_STRUCT, gap, match, mc, other, sort, speak, verb, write
 
 
 def vocab_tail():
@@ -111,13 +111,12 @@ def reasons():
              'note': 'Modell: «Det kommer an på oppgaven. Hvis den er stor, deler jeg den opp i små steg. Grunnen er at jeg lett mister oversikten.» '
                      'Lytt etter: et eget svar med en grunn; gjerne «det kommer an på» + substantiv eller hv-setning.',
              'model': 'Det kommer an på oppgaven. Hvis den er stor, deler jeg den opp i små steg. Grunnen er at jeg lett mister oversikten.'},
-        ], [(('content', 'Innhold', 'Forklarer hvordan det gjøres, og begrunner det i hvert svar.',
-              ['Svarer ikke på spørsmålene.', 'Sier hva teamet gjør, men gir ingen grunn.',
-               'Gir en grunn i to–tre av svarene.', 'Gir en tydelig grunn i alle svarene, også i svaret om seg selv.']), 2),
-            (('lang', 'Språk', 'Faste uttrykk for å begrunne; ordstilling etter «derfor» og «at».',
-              ['Feilene gjør svarene vanskelige å forstå.', 'Bare «fordi»; gjennomgående feil i ordstilling.',
-               'Ett–to faste uttrykk brukt riktig; enkelte feil i ordstilling.',
-               'Tre eller flere faste uttrykk med riktig ordstilling; få andre feil.']), 2),
+        ], [(('content', 'Innhold', 'Hvert svar sier hvordan det gjøres, og hvorfor.',
+              ['Svarer ikke på spørsmålet.', 'Sier hvordan det gjøres, men gir ingen grunn.',
+               'Gir en grunn, men den er uklar eller passer ikke helt til spørsmålet.',
+               'Gir en tydelig grunn som passer til spørsmålet.']), 2),
+            (('lang', 'Språk', 'Uttrykk som passer når man forklarer hvorfor (for eksempel «Grunnen til at …, er at …», «Poenget er at …», «Det er derfor …», «Det kommer an på …»), med riktig ordstilling etter «derfor» og «at».',
+              ANSWER_IS_WELL_SAID), 2),
             ('pron', 1), ('flow', 1)], 11)
 
 
@@ -180,7 +179,7 @@ def grammar():
             ('Butikken fikk førti [bestillinger] i går.', 'Мн. число: førti …', 'en bestilling — bestillinger.', [], 'å bestille'),
             ('Ingrid ga meg en god [forklaring] på feilen.', 'Ед. число: en god …', 'å forklare → en forklaring.', [], 'å forklare'),
             ('Scrum og Kanban er to ulike [tilnærminger].', 'Мн. число: to ulike …', 'en tilnærming — tilnærminger.', [], 'en tilnærming'),
-        ], free=True, title='Substantiv på -ing', hint='en endring — endringen — endringer — endringene'),
+        ], free=True, title='Substantiv på -ing', hint='en melding — meldingen — meldinger — meldingene'),
         match('it-g3c-verbs', 'Соедините глагол с его значением.', [
             ('å sette av tid', 'å reservere tid til noe', 'Ingrid setter av tid til Taras.'),
             ('å sette seg inn i noe', 'å lære seg noe grundig', 'Taras setter seg inn i databasestrukturen.'),
@@ -267,11 +266,44 @@ AUTHORING = {
 
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-3c-standup': [('fortelle.hendelse', 'p1'), ('be.raad', 'p2')],
-    'it-3d-hvorfor': [('begrunne.handling', None)],
-    'it-3d-write': [('fortelle.hendelse', None), ('begrunne.handling', None)],
-    'it-g3-essay': [('begrunne.handling', None)],
+    'it-3c-standup': [
+        ('fortelle.hendelse', 'p1',
+         'Forteller hva som ble gjort i går, så konkret at teamet vet hvilken oppgave det gjelder, og hva som skal gjøres i dag.',
+         'Forteller bare om én av dagene, eller sier at arbeidet går bra, uten å si hva det gjelder.'),
+        ('be.raad', 'p2',
+         'Sier hva som blokkerer arbeidet, og ber en bestemt person eller teamet om hjelp.',
+         'Sier hva som blokkerer, men ber ikke om hjelp, eller ber om hjelp uten å si hva problemet er.'),
+    ],
+    'it-3d-hvorfor': [
+        ('begrunne.handling', 'p1',
+         'Gir minst én forståelig grunn til at teamet jobber i sprinter.',
+         'Forteller hvordan teamet jobber, men ikke hvorfor.'),
+        ('begrunne.handling', 'p2',
+         'Gir en forståelig grunn til at support ikke har sprinter, for eksempel at arbeidet ikke kan planlegges på forhånd.',
+         'Sier bare at support jobber på en annen måte, uten å forklare hvorfor.'),
+        ('begrunne.handling', 'p3',
+         'Sier hva teamet får igjen for å møtes hver dag, slik at Amina forstår hvorfor møtet er verdt tiden.',
+         'Sier bare at møtet er kort eller viktig, uten å forklare hva det er godt for.'),
+        ('begrunne.handling', 'p4',
+         'Sier hvordan egne store oppgaver planlegges, eller at de ikke planlegges, og begrunner det.',
+         'Sier bare ja, nei eller at det varierer, eller forteller hva som gjøres, uten å begrunne det.'),
+    ],
+    'it-3d-write': [
+        ('fortelle.hendelse', None,
+         'Leseren får vite hva som skjedde i sprinten: minst én konkret ting som gikk bra, og én som kunne vært bedre.',
+         'Bare den ene siden er med, eller hendelsene er så generelle at de kunne gjelde hvilken som helst sprint.'),
+        ('begrunne.handling', None,
+         'Sier hvilken endring teamet valgte, og hvorfor det ble nettopp den.',
+         'Endringen er med, men uten grunn, eller grunnen passer ikke til endringen.'),
+    ],
+    'it-g3-essay': [
+        ('begrunne.handling', None,
+         'Forklarer hvorfor arbeidet er organisert slik, eller hvorfor forslaget bør gjennomføres, med minst én grunn som henger '
+         'sammen med det som er beskrevet.',
+         'Beskriver arbeidet eller forslaget, men grunnen mangler eller henger ikke sammen med resten.'),
+    ],
 }
+NO_SPEECH_TASK = {}
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────
 GRAMMAR_ATOMS = {

@@ -42,6 +42,12 @@ export class ResolvedTargetResponseDto {
       'stored.',
   })
   broken!: 'atom_missing' | 'item_missing' | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Speech tasks, staff only: `{ yes, partly }`.',
+  })
+  criteria?: { yes: string; partly: string } | null;
 }
 
 export class ItemTargetsResponseDto {
@@ -78,7 +84,7 @@ export class ExerciseTargetsResponseDto {
   })
   items!: ItemTargetsResponseDto[];
 
-  static from(view: ExerciseTargetsView): ExerciseTargetsResponseDto {
+  static from(view: ExerciseTargetsView, staff = false): ExerciseTargetsResponseDto {
     const dto = new ExerciseTargetsResponseDto();
     dto.exerciseId = view.exerciseId;
     dto.templateCode = view.templateCode;
@@ -86,7 +92,9 @@ export class ExerciseTargetsResponseDto {
     dto.items = view.items.map((item: ItemTargets) => ({
       itemKey: item.itemKey,
       label: item.label,
-      targets: item.targets.map((target: ResolvedTarget) => ({ ...target })),
+      targets: item.targets.map(({ criteria, ...target }: ResolvedTarget) =>
+        staff && target.atomType === 'speech_task' ? { ...target, criteria } : target,
+      ),
     }));
     return dto;
   }

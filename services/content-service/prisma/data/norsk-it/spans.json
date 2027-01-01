@@ -250,5 +250,615 @@
       "phrase": "Likevel",
       "note": "Вопреки сказанному: «всё же». Глагол стоит сразу после: «Likevel følger Taras med …»."
     }
+  ],
+  "5A": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva tenker du om",
+      "note": "Спросить мнение, прежде чем решать: «что ты думаешь о …?». Дальше — существительное или å + глагол. Нескольких человек спрашивают «Hva tenker dere om …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Dessuten",
+      "note": "Добавить ещё один довод: «кроме того». Глагол стоит сразу после: «Dessuten er det …»."
+    }
+  ],
+  "5B": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva med å",
+      "note": "Мягко предложить вариант, не приказывая: «может, …?». Дальше — глагол без изменений: «Hva med å kalle …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hvorfor valgte du å",
+      "note": "Спросить о причине, а не упрекнуть: «почему ты решил(а) …?». Часто отвечают «Grunnen til at …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "mindre personlig tar du det",
+      "note": "Å ta noe personlig — принимать на свой счёт. Успокоить коллегу: «Ikke ta det personlig»."
+    }
+  ],
+  "5C": [
+    {
+      "kind": "chunk",
+      "phrase": "ta utgangspunkt i",
+      "note": "Взять за основу: å ta utgangspunkt i — документ, цифры, пример. Дальше от этого отталкиваются."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kom gjerne med innspill",
+      "note": "Пригласить других высказаться: «буду рад(а) предложениям». Å komme med innspill — самому предложить идею или замечание."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kan jeg foreslå noe",
+      "note": "Вежливо начать своё предложение; само предложение — в следующей фразе."
+    }
+  ],
+  "5D": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva om vi",
+      "note": "Предложить идею вслух: «а что если мы …?». После hva om слова стоят в обычном порядке: «Hva om vi også tester …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "på grunn av",
+      "note": "Назвать причину одним словом или группой слов: «из-за …». Перед целым предложением нужно fordi."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "sparer vi mye tid",
+      "note": "Å spare tid — экономить время. С человеком — å spare noen for tid: «Det sparer oss for mye tid»."
+    }
+  ],
+  "6A": [
+    {
+      "kind": "chunk",
+      "phrase": "i god tid",
+      "note": "Заблаговременно, с запасом: å sende noe i god tid. Можно уточнить: «i god tid før møtet»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Når det gjelder",
+      "note": "Назвать тему, о которой пойдёт речь: «что касается …». Глагол стоит сразу после темы: «Når det gjelder mobil, har jeg …»."
+    }
+  ],
+  "6B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg vil gjerne si noe",
+      "note": "Взять слово на встрече. Сама мысль — в следующей фразе."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Unnskyld at jeg avbryter, men",
+      "note": "Вежливо перебить: сначала извиниться, потом сразу сказать главное."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kan vi komme tilbake til det",
+      "note": "Отложить тему, не отказываясь от неё. Позже к ней возвращаются: «For å komme tilbake til …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kan jeg få legge til noe",
+      "note": "Дополнить чужие слова. Звучит мягче, чем начать сразу с «men …»."
+    }
+  ],
+  "6C": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg ser poenget ditt, men",
+      "note": "Возразить мягко: сначала показать, что мысль понятна, потом назвать свою причину."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Forresten",
+      "note": "Сменить тему в разговоре: «кстати». В письменном отчёте так не пишут."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "derimot",
+      "note": "Противопоставить две вещи: «а вот …». Часто стоит сразу после того, что сравнивают: «På mobil, derimot, …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "tok hensyn til",
+      "note": "Å ta hensyn til — учесть чьи-то интересы или обстоятельства. Предлог всегда til."
+    }
+  ],
+  "6D": [
+    {
+      "kind": "chunk",
+      "phrase": "i tvil om",
+      "note": "Å være i tvil om noe — сомневаться. «Ingen er i tvil om …» — всем ясно."
+    }
+  ],
+  "7A": [
+    {
+      "kind": "chunk",
+      "phrase": "Det står at",
+      "note": "Передать, что написано: «там написано, что …». Для письма, отчёта, инструкции. Дальше — обычное предложение."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Så vidt jeg vet",
+      "note": "Предупредить, что не уверен полностью: «насколько я знаю». Глагол стоит сразу после: «Så vidt jeg vet, har vi …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hva ville du ha gjort",
+      "note": "Попросить совета: «что бы ты сделал(а) на моём месте?». В разговоре ha часто пропускают: «Hva ville du gjort?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "For sikkerhets skyld",
+      "note": "Объяснить лишнюю осторожность: «на всякий случай». Глагол стоит сразу после: «For sikkerhets skyld noterer han …»."
+    }
+  ],
+  "7B": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg holder deg oppdatert",
+      "note": "Пообещать новости, когда ответа ещё нет: «буду держать тебя в курсе». Хорошо добавить срок: «Du hører fra meg innen en time»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i mellomtiden",
+      "note": "Пока что-то ещё не готово: «тем временем, пока». Может стоять и в начале: «I mellomtiden kan du …»."
+    }
+  ],
+  "7C": [
+    {
+      "kind": "chunk",
+      "phrase": "fikk jeg beskjed om at",
+      "note": "Передать то, что сообщили тебе: «мне сказали, что …». Кто именно сказал, можно не называть."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "viser det seg at",
+      "note": "Сообщить неожиданный результат проверки: «оказывается, что …». После nå, etterpå порядок слов меняется: «Nå viser det seg at …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "I så fall",
+      "note": "Сослаться на условие из прошлой фразы: «в таком случае». Глагол стоит сразу после: «I så fall kobler vi inn …»."
+    }
+  ],
+  "7D": [
+    {
+      "kind": "chunk",
+      "phrase": "lære av",
+      "note": "Å lære av noe — учиться на чём-то: av feil (на ошибках), av hendelsen (на том, что случилось). Предлог всегда av."
+    }
+  ],
+  "8A": [
+    {
+      "kind": "chunk",
+      "phrase": "Med andre ord",
+      "note": "Повторить мысль проще или короче: «другими словами». Хорошо выручает, когда вас не поняли с первого раза."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "først og fremst",
+      "note": "Выделить главное: «прежде всего». Обычно стоит после глагола: «Vi ser først og fremst på tre ting»."
+    }
+  ],
+  "8B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg kommer ikke på ordet",
+      "note": "Сказать, что слово вылетело из головы: «не могу вспомнить слово». Дальше опишите его — собеседник подскажет."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "noe man bruker til å",
+      "note": "Описать предмет, если не знаете названия: «то, чем пользуются, чтобы …». Дальше — инфинитив: «til å skrive»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det jeg mener, er at",
+      "note": "Уточнить свою мысль: «я имею в виду, что …». Дальше — обычное предложение."
+    }
+  ],
+  "8C": [
+    {
+      "kind": "chunk",
+      "phrase": "i gjennomsnitt",
+      "note": "Назвать среднее число: «в среднем». Подходит и для отчёта, и для разговора."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "fikk øye på",
+      "note": "Å få øye på — заметить, вдруг увидеть, часто среди других вещей. Предлог всегда på."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "er verdt det",
+      "note": "Оценить, оправдаются ли усилия: «стоит того». В прошедшем — «var verdt det»."
+    }
+  ],
+  "8D": [
+    {
+      "kind": "chunk",
+      "phrase": "Hva heter det igjen",
+      "note": "Спросить слово, которое вы знали, но забыли: «как же это называется?». Igjen здесь не «снова», а «напомни»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "en slags",
+      "note": "Описать приблизительно, когда точного слова нет: «что-то вроде». Перед et-словом — et slags: «et slags kart»."
+    }
+  ],
+  "9A": [
+    {
+      "kind": "chunk",
+      "phrase": "opptatt av",
+      "note": "Сказать, что для вас важно: «для нас важно, мы придаём значение». Дальше — существительное или at-предложение."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Til sammenligning",
+      "note": "Поставить рядом другой пример: «для сравнения». Если стоит в начале, дальше сразу глагол."
+    }
+  ],
+  "9B": [
+    {
+      "kind": "chunk",
+      "phrase": "tvert imot",
+      "note": "Возразить: «наоборот». Обычно после nei: «Nei, tvert imot!»"
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Etter min mening",
+      "note": "Подать мысль как своё мнение: «по-моему». Дальше сразу глагол: «Etter min mening er det …»."
+    }
+  ],
+  "9C": [
+    {
+      "kind": "chunk",
+      "phrase": "For det første",
+      "note": "Назвать первую причину: «во-первых». Дальше сразу глагол, а вторая причина начинается с for det andre."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg er enig i at",
+      "note": "Согласиться с мыслью: «я согласен, что …». С человеком соглашаются иначе: enig med Taras."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "jeg ser det litt annerledes",
+      "note": "Мягко не согласиться: «я смотрю на это немного иначе». Дальше объясните почему."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det har du rett i",
+      "note": "Признать, что собеседник прав: «в этом ты прав». Предлог i стоит в самом конце."
+    }
+  ],
+  "9D": [
+    {
+      "kind": "chunk",
+      "phrase": "I like måte",
+      "note": "Ответить на пожелание: «и тебе того же». Подходит после God helg! или Ha en fin dag!"
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Vi ses",
+      "note": "Попрощаться, если скоро встретитесь: «увидимся». О разговоре — Vi snakkes."
+    }
+  ],
+  "10A": [
+    {
+      "kind": "chunk",
+      "phrase": "i rute",
+      "note": "Сказать, что всё идёт по графику: «Vi er i rute med prosjektet». Если отстаёте — «Vi er forsinket»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Kort oppsummert",
+      "note": "Дать главное в начале отчёта: «вкратце». Дальше двоеточие или сразу глагол: «Kort oppsummert er vi i rute»."
+    }
+  ],
+  "10B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg skal si litt om",
+      "note": "Открыть выступление и назвать тему: «я немного расскажу о …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "La meg begynne med",
+      "note": "Перейти к первой части: «начну с …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Da går vi over til",
+      "note": "Закончить одну часть и начать другую: «теперь перейдём к …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "For å oppsummere",
+      "note": "Подвести итог в конце. Дальше двоеточие и самое главное, одно-два предложения."
+    }
+  ],
+  "10C": [
+    {
+      "kind": "chunk",
+      "phrase": "Som dere ser",
+      "note": "Обратить внимание на слайд или число: «как видите». Дальше запятая и сразу глагол: «Som dere ser, har vi …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "La meg gi et eksempel",
+      "note": "Объяснить на примере, когда мысль звучит слишком общо: «приведу пример»."
+    }
+  ],
+  "10D": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg må tenke meg om litt",
+      "note": "Попросить паузу перед ответом: «мне надо подумать». Так говорят и в разговоре с руководством."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "for lenge siden",
+      "note": "Сказать, что это было давно. С burde ha — «давно пора было»: «Vi burde ha gjort dette for lenge siden»."
+    }
+  ],
+  "11A": [
+    {
+      "kind": "chunk",
+      "phrase": "I utgangspunktet",
+      "note": "Сказать, что так по правилу, но бывают исключения: «в принципе». Часто дальше идёт men: «I utgangspunktet, ja. Men …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "har krav på",
+      "note": "Сказать, что вам это положено по закону или договору. Дальше существительное или å: «Du har krav på en forklaring»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "som regel",
+      "note": "Сказать, что так бывает почти всегда: «как правило»."
+    }
+  ],
+  "11B": [
+    {
+      "kind": "chunk",
+      "phrase": "Jeg beklager at",
+      "note": "Извиниться и назвать, за что. Подходит и коллеге, и клиенту. Если есть ikke, оно стоит перед глаголом: «Jeg beklager at jeg ikke har svart»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Er det i orden at",
+      "note": "Вежливо спросить, можно ли так сделать: «ничего, если …?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Ta det med ro",
+      "note": "Сказать, что спешить и волноваться не надо. Больному — «отдыхай»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "god bedring",
+      "note": "Пожелать больному выздоровления. Так можно и закончить сообщение: «God bedring!»."
+    }
+  ],
+  "11C": [
+    {
+      "kind": "chunk",
+      "phrase": "på vegne av",
+      "note": "Сказать, что вы говорите или действуете за другого: «от имени». «Jeg skriver på vegne av teamet»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det gjør ingenting",
+      "note": "Ответить на извинение: «ничего страшного». На просьбу «Er det i orden at …?» так не отвечают — там «Det går fint»."
+    }
+  ],
+  "11D": [
+    {
+      "kind": "chunk",
+      "phrase": "gå glipp av",
+      "note": "Сказать, что вы упустили что-то хорошее: шанс, деньги, встречу. «Jeg gikk glipp av møtet»."
+    }
+  ],
+  "12A": [
+    {
+      "kind": "chunk",
+      "phrase": "Har du hørt at",
+      "note": "Начать разговор с новости: «слышал, что …?». Подходит погода, спорт, еда в столовой."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Hva med deg",
+      "note": "Вернуть вопрос собеседнику: «а ты?». Без этого разговор быстро кончается."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Apropos",
+      "note": "Зацепиться за слово и перейти к близкой теме: «кстати о …». Сразу после него — существительное: «Apropos ferie, …»."
+    }
+  ],
+  "12B": [
+    {
+      "kind": "chunk",
+      "phrase": "Hvordan gikk det med",
+      "note": "Спросить, чем кончилось то, о чём вам рассказывали: «Hvordan gikk det med intervjuet?». Видно, что вы запомнили."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "til og med",
+      "note": "Показать, что это неожиданно: «даже». «Til og med sjefen kom»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "til felles",
+      "note": "Сказать, что вас с кем-то связывает: «Vi har mye til felles» — у нас много общего."
+    }
+  ],
+  "12C": [
+    {
+      "kind": "chunk",
+      "phrase": "Har du et øyeblikk",
+      "note": "Вежливо отвлечь занятого человека: «есть минутка?». Потом сразу скажите, что вам нужно."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i det siste",
+      "note": "Сказать о последних днях или неделях. Глагол — в перфекте: «Jeg har sovet dårlig i det siste»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Nå skal jeg ikke forstyrre deg lenger",
+      "note": "Вежливо закончить разговор с занятым человеком: «не буду больше отвлекать»."
+    }
+  ],
+  "12D": [
+    {
+      "kind": "chunk",
+      "phrase": "Takk for praten",
+      "note": "Попрощаться после разговора: «спасибо, было приятно поболтать». Подходит и коллеге, и клиенту по телефону."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "det var hyggelig å",
+      "note": "Закончить разговор тепло: «было приятно …». Дальше инфинитив: «Det var hyggelig å møte deg»."
+    }
+  ],
+  "13A": [
+    {
+      "kind": "chunk",
+      "phrase": "Det jeg husker best, er",
+      "note": "Начать рассказ о пережитом с самого яркого: «лучше всего я помню …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i motsetning til",
+      "note": "Показать, чем одно отличается от другого: «в отличие от …». Не путайте с «i stedet for» — «вместо»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg har tenkt å",
+      "note": "Рассказать о своём плане: «я собираюсь …». Дальше инфинитив: «Jeg har tenkt å søke»."
+    }
+  ],
+  "13B": [
+    {
+      "kind": "chunk",
+      "phrase": "skuffet over",
+      "note": "Сказать, что вас огорчило: «Jeg ble skuffet over svaret». О себе — «skuffet over meg selv»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "det vil si at",
+      "note": "Пояснить только что сказанное: «то есть …». На письме сокращают: «dvs.»."
+    }
+  ],
+  "13C": [
+    {
+      "kind": "chunk",
+      "phrase": "holder øye med",
+      "note": "Следить, чтобы ничего не случилось: «Kan du holde øye med serveren?»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "førte til at",
+      "note": "Назвать последствие: «это привело к тому, что …». Часто в новостях и отчётах."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Det verste var at",
+      "note": "Выделить самое трудное в рассказе: «хуже всего было то, что …». Наоборот — «Det beste var at»."
+    }
+  ],
+  "13D": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg angrer på at",
+      "note": "Признать, что поступили неправильно: «жалею, что …». Дальше обычное предложение: «at jeg ventet»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "legge skylden på",
+      "note": "Сделать кого-то виноватым: «свалить вину на …». Чаще с отрицанием: «Ikke legg skylden på meg!»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "har jeg bestemt meg for å",
+      "note": "Сообщить о принятом решении: «я решил …». После «for» — «å» и инфинитив."
+    }
+  ],
+  "14A": [
+    {
+      "kind": "chunk",
+      "phrase": "Fordelen med kunstig intelligens er at",
+      "note": "Назвать плюс: «преимущество … в том, что …». Дальше обычное предложение: «Fordelen med hjemmekontor er at jeg sparer tid»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "ulempen er at",
+      "note": "Назвать минус: «недостаток в том, что …». Часто идёт сразу после «fordelen med …»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Jeg kan ta feil, men",
+      "note": "Высказать мнение мягко: «могу ошибаться, но …». Собеседнику легче возразить."
+    }
+  ],
+  "14B": [
+    {
+      "kind": "chunk",
+      "phrase": "Det kan hende at",
+      "note": "Сказать, что это возможно, но не точно: «может быть, что …». В разговоре «at» часто опускают."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "I verste fall",
+      "note": "Назвать худшее, что может случиться: «в худшем случае». Дальше глагол: «I verste fall mister vi dataene»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "i tråd med",
+      "note": "«В соответствии с» правилами, законом, договором. Звучит официально: подходит для документа или письма."
+    }
+  ],
+  "14C": [
+    {
+      "kind": "chunk",
+      "phrase": "På den ene siden",
+      "note": "Начать взвешивать: «с одной стороны …». Почти всегда дальше идёт «på den andre siden»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "På den andre siden",
+      "note": "Противопоставить второй довод: «с другой стороны …». После него глагол: «På den andre siden blir det dyrt»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Alt i alt",
+      "note": "Подвести итог, когда всё взвешено: «в целом». Дальше глагол: «Alt i alt er jeg fornøyd»."
+    }
+  ],
+  "14D": [
+    {
+      "kind": "chunk",
+      "phrase": "jeg er skeptisk til",
+      "note": "Показать, что вы не очень верите: «я скептически отношусь к …». Мягче, чем «det er feil»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "Slik jeg ser det",
+      "note": "Подать своё мнение как мнение, а не как факт: «как я это вижу». Дальше глагол: «Slik jeg ser det, bør vi vente»."
+    },
+    {
+      "kind": "chunk",
+      "phrase": "jeg tviler på at",
+      "note": "Сказать, что вы сомневаетесь: «сомневаюсь, что …». Предлог «på» обязателен."
+    }
   ]
 }

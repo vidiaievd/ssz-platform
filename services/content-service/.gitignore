@@ -16,6 +16,9 @@ keys/
 # Prisma
 prisma/*.db
 
+# Facts of one machine or environment (asset ids of the local media store); never commit
+prisma/local/
+
 # Logs
 logs/
 *.log

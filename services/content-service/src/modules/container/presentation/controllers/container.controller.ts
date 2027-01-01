@@ -80,6 +80,9 @@ import { GetAtomCoverageQuery } from '../../application/queries/get-atom-coverag
 import type { AtomCoverageVersionScope } from '../../application/queries/get-atom-coverage/get-atom-coverage.query.js';
 import type { AtomCoverageResult } from '../../application/queries/get-atom-coverage/get-atom-coverage.handler.js';
 import { AtomCoverageResponseDto } from '../dto/responses/atom-coverage.response.dto.js';
+import { GetSpeechTaskSummaryQuery } from '../../application/queries/get-speech-task-summary/get-speech-task-summary.query.js';
+import type { SpeechTaskSummary } from '../../application/queries/get-speech-task-summary/get-speech-task-summary.handler.js';
+import { SpeechTaskSummaryResponseDto } from '../dto/responses/speech-task-summary.response.dto.js';
 import { throwHttpException } from '../utils/domain-error.mapper.js';
 import { assertOpenToAnonymous } from '../utils/anonymous-access.js';
 import { GetContainerReviewSettingsQuery } from '../../application/queries/get-review-settings/get-container-review-settings.query.js';
@@ -402,6 +405,33 @@ export class ContainerController {
 
     if (result.isFail) throwHttpException(result.error);
     return AtomCoverageResponseDto.from(result.value);
+  }
+
+  @Get(':id/speech-tasks')
+  @UseGuards(VisibilityGuard)
+  @RequireAccess('view', { entityType: TaggableEntityType.CONTAINER })
+  @ApiOperation({ summary: 'Which speech tasks this container trains, and how often' })
+  @ApiQuery({ name: 'version', required: false, enum: ['draft', 'published'] })
+  @ApiQuery({ name: 'locale', required: false, example: 'uk' })
+  @ApiOkResponse({ type: SpeechTaskSummaryResponseDto })
+  async speechTasks(
+    @Param('id') id: string,
+    @Query('version') version?: string,
+    @Query('locale') locale?: string,
+  ): Promise<SpeechTaskSummaryResponseDto> {
+    const result = await this.queryBus.execute<
+      GetSpeechTaskSummaryQuery,
+      Result<SpeechTaskSummary, ContainerDomainError>
+    >(
+      new GetSpeechTaskSummaryQuery(
+        id,
+        version === 'published' ? 'published' : 'draft',
+        typeof locale === 'string' ? locale : 'en',
+      ),
+    );
+
+    if (result.isFail) throwHttpException(result.error);
+    return result.value;
   }
 
   @Get(':id/coverage-recipe')

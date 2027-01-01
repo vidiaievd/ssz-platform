@@ -42,6 +42,12 @@ export interface SentenceCheckRequest {
    * miss on a later take gets the base's line instead of a second paid explanation. Null — nothing remembered.
    */
   explainMemoryId: string | null;
+  /**
+   * A dictionary word's take, said on its card or in the trainer opened from it (plan 106, К3):
+   * surface `word_check`, and — unlike a reading's drill — inside the learner's monthly credits at
+   * the school, which the engine read from its setting (null — no limit). Null — not a word's take.
+   */
+  wordCheck: { perLearnerMonthlyCredits: number | null } | null;
 }
 
 export class SentenceCheckCommand {

@@ -5,27 +5,34 @@ import {
   type IEntitlementsClient,
   type Payer,
 } from '../../../../shared/application/ports/entitlements-client.port.js';
+import { readContent, TEMPLATE_CODE as READ_ALOUD } from '@ssz/shared-kernel/read-aloud';
 import {
   hasVoiceCheck,
   reviewSubject,
 } from '../../../ai-drafts/application/queries/get-review-subject/review-subject.js';
+import { speechSubject } from '../../../ai-drafts/application/queries/get-review-subject/speech-subject.js';
 
 /** The feature key a self-study learner needs for a model to review their work (plan 78). */
 export const REVIEW_DIRECT_FEATURE = 'ai.review_direct';
 
 /**
- * The key that lets a model read a self-study learner's text work in advisory mode (plan 91,
- * 1.8-91): it suggests a rating, the learner confirms or changes it.
+ * The key that lets a model review a self-study learner's work in advisory mode — text (plan 91,
+ * 1.8-91) and live speech (plan 104, Р6), out of one monthly pool: it suggests a rating, the
+ * learner confirms or changes it.
  */
 export const REVIEW_ADVISORY_FEATURE = 'ai.review_advisory';
 
 /**
- * Whether advisory mode reads the template: the text forms only in its first round (decided
- * 05.12) — a `read_aloud` reading is checked by ear on plans that carry the voice check, and
- * its monologue / dialogue by voice is a later step.
+ * Whether advisory mode reads the template as text. A `read_aloud` reading is checked by ear on
+ * plans that carry the voice check; its live answers take their own road (`isLiveSpeech`).
  */
 export function advisoryReads(templateCode: string): boolean {
   return !hasVoiceCheck(templateCode);
+}
+
+/** Whether the learner answers aloud in their own words: a `read_aloud` monologue or dialogue. */
+export function isLiveSpeech(templateCode: string, content: unknown): boolean {
+  return templateCode === READ_ALOUD && readContent(content).mode !== 'read';
 }
 
 /** The voice check of a `read_aloud` reading — speech recognition against the passage (plan 82). */
@@ -81,7 +88,8 @@ export interface ReviewerQuestion {
  * `ai.voice_review_pronunciation` on the plan.
  *
  * Without `ai.review_direct`, a text template goes to advisory mode when the plan has
- * `ai.review_advisory` (plan 91, 1.8-91).
+ * `ai.review_advisory` (plan 91, 1.8-91). A live answer — a monologue or a dialogue — has that one
+ * road (plan 104): a model's word on speech is only ever advice.
  *
  * subscription-service not answering is never read as `none`: an outage must not cost a learner
  * who pays the review they are owed, and ai-service's gate asks again before any model is
@@ -97,6 +105,7 @@ export class ReviewerResolver {
 
   async resolve(question: ReviewerQuestion): Promise<Reviewer> {
     if (question.schoolId !== null) return 'teacher';
+    if (isLiveSpeech(question.templateCode, question.exercise.content)) return this.resolveSpeech(question);
     if (!modelCanReview(question, this.logger)) return 'none';
 
     const payer: Payer = { type: 'user', id: question.userId };
@@ -122,6 +131,19 @@ export class ReviewerResolver {
       return 'advisory';
     }
     return 'none';
+  }
+
+  /** A live answer: the author let AI listen, and the plan carries the advisory review. */
+  private async resolveSpeech(question: ReviewerQuestion): Promise<Reviewer> {
+    if (!speechCanBeReviewed(question, this.logger)) return 'none';
+    const payer: Payer = { type: 'user', id: question.userId };
+    const advisory = await anyEnabled(this.entitlements, payer, [REVIEW_ADVISORY_FEATURE]);
+    if (advisory === null) {
+      this.logger.warn(
+        `Entitlements unknown for user ${question.userId}; asking for a speech review as if a model may give it`,
+      );
+    }
+    return advisory === false ? 'none' : 'advisory';
   }
 }
 
@@ -167,6 +189,18 @@ export function modelCanReview(
     logger.warn(
       `No review subject for ${question.templateCode}: ${err instanceof Error ? err.message : String(err)}`,
     );
+    return false;
+  }
+}
+
+/** The same question about a live answer, off the subject `speech_review` is handed. */
+function speechCanBeReviewed(question: ReviewerQuestion, logger: Logger): boolean {
+  try {
+    // Who marks which task plays no part in whether the work can be reviewed.
+    const subject = speechSubject(question.exercise, { ...question, speechTasks: [] });
+    return subject !== null && subject.ai.on;
+  } catch (err) {
+    logger.warn(`No speech subject: ${err instanceof Error ? err.message : String(err)}`);
     return false;
   }
 }

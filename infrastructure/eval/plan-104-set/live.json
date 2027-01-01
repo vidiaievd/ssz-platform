@@ -1,0 +1,352 @@
+[
+ {
+  "id": "L001",
+  "pass": 1,
+  "exercise": "it-1c-interview",
+  "item": "p1",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L002",
+  "pass": 1,
+  "exercise": "it-1c-interview",
+  "item": "p2",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L003",
+  "pass": 1,
+  "exercise": "it-1c-interview",
+  "item": "p3",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L004",
+  "pass": 1,
+  "exercise": "it-1c-interview",
+  "item": "p4",
+  "task": "be.hoflig"
+ },
+ {
+  "id": "L005",
+  "pass": 2,
+  "exercise": "it-1c-interview",
+  "item": "p1",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L006",
+  "pass": 2,
+  "exercise": "it-1c-interview",
+  "item": "p2",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L007",
+  "pass": 2,
+  "exercise": "it-1c-interview",
+  "item": "p3",
+  "task": "fortelle.kompetanse"
+ },
+ {
+  "id": "L008",
+  "pass": 2,
+  "exercise": "it-1c-interview",
+  "item": "p4",
+  "task": "be.hoflig"
+ },
+ {
+  "id": "L009",
+  "pass": 3,
+  "exercise": "it-1d-call",
+  "item": "p1",
+  "task": "be.hoflig"
+ },
+ {
+  "id": "L010",
+  "pass": 3,
+  "exercise": "it-1d-call",
+  "item": "p3",
+  "task": "avtale.sporre"
+ },
+ {
+  "id": "L011",
+  "pass": 4,
+  "exercise": "it-1d-call",
+  "item": "p1",
+  "task": "be.hoflig"
+ },
+ {
+  "id": "L012",
+  "pass": 4,
+  "exercise": "it-1d-call",
+  "item": "p3",
+  "task": "avtale.sporre"
+ },
+ {
+  "id": "L013",
+  "pass": 5,
+  "exercise": "it-2b-speak",
+  "item": "p1",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L014",
+  "pass": 5,
+  "exercise": "it-2b-speak",
+  "item": "p2",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L015",
+  "pass": 5,
+  "exercise": "it-2b-speak",
+  "item": "p3",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L016",
+  "pass": 5,
+  "exercise": "it-2b-speak",
+  "item": "p4",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L017",
+  "pass": 6,
+  "exercise": "it-2b-speak",
+  "item": "p1",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L018",
+  "pass": 6,
+  "exercise": "it-2b-speak",
+  "item": "p2",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L019",
+  "pass": 6,
+  "exercise": "it-2b-speak",
+  "item": "p3",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L020",
+  "pass": 6,
+  "exercise": "it-2b-speak",
+  "item": "p4",
+  "task": "kontakt.samtale"
+ },
+ {
+  "id": "L021",
+  "pass": 7,
+  "exercise": "it-2c-raad",
+  "item": "p1",
+  "task": "be.raad"
+ },
+ {
+  "id": "L022",
+  "pass": 7,
+  "exercise": "it-2c-raad",
+  "item": "p2",
+  "task": "be.raad"
+ },
+ {
+  "id": "L023",
+  "pass": 7,
+  "exercise": "it-2c-raad",
+  "item": "p3",
+  "task": "be.raad"
+ },
+ {
+  "id": "L024",
+  "pass": 8,
+  "exercise": "it-2c-raad",
+  "item": "p1",
+  "task": "be.raad"
+ },
+ {
+  "id": "L025",
+  "pass": 8,
+  "exercise": "it-2c-raad",
+  "item": "p2",
+  "task": "be.raad"
+ },
+ {
+  "id": "L026",
+  "pass": 8,
+  "exercise": "it-2c-raad",
+  "item": "p3",
+  "task": "be.raad"
+ },
+ {
+  "id": "L027",
+  "pass": 9,
+  "exercise": "it-2d-talk",
+  "item": "p1",
+  "task": "fortelle.erfaringer"
+ },
+ {
+  "id": "L028",
+  "pass": 10,
+  "exercise": "it-2d-talk",
+  "item": "p1",
+  "task": "fortelle.erfaringer"
+ },
+ {
+  "id": "L029",
+  "pass": 11,
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse"
+ },
+ {
+  "id": "L030",
+  "pass": 11,
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad"
+ },
+ {
+  "id": "L031",
+  "pass": 12,
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse"
+ },
+ {
+  "id": "L032",
+  "pass": 12,
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad"
+ },
+ {
+  "id": "L033",
+  "pass": 13,
+  "exercise": "it-3d-hvorfor",
+  "item": "p1",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L034",
+  "pass": 13,
+  "exercise": "it-3d-hvorfor",
+  "item": "p2",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L035",
+  "pass": 13,
+  "exercise": "it-3d-hvorfor",
+  "item": "p3",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L036",
+  "pass": 13,
+  "exercise": "it-3d-hvorfor",
+  "item": "p4",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L037",
+  "pass": 14,
+  "exercise": "it-3d-hvorfor",
+  "item": "p1",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L038",
+  "pass": 14,
+  "exercise": "it-3d-hvorfor",
+  "item": "p2",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L039",
+  "pass": 14,
+  "exercise": "it-3d-hvorfor",
+  "item": "p3",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L040",
+  "pass": 14,
+  "exercise": "it-3d-hvorfor",
+  "item": "p4",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L041",
+  "pass": 15,
+  "exercise": "it-4d-status",
+  "item": "p1",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L042",
+  "pass": 15,
+  "exercise": "it-4d-status",
+  "item": "p2",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L043",
+  "pass": 15,
+  "exercise": "it-4d-status",
+  "item": "p3",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L044",
+  "pass": 15,
+  "exercise": "it-4d-status",
+  "item": "p4",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L045",
+  "pass": 16,
+  "exercise": "it-4d-status",
+  "item": "p1",
+  "task": "begrunne.handling"
+ },
+ {
+  "id": "L046",
+  "pass": 16,
+  "exercise": "it-4d-status",
+  "item": "p2",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L047",
+  "pass": 16,
+  "exercise": "it-4d-status",
+  "item": "p3",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L048",
+  "pass": 16,
+  "exercise": "it-4d-status",
+  "item": "p4",
+  "task": "forstaa.bekrefte"
+ },
+ {
+  "id": "L049",
+  "pass": 17,
+  "exercise": "it-3c-standup",
+  "item": "p1",
+  "task": "fortelle.hendelse"
+ },
+ {
+  "id": "L050",
+  "pass": 17,
+  "exercise": "it-3c-standup",
+  "item": "p2",
+  "task": "be.raad"
+ }
+]

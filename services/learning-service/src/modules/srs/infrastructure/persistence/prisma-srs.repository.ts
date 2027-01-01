@@ -61,6 +61,22 @@ export class PrismaSrsRepository implements ISrsRepository {
     return rows.map(SrsCardMapper.toDomain);
   }
 
+  async findGapCardsOfExercises(userId: string, exerciseIds: string[]): Promise<ReviewCard[]> {
+    if (exerciseIds.length === 0) return [];
+    // A gap card names its exercise only inside its id, `<exerciseId>#<gapKey>` (`gap-card-id.ts`),
+    // and a course asks about hundreds of exercises at once — too many prefixes for an OR.
+    const ids = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM srs_review_cards
+      WHERE user_id = ${userId}
+        AND content_type = 'exercise_gap'
+        AND split_part(content_id, '#', 1) = ANY(${exerciseIds})`;
+    if (ids.length === 0) return [];
+    const rows = await this.prisma.srsReviewCard.findMany({
+      where: { id: { in: ids.map((row) => row.id) } },
+    });
+    return rows.map(SrsCardMapper.toDomain);
+  }
+
   async findByUserAndType(userId: string, contentType: SrsContentType): Promise<ReviewCard[]> {
     if (SHADOW_CONTENT_TYPES.includes(contentType)) return [];
     const rows = await this.prisma.srsReviewCard.findMany({
@@ -109,6 +125,14 @@ export class PrismaSrsRepository implements ISrsRepository {
       where: { id: data.id },
       create: data,
       update: reviewed,
+    });
+  }
+
+  async savePulledDue(card: ReviewCard): Promise<void> {
+    await this.prisma.srsReviewCard.updateMany({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      where: { id: card.id, dueAt: { gt: card.dueAt }, state: { not: 'SUSPENDED' as any } },
+      data: { dueAt: card.dueAt },
     });
   }
 

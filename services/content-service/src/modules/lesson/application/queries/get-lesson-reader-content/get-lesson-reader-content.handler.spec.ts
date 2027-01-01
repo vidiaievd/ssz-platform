@@ -18,6 +18,13 @@ import type { ILessonVariantMediaRefRepository } from '../../../domain/repositor
 import type { ILessonVideoCueRepository } from '../../../domain/repositories/lesson-video-cue.repository.interface.js';
 import type { ILessonListeningStageRepository } from '../../../domain/repositories/lesson-listening-stage.repository.interface.js';
 import type { ILessonParagraphTranslationRepository } from '../../../domain/repositories/lesson-paragraph-translation.repository.interface.js';
+import type {
+  ILessonParagraphTimingRepository,
+  IParagraphTimingRow,
+} from '../../../domain/repositories/lesson-paragraph-timing.repository.interface.js';
+import type { ILessonTextSpanRepository } from '../../../domain/repositories/lesson-text-span.repository.interface.js';
+import { LessonTextSpanEntity } from '../../../domain/entities/lesson-text-span.entity.js';
+import { LessonSpanKind } from '../../../domain/value-objects/lesson-span-kind.vo.js';
 import type { ILessonGlossaryMarkRepository } from '../../../domain/repositories/lesson-glossary-mark.repository.interface.js';
 import type { IExerciseRepository } from '../../../../exercise/domain/repositories/exercise.repository.interface.js';
 import type { IVocabularyItemRepository } from '../../../../vocabulary/domain/repositories/vocabulary-item.repository.interface.js';
@@ -51,7 +58,9 @@ function makeLesson(
   return result.value;
 }
 
-function makeVariant(): LessonContentVariantEntity {
+function makeVariant(
+  bodyMarkdown = 'Første avsnitt.\n\nAndre avsnitt.',
+): LessonContentVariantEntity {
   const result = LessonContentVariantEntity.create(
     {
       lessonId: LESSON_ID,
@@ -59,7 +68,7 @@ function makeVariant(): LessonContentVariantEntity {
       minLevel: DifficultyLevel.A1,
       maxLevel: DifficultyLevel.A2,
       displayTitle: 'Living in Norway',
-      bodyMarkdown: 'Første avsnitt.\n\nAndre avsnitt.',
+      bodyMarkdown,
       createdByUserId: OWNER_ID,
     },
     VARIANT_ID,
@@ -81,6 +90,8 @@ function makeDeps(
     paragraphTranslations: { paragraphIndex: number; translation: string }[];
     exercise: ExerciseEntity | null;
     vocabularyItems: VocabularyItemEntity[];
+    timings: IParagraphTimingRow[];
+    textSpans: LessonTextSpanEntity[];
   }> = {},
 ) {
   const lessonRepo = {
@@ -119,6 +130,14 @@ function makeDeps(
     findByIds: jest.fn().mockResolvedValue(overrides.vocabularyItems ?? []),
   } as unknown as IVocabularyItemRepository;
 
+  const timingRepo = {
+    findByVariantId: jest.fn().mockResolvedValue(overrides.timings ?? []),
+  } as unknown as ILessonParagraphTimingRepository;
+
+  const textSpanRepo = {
+    findByVariantId: jest.fn().mockResolvedValue(overrides.textSpans ?? []),
+  } as unknown as ILessonTextSpanRepository;
+
   const handler = new GetLessonReaderContentHandler(
     lessonRepo,
     variantRepo,
@@ -129,6 +148,8 @@ function makeDeps(
     glossaryMarkRepo,
     exerciseRepo,
     vocabularyItemRepo,
+    timingRepo,
+    textSpanRepo,
   );
 
   return { handler, lessonRepo, variantRepo, exerciseRepo, vocabularyItemRepo };
@@ -237,6 +258,204 @@ describe('GetLessonReaderContentHandler', () => {
     // TEXT variants may stage a post-reading check, so the field is an empty
     // list rather than null when none has been authored (spec 17 §3.3).
     expect(result.value.listeningStages).toEqual([]);
+  });
+
+  it('reads a GUIDE as prose, without post-reading stages', async () => {
+    const { handler } = makeDeps({ lesson: makeLesson(LessonKind.GUIDE) });
+
+    const result = await handler.execute(makeQuery());
+
+    expect(result.isOk).toBe(true);
+    expect(result.value).toMatchObject({
+      kind: 'guide',
+      paragraphs: [
+        { target: 'Første avsnitt.', translation: null },
+        { target: 'Andre avsnitt.', translation: null },
+      ],
+      listeningStages: null,
+    });
+  });
+
+  describe('DIALOGUE (plan 107)', () => {
+    const BODY =
+      '[audio:clip-1]\n\n**Sara:** Hvordan har du det?\n\n**Ingrid:** Du ser ganske trist ut.';
+    const TIMINGS: IParagraphTimingRow[] = [
+      { paragraphIndex: 1, startMs: 200, endMs: 1500, mediaId: 'clip-1' },
+      { paragraphIndex: 2, startMs: 1950, endMs: 4100, mediaId: 'clip-1' },
+    ];
+
+    function makeWord(id: string, word: string): VocabularyItemEntity {
+      return VocabularyItemEntity.reconstitute(
+        id,
+        {
+          vocabularyListId: 'list-1',
+          word,
+          position: 0,
+          partOfSpeech: null,
+          ipaTranscription: null,
+          pronunciationAudioMediaId: null,
+          grammaticalProperties: null,
+          register: null,
+          notes: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+        [],
+        [],
+      );
+    }
+
+    /** A span over `text` in the paragraph of `body` that holds it. */
+    function makeSpan(
+      text: string,
+      refId: string | null,
+      kind = LessonSpanKind.VOCAB,
+      body = BODY,
+    ): LessonTextSpanEntity {
+      const paragraphs = body.split('\n\n');
+      const paragraphIndex = paragraphs.findIndex((p) => p.includes(text));
+      const charStart = paragraphs[paragraphIndex].indexOf(text);
+      const span = LessonTextSpanEntity.create({
+        lessonContentVariantId: VARIANT_ID,
+        paragraphIndex,
+        charStart,
+        charEnd: charStart + text.length,
+        kind,
+        refId,
+        textSnapshot: text,
+        createdByUserId: OWNER_ID,
+      });
+      if (span.isFail) throw new Error('unexpected failure building span fixture');
+      return span.value;
+    }
+
+    const base = {
+      lesson: makeLesson(LessonKind.DIALOGUE),
+      variants: [makeVariant(BODY)],
+      mediaRefs: [{ mediaId: 'clip-1' }],
+      timings: TIMINGS,
+    };
+
+    it('answers the time of every timed line, and no post-reading stages', async () => {
+      const { handler } = makeDeps({
+        ...base,
+        paragraphTranslations: [{ paragraphIndex: 1, translation: 'How are you?' }],
+      });
+
+      const { value } = await handler.execute(makeQuery());
+
+      expect(value.kind).toBe('dialogue');
+      expect(value.bodyMarkdown).toBe(BODY);
+      expect(value.listeningStages).toBeNull();
+      expect(value.paragraphs).toEqual([
+        { target: '[audio:clip-1]', translation: null, startMs: null, endMs: null, words: [] },
+        {
+          target: '**Sara:** Hvordan har du det?',
+          translation: 'How are you?',
+          startMs: 200,
+          endMs: 1500,
+          words: [],
+        },
+        {
+          target: '**Ingrid:** Du ser ganske trist ut.',
+          translation: null,
+          startMs: 1950,
+          endMs: 4100,
+          words: [],
+        },
+      ]);
+    });
+
+    it('withholds times measured on a recording the variant no longer plays', async () => {
+      const { handler } = makeDeps({ ...base, mediaRefs: [{ mediaId: 'clip-2' }] });
+
+      const { value } = await handler.execute(makeQuery());
+
+      expect(value.paragraphs?.map((p) => [p.startMs, p.endMs])).toEqual([
+        [null, null],
+        [null, null],
+        [null, null],
+      ]);
+    });
+
+    it('gives both pieces of a split phrase one item, which joins the glossary unmarked', async () => {
+      const { handler, vocabularyItemRepo } = makeDeps({
+        ...base,
+        // Stored out of order: the answer is in reading order.
+        textSpans: [makeSpan('ut', 'se-ut'), makeSpan('ser', 'se-ut')],
+        glossaryMarks: [{ id: 'mark-1', vocabularyItemId: 'trist', occurrenceCount: 1 }],
+        vocabularyItems: [makeWord('trist', 'trist'), makeWord('se-ut', 'se … ut')],
+      });
+
+      const { value } = await handler.execute(makeQuery());
+
+      const line = value.paragraphs![2];
+      expect(line.words).toEqual([
+        { start: 15, end: 18, vocabularyItemId: 'se-ut' },
+        { start: 32, end: 34, vocabularyItemId: 'se-ut' },
+      ]);
+      expect(line.words!.map((w) => line.target.slice(w.start, w.end))).toEqual(['ser', 'ut']);
+      expect(vocabularyItemRepo.findByIds).toHaveBeenCalledWith(['trist', 'se-ut'], true);
+      expect(value.glossary.map((g) => g.id)).toEqual(['trist', 'se-ut']);
+    });
+
+    it('gives the words of a text their places too, and leaves a text without them as it was (plan 903)', async () => {
+      const text = { ...base, lesson: makeLesson(LessonKind.TEXT) };
+      const words = { textSpans: [makeSpan('trist', 'trist')], vocabularyItems: [makeWord('trist', 'trist')] };
+
+      const placed = (await makeDeps({ ...text, ...words }).handler.execute(makeQuery())).value;
+      expect(placed.paragraphs![2]).toMatchObject({ startMs: null, words: [{ vocabularyItemId: 'trist' }] });
+      expect(placed.glossary.map((g) => g.id)).toEqual(['trist']);
+
+      const plain = (await makeDeps(text).handler.execute(makeQuery())).value;
+      expect(plain.paragraphs![2]).toEqual({ target: '**Ingrid:** Du ser ganske trist ut.', translation: null });
+    });
+
+    it('drops a word whose text was edited away, and annotations that are not words', async () => {
+      const { handler } = makeDeps({
+        ...base,
+        variants: [makeVariant(BODY.replace('trist', 'sliten'))],
+        textSpans: [
+          makeSpan('trist', 'trist'),
+          makeSpan('ganske', 'rule-1', LessonSpanKind.GRAMMAR),
+          makeSpan('Du ser', null, LessonSpanKind.CHUNK),
+        ],
+        vocabularyItems: [makeWord('trist', 'trist')],
+      });
+
+      const { value } = await handler.execute(makeQuery());
+
+      expect(value.paragraphs?.flatMap((p) => p.words)).toEqual([]);
+    });
+
+    it('drops a word whose item is gone', async () => {
+      const { handler } = makeDeps({
+        ...base,
+        textSpans: [makeSpan('trist', 'trist')],
+        vocabularyItems: [],
+      });
+
+      const { value } = await handler.execute(makeQuery());
+
+      expect(value.paragraphs![2].words).toEqual([]);
+    });
+
+    it('leaves the answer of a guide as it was', async () => {
+      const { handler } = makeDeps({
+        ...base,
+        lesson: makeLesson(LessonKind.GUIDE),
+        textSpans: [makeSpan('trist', 'trist')],
+        vocabularyItems: [makeWord('trist', 'trist')],
+      });
+
+      const { value } = await handler.execute(makeQuery());
+
+      expect(value.paragraphs![2]).toEqual({
+        target: '**Ingrid:** Du ser ganske trist ut.',
+        translation: null,
+      });
+    });
   });
 
   it('translates the glossary into glossaryLanguage when it differs from the variant language (1.8-165)', async () => {

@@ -1,3 +1,4 @@
+import type { AdvisoryRow } from '../ai-advisory.js';
 import type { Attempt, AttemptStatus } from '../entities/attempt.entity.js';
 import type { HandlingTimeStat } from '../value-objects/review-effort-norm.js';
 
@@ -312,6 +313,12 @@ export interface IAttemptRepository {
    * stored one is still `pending` — false when another write settled it in between.
    */
   settleAdvisory(attempt: Attempt): Promise<boolean>;
+  /**
+   * Set or clear the learner's disagreement with one row of a `ready` advisory review (plan 104, К4)
+   * — that field alone, so it never undoes a rating or another row's landing beside it. A remark's
+   * is written only while the work is not rated. False when nothing matched.
+   */
+  disputeAdvisoryRow(attemptId: string, row: AdvisoryRow, index: number, disputedAt: Date | null): Promise<boolean>;
   /**
    * Count one rehearsal whose model remarks reached the learner (plan 91, 1.8-95) — on the row
    * alone and only while the attempt is open: an increment, so two checks at once both count and

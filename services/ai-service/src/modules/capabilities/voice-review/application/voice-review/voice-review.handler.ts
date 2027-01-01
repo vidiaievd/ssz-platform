@@ -26,6 +26,7 @@ import {
 } from '../../domain/reading-sounds.js';
 import { VOICE_REVIEW, VOICE_REVIEW_PRONUNCIATION } from '../../voice-review.capability.js';
 import { RECORDING_AUDIO_SOURCE, type IRecordingAudioSource } from '../ports/recording-audio.source.js';
+import { DEFAULT_RECORDING_WAITS_MS, fetchRecordings } from '../recordings.js';
 import {
   VOICE_REVIEW_ATTEMPTS_CLIENT,
   type IVoiceReviewAttemptsClient,
@@ -53,12 +54,8 @@ export type VoiceReviewOutcome =
 const WRITE_ATTEMPTS = 2;
 /** Pause before the second write; a token so tests need not wait. */
 export const VOICE_WRITE_RETRY_MS = Symbol('VOICE_WRITE_RETRY_MS');
-/**
- * Pauses between asks for recordings media is still converting. A take is uploaded, then
- * submitted — the speech variant may be seconds behind the event. A token for tests.
- */
+/** Pauses between asks for recordings media is still converting; a token for tests. */
 export const VOICE_RECORDING_WAITS_MS = Symbol('VOICE_RECORDING_WAITS_MS');
-const DEFAULT_RECORDING_WAITS_MS = [5_000, 10_000, 15_000];
 
 /** How a prompt's call ended, as the reading needs it. */
 type Heard =
@@ -278,28 +275,14 @@ export class VoiceReviewHandler implements ICommandHandler<VoiceReviewCommand, V
     }
   }
 
-  /**
-   * Every prompt's speech WAV, asking again while media is still converting a take. Throws when
-   * media cannot answer — before any model call, so the event's redelivery is the retry.
-   */
+  /** Every prompt's speech WAV, each with a voice in it. Throws when media cannot answer: the event is redelivered. */
   private async takes(
     subject: ReadAloudSubject,
   ): Promise<{ kind: 'ready'; wavs: Map<string, Uint8Array> } | { kind: 'missing' | 'not_ready' | 'inaudible' }> {
-    const wavs = new Map<string, Uint8Array>();
-    for (let round = 0; ; round++) {
-      let pending = false;
-      for (const prompt of subject.prompts) {
-        if (wavs.has(prompt.itemId)) continue;
-        const audio = await this.recordings.fetch(prompt.assetId);
-        if (audio.kind === 'missing') return { kind: 'missing' };
-        if (audio.kind === 'pending') pending = true;
-        else wavs.set(prompt.itemId, audio.wav);
-      }
-      if (!pending) return this.audibleTakes(subject, wavs);
-      if (round >= this.recordingWaitsMs.length) return { kind: 'not_ready' };
-      await sleep(this.recordingWaitsMs[round]);
-    }
+    const recordings = await fetchRecordings(this.recordings, subject.prompts, this.recordingWaitsMs);
+    return recordings.kind === 'ready' ? this.audibleTakes(subject, recordings.wavs) : recordings;
   }
+
   /**
    * The takes, unless one is too quiet or too noisy for a voice to be heard in it (plan 88,
    * step 4): Azure would hear nothing and be paid for it, and the reading would read as not read.

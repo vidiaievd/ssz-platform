@@ -1,0 +1,121 @@
+{
+  "title": "Følelser",
+  "description": "Мини-курс B1: говорить о своих чувствах по-норвежски и понимать других. Міні-курс B1: говорити про свої почуття норвезькою й розуміти інших.",
+  "modules": [
+    {
+      "key": "leksjon-1",
+      "title": "Hvordan har du det egentlig?",
+      "description": "Ingrid sier at alt er bra. Men er det sant?",
+      "sections": [
+        {
+          "title": "Dag 1 · Ord",
+          "items": [
+            [
+              "lesson",
+              "kurset"
+            ],
+            [
+              "lesson",
+              "dag-1"
+            ],
+            [
+              "vocab",
+              "1"
+            ],
+            [
+              "exercise",
+              "fo-1-lytt"
+            ]
+          ]
+        },
+        {
+          "title": "Dag 1 · Dialog og tekst",
+          "items": [
+            [
+              "exercise",
+              "fo-1-d1-uten"
+            ],
+            [
+              "lesson",
+              "dialog-1"
+            ],
+            [
+              "exercise",
+              "fo-1-d1-med"
+            ],
+            [
+              "exercise",
+              "fo-1-diktat"
+            ],
+            [
+              "lesson",
+              "tekst-1"
+            ],
+            [
+              "exercise",
+              "fo-1-tekst"
+            ]
+          ]
+        },
+        {
+          "title": "Dag 2 · Husk og regel",
+          "items": [
+            [
+              "lesson",
+              "dag-2"
+            ],
+            [
+              "exercise",
+              "fo-1-husk"
+            ],
+            [
+              "rule",
+              "at-omission"
+            ],
+            [
+              "exercise",
+              "fo-1-regel-a"
+            ],
+            [
+              "exercise",
+              "fo-1-regel-b"
+            ],
+            [
+              "exercise",
+              "fo-1-regel-c"
+            ]
+          ]
+        },
+        {
+          "title": "Dag 2 · Les, lytt og snakk",
+          "items": [
+            [
+              "exercise",
+              "fo-1-d2"
+            ],
+            [
+              "lesson",
+              "dialog-2"
+            ],
+            [
+              "lesson",
+              "notatbok-1"
+            ],
+            [
+              "exercise",
+              "fo-1-notatbok"
+            ],
+            [
+              "exercise",
+              "fo-1-rolle"
+            ],
+            [
+              "exercise",
+              "fo-1-om-deg"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

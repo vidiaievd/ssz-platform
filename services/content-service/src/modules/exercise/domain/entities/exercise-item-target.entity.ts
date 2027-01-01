@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import { Entity } from '../../../../shared/domain/entity.base.js';
 import { Result } from '../../../../shared/kernel/result.js';
 import { ExerciseDomainError } from '../exceptions/exercise-domain.exceptions.js';
-import { AtomType, TargetRole } from '../value-objects/atom-type.vo.js';
+import { AtomType, TargetRole, type SpeechCriteria } from '../value-objects/atom-type.vo.js';
 
 interface ExerciseItemTargetProps {
   exerciseId: string;
@@ -11,6 +11,8 @@ interface ExerciseItemTargetProps {
   atomType: AtomType;
   atomId: string;
   role: TargetRole;
+  /** Speech tasks only; null everywhere else. */
+  criteria?: SpeechCriteria | null;
   createdAt: Date;
   createdByUserId: string;
 }
@@ -21,6 +23,7 @@ export interface CreateExerciseItemTargetProps {
   atomType: AtomType;
   atomId: string;
   role: TargetRole;
+  criteria?: SpeechCriteria | null;
   createdByUserId: string;
 }
 
@@ -49,6 +52,9 @@ export class ExerciseItemTarget extends Entity<string> {
   get role(): TargetRole {
     return this.props.role;
   }
+  get criteria(): SpeechCriteria | null {
+    return this.props.criteria ?? null;
+  }
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -76,6 +82,7 @@ export class ExerciseItemTarget extends Entity<string> {
         atomType: p.atomType,
         atomId: p.atomId,
         role: p.role,
+        criteria: p.atomType === AtomType.SPEECH_TASK ? (p.criteria ?? null) : null,
         createdAt: new Date(),
         createdByUserId: p.createdByUserId,
       }),

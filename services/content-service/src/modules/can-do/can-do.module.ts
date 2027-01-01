@@ -9,16 +9,21 @@ import { GetCanDoDescriptorsByModuleHandler } from './application/queries/get-de
 import { GetCanDoDescriptorsByIdsHandler } from './application/queries/get-descriptors-by-ids/get-descriptors-by-ids.handler.js';
 import { CanDoDescriptorController } from './presentation/controllers/can-do-descriptor.controller.js';
 
-const CommandHandlers = [CreateCanDoDescriptorHandler];
+import { GetSpeechTasksHandler } from './application/queries/get-speech-tasks/get-speech-tasks.handler.js';
+import { SpeechTaskController } from './presentation/controllers/speech-task.controller.js';
+import { CreateSchoolSpeechTaskHandler } from './application/commands/create-school-speech-task/create-school-speech-task.handler.js';
+
+const CommandHandlers = [CreateCanDoDescriptorHandler, CreateSchoolSpeechTaskHandler];
 const QueryHandlers = [
   ListCanDoDescriptorsHandler,
   GetCanDoDescriptorsByModuleHandler,
   GetCanDoDescriptorsByIdsHandler,
+  GetSpeechTasksHandler,
 ];
 
 @Module({
   imports: [CqrsModule, PrismaModule],
-  controllers: [CanDoDescriptorController],
+  controllers: [CanDoDescriptorController, SpeechTaskController],
   providers: [
     { provide: CAN_DO_DESCRIPTOR_REPOSITORY, useClass: PrismaCanDoDescriptorRepository },
     ...CommandHandlers,

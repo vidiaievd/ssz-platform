@@ -1,0 +1,278 @@
+{
+  "1": {
+    "title": "Ordliste",
+    "words": [
+      {
+        "word": "Hvordan har du det egentlig?",
+        "partOfSpeech": "PHRASE",
+        "audio": "clip:ord-01",
+        "example": "Du sier «bra». Men hvordan har du det egentlig?",
+        "translations": {
+          "ru": "Как ты на самом деле?",
+          "uk": "Як ти насправді?"
+        },
+        "exampleTranslations": {
+          "ru": "Ты говоришь «хорошо». А на самом деле как?",
+          "uk": "Ти кажеш «добре». А як насправді?"
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        }
+      },
+      {
+        "word": "utslitt",
+        "partOfSpeech": "ADJECTIVE",
+        "audio": "clip:ord-02",
+        "example": "Vi flyttet i går. I dag er jeg helt utslitt.",
+        "translations": {
+          "ru": "совсем без сил",
+          "uk": "геть виснажений"
+        },
+        "exampleTranslations": {
+          "ru": "Вчера мы переезжали. Сегодня я совсем без сил.",
+          "uk": "Учора ми переїжджали. Сьогодні я геть без сил."
+        },
+        "usageNotes": {
+          "ru": "Utslitt сильнее, чем sliten: sliten — устал, utslitt — сил совсем не осталось.",
+          "uk": "Utslitt сильніше, ніж sliten: sliten — втомлений, utslitt — сил зовсім не лишилося."
+        },
+        "grammaticalProperties": {
+          "plural_form": "utslitte"
+        }
+      },
+      {
+        "word": "stresset",
+        "partOfSpeech": "ADJECTIVE",
+        "audio": "clip:ord-03",
+        "example": "Jeg blir stresset når jeg kommer for sent.",
+        "translations": {
+          "ru": "на нервах, в стрессе",
+          "uk": "на нервах, у стресі"
+        },
+        "exampleTranslations": {
+          "ru": "Я нервничаю, когда опаздываю.",
+          "uk": "Я нервую, коли запізнююся."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "plural_form": "stressede"
+        }
+      },
+      {
+        "word": "lei seg",
+        "partOfSpeech": "PHRASE",
+        "audio": "clip:ord-04",
+        "example": "Han er lei seg fordi katten er syk.",
+        "translations": {
+          "ru": "расстроен, огорчён",
+          "uk": "засмучений"
+        },
+        "exampleTranslations": {
+          "ru": "Он расстроен, потому что кошка болеет.",
+          "uk": "Він засмучений, бо кішка хворіє."
+        },
+        "usageNotes": {
+          "ru": "Lei seg меняется вместе с человеком: jeg er lei meg, du er lei deg, hun er lei seg. А lei av — это уже «надоело»: Jeg er lei av jobben.",
+          "uk": "Lei seg змінюється разом із людиною: jeg er lei meg, du er lei deg, hun er lei seg. А lei av — це вже «набридло»: Jeg er lei av jobben."
+        }
+      },
+      {
+        "word": "ta seg sammen",
+        "partOfSpeech": "VERB",
+        "audio": "clip:ord-05",
+        "example": "Jeg må ta meg sammen og ringe legen.",
+        "translations": {
+          "ru": "взять себя в руки",
+          "uk": "опанувати себе"
+        },
+        "exampleTranslations": {
+          "ru": "Надо взять себя в руки и позвонить врачу.",
+          "uk": "Треба опанувати себе й подзвонити лікареві."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "present_tense": "tar seg sammen",
+          "past_tense": "tok seg sammen",
+          "perfect_tense": "har tatt seg sammen"
+        }
+      },
+      {
+        "word": "i godt humør",
+        "partOfSpeech": "PHRASE",
+        "audio": "clip:ord-06",
+        "example": "Hun er alltid i godt humør om morgenen.",
+        "translations": {
+          "ru": "в хорошем настроении",
+          "uk": "у гарному настрої"
+        },
+        "exampleTranslations": {
+          "ru": "По утрам она всегда в хорошем настроении.",
+          "uk": "Зранку вона завжди в гарному настрої."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        }
+      },
+      {
+        "word": "ikke så verst",
+        "partOfSpeech": "PHRASE",
+        "audio": "clip:ord-07",
+        "example": "– Hvordan var maten? – Ikke så verst!",
+        "translations": {
+          "ru": "неплохо",
+          "uk": "непогано"
+        },
+        "exampleTranslations": {
+          "ru": "Как еда? — Неплохо!",
+          "uk": "Як їжа? — Непогано!"
+        },
+        "usageNotes": {
+          "ru": "Ikke så verst — это похвала, хотя звучит сдержанно.",
+          "uk": "Ikke så verst — це похвала, хоч і звучить стримано."
+        }
+      },
+      {
+        "word": "Jeg trenger en pause.",
+        "partOfSpeech": "PHRASE",
+        "audio": "clip:ord-08",
+        "example": "Jeg har sittet her i fire timer. Jeg trenger en pause.",
+        "translations": {
+          "ru": "Мне нужен перерыв.",
+          "uk": "Мені потрібна перерва."
+        },
+        "exampleTranslations": {
+          "ru": "Я сижу здесь уже четыре часа. Мне нужен перерыв.",
+          "uk": "Я сиджу тут уже чотири години. Мені потрібна перерва."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        }
+      },
+      {
+        "word": "følelse",
+        "partOfSpeech": "NOUN",
+        "audio": "clip:ord-09",
+        "example": "Det er en god følelse å være ferdig.",
+        "translations": {
+          "ru": "чувство",
+          "uk": "почуття"
+        },
+        "exampleTranslations": {
+          "ru": "Приятное чувство, когда всё сделано.",
+          "uk": "Приємне відчуття, коли все зроблено."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "gender": "masculine",
+          "definite_singular": "følelsen",
+          "plural_form": "følelser",
+          "definite_plural": "følelsene"
+        }
+      },
+      {
+        "word": "føle seg",
+        "partOfSpeech": "VERB",
+        "audio": "clip:ord-10",
+        "example": "Jeg var syk, men nå føler jeg meg bedre.",
+        "translations": {
+          "ru": "чувствовать себя",
+          "uk": "почуватися"
+        },
+        "exampleTranslations": {
+          "ru": "Я болел(а), но теперь чувствую себя лучше.",
+          "uk": "Я хворів (хворіла), але тепер почуваюся краще."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "present_tense": "føler seg",
+          "past_tense": "følte seg",
+          "perfect_tense": "har følt seg"
+        }
+      },
+      {
+        "word": "ha det travelt",
+        "partOfSpeech": "VERB",
+        "audio": "clip:ord-11",
+        "example": "Jeg har det travelt. Kan jeg ringe deg senere?",
+        "translations": {
+          "ru": "быть очень занятым, спешить",
+          "uk": "бути дуже зайнятим, поспішати"
+        },
+        "exampleTranslations": {
+          "ru": "Я спешу. Можно я перезвоню позже?",
+          "uk": "Я поспішаю. Можна я передзвоню пізніше?"
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "present_tense": "har det travelt",
+          "past_tense": "hadde det travelt",
+          "perfect_tense": "har hatt det travelt"
+        }
+      },
+      {
+        "word": "se … ut",
+        "partOfSpeech": "VERB",
+        "audio": "clip:ord-12",
+        "example": "Du ser trist ut. Har det skjedd noe?",
+        "translations": {
+          "ru": "выглядеть",
+          "uk": "мати вигляд"
+        },
+        "exampleTranslations": {
+          "ru": "У тебя грустный вид. Что-то случилось?",
+          "uk": "У тебе сумний вигляд. Щось сталося?"
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "present_tense": "ser … ut",
+          "past_tense": "så … ut",
+          "perfect_tense": "har sett … ut"
+        }
+      },
+      {
+        "word": "late som",
+        "partOfSpeech": "VERB",
+        "audio": "clip:ord-13",
+        "example": "Han later som han sover.",
+        "translations": {
+          "ru": "делать вид",
+          "uk": "вдавати"
+        },
+        "exampleTranslations": {
+          "ru": "Он делает вид, что спит.",
+          "uk": "Він вдає, що спить."
+        },
+        "usageNotes": {
+          "ru": null,
+          "uk": null
+        },
+        "grammaticalProperties": {
+          "present_tense": "later som",
+          "past_tense": "lot som",
+          "perfect_tense": "har latt som"
+        }
+      }
+    ]
+  }
+}

@@ -137,6 +137,7 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
   async describeAtoms(
     refs: Array<{ atomType: string; atomId: string }>,
     locale = 'en',
+    schoolId: string | null = null,
   ): Promise<AtomDescriptor[]> {
     const textLocale = normaliseCatalogLocale(locale);
     const locales = catalogLocales(textLocale);
@@ -147,6 +148,7 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
     const GRAMMAR: string = AtomType.GRAMMAR_RULE_ATOM;
     const VOCABULARY: string = AtomType.VOCABULARY_ITEM;
     const SOUND: string = AtomType.SOUND;
+    const SPEECH: string = AtomType.SPEECH_TASK;
 
     // A grammar atom's id may be a catalogue key (plan 101), and a key sent to a uuid column
     // fails the whole query.
@@ -161,7 +163,9 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
       .map((ref) => ref.atomId);
     const soundIds = refs.filter((ref) => ref.atomType === SOUND).map((ref) => ref.atomId);
 
-    const [grammarAtoms, catalogAtoms, vocabularyItems, sounds] = await Promise.all([
+    const taskKeys = refs.filter((ref) => ref.atomType === SPEECH).map((ref) => ref.atomId);
+
+    const [grammarAtoms, catalogAtoms, vocabularyItems, sounds, tasks] = await Promise.all([
       grammarIds.length === 0
         ? Promise.resolve([])
         : this.prisma.grammarRuleAtom.findMany({
@@ -194,6 +198,19 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
               id: true,
               ipa: true,
               texts: { where: { locale: { in: locales } }, select: { locale: true, title: true } },
+            },
+          }),
+      taskKeys.length === 0
+        ? Promise.resolve([])
+        : this.prisma.canDoDescriptor.findMany({
+            where: {
+              key: { in: taskKeys },
+              deletedAt: null,
+              OR: [{ ownerSchoolId: null }, ...(schoolId ? [{ ownerSchoolId: schoolId }] : [])],
+            },
+            select: {
+              key: true,
+              localizations: { select: { language: true, text: true } },
             },
           }),
     ]);
@@ -233,6 +250,18 @@ export class PrismaExerciseItemTargetRepository implements IExerciseItemTargetRe
         track: null,
         parentId: null,
       })),
+      ...tasks.map((task) => {
+        const key = task.key as string;
+        const texts = task.localizations.map((l) => ({ locale: l.language, title: l.text }));
+        return {
+          atomType: SPEECH,
+          atomId: key,
+          // A school's own task may be titled in one language only.
+          title: titleIn(texts) ?? texts[0]?.title ?? key,
+          track: null,
+          parentId: null,
+        };
+      }),
     ];
   }
 

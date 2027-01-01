@@ -20,6 +20,9 @@ import { IntroduceCardCommand } from './introduce-card.command.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** How soon a rule a model named comes back (rule 2). */
+export const FLAG_PULL_MS = DAY_MS;
+
 /**
  * A sound with no card gets one when it is flagged again on another day (plan 86 §4y.1, Q19):
  * on this many distinct UTC days within the window, today included. One low score from Azure
@@ -34,7 +37,8 @@ const TONE_REPEAT_DAYS = 3;
  * Rule atoms a check named as the ground of a mistake, applied to the learner's cards
  * (plan 85, step 5, §1).
  *
- * - **A model's signal** (`ai_precheck`, `ai_review`, `ai_voice`, `ai_session`) only brings the card due within a day
+ * - **A model's signal** (`ai_precheck`, `ai_review`, `ai_voice`, `ai_session`,
+ *   `ai_advisory`) only brings the card due within a day
  *   (`min(dueAt, now + 1 day)`, rule 2). It never rates: a rehearsal may be pressed as often as
  *   the learner likes, and a rating from it could be farmed (rule 1).
  * - **A teacher's mark** outside the exercise's targets is a real failure — the card is rated
@@ -140,8 +144,7 @@ export class ApplyFlaggedAtomsHandler implements ICommandHandler<ApplyFlaggedAto
   }
 
   private async pull(card: ReviewCard, now: Date): Promise<void> {
-    card.pullDueTo(new Date(now.getTime() + DAY_MS), now);
-    await this.repo.save(card);
+    if (card.pullDueTo(new Date(now.getTime() + FLAG_PULL_MS), now)) await this.repo.savePulledDue(card);
   }
 
   /**
@@ -171,7 +174,7 @@ function decide(card: ReviewCard | null, source: AtomFlagSource, atom: FlaggedAt
   if (card === null) return 'no_card';
   if (card.state === 'SUSPENDED') return 'suspended';
   if (source === 'teacher') return atom.inExerciseTargets ? 'in_targets' : 'lapsed';
-  return card.dueAt.getTime() <= now.getTime() + DAY_MS ? 'already_due' : 'pulled';
+  return card.dueAt.getTime() <= now.getTime() + FLAG_PULL_MS ? 'already_due' : 'pulled';
 }
 
 /** Midnight UTC of the signal's day; today when the payload's time is missing or unreadable. */

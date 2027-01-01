@@ -55,6 +55,9 @@ export const FEATURE_KEYS: readonly FeatureKeyDefinition[] = [
   // The AI-first review modes of a school (plan 80, R7): organization-service refuses to
   // save them without the key, exercise-engine does not apply them without it.
   { key: 'school.review_ai_policy', limitKind: 'switch', limitNames: [] },
+  // The speech profile and its marks (plan 103, §4б): off in every plan until it has been tried
+  // on people; the panel grants it to a school or a learner.
+  { key: 'learning.speech_profile', limitKind: 'switch', limitNames: [] },
   {
     key: SEATS_STUDENTS_KEY,
     limitKind: 'seats',

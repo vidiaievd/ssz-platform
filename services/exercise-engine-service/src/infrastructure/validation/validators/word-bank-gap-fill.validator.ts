@@ -46,6 +46,7 @@ export class WordBankGapFillValidator implements IPerTypeValidator {
     }
 
     const results = grade(document, placements);
+    const filled = new Set(placements.filter((p) => p.word.trim() !== '').map((p) => p.gapKey));
     const correctCount = results.filter((result) => result.correct).length;
     const allCorrect = correctCount === total;
     const partialCredit = input.checkSettings['allow_partial_credit'] === true;
@@ -59,15 +60,20 @@ export class WordBankGapFillValidator implements IPerTypeValidator {
         // Per gap: right or wrong, and why. Never the answer — that is the reveal
         // endpoint's job, and the whole point of keeping it a separate action is
         // that being wrong does not hand the word over.
-        gaps: results.map(toDetail),
+        // `filled` says whether there was a word to judge: a check may be made with gaps left
+        // empty (plan 903), and an empty one is not evidence that the word is not known.
+        gaps: results.map((result) => toDetail(result, filled.has(result.gapKey))),
       },
       requiresReview: false,
     });
   }
 }
 
-function toDetail(result: GapResult): { gapKey: string; correct: boolean; explanation: string | null } {
-  return { gapKey: result.gapKey, correct: result.correct, explanation: result.explanation };
+function toDetail(
+  result: GapResult,
+  filled: boolean,
+): { gapKey: string; correct: boolean; filled: boolean; explanation: string | null } {
+  return { gapKey: result.gapKey, correct: result.correct, filled, explanation: result.explanation };
 }
 
 /**

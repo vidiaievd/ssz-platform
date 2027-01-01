@@ -261,6 +261,7 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             videoQuestion: true,
             listeningStages: true,
             paragraphTranslations: true,
+            paragraphTimings: true,
             glossaryMarks: true,
             textSpans: true,
           },
@@ -357,6 +358,18 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
             lessonContentVariantId: variantId,
             paragraphIndex: translation.paragraphIndex,
             translation: translation.translation,
+          })),
+        });
+      }
+
+      if (variant.paragraphTimings.length > 0) {
+        await tx.lessonParagraphTiming.createMany({
+          data: variant.paragraphTimings.map((timing) => ({
+            lessonContentVariantId: variantId,
+            paragraphIndex: timing.paragraphIndex,
+            startMs: timing.startMs,
+            endMs: timing.endMs,
+            mediaId: timing.mediaId,
           })),
         });
       }
@@ -505,14 +518,22 @@ export class PrismaContainerItemDuplicator implements IContainerItemDuplicator {
       });
     }
 
-    if (source.itemTargets.length > 0) {
+    // A school's own speech task (`egen.…`) means nothing outside that school.
+    const targets = source.itemTargets.filter(
+      (target) =>
+        target.atomType !== 'SPEECH_TASK' ||
+        !target.atomId.startsWith('egen.') ||
+        source.ownerSchoolId === input.ownerSchoolId,
+    );
+    if (targets.length > 0) {
       await tx.exerciseItemTarget.createMany({
-        data: source.itemTargets.map((target) => ({
+        data: targets.map((target) => ({
           exerciseId,
           itemKey: target.itemKey,
           atomType: target.atomType,
           atomId: target.atomId,
           role: target.role,
+          criteria: json(target.criteria),
           createdByUserId: input.userId,
         })),
       });

@@ -10,6 +10,7 @@ import type {
   AddressChangeResult,
   IAtomAddressBook,
 } from '../../domain/repositories/atom-address-book.interface.js';
+import { laterOf } from '../../domain/entities/review-card.entity.js';
 import { survivorOf } from '../../domain/services/card-merge.js';
 
 type Tx = Prisma.TransactionClient;
@@ -101,6 +102,18 @@ export class PrismaAtomAddressBook implements IAtomAddressBook {
       if (!there) continue;
       const stays = survivorOf(there, old);
       const hidden = stays === there ? old : there;
+      // Both cards are one fact, so the later answer about it holds for the one that stays.
+      const lastRecalledAt = laterOf(stays.lastRecalledAt, hidden.lastRecalledAt);
+      const lastRecallMissedAt = laterOf(stays.lastRecallMissedAt, hidden.lastRecallMissedAt);
+      if (
+        lastRecalledAt !== stays.lastRecalledAt ||
+        lastRecallMissedAt !== stays.lastRecallMissedAt
+      ) {
+        await tx.srsReviewCard.update({
+          where: { id: stays.id },
+          data: { lastRecalledAt, lastRecallMissedAt },
+        });
+      }
       if (stays === old) {
         // The two swap ids, and the unique key is checked row by row: the hidden one steps aside.
         await tx.srsReviewCard.update({

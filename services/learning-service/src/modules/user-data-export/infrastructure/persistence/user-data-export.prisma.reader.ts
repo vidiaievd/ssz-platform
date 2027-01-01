@@ -80,6 +80,8 @@ export class UserDataExportPrismaReader implements IUserDataExportReader {
           lapses: c.lapses,
           learningSteps: c.learningSteps,
           lastReviewedAt: c.lastReviewedAt,
+          lastRecalledAt: c.lastRecalledAt,
+          lastRecallMissedAt: c.lastRecallMissedAt,
           pausedBySchoolId: c.pausedBySchoolId,
           stateBeforePause: c.stateBeforePause,
           createdAt: c.createdAt,

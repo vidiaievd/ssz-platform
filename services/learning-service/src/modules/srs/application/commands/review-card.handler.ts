@@ -94,6 +94,8 @@ export class ReviewCardHandler
       return Result.fail(new SrsCardSuspendedError());
     }
 
+    if (cmd.recall) card.noteRecall(cmd.recall, reviewedAt);
+
     await this.repo.save(card);
     if (!cmd.shadow) {
       // Counted even past the cap: "how much have I done today" has to stay true

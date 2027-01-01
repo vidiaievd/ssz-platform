@@ -1,4 +1,4 @@
-import { advisoryView } from '../../domain/ai-advisory.js';
+import { advisoryView, type AdvisoryRow, type AdvisoryView } from '../../domain/ai-advisory.js';
 import {
   Body,
   Controller,
@@ -55,6 +55,9 @@ import type {
   SelfRateResult,
 } from '../../application/commands/self-rate/self-rate.handler.js';
 import { SelfRatingRequestDto, SelfRatingResponseDto } from '../dto/self-rating.dto.js';
+import { DisputeAdvisoryCommand } from '../../application/commands/dispute-advisory/dispute-advisory.command.js';
+import type { DisputeAdvisoryError } from '../../application/commands/dispute-advisory/dispute-advisory.handler.js';
+import { AdvisoryDto, DisputeAdvisoryRequestDto } from '../dto/advisory.dto.js';
 import { CheckAttemptCommand } from '../../application/commands/check-attempt/check-attempt.command.js';
 import type {
   CheckAttemptError,
@@ -536,6 +539,78 @@ export class AttemptsController {
     }
 
     return result.value;
+  }
+
+  @Put(':attemptId/advisory/remarks/:index')
+  @ApiOperation({
+    summary: 'The learner withdraws a remark of the advisory review, or takes it back (plan 104)',
+    description:
+      '«I said something else». `index` is the remark\'s position in `advisory.remarks`. The review and its ' +
+      'points stay; the rule the remark names is not brought back sooner. Until the work is rated.',
+  })
+  @ApiResponse({ status: 200, type: AdvisoryDto })
+  @ApiResponse({ status: 403, description: 'Not your attempt' })
+  @ApiResponse({ status: 404, description: 'Attempt not found; `NO_ADVISORY_REVIEW` — no review is there; `ROW_NOT_FOUND`' })
+  @ApiResponse({ status: 409, description: '`ALREADY_RATED` { rating, ratedAt } — the rules went with the rating' })
+  async disputeRemark(
+    @Param('exerciseId') _exerciseId: string,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Param('index', ParseIntPipe) index: number,
+    @Body() dto: DisputeAdvisoryRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AdvisoryDto> {
+    return this.dispute(attemptId, user.userId, 'remark', index, dto.disputed);
+  }
+
+  @Put(':attemptId/advisory/speech-marks/:index')
+  @ApiOperation({
+    summary: 'The learner disagrees with the mark of a speech task, or takes it back (plan 104)',
+    description:
+      '`index` is the mark\'s position in `advisory.speechMarks`. The mark stands; the disagreement is recorded ' +
+      'to check the reviews by. At any time, after the rating too.',
+  })
+  @ApiResponse({ status: 200, type: AdvisoryDto })
+  @ApiResponse({ status: 403, description: 'Not your attempt' })
+  @ApiResponse({ status: 404, description: 'Attempt not found; `NO_ADVISORY_REVIEW` — no review is there; `ROW_NOT_FOUND`' })
+  async disputeSpeechMark(
+    @Param('exerciseId') _exerciseId: string,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Param('index', ParseIntPipe) index: number,
+    @Body() dto: DisputeAdvisoryRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AdvisoryDto> {
+    return this.dispute(attemptId, user.userId, 'speech_mark', index, dto.disputed);
+  }
+
+  private async dispute(
+    attemptId: string,
+    userId: string,
+    row: AdvisoryRow,
+    index: number,
+    disputed: boolean,
+  ): Promise<AdvisoryDto> {
+    if (index < 0) throw new NotFoundException({ message: 'No such row in the review', code: 'ROW_NOT_FOUND' });
+    const result: Result<AdvisoryView, DisputeAdvisoryError> = await this.commandBus.execute(
+      new DisputeAdvisoryCommand(attemptId, userId, row, index, disputed),
+    );
+    if (result.isOk) return result.value;
+
+    const err = result.error;
+    switch (err.code) {
+      case 'ATTEMPT_NOT_FOUND':
+        throw new NotFoundException('Attempt not found');
+      case 'FORBIDDEN':
+        throw new ForbiddenException('Not your attempt');
+      case 'ALREADY_RATED':
+        throw new ConflictException({
+          message: 'This attempt is already rated',
+          code: err.code,
+          rating: err.rating,
+          ratedAt: err.ratedAt.toISOString(),
+        });
+      default:
+        throw new NotFoundException({ message: 'No such row in the review', code: err.code });
+    }
   }
 
   @Post(':attemptId/self-rating')

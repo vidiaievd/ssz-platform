@@ -271,7 +271,12 @@ export function reduce(
       for (const p of config.prompts) {
         const saved = event.takes[p.id];
         if (!saved || saved.length === 0) continue;
-        takes[p.id] = saved.slice(0, config.recording.takes).map((s, i) => ({
+        // The limit is on takes that count, so short ones never push a good one off the list.
+        let counted = 0;
+        const kept = saved.filter(
+          (s) => s.seconds < p.minSeconds || counted++ < config.recording.takes,
+        );
+        takes[p.id] = kept.map((s, i) => ({
           n: i + 1,
           seconds: s.seconds,
           ref: null,
@@ -348,9 +353,14 @@ export function takesOf(state: RecorderState, itemId: string): readonly Take[] {
   return state.takes[itemId] ?? [];
 }
 
-/** Takes left at the microphone for a prompt. */
+/**
+ * Takes left at the microphone for a prompt. A take under the minimum cannot be handed in, so it
+ * does not use one up — otherwise a few short ones leave the exercise impossible to submit.
+ */
 export function left(state: RecorderState, config: RecorderConfig, itemId: string): number {
-  return Math.max(0, config.recording.takes - takesOf(state, itemId).length);
+  const prompt = config.prompts.find((p) => p.id === itemId);
+  const counted = takesOf(state, itemId).filter((t) => !prompt || !isShort(t, prompt));
+  return Math.max(0, config.recording.takes - counted.length);
 }
 
 /** The take that will be sent: the student's pick under `chooseBest`, the last one otherwise. */

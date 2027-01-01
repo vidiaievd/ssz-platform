@@ -15,11 +15,12 @@ export interface SpeechAudio {
 export interface SpeechRequest {
   audio: SpeechAudio;
   /**
-   * What the learner was asked to read. Pronunciation assessment scores against it. A plain
+   * What the learner was asked to read, if anything. Pronunciation assessment scores against it. A plain
    * recognizer must NOT be primed with it: biased toward the passage, it hears the passage, and
-   * a misread word comes back as read.
+   * a misread word comes back as read. Null — there is none, the learner spoke in their own words
+   * (plan 104): recognition only, `pronunciation` is then an invalid request.
    */
-  referenceText: string;
+  referenceText: string | null;
   /** The course language (`nb`); the adapter maps it to its provider's locale (`nb-NO`). */
   language: string;
   /** Ask for pronunciation scores as well. Ignored by a model without the feature. */

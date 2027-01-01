@@ -10,7 +10,7 @@ is the unit's own topic (perfektum and preteritum). This file holds the rest:
     2c             Ord og verb — u- and the particle verbs of the unit's texts
     2r             the repetition of leksjon 1 and the essay, which belong to no single rule
 """
-from norsk_it_author import errors, gap, match, mc, other, speak, verb, write
+from norsk_it_author import ANSWER_DOES_ITS_JOB, ANSWER_IS_WELL_SAID, errors, gap, match, mc, other, speak, verb, write
 
 
 def vocab_tail():
@@ -103,14 +103,10 @@ def advice():
              'note': 'Modell: «Har du prøvd å logge ut og inn igjen? Hvis det ikke hjelper, anbefaler jeg deg å ta kontakt med Silje.» '
                      'Lytt etter: «har du prøvd å» eller «jeg anbefaler deg å» + infinitiv.',
              'model': 'Har du prøvd å logge ut og inn igjen? Hvis det ikke hjelper, anbefaler jeg deg å ta kontakt med Silje.'},
-        ], [(('content', 'Innhold', 'Forklarer problemet, sier hva som er prøvd, ber om råd og gir et råd.',
-              ['Svarer ikke på replikkene.', 'Sier at noe er galt, men ikke hva; ber ikke om råd.',
-               'Forklarer problemet og ber om råd, men ett av svarene mangler innhold.',
-               'Konkret problem, hva som er prøvd, et tydelig spørsmål om råd og et nyttig råd til den nye.']), 2),
-            (('lang', 'Språk', 'Faste uttrykk for å be om og gi råd; perfektum om det som er prøvd.',
-              ['Feilene gjør svarene vanskelige å forstå.', 'Ingen av de faste uttrykkene; gjennomgående feil i verbtid.',
-               'Ett fast uttrykk brukt riktig; enkelte feil i verbtid eller ordstilling.',
-               'To eller flere faste uttrykk og riktig perfektum; få andre feil.']), 2),
+        ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om: å forklare problemet, å si hva som er prøvd, å be om råd eller å gi et råd.',
+              ANSWER_DOES_ITS_JOB), 2),
+            (('lang', 'Språk', 'Uttrykk som passer når man ber om råd eller gir råd (for eksempel «Har du prøvd å …?», «Jeg anbefaler deg å …»), med riktig ordstilling etterpå, og perfektum om det som er prøvd.',
+              ANSWER_IS_WELL_SAID), 2),
             ('pron', 1), ('flow', 1)], 11)
 
 
@@ -263,11 +259,51 @@ AUTHORING = {
 
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-2b-speak': [('kontakt.samtale', None)],
-    'it-2c-raad': [('be.raad', None)],
-    'it-2d-talk': [('fortelle.erfaringer', None)],
-    'it-2d-write': [('be.raad', None)],
-    'it-g2-essay': [('fortelle.erfaringer', None)],
+    'it-2b-speak': [
+        ('kontakt.samtale', 'p1',
+         'Svarer og legger til noe kollegaen kan spørre videre om, eller svarer og spør tilbake.',
+         'Svarer på spørsmålet, men så kort at praten stopper.'),
+        ('kontakt.samtale', 'p2',
+         'Sier hva som er annerledes eller likt, med minst ett konkret eksempel, eller svarer og spør kollegaen tilbake.',
+         'Sier bare at det er bra, vanskelig, annerledes eller likt, uten å si hvordan.'),
+        ('kontakt.samtale', 'p3',
+         'Forteller om minst to ting fra helgen eller om én ting med en detalj, eller svarer og spør kollegaen tilbake.',
+         'Gir bare én kort opplysning, så kollegaen må holde praten i gang alene.'),
+        ('kontakt.samtale', 'p4',
+         'Svarer og legger til noe mer: når det var, hvordan det var, eller om det frister å prøve. Et spørsmål tilbake teller '
+         'også.',
+         'Svarer bare ja eller nei.'),
+    ],
+    'it-2c-raad': [
+        ('be.raad', 'p1',
+         'Sier at det ikke går, og hva som er galt: hva som skjer, eller hva som ikke virker.',
+         'Sier at det ikke går bra, men ikke hva problemet er.'),
+        ('be.raad', 'p2',
+         'Forteller om minst to ting som er prøvd, eller om én ting og hvordan det gikk.',
+         'Sier at noe er prøvd, men ikke hva, eller nevner én ting uten å si hvordan det gikk.'),
+        ('be.raad', 'p3',
+         'Ber tydelig om et råd eller om en prat på et annet tidspunkt. Et kort spørsmål om tips er nok.',
+         'Gjentar problemet eller sier bare at hjelp trengs.'),
+    ],
+    'it-2d-talk': [
+        ('fortelle.erfaringer', 'p1',
+         'Gir et bilde av de første ukene: hva som er lært eller gjort, én konkret hendelse og hvordan det har vært.',
+         'Noe av dette er med, men ikke alle de tre delene.'),
+    ],
+    'it-2d-write': [
+        ('be.raad', None,
+         'Beskriver ett konkret problem og ber Silje om råd eller en prat om det.',
+         'Problemet er med, men Silje blir ikke bedt om noe, eller hun blir bedt om hjelp uten å få vite hva problemet er.'),
+    ],
+    'it-g2-essay': [
+        ('fortelle.erfaringer', None,
+         'Forteller om én konkret episode slik at leseren forstår hva som skjedde, og sier hva den førte til, eller hva som er '
+         'lært siden.',
+         'Episoden er bare antydet, eller teksten sier ikke hva erfaringen førte til.'),
+    ],
+}
+NO_SPEECH_TASK = {
+    'it-2c-raad p4': 'her gir eleven et råd; talehandlingen i oppgaven er å be om råd',
 }
 
 # ─── Atoms (see GRAMMAR_ATOMS, CATALOG, FOCUS, … in norsk_it_units.py) ───────

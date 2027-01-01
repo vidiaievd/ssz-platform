@@ -59,12 +59,13 @@ export type AiPrecheckOutcome =
     }
   | { status: 'failed'; errorCode: string; aiCallIds: string[]; remaining: PrecheckRemaining | null };
 
-/** A learner's take of one sentence of a reading, heard on its own (plan 86, step 6g). */
+/** A learner's take of one sentence of a reading, or of a dictionary word, heard on its own (plan 86, step 6g; plan 106, К3). */
 export interface AiSentenceCheckRequest {
   /** The school whose `ai.practice` pays; null — the learner's own plan. */
   schoolId: string | null;
   userId: string;
-  exerciseId: string;
+  /** The reading's exercise, for the ledger; absent for a dictionary word, which sits in none. */
+  exerciseId?: string;
   language: string;
   /** The language the sounds are explained in; null — ai-service picks the school's, else English. */
   explanationLanguage: string | null;
@@ -72,17 +73,33 @@ export interface AiSentenceCheckRequest {
   recordingAssetId: string;
   /** The attempt: ai-service remembers there which misses it has already explained, so a repeat is not paid for twice (plan 91, W9). */
   explainMemoryId?: string;
+  /** False — measured only, no model asked to explain the weak sounds; absent — explained. */
+  explain?: boolean;
+  /**
+   * A dictionary word's take (plan 106, К3): a surface of its own, counted against the learner's
+   * credits of the month at the school; null inside — the school sets no ceiling.
+   */
+  wordCheck?: { perLearnerMonthlyCredits: number | null };
+}
+
+/** The take's loudness in `stepMs` frames, 0..1, on the axis of the whole recording (plan 91, 1.8-107). */
+export interface AiTakeEnvelope {
+  stepMs: number;
+  levels: number[];
 }
 
 /** ai-service `POST /api/v1/internal/sentence-checks` — every outcome is its 200. */
 export type AiSentenceCheckOutcome =
-  | { status: 'ok'; feedback: AiFeedback; aiCallIds: string[] }
+  | { status: 'ok'; feedback: AiFeedback; envelope?: AiTakeEnvelope | null; aiCallIds: string[] }
   | {
       status: 'refused';
-      /** `no_speech` (plan 95, step 13a): no voice in the take once its silence is cut — Azure not asked. */
-      reason: 'language_not_supported' | 'attempt_limit' | 'pool_empty' | 'not_available' | 'no_speech';
+      /**
+       * `no_speech` (plan 95, step 13a): no voice in the take once its silence is cut — Azure not asked.
+       * `learner_limit`: a dictionary word's take only — the learner's month at the school is spent.
+       */
+      reason: 'language_not_supported' | 'attempt_limit' | 'learner_limit' | 'pool_empty' | 'not_available' | 'no_speech';
       retryAfterMs: number | null;
-      /** On `pool_empty`, when ai-service knew it: when the payer's allowance renews, ISO (plan 96, step 5). */
+      /** On `pool_empty`, when ai-service knew it, and on `learner_limit`: when the allowance renews, ISO (plan 96, step 5). */
       periodEnd?: string;
     }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };

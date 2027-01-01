@@ -16,6 +16,7 @@ import type {
 } from '../../domain/repositories/attempt.repository.js';
 import { TEMPLATE_CODE as INFLECTION_TABLE } from '@ssz/shared-kernel/inflection-table';
 import { TEMPLATE_CODE as INFORMATION_TRANSFER } from '@ssz/shared-kernel/information-transfer';
+import type { AdvisoryRow } from '../../domain/ai-advisory.js';
 import { Attempt } from '../../domain/entities/attempt.entity.js';
 import type { HandlingTimeStat } from '../../domain/value-objects/review-effort-norm.js';
 import { AttemptMapper } from './attempt.mapper.js';
@@ -653,6 +654,28 @@ export class PrismaAttemptRepository implements IAttemptRepository {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       data: { aiAdvisory: AttemptMapper.advisoryToPersistence(advisory) as any },
     });
+    return count === 1;
+  }
+
+  async disputeAdvisoryRow(
+    attemptId: string,
+    row: AdvisoryRow,
+    index: number,
+    disputedAt: Date | null,
+  ): Promise<boolean> {
+    const list = row === 'remark' ? 'items' : 'speechMarks';
+    const count = await this.prisma.$executeRaw`
+      UPDATE attempts
+      SET ai_advisory = jsonb_set(
+        ai_advisory,
+        ARRAY[${list}::text, ${String(index)}::text, 'disputedAt'],
+        ${JSON.stringify(disputedAt?.toISOString() ?? null)}::jsonb
+      )
+      WHERE id = ${attemptId}
+        AND ai_advisory->>'status' = 'ready'
+        AND jsonb_array_length(ai_advisory->${list}::text) > ${index}::int
+        AND (${row}::text <> 'remark' OR self_rating IS NULL)
+    `;
     return count === 1;
   }
 

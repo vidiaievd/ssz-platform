@@ -5,19 +5,21 @@ import { SRS_SCHEDULER, type ISrsScheduler } from '../ports/srs-scheduler.port.j
 import {
   CONTENT_CLIENT,
   ContentClientError,
+  type GrammarRulePoolRef,
   type IContentClient,
 } from '../../../../shared/application/ports/content-client.port.js';
 import { Result } from '../../../../shared/kernel/result.js';
 import {
   grammarDueReasons,
   orderReviewPool,
-  summarisePool,
+  summariseRule,
   type GrammarDueReason,
   type GrammarPoolSummary,
+  type GrammarRuleCards,
 } from './grammar-rule-review.policy.js';
 
-// Plan 21 §2.2 — there is no GRAMMAR_RULE SRS card type; mastery is derived
-// on read from the retrievability of the rule's exercise-pool cards.
+// Plan 21 §2.2 — there is no GRAMMAR_RULE SRS card type; mastery is derived on read from the
+// cards of the rule's atoms, or of its pool's exercises when it has none (`summariseRule`).
 export const GRAMMAR_RULE_MASTERY_THRESHOLD = 0.8;
 
 export type GrammarRuleMasteryStatus = 'NOT_STARTED' | 'LEARNING' | 'MASTERED';
@@ -71,32 +73,23 @@ export class GrammarRuleMasteryService {
     grammarRuleId: string,
     now: Date,
   ): Promise<Result<GrammarRuleMasteryDto, ContentClientError>> {
-    const poolResult = await this.contentClient.getGrammarRulePoolExerciseIds(grammarRuleId);
+    const poolResult = await this.contentClient.getGrammarRulePool(grammarRuleId);
     if (poolResult.isFail) return Result.fail(poolResult.error);
 
-    const exerciseIds = poolResult.value;
-    if (exerciseIds.length === 0) {
-      return Result.ok(this.emptyResult(grammarRuleId));
-    }
-
-    const cards = await this.srsRepo.findByUserAndContents(userId, 'EXERCISE', exerciseIds);
-    const retrievabilityOf = (card: ReviewCard) => this.scheduler.getRetrievability(card, now);
-    const { introducedCount, averageRetrievability } = summarisePool(exerciseIds, cards, retrievabilityOf);
-    const masteredCount = cards.filter((card) => retrievabilityOf(card) >= GRAMMAR_RULE_MASTERY_THRESHOLD).length;
-
-    const status: GrammarRuleMasteryStatus =
-      introducedCount === 0
-        ? 'NOT_STARTED'
-        : averageRetrievability >= GRAMMAR_RULE_MASTERY_THRESHOLD
-          ? 'MASTERED'
-          : 'LEARNING';
+    const pool = poolResult.value;
+    const summary = this.summarise(pool, await this.cardsOf(userId, [pool]), now);
+    const status: GrammarRuleMasteryStatus = !summary.started
+      ? 'NOT_STARTED'
+      : summary.averageRetrievability >= GRAMMAR_RULE_MASTERY_THRESHOLD
+        ? 'MASTERED'
+        : 'LEARNING';
 
     return Result.ok({
       grammarRuleId,
-      poolSize: exerciseIds.length,
-      introducedCount,
-      averageRetrievability,
-      masteredCount,
+      poolSize: summary.poolSize,
+      introducedCount: summary.introducedCount,
+      averageRetrievability: summary.averageRetrievability,
+      masteredCount: summary.masteredCount,
       status,
     });
   }
@@ -107,25 +100,21 @@ export class GrammarRuleMasteryService {
     grammarRuleId: string,
     now: Date,
   ): Promise<Result<GrammarRuleReviewDto, ContentClientError>> {
-    const poolResult = await this.contentClient.getGrammarRulePoolExerciseIds(grammarRuleId);
+    const poolResult = await this.contentClient.getGrammarRulePool(grammarRuleId);
     if (poolResult.isFail) return Result.fail(poolResult.error);
 
-    const exerciseIds = poolResult.value;
-    const cards =
-      exerciseIds.length === 0
-        ? []
-        : await this.srsRepo.findByUserAndContents(userId, 'EXERCISE', exerciseIds);
-    const summary = summarisePool(exerciseIds, cards, (card) => this.scheduler.getRetrievability(card, now));
+    const pool = poolResult.value;
+    const cards = await this.cardsOf(userId, [pool]);
 
     return Result.ok({
-      ...this.toState(grammarRuleId, summary, now),
-      reviewPool: orderReviewPool(exerciseIds, cards),
+      ...this.toState(grammarRuleId, this.summarise(pool, cards, now), now),
+      reviewPool: orderReviewPool(pool.exerciseIds, cards.exerciseCards),
     });
   }
 
   /**
    * The course's rules that are due for review. One pool request per rule (pools are
-   * read in parallel) and one card query for all of them.
+   * read in parallel); the cards of all of them are read at once.
    */
   async getDueForCourse(
     userId: string,
@@ -137,27 +126,41 @@ export class GrammarRuleMasteryService {
 
     const rules = leafResult.value.filter((leaf) => leaf.ref.type === 'GRAMMAR_RULE');
     const pools = await Promise.all(
-      rules.map((rule) => this.contentClient.getGrammarRulePoolExerciseIds(rule.ref.id)),
+      rules.map((rule) => this.contentClient.getGrammarRulePool(rule.ref.id)),
     );
     const failed = pools.find((pool) => pool.isFail);
     if (failed) return Result.fail(failed.error);
 
-    const exerciseIds = [...new Set(pools.flatMap((pool) => pool.value))];
-    const cards =
-      exerciseIds.length === 0
-        ? []
-        : await this.srsRepo.findByUserAndContents(userId, 'EXERCISE', exerciseIds);
-    const retrievabilityOf = (card: ReviewCard) => this.scheduler.getRetrievability(card, now);
+    const cards = await this.cardsOf(userId, pools.map((pool) => pool.value));
 
     const due: DueGrammarRuleDto[] = [];
     rules.forEach((rule, index) => {
-      const pool = pools[index].value;
-      const state = this.toState(rule.ref.id, summarisePool(pool, cards, retrievabilityOf), now);
+      const state = this.toState(rule.ref.id, this.summarise(pools[index].value, cards, now), now);
       if (state.dueReasons.length > 0) due.push({ ...state, moduleId: rule.moduleId });
     });
     due.sort((a, b) => a.averageRetrievability - b.averageRetrievability);
 
     return Result.ok({ courseId, rules: due });
+  }
+
+  private async cardsOf(userId: string, pools: GrammarRulePoolRef[]): Promise<GrammarRuleCards> {
+    const exerciseIds = [...new Set(pools.flatMap((pool) => pool.exerciseIds))];
+    const atomIds = [...new Set(pools.flatMap((pool) => pool.atoms.map((atom) => atom.atomId)))];
+    const [exercises, gaps, atomCards] = await Promise.all([
+      this.srsRepo.findByUserAndContents(userId, 'EXERCISE', exerciseIds),
+      this.srsRepo.findGapCardsOfExercises(userId, exerciseIds),
+      this.srsRepo.findByUserAndContents(userId, 'GRAMMAR_ATOM', atomIds),
+    ]);
+    return { exerciseCards: [...exercises, ...gaps], atomCards };
+  }
+
+  private summarise(pool: GrammarRulePoolRef, cards: GrammarRuleCards, now: Date): GrammarPoolSummary {
+    return summariseRule(
+      pool,
+      cards,
+      (card) => this.scheduler.getRetrievability(card, now),
+      GRAMMAR_RULE_MASTERY_THRESHOLD,
+    );
   }
 
   private toState(
@@ -173,17 +176,6 @@ export class GrammarRuleMasteryService {
       lastPracticedAt: summary.lastPracticedAt?.toISOString() ?? null,
       strugglingCount: summary.strugglingCount,
       dueReasons: grammarDueReasons(summary, now),
-    };
-  }
-
-  private emptyResult(grammarRuleId: string): GrammarRuleMasteryDto {
-    return {
-      grammarRuleId,
-      poolSize: 0,
-      introducedCount: 0,
-      averageRetrievability: 0,
-      masteredCount: 0,
-      status: 'NOT_STARTED',
     };
   }
 }

@@ -1,6 +1,10 @@
 import { jest } from '@jest/globals';
-import { ExerciseAttemptedConsumer } from '../../../../src/modules/events/consumers/exercise-attempted.consumer.js';
+import {
+  ExerciseAttemptedConsumer,
+  recallOutcome,
+} from '../../../../src/modules/events/consumers/exercise-attempted.consumer.js';
 import { IntroduceCardCommand } from '../../../../src/modules/srs/application/commands/introduce-card.command.js';
+import { KeepFlaggedAtomsNearCommand } from '../../../../src/modules/srs/application/commands/keep-flagged-atoms-near.command.js';
 import { ReviewCardCommand } from '../../../../src/modules/srs/application/commands/review-card.command.js';
 import { UpsertProgressCommand } from '../../../../src/modules/progress/application/commands/upsert-progress.command.js';
 import { Result } from '../../../../src/shared/kernel/result.js';
@@ -2238,6 +2242,37 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
     });
   });
 
+  describe('rules the review of the same work named (plan 104, К4)', () => {
+    const commandsOf = (commandBus: { execute: { mock: { calls: unknown[][] } } }) =>
+      commandBus.execute.mock.calls.map((c) => c[0]);
+
+    it('are pulled near again once every card of the attempt is rated', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, { attemptId: 'att-1' })));
+
+      expect(commandsOf(commandBus).at(-1)).toEqual(new KeepFlaggedAtomsNearCommand(USER_ID, 'att-1'));
+    });
+
+    it('are left alone when the attempt rates no atom, or its event names no attempt', async () => {
+      for (const extra of [{ attemptId: 'att-1', targets: [], practicedAtoms: [] }, {}]) {
+        const { consumer, commandBus } = tracedConsumer();
+        await (consumer as any).handleMessage(makeChannel(), makeMsg(selfRated(90, extra)));
+        expect(commandsOf(commandBus).some((c) => c instanceof KeepFlaggedAtomsNearCommand)).toBe(false);
+      }
+    });
+
+    it('do not fail the rating when the pull does', async () => {
+      const { consumer, commandBus } = tracedConsumer();
+      const usual = commandBus.execute.getMockImplementation();
+      commandBus.execute.mockImplementation((cmd: unknown) =>
+        cmd instanceof KeepFlaggedAtomsNearCommand ? Promise.reject(new Error('db down')) : usual(cmd),
+      );
+      const channel = makeChannel();
+      await (consumer as any).handleMessage(channel, makeMsg(selfRated(90, { attemptId: 'att-1' })));
+      expect(channel.ack).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('work corrected by a rehearsal\'s remarks (plan 91, 1.8-95)', () => {
     it('holds a teacher\'s success at HARD on every card', async () => {
       const { consumer, commandBus } = tracedConsumer();
@@ -2280,5 +2315,73 @@ describe('ExerciseAttemptedConsumer — self-rating', () => {
       expect(progress).toBeDefined();
       expect(progress).toMatchObject({ score: 95 });
     });
+  });
+});
+
+describe('recallOutcome (plan 105, OQ-217, OQ-226)', () => {
+  const seen = (rating: 'AGAIN' | 'HARD' | 'GOOD' | 'EASY', missed = false, role: 'focus' | 'context' = 'focus') => ({
+    role,
+    rating,
+    missed,
+  });
+
+  it('takes a right answer that was recalled or produced', () => {
+    expect(recallOutcome({ modality: 'recall' }, seen('GOOD'))).toBe('right');
+    expect(recallOutcome({ modality: 'production' }, seen('EASY'))).toBe('right');
+  });
+
+  it('says nothing of an answer picked from a list, or one whose form nobody knows', () => {
+    expect(recallOutcome({ modality: 'recognition' }, seen('GOOD'))).toBeNull();
+    expect(recallOutcome({ modality: 'recognition' }, seen('AGAIN', true))).toBeNull();
+    expect(recallOutcome({ modality: 'unknown' }, seen('EASY'))).toBeNull();
+    expect(recallOutcome({}, seen('EASY'))).toBeNull();
+  });
+
+  it('tells the two kinds of HARD apart: a failure held up, a success held down', () => {
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD', true))).toBe('wrong');
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD'))).toBeNull();
+  });
+
+  it('says nothing of a background atom', () => {
+    expect(recallOutcome({ modality: 'recall' }, seen('GOOD', false, 'context'))).toBeNull();
+    expect(recallOutcome({ modality: 'recall' }, seen('HARD', true, 'context'))).toBeNull();
+  });
+
+  it('believes the learner about a miss, not about a success', () => {
+    const own = { modality: 'production', selfRated: true } as const;
+    expect(recallOutcome(own, seen('GOOD'))).toBeNull();
+    expect(recallOutcome(own, seen('AGAIN', true))).toBe('wrong');
+  });
+
+  it.each([
+    ['one right gap', [true], 'right'],
+    ['one wrong gap', [false], 'wrong'],
+    ['a right gap and a wrong one on the same rule', [true, false], 'wrong'],
+  ])('goes with the review of the atom card: %s', async (_name, gaps, outcome) => {
+    const { consumer, commandBus } = makeConsumer();
+    await (consumer as any).handleMessage(
+      makeChannel(),
+      makeMsg(
+        envelope({
+          userId: USER_ID,
+          exerciseId: EXERCISE_ID,
+          score: 50,
+          completed: true,
+          templateCode: 'word_bank_gap_fill',
+          modality: 'recall',
+          gapResults: gaps.map((correct, i) => ({
+            gapKey: `s${i}#1`,
+            correct,
+            targets: [{ atomType: 'grammar_rule_atom', atomId: 'nb:v2.main', role: 'focus' }],
+          })),
+        }),
+      ),
+    );
+    const reviews = commandBus.execute.mock.calls
+      .map((c: unknown[]) => c[0])
+      .filter((c: unknown) => c instanceof ReviewCardCommand) as ReviewCardCommand[];
+    expect(reviews.filter((r) => r.shadow).map((r) => r.recall)).toEqual([outcome]);
+    // The gap's own card is not a rule: nothing is noted on it.
+    expect(reviews.filter((r) => !r.shadow).every((r) => r.recall === undefined)).toBe(true);
   });
 });

@@ -547,6 +547,7 @@ export class ExerciseController {
   @ApiOkResponse({ type: ExerciseTargetsResponseDto })
   async getTargets(
     @Param('id') exerciseId: string,
+    @AccessGrant() grant: AccessDecision,
     @Query('locale') locale?: string,
   ): Promise<ExerciseTargetsResponseDto> {
     const result = await this.queryBus.execute<
@@ -555,7 +556,8 @@ export class ExerciseController {
     >(new GetItemTargetsQuery(exerciseId, typeof locale === 'string' ? locale : 'en'));
 
     if (result.isFail) throwHttpException(result.error);
-    return ExerciseTargetsResponseDto.from(result.value);
+    // What a passed speech task looks like is the reviewer's, not the learner's (plan 103).
+    return ExerciseTargetsResponseDto.from(result.value, isStaffGrant(grant));
   }
 
   @Put(':id/targets')
@@ -586,6 +588,7 @@ export class ExerciseController {
           atomType: target.atomType,
           atomId: target.atomId,
           role: target.role,
+          criteria: target.criteria,
         })),
       ),
     );

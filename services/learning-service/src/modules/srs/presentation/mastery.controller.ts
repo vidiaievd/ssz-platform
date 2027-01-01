@@ -32,8 +32,8 @@ export class MasteryController {
   @ApiOperation({
     summary: "The course's grammar rules the current user should review",
     description:
-      'A rule is due when its mastery is under 70 % and its pool has not been practised for ' +
-      'seven days, or when at least two of its pool cards lapsed on their last review. ' +
+      'A rule is due when what was practised of it has faded under 70 % and nothing was practised ' +
+      'for seven days, or when at least two of its pool exercises lapsed on their last review. ' +
       'Rules never practised are not listed. Lowest mastery first (VoxOrd plan 05 step 7).',
   })
   @ApiQuery({ name: 'courseId', required: true, format: 'uuid' })
@@ -70,8 +70,9 @@ export class MasteryController {
   @ApiOperation({
     summary: "Get the current user's mastery of a grammar rule",
     description:
-      "Derived from the retrievability of the rule's exercise-pool cards — there is no " +
-      'dedicated GRAMMAR_RULE SRS card type.',
+      "The mean retrievability of the rule's atoms, one not started counting as 0; an atom " +
+      'practised in another course counts here too. A rule without atoms is read by all the ' +
+      'exercises of its pool. `poolSize`, `introducedCount` and `masteredCount` count exercises.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   async getGrammarRuleMastery(

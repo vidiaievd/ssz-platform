@@ -5,7 +5,7 @@ The checks here are run by `scripts/task_audit.py`.
 
 ## Contents
 1. Owner's requirements (non-negotiable)
-2. Coverage norm per unit
+2. Coverage norm per unit; 2a. A typed answer for every rule
 3. Platform templates and what each trains
 4. Speaking — `read_aloud`
 5. Essay — `writing_task`, mode `essay`
@@ -28,6 +28,8 @@ The checks here are run by `scripts/task_audit.py`.
 - **Every free-form task carries a full key** (§6): the AI reviewers read it
   from the seed (model answer, points, rubric levels), and so does a second
   teacher.
+- **Every grammar rule of the course has a typed exercise the machine scores**
+  (§2a). Without one the platform never counts the rule as known.
 
 ## 2. Coverage norm per unit (4 sub-lessons)
 
@@ -40,9 +42,9 @@ The checks here are run by `scripts/task_audit.py`.
 | Vocabulary: recall (no bank) | — | 1–2 | fill_in_blank without bank, translate_to_target |
 | Vocabulary: earlier units | — | 1 | sort_into_buckets, match_pairs, word_bank_gap_fill |
 | Grammar: own topic | — | 3 stages: choose → transform/build → correct errors (correcting may be shared with `03b`) | multiple_choice, fill_in_blank, sentence_schema, error_correction |
-| Grammar: atoms of the level (`03b`) | — | 3 exercises: choose → build → correct errors; every new atom in ≥ 1 item | multiple_choice, sentence_schema, error_correction |
+| Grammar: atoms of the level (`03b`) | — | 3 exercises: choose → build → correct errors; every new atom in ≥ 1 **typed** item (§2a) | multiple_choice, sentence_schema, error_correction |
 | Words and verbs (`03c`) | — | 3–5: sort or match → type the word | sort_into_buckets, match_pairs, word_bank_gap_fill, error_correction |
-| Grammar: earlier topics | — | 1 mixed, with 1–3 atoms of the previous level | error_correction, multiple_choice |
+| Grammar: earlier topics | — | 1 mixed, with 1–3 atoms of the previous level; an atom the course has not trained yet also gets a typed item (§2a) | error_correction, multiple_choice |
 | **Expressions** (texts.md; advice, not a norm) | — | 1 exercise "situation → what do you say" + 3–4 of them typed in the recall exercise + ≥ 2 phrases of the unit's function required in a speaking task (`dialogue` fits best), ≥ 2 connectors in the essay | match_pairs, multiple_choice, read_aloud, writing_task |
 | Writing: genre | — | 1–2 | writing_task (letter / retell / picture) |
 | **Writing: essay** | — | **exactly 1, last task of the unit** | writing_task, mode `essay` |
@@ -91,6 +93,40 @@ lives in `exercises.pending.json` and is not seeded until the lesson is
 narrated (§10). The audit counts it as covered and lists it as pending —
 say so in the report, do not present the unit as having listening.
 
+## 2a. A typed answer for every rule
+
+The learner's profile counts a rule as known only when its memory lasts 21 days **and** the
+learner has answered it correctly at least once without ready options (owner's decision
+OQ-217, 30.12.2026). A rule trained only by choosing stays "learning" for ever, however well
+the learner knows it. So every rule with the track `GRAMMAR` in the course, new or from
+an earlier level, is examined (`focus`) by at least one exercise where both hold:
+
+1. **The learner types or builds the answer.** Nothing is picked from options, a bank or cards.
+2. **The machine scores it by the key.** Without a school the learner rates an essay or a
+   recording themselves, and one's own rating does not count.
+
+| Counts | Does not count |
+|---|---|
+| `word_bank_gap_fill` with `input: free`, no recording | `word_bank_gap_fill` with a bank, or with a recording |
+| `fill_in_blank`, `sentence_schema` | `multiple_choice`, `multiple_choice_group`, `match_pairs` |
+| `inflection_table` typed | `sort_into_buckets`, `text_order`, `highlight_in_text`, `inflection_table` with a bank |
+| `error_correction`, `translate_to_target`: an answer equal to the key passes by itself, so list every correct answer (§9) | `writing_task`, `read_aloud`: good practice, but no key to compare with |
+| `short_answer`, when its anchors need the rule, not only the facts | |
+
+- **Name the rule where it is tested.** In a gap task and in sorting put it on the gap or the
+  card (`ITEM_TARGETS`); named on the whole exercise it is ignored.
+- **The item must need the rule.** A gap filled correctly without knowing the rule proves nothing.
+- **Take the shape that fits:** a word's place → `sentence_schema`; a form → a typed gap;
+  a choice between two words (*noen / noe*, *alle / hele*) → a typed gap with no hint that names
+  the two; commas → `error_correction` with a `check` of its own, `ignorePunct: False`:
+  `errors()` ignores punctuation by default, and the uncorrected sentence would pass.
+- **One is the minimum.** 21 days take about three right answers on different days, so a rule
+  also returns in later units (norms.md).
+- Usually this is one more gap or sentence in an exercise of the unit, not a new exercise.
+
+`atom_practice.py <data_dir>` lists the rules that fail; 0 is the bar. norsk_it was written
+before this rule: 14 of its 105 failed, most of them commas and the atoms of the mixed repetition.
+
 ## 3. Platform templates
 
 20 types: short_answer, multiple_choice, multiple_choice_group, match_pairs,
@@ -125,6 +161,32 @@ Writing rules:
   text. Short factual answers only — they can later be compared with the key.
 - Rubric (default 3–4 criteria, levels 0–3): task fulfilment, pronunciation /
   intelligibility, fluency, language (grammar + vocabulary of the unit).
+
+### Free speech the AI reviews (`monologue`, `dialogue`)
+
+A learner without a school gets the review from the AI alone (plan 104). It works
+from what two speech recognisers both heard, so it sees words, not sounds, and a
+single word or ending can be lost. One rule is a condition: **a speech task without
+"done" and "half done" descriptions gets no mark** (§6). The rest is advice:
+
+1. **One speech task per prompt, and the situation asks for it.** If "keep the
+   conversation going" is what counts, the instruction says so; the learner is never
+   marked for something nobody asked.
+2. **An answer of 2–3 sentences or more.** Short factual answers train oral
+   comprehension: give them no speech task.
+3. **Success never hangs on one English term, number or name.** *C#/.NET*, *backend*,
+   *API*, *femten / femti* are recognised badly.
+4. **The rubric has content and language.** Pronunciation and fluency are not scored
+   by the AI; with those two and content only, one criterion is left.
+5. **Levels of the language criterion describe word order, connectors, the choice of
+   tense and ready-made phrases, not endings.** An error in one ending is not shown.
+6. **At least one monologue per two units.**
+7. **Every prompt has a model answer**, and that answer meets its own "done".
+8. **Every level of a dialogue's rubric can be reached in one answer.** Each prompt is
+   marked by itself, so "in all four answers" or "three or more set phrases" can never
+   be given to a short correct answer. Level 3 is "does what the situation asks" and "at
+   least one expression that fits, not only the listed ones"; phrases in the criterion
+   are examples ("for example …"). A monologue is one answer: there "≥ 2 …" is fine.
 
 ## 5. Essay — `writing_task`, mode `essay`
 
@@ -167,12 +229,30 @@ in the exercises file:
 | `Слова:` | focus words (read) / A-words expected | ≥ 6 A-words expected | lexis criterion |
 | `Грамматика:` | spine topic id + expected form | same | language criterion |
 | `Критерии:` | table: name · weight · levels 0–3 | same | rubric draft |
-| `Речевая задача:` | function key per prompt (monologue / dialogue; not `read`) | function key | speech profile (plan 103) |
+| `Речевая задача:` | function key per prompt (monologue / dialogue; not `read`) + what "done" and "half done" look like | function key + the same | the AI's mark (plan 104), speech profile (plan 103) |
 
 The speech function is a key of `speech_map.md` (`fortelle.kompetanse`) or the author's own
 `egen.<slug>`: **one, at most two**, per task or prompt — the one the task is about, not every
-one it touches. In the seed data it is `speechTasks: [{ "task", "item"? }]`, written from the
-`SPEECH_TASKS` table of the unit's authoring file, which refuses an unknown key.
+one it touches. In the seed data it is `speechTasks: [{ "task", "item"?, "yes", "partly" }]`, written
+from the `SPEECH_TASKS` table of the unit's authoring file: `(function, prompt or None, yes, partly)`.
+A `read_aloud` names the prompt, a `writing_task` has `None`.
+
+**`yes` and `partly` say when the function is done and when it is half done.** The AI marks by them,
+the author and the teacher see them, the learner does not (it would be a hint). One sentence each,
+in the course language:
+
+- **Describe what the learner does, not a phrase to be heard.** «Sjekker først hva kunden mener, og
+  svarer så på det» — not «sier *mener du at*». An answer in the learner's own words counts.
+- **`partly` names the one thing that is missing**, so that it cannot be read as `yes` or as "not done":
+  says there is a problem but not what it is; gives a refusal but no counter-proposal.
+- **Nothing about pronunciation, grammar or length** — the rubric has them. The mark is not derived
+  from the score, nor the score from the mark.
+- **Ask for no more than the prompt asks.** Read the model answer against `yes`: it must pass. Then
+  think of a correct answer unlike the model: it must pass too.
+
+A free task or prompt that shows no function of its own (a one-line fact, a plain yes to an offer) goes
+to `NO_SPEECH_TASK` with the reason. In norsk_it the build stops when a description is missing or when a
+free prompt is in neither table.
 
 Write the descriptors of levels 0–3 concretely ("uses ≥ 2 polite forms
 correctly", not "good grammar") — a vague descriptor cannot be applied by a
@@ -255,7 +335,10 @@ these before it goes to the seed:
 8. **`short_answer` keys accept a correct paraphrase.** Anchors are the facts
    (number, name, key noun), with synonyms and inflected forms; run
    `check-short-answer.ts` — it also reports anchors that the question itself
-   gives away.
+   gives away. Then grade 5–8 answers per question with the kernel's `grade`, wrong ones
+   too: the opposite of the text («de kjenner ikke systemet») must not pass, so an anchor
+   that a negation can stand in front of starts with the subject (*de kjenner systemet*).
+   Words of 4+ letters match with one letter wrong: *lære* takes *være*, *venter* takes *Enter*.
 9. **Pronunciation notes are claims about Norwegian** — stress and tone
    notes in `read_aloud` focus words are checked in NAOB before they are
    written, and flagged for the native reviewer.
@@ -263,7 +346,12 @@ these before it goes to the seed:
     prompts and the model answers.
 11. **Every correct answer is accepted.** *Slik at* and *så* both fit many result
     clauses; a corrected sentence often has a second correct form. Write
-    the other answers into the key, or change the sentence so that one remains.
+    the other answers into the key, or change the sentence so that one remains. The reverse
+    too: an accepted form must be right **in that sentence**, not only well formed.
+    In `error_correction` the other answers pass only with the `check` settings
+    `errors()` puts in by default (`ANY_LISTED_ANSWER`, findings 1.8-208, 1.8-210).
+    In `short_answer` do not ask for two things that can be swapped (*what is it good
+    at, and what not?*, *who did what?*): the key cannot see that they are.
 12. **`match_pairs`: each half fits one partner only**, about 6 pairs. Read every
     left half with every right half, not only with its own.
 13. **The longest option is not the right one.** Options of one question are of
@@ -298,13 +386,15 @@ gets `lessonMeta`, `grammarMeta` and a `leksjon(N, …)` line in the course's se
    Name the atoms each exercise trains (`FOCUS`). `word_bank_gap_fill` and
    `sort_into_buckets` are scored item by item and ignore atoms named on the whole
    exercise: put them on the gaps and cards (`ITEM_TARGETS`).
-   Name the speech function of every free task (`SPEECH_TASKS`, §6).
+   Name the speech function of every free task and prompt, with "done" and "half done"
+   (`SPEECH_TASKS`), or the reason it has none (`NO_SPEECH_TASK`, §6).
 2. `python3 scripts/seed_to_md.py <data_dir> <course_dir> [--unit N]`
    regenerates `04_oppgaver.md` in the header format of §8. **Never edit a
    converted unit's `04_oppgaver.md` by hand** — the next render drops the edit.
 3. Run the kernel checks, 0 blockers and 0 leaks:
    `npx tsx prisma/tools/check-{short-answer,multiple-choice,multiple-choice-group,match-pairs,writing-task,sentence-schema,listening,kernel-issues}.ts --file <course>`.
-4. `task_audit.py`, `vocab_audit.py`, `grammar_audit.py`, `catalog_coverage.py` on the
+4. `atom_practice.py <data_dir>` — 0 rules without a typed answer (§2a). Then
+   `task_audit.py`, `vocab_audit.py`, `grammar_audit.py`, `catalog_coverage.py` on the
    course; `npx jest src/seed-support` in content-service (catalogue links).
 5. Seed a scratch database first (`seed.ts`, `seed-grammar-catalog.ts`,
    `seed-can-do.ts`, then the course) and drop it afterwards.

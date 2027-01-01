@@ -9,6 +9,11 @@ import {
   type ICanDoDescriptorRepository,
 } from '../../../domain/repositories/can-do-descriptor.repository.interface.js';
 import { Result } from '../../../../../shared/kernel/result.js';
+import {
+  ORGANIZATION_CLIENT,
+  type IOrganizationClient,
+} from '../../../../../shared/access-control/domain/ports/organization-client.port.js';
+import { assertSchoolContentAuthor } from '../../services/assert-school-content-author.js';
 
 @CommandHandler(CreateCanDoDescriptorCommand)
 export class CreateCanDoDescriptorHandler
@@ -17,6 +22,8 @@ export class CreateCanDoDescriptorHandler
   constructor(
     @Inject(CAN_DO_DESCRIPTOR_REPOSITORY)
     private readonly repo: ICanDoDescriptorRepository,
+    @Inject(ORGANIZATION_CLIENT)
+    private readonly organizations: IOrganizationClient,
   ) {}
 
   async execute(
@@ -27,6 +34,10 @@ export class CreateCanDoDescriptorHandler
     }
     if (command.scope === CanDoScope.SCHOOL && !command.ownerSchoolId) {
       throw new ForbiddenException('ownerSchoolId is required for school-scoped descriptors');
+    }
+    // A global descriptor was refused above unless a platform admin asks.
+    if (command.ownerSchoolId) {
+      await assertSchoolContentAuthor(this.organizations, command, command.ownerSchoolId);
     }
 
     const result = CanDoDescriptorEntity.create({

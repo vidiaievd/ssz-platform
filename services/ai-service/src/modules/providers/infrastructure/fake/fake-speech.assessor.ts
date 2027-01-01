@@ -28,6 +28,10 @@ const MARKER = /@fake:([a-z_]+)/;
 /** Every Nth word of the reference is not heard: `ok` still passes at 85 %, `misses` does not. */
 const MISS_EVERY: Partial<Record<FakeSpeechScenario, number>> = { ok: 8, misses: 3 };
 
+/** What a learner with nothing to read says (plan 104): two fakes missing different words of it disagree. */
+export const FAKE_LIVE_ANSWER =
+  'Jeg har jobbet med dette i tre år og jeg liker det godt fordi jeg lærer noe nytt hver dag sammen med kollegene mine';
+
 /** A steady reader: a pause before the first word, then a word every 500 ms. */
 const LEAD_MS = 300;
 const WORD_MS = 450;
@@ -67,7 +71,11 @@ export class FakeSpeechAssessor implements SpeechAssessor {
       throw new LlmError('invalid_request', `fake: language "${request.language}" is not supported`);
     }
 
-    const reference = lexicalWords(request.referenceText.replace(MARKER, ' '));
+    if (request.referenceText === null && request.pronunciation && model.features.pronunciation) {
+      throw new LlmError('invalid_request', 'fake: pronunciation is assessed against a reference text only');
+    }
+
+    const reference = lexicalWords((request.referenceText ?? FAKE_LIVE_ANSWER).replace(MARKER, ' '));
     const every = MISS_EVERY[scenario];
     const heardAt = (i: number) => scenario !== 'silence' && !(every && (i + 1) % every === 0);
 
@@ -90,7 +98,7 @@ export class FakeSpeechAssessor implements SpeechAssessor {
   }
 
   private scenarioOf(request: SpeechRequest, model: SpeechModelRef): FakeSpeechScenario {
-    const fromRequest = MARKER.exec(request.referenceText)?.[1];
+    const fromRequest = MARKER.exec(request.referenceText ?? '')?.[1];
     if (fromRequest) {
       if (!isScenario(fromRequest)) throw new Error(`Unknown fake speech scenario "${fromRequest}"`);
       return fromRequest;

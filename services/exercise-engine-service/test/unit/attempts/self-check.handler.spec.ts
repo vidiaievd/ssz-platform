@@ -48,7 +48,7 @@ function makeAttempt(overrides: Record<string, unknown> = {}) {
 }
 
 function makeHandler(attempt: unknown, document = { content, expectedAnswers }) {
-  const attempts = { findById: jest.fn(() => Promise.resolve(attempt)), save: jest.fn() };
+  const attempts = { findById: jest.fn(() => Promise.resolve(attempt)), save: jest.fn(), noteAssistedCheck: jest.fn(async () => true) };
   const contentClient = {
     getExerciseForAttempt: jest.fn(() => Promise.resolve(Result.ok({ exercise: document }))),
   };
@@ -104,6 +104,28 @@ describe('SelfCheckHandler', () => {
 
     const third = await handler.execute(command());
     expect(third.isFail).toBe(true);
+  });
+
+  it('lets a learner without a school check past the author\'s budget, and remembers the help (plan 903)', async () => {
+    const attempt = makeAttempt({ schoolId: null });
+    const { handler, attempts } = makeHandler(attempt);
+
+    await handler.execute(command());
+    const second = await handler.execute(command());
+    expect(second.value).toMatchObject({ checksUsed: 2, checksLeft: 28 });
+    expect(attempts.noteAssistedCheck).not.toHaveBeenCalled();
+
+    const third = await handler.execute(command());
+    expect(third.isOk).toBe(true);
+    expect(attempts.noteAssistedCheck).toHaveBeenCalledWith('att-1');
+  });
+
+  it('gives no check to that learner either when the author allowed none', async () => {
+    const attempt = makeAttempt({ schoolId: null });
+    const { handler } = makeHandler(attempt, { content: { ...content, flow: { selfCheck: 0 } }, expectedAnswers });
+
+    expect((await handler.execute(command())).isFail).toBe(true);
+    expect(attempt.useSelfCheck).toHaveBeenCalledWith(0);
   });
 
   it('offers no self-check when the author turned the auto-check off', async () => {

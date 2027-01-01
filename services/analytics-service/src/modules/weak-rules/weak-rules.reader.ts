@@ -85,6 +85,7 @@ export class WeakRulesReader {
             teacher: rule.bySource.teacher,
             aiVoice: rule.bySource.ai_voice,
             aiSession: rule.bySource.ai_session,
+            aiAdvisory: rule.bySource.ai_advisory,
           },
           lastFlaggedAt: rule.lastFlaggedAt,
         };

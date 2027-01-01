@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { TEMPLATE_CODE } from '@ssz/shared-kernel/error-correction';
 import type { StudentEdits } from '@ssz/shared-kernel/error-correction';
 import { isTranslateCode } from '@ssz/shared-kernel/translate';
@@ -20,6 +20,7 @@ import {
   gradeTranslate,
   readEcDraft,
   readTrDraft,
+  selfCheckAllowance,
   type SelfCheckPayload,
 } from '../../services/self-check-grading.js';
 
@@ -57,6 +58,8 @@ export type SelfCheckResult = {
  */
 @CommandHandler(SelfCheckCommand)
 export class SelfCheckHandler implements ICommandHandler<SelfCheckCommand> {
+  private readonly logger = new Logger(SelfCheckHandler.name);
+
   constructor(
     @Inject(ATTEMPT_REPOSITORY) private readonly attempts: IAttemptRepository,
     @Inject(CONTENT_CLIENT) private readonly contentClient: IContentClient,
@@ -121,18 +124,31 @@ export class SelfCheckHandler implements ICommandHandler<SelfCheckCommand> {
           draft as Record<string, StudentEdits>,
         );
 
-    const spend = attempt.useSelfCheck(graded.budget);
+    const allowance = selfCheckAllowance(attempt, graded.budget);
+    const spend = attempt.useSelfCheck(allowance);
     if (spend.isFail) {
       return Result.fail(spend.error as AttemptDomainError);
     }
 
     await this.attempts.save(attempt);
+    // Past the author's own budget the checks have led the learner to the answer: memory holds the
+    // hand-in's success at HARD, as after a model's remarks (plan 91, 1.8-95).
+    if (attempt.selfChecksUsed > graded.budget) await this.noteAssisted(attempt.id);
 
     return Result.ok<SelfCheckResult, SelfCheckError>({
       attemptId: attempt.id,
       checksUsed: attempt.selfChecksUsed,
-      checksLeft: Math.max(0, graded.budget - attempt.selfChecksUsed),
+      checksLeft: Math.max(0, allowance - attempt.selfChecksUsed),
       ...graded.payload,
     });
+  }
+
+  /** A failed write is logged, not answered: losing the mark costs one card an interval too long. */
+  private async noteAssisted(attemptId: string): Promise<void> {
+    try {
+      await this.attempts.noteAssistedCheck(attemptId);
+    } catch (err) {
+      this.logger.warn(`Could not mark attempt ${attemptId} as assisted: ${(err as Error).message}`);
+    }
   }
 }

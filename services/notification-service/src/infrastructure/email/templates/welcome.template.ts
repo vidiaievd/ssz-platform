@@ -62,7 +62,7 @@ const COPY: Record<EmailLocale, Copy> = {
 export function welcomeTemplate(data: WelcomeTemplateData): { subject: string; html: string; text: string } {
   const locale = pickEmailLocale(data.locale);
   const copy = COPY[locale];
-  const brand = data.brand?.trim() || 'SSZ';
+  const brand = data.brand?.trim() || 'Voxamica';
   const subject = copy.subject(brand);
   const sentTo = copy.sentTo(data.email);
   const isLearner = !data.roles || data.roles.some((r) => r.toLowerCase() === 'student');

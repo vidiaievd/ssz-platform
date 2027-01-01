@@ -10,8 +10,9 @@ import {
   type ExerciseOutcome,
 } from '../../progress/application/commands/upsert-progress.command.js';
 import { IntroduceCardCommand } from '../../srs/application/commands/introduce-card.command.js';
+import { KeepFlaggedAtomsNearCommand } from '../../srs/application/commands/keep-flagged-atoms-near.command.js';
 import { ReviewCardCommand } from '../../srs/application/commands/review-card.command.js';
-import { ATOM_CARD_TYPES } from '../../srs/domain/entities/review-card.entity.js';
+import { ATOM_CARD_TYPES, type RecallOutcome } from '../../srs/domain/entities/review-card.entity.js';
 import type { ReviewRatingValue } from '../../srs/domain/value-objects/review-rating.vo.js';
 // The table lives in the kernel (plan 55 §3.9): analytics weighs the same attempt into
 // the mastery profile, and a second copy of that judgement would drift from this one.
@@ -234,6 +235,27 @@ export function softenedForSelfRating(
 }
 
 /**
+ * What this answer says about using the rule with nothing to choose from (plan 105, OQ-217,
+ * OQ-226): the item asked about it and the answer had to be recalled or produced. `null` — it says
+ * nothing either way.
+ *
+ * «Right» is read off the rating the card took, GOOD or EASY, and never HARD: a wrong typed answer
+ * is held at HARD (`BY_RECALL`), and so is a success the learner was helped to
+ * (`heldForAssistance`). So «wrong» is read off the verdict itself. The learner's own word proves
+ * no success, but a miss they admit is one.
+ */
+export function recallOutcome(
+  p: Pick<ExerciseAttemptCompletedPayload, 'modality' | 'selfRated'>,
+  observation: Pick<AtomObservation, 'role' | 'rating' | 'missed'>,
+): RecallOutcome | null {
+  if (observation.role !== 'focus') return null;
+  if (p.modality !== 'recall' && p.modality !== 'production') return null;
+  if (observation.missed) return 'wrong';
+  const good = observation.rating === 'GOOD' || observation.rating === 'EASY';
+  return good && p.selfRated !== true ? 'right' : null;
+}
+
+/**
  * How well one gap went, 0–100. A gap sends its own `score` where its verdict is finer than
  * right or wrong — a pronunciation session's sound, rated GOOD / HARD / AGAIN by the session
  * (plan 86, step 13.5, Q28); every other gap is 100 when right and 0 when not, as always. A score
@@ -253,6 +275,8 @@ interface AtomObservation {
   courseAtomId?: string;
   role: 'focus' | 'context';
   rating: ReviewRatingValue;
+  /** The verdict itself was a failure, whatever the rating made of it. */
+  missed: boolean;
   /** The piece of the exercise this verdict came from; null for the exercise as a whole. */
   itemKey: string | null;
   gapPosition: number | null;
@@ -275,7 +299,14 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
   const add = (observation: AtomObservation): void => {
     const key = `${observation.atomType}:${observation.atomId}`;
     const existing = byAtom.get(key);
-    byAtom.set(key, existing ? strongerClaim(existing, observation) : observation);
+    if (!existing) {
+      byAtom.set(key, observation);
+      return;
+    }
+    const kept = strongerClaim(existing, observation);
+    // A miss and a held-back success can carry the same rating: the miss is what counts.
+    const missed = [existing, observation].some((o) => o.role === kept.role && o.missed);
+    byAtom.set(key, { ...kept, missed });
   };
 
   const gapResults = p.gapResults ?? [];
@@ -290,6 +321,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
         courseAtomId: target.courseAtomId,
         role: target.role,
         rating: ratingForAtom(p, gapScore(gap), target.role, position),
+        missed: scoreToRating(gapScore(gap)) === 'AGAIN',
         itemKey: gap.gapKey,
         gapPosition: position,
         gapCount,
@@ -304,6 +336,7 @@ function collectAtomObservations(p: ExerciseAttemptCompletedPayload): AtomObserv
       courseAtomId: target.courseAtomId,
       role: target.role,
       rating: ratingForAtom(p, p.score as number, target.role, null),
+      missed: scoreToRating(p.score as number) === 'AGAIN',
       itemKey: null,
       gapPosition: null,
       gapCount: null,
@@ -689,6 +722,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
         //     grammar atom and sound family (plan 86, step 8.3) this exercise
         //     addressed, rated by the same answer.
         await this.reviewAtomCards(p, observations);
+        await this.keepFlaggedAtomsNear(p, observations);
       }
 
       // 5. Can-do progress evaluation — recompute descriptor achievement
@@ -821,6 +855,7 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
           undefined,
           undefined,
           true,
+          recallOutcome(p, observation) ?? undefined,
         ),
       );
       if (reviewResult.isFail) {
@@ -852,6 +887,21 @@ export class ExerciseAttemptedConsumer implements OnModuleInit, OnModuleDestroy 
             },
           ],
         },
+      );
+    }
+  }
+
+  /**
+   * A rule the review of this very work named comes back within a day, whatever this rating made
+   * of its card (plan 104, К4). As non-fatal as the ratings above it.
+   */
+  private async keepFlaggedAtomsNear(p: ExerciseAttemptCompletedPayload, observations: AtomObservation[]): Promise<void> {
+    if (!p.attemptId || !observations.some((o) => ATOM_CARD_TYPES[o.atomType])) return;
+    try {
+      await this.commandBus.execute(new KeepFlaggedAtomsNearCommand(p.userId, p.attemptId));
+    } catch (err) {
+      this.logger.warn(
+        `Atoms flagged on attempt ${p.attemptId} not pulled after its rating: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }

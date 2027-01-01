@@ -233,6 +233,11 @@ model SrsReviewCard {
   // Two cards turned out to be one fact (plan 101, Р7): this one is suspended and names the card
   // that stayed. `stateBeforePause` is what an unlink of its atom puts back.
   mergedInto       String?       @map("merged_into")
+  // The last right answer with nothing to choose from (plan 105, OQ-217): half of what makes a
+  // rule «known» in the learner's profile. Written on atom cards only.
+  lastRecalledAt   DateTime?     @map("last_recalled_at")
+  // The last wrong one (OQ-226): later than the right one, it takes «known» away.
+  lastRecallMissedAt DateTime?   @map("last_recall_missed_at")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
 
@@ -256,7 +261,7 @@ model AtomFlag {
   attemptId         String   @map("attempt_id")
   atomType          String   @map("atom_type")
   atomId            String   @map("atom_id")
-  // ai_precheck | ai_review | teacher | ai_voice | ai_session
+  // ai_precheck | ai_review | teacher | ai_voice | ai_session | ai_advisory
   source            String
   inExerciseTargets Boolean  @map("in_exercise_targets")
   // pulled | already_due | lapsed | in_targets | suspended | no_card

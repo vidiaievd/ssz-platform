@@ -64,6 +64,8 @@ const PRISMA_TO_DOMAIN_LESSON_KIND: Record<$Enums.LessonKind, LessonKind> = {
   VIDEO: LessonKind.VIDEO,
   AUDIO: LessonKind.AUDIO,
   LIVE: LessonKind.LIVE,
+  GUIDE: LessonKind.GUIDE,
+  DIALOGUE: LessonKind.DIALOGUE,
 };
 
 const DOMAIN_TO_PRISMA_LESSON_KIND: Record<LessonKind, $Enums.LessonKind> = {
@@ -71,6 +73,8 @@ const DOMAIN_TO_PRISMA_LESSON_KIND: Record<LessonKind, $Enums.LessonKind> = {
   [LessonKind.VIDEO]: 'VIDEO',
   [LessonKind.AUDIO]: 'AUDIO',
   [LessonKind.LIVE]: 'LIVE',
+  [LessonKind.GUIDE]: 'GUIDE',
+  [LessonKind.DIALOGUE]: 'DIALOGUE',
 };
 
 export function prismaLessonKindToDomain(value: $Enums.LessonKind): LessonKind {

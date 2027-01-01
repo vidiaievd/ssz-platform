@@ -59,8 +59,12 @@ export class AzureSpeechAssessor implements SpeechAssessor {
       throw new LlmError('invalid_request', `Azure Speech: language "${request.language}" is not supported`);
     }
     const assess = request.pronunciation && model.features.pronunciation;
+    const passage = assess ? request.referenceText : null;
+    if (assess && passage === null) {
+      throw new LlmError('invalid_request', 'Azure Speech: pronunciation is assessed against a reference text only');
+    }
     if (durationMs > AZURE_REST_MAX_AUDIO_SECONDS * 1000) {
-      return this.assessLong(request, { baseUrl, key, locale, assess, durationMs });
+      return this.assessLong(request, { baseUrl, key, locale, passage, durationMs });
     }
 
     const url = new URL(
@@ -77,7 +81,7 @@ export class AzureSpeechAssessor implements SpeechAssessor {
       Accept: 'application/json',
       'X-ClientRequestId': requestId,
     };
-    if (assess) headers['Pronunciation-Assessment'] = assessmentHeader(request.referenceText);
+    if (passage !== null) headers['Pronunciation-Assessment'] = assessmentHeader(passage);
 
     const started = Date.now();
     let response: Response;
@@ -115,7 +119,7 @@ export class AzureSpeechAssessor implements SpeechAssessor {
   /** Over 30 s: continuous recognition through the Speech SDK, phrase by phrase. */
   private async assessLong(
     request: SpeechRequest,
-    call: { baseUrl: string; key: string; locale: string; assess: boolean; durationMs: number },
+    call: { baseUrl: string; key: string; locale: string; passage: string | null; durationMs: number },
   ): Promise<SpeechResult> {
     const started = Date.now();
     const { segments, sessionId } = await this.continuous.recognize({
@@ -123,11 +127,11 @@ export class AzureSpeechAssessor implements SpeechAssessor {
       key: call.key,
       locale: call.locale,
       wav: request.audio.data,
-      referenceText: call.assess ? request.referenceText : null,
+      referenceText: call.passage,
       timeoutMs: request.timeoutMs,
     });
     return {
-      ...mergeSegments(segments, call.assess ? request.referenceText : null),
+      ...mergeSegments(segments, call.passage),
       audioMs: call.durationMs,
       providerRequestId: sessionId,
       latencyMs: Date.now() - started,

@@ -25,8 +25,8 @@ import { SuspendCardHandler } from './application/commands/suspend-card.handler.
 import { UnsuspendCardHandler } from './application/commands/unsuspend-card.handler.js';
 import { PruneGapCardsHandler } from './application/commands/prune-gap-cards.handler.js';
 import { BulkIntroduceFromVocabularyListHandler } from './application/commands/bulk-introduce-from-vocabulary-list.handler.js';
-import { ApplyPlacementHandler } from './application/commands/apply-placement/apply-placement.handler.js';
 import { ApplyFlaggedAtomsHandler } from './application/commands/apply-flagged-atoms.handler.js';
+import { KeepFlaggedAtomsNearHandler } from './application/commands/keep-flagged-atoms-near.handler.js';
 import { AddReachedAtomHandler } from './application/commands/add-reached-atom.handler.js';
 
 // Query handlers
@@ -57,8 +57,8 @@ const CommandHandlers = [
   UnsuspendCardHandler,
   PruneGapCardsHandler,
   BulkIntroduceFromVocabularyListHandler,
-  ApplyPlacementHandler,
   ApplyFlaggedAtomsHandler,
+  KeepFlaggedAtomsNearHandler,
   AddReachedAtomHandler,
 ];
 

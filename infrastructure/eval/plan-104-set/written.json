@@ -1,0 +1,602 @@
+[
+ {
+  "id": "W001",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg studerer informatikk på siste året. Ved siden av studiene har jeg laget en mobilapp for et idrettslag med rundt tre hundre medlemmer. Appen viser treninger og sender varsler. Jeg har lært Kotlin på egen hånd. Jeg trives best når jeg kan spørre noen som kan mer enn meg."
+ },
+ {
+  "id": "W002",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg er utdannet systemadministrator og har to års praksis fra en kommune. Der satte jeg opp nye maskiner, holdt orden på brukerkontoer og tok backup av servere. Jeg er rolig når noe slutter å virke, og jeg skriver ned hva jeg gjør, så andre kan følge med etterpå."
+ },
+ {
+  "id": "W003",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg søker en jobb i IT fordi jeg synes bransjen er veldig spennende og har mange muligheter. Norge er et fint land å bo i, og jeg vil gjerne bli her lenge. Jeg håper dere vil lese søknaden min og invitere meg til et intervju så snart som mulig."
+ },
+ {
+  "id": "W004",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg kan Java og litt Docker. Jeg er interessert i programmering og har lyst til å jobbe med noe som betyr noe for folk. Jeg er vant med å samarbeide og jeg spør hvis jeg ikke forstår. Jeg søker en jobb der jeg får mulighet til å vokse og bli bedre."
+ },
+ {
+  "id": "W005",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Hei! Jeg så annonsen deres på Finn og lurte på noen ting. Er det mulig å jobbe hjemmefra to dager i uka? Hvor mange er dere i teamet? Og når er søknadsfristen? Jeg håper dere kan svare meg før helgen. Tusen takk for hjelpen på forhånd."
+ },
+ {
+  "id": "W006",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg er en positiv og strukturert person som liker IT veldig mye. Jeg er god til å jobbe i team, og jeg lærer fort. Jeg er også ansvarlig og nøyaktig. Jeg vil gjerne utvikle meg videre i en spennende bedrift med gode kolleger og et hyggelig arbeidsmiljø hvor alle hjelper hverandre."
+ },
+ {
+  "id": "W007",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Utvikler med seks års erfaring i IT-bransjen. Jeg har jobbet i flere firmaer, både store og små. Jeg liker å løse problemer og synes det er morsomt å lære nye ting. Jeg jobber godt alene og sammen med andre, og jeg holder alltid fristene mine så godt jeg kan."
+ },
+ {
+  "id": "W008",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg har lang erfaring som utvikler og har alltid vært glad i teknologi. Jeg vet mye om hvordan systemer henger sammen. Kolleger sier at jeg er tålmodig og forklarer ting på en god måte. Jeg ønsker å bidra i et team som har fokus på kvalitet og samarbeid."
+ },
+ {
+  "id": "W009",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "IT-bransjen forandrer seg hele tiden. Nye teknologier kommer hvert år, og bedriftene trenger folk som kan følge med. Kunstig intelligens blir viktigere og viktigere. Derfor er det et godt valg å jobbe med data i dag, og mange studenter velger informatikk på universitetet nå."
+ },
+ {
+  "id": "W010",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Jeg har jobbet som frontend-utvikler i tre år. Jeg lager brukergrensesnitt i React og TypeScript, og jeg skriver tester for dem. I fjor bygde jeg om et bestillingsskjema, slik at færre kunder ga opp. Jeg liker å jobbe tett med designere og få tilbakemelding tidlig i prosessen."
+ },
+ {
+  "id": "W011",
+  "exercise": "it-1b-write",
+  "task": "fortelle.kompetanse",
+  "text": "Testutvikler med fem års erfaring. Jeg har skrevet automatiske tester i Playwright for en nettbank, og jeg har redusert testtiden fra to timer til tjue minutter. Jeg kan også SQL ganske godt. Jeg jobber helst strukturert og sier fra med en gang når jeg finner noe rart."
+ },
+ {
+  "id": "W012",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Kjære Silje Berg,\n\ntakk for det hyggelige tilbudet, som jeg gjerne takker ja til. Når det gjelder oppstartsdatoen, så er den viktig for meg, fordi jeg har oppsigelsestid. Jeg tenker at skriftlige avtaler er en god ting generelt. Jeg ser fram til samarbeidet og til å bli kjent med dere.\n\nMed hilsen Sofiia"
+ },
+ {
+  "id": "W013",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei Silje,\n\ntakk for at du tok kontakt. Jeg har lest tilbudet nøye og bestemt meg for å takke ja. Jeg har bare ett spørsmål: hvor ligger kontoret, og finnes det parkering for sykkel? Jeg liker å sykle til jobb hele året, selv om vinteren. Jeg har også lyst til å se kontoret en gang før jeg begynner, hvis noen har tid.\n\nHilsen Oleksandr"
+ },
+ {
+  "id": "W014",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei, Silje!\n\nTusen takk for tilbudet og for en hyggelig samtale. Jeg takker ja til stillingen som backend-utvikler. Jeg er veldig motivert, og jeg tror jeg kan bidra mye hos dere. Teamet virket trivelig da jeg var på intervju. Jeg gleder meg til å begynne. Hils gjerne de andre som var med på samtalen. Ha en fin helg så lenge.\n\nMed vennlig hilsen Yuliia"
+ },
+ {
+  "id": "W015",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei, Silje!\n\nTusen takk for tilbudet. Jeg vil gjerne begynne hos dere og takker ja til stillingen. Jeg har en liten forespørsel: Kan du sende meg en e-post der det står hvilken dato jeg skal starte? Da vet jeg når jeg må si opp i den gamle jobben. Jeg gleder meg til å møte teamet.\n\nHilsen Olena"
+ },
+ {
+  "id": "W016",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei!\n\nTusen takk for samtalen i går og for tilbudet om stillingen. Jeg takker ja med glede. Kan jeg få startdatoen på papir eller i en mail? Jeg spør fordi jeg har tre måneder oppsigelse og vil ikke gjøre en feil. Jeg ser fram til å begynne hos Nordly Tech.\n\nVennlig hilsen Pavlo"
+ },
+ {
+  "id": "W017",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Kjære Silje,\n\ntakk for et hyggelig tilbud! Jeg har tenkt på det, og svaret mitt er ja. Jeg lurte på om du kunne være så snill å skrive ned oppstartsdatoen og sende den til meg? Det er fint å ha det skriftlig, for jeg må planlegge flyttingen. Gi beskjed hvis du trenger noe fra meg.\n\nMed vennlig hilsen Andrii"
+ },
+ {
+  "id": "W018",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei, Silje!\n\nTusen takk for tilbudet. Jeg takker ja til stillingen som utvikler hos dere. Jeg gleder meg veldig til å begynne 1. oktober, og jeg håper at datoen fortsatt passer for dere. Det blir spennende å møte alle sammen og lære systemene deres å kjenne. Ha en fin helg!\n\nHilsen Maksym"
+ },
+ {
+  "id": "W019",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei!\n\nTakk for tilbudet. Jeg sier ja til stillingen. Jeg vil veldig gjerne jobbe i teamet deres og har allerede lest litt om produktene. Angående datoen: oktober er bra for meg, noe skriftlig hadde vært fint en gang. Vi snakkes, og ha det bra så lenge. Hils de andre i teamet fra meg.\n\nHilsen Danylo"
+ },
+ {
+  "id": "W020",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei Silje,\n\njeg takker ja til jobben, og jeg er veldig glad for at dere valgte meg. Vi snakket om at jeg begynner 1. oktober. Hadde det vært mulig at du bekrefter dette skriftlig, gjerne i arbeidsavtalen? Da er vi begge sikre på datoen. På forhånd takk, og ha en fin uke.\n\nMvh Irina"
+ },
+ {
+  "id": "W021",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei!\n\nDet er Taras. Jeg har fått tilbudet fra dere, tusen takk. Jeg tar jobben. Lønnen er bra, og jeg liker at dere har fleksibel arbeidstid. I min forrige jobb var det mye overtid, så dette blir en fin forandring for meg og familien min. Vi ses snart!\n\nHilsen Taras"
+ },
+ {
+  "id": "W022",
+  "exercise": "it-1d-write",
+  "task": "be.hoflig",
+  "text": "Hei Silje,\n\nja, jeg vil ha jobben! Takk for at dere ringte meg. Jeg må ha en bekreftelse på oppstartsdatoen skriftlig. Det må komme innen fredag, ellers kan jeg ikke si opp der jeg jobber nå. Send den til denne adressen. Jeg venter på svar fra deg så fort du kan.\n\nHilsen Viktor"
+ },
+ {
+  "id": "W023",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei!\n\nHer er en kort oppsummering før møtet. Jeg har lært Docker og hvordan køen virker. Jeg har levert en endring i varslene. Problemet er at jeg ofte blir avbrutt, så jeg får ikke konsentrert meg om oppgaven min. Jeg har tenkt å bruke hodetelefoner neste uke og se om det blir bedre. Ellers går resten av arbeidet fint. Ha en god kveld, så ses vi.\n\nHilsen Sofiia"
+ },
+ {
+  "id": "W024",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei Silje,\n\nsiden jeg begynte har jeg satt opp maskinen, lest mye kode og rettet en feil i eksporten. Jeg har også blitt kjent med teamet. Det har ikke vært så lett i det siste, og jeg trenger litt hjelp av deg. Kan du sette av tid til meg i morgen? Takk på forhånd, jeg setter stor pris på det.\n\nMvh Viktor"
+ },
+ {
+  "id": "W025",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei!\n\nJeg har lært mye om systemet for fakturering, og jeg har skrevet dokumentasjon for API-et. Men jeg står fast på en ting: kravene i oppgave nummer tolv er uklare for meg, og jeg får forskjellige svar fra forskjellige folk. Jeg lurer på hva du ville gjort i min situasjon. Kan vi ta det opp i morgen?\n\nVennlig hilsen Irina"
+ },
+ {
+  "id": "W026",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei, Silje!\n\nDe første ukene har vært veldig gode. Jeg har lært mye om produktet, og jeg har levert to oppgaver før fristen. Kollegaene er hjelpsomme, og jeg liker at vi spiser lunsj sammen. Jeg har ingen problemer så langt, og jeg gleder meg til å fortsette. Vi ses på møtet i morgen. Ha en fin kveld, og hils de andre fra meg.\n\nHilsen Yuliia"
+ },
+ {
+  "id": "W027",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei, Silje!\n\nDe første tre ukene har gått fort. Jeg har lært hvordan vi bruker Git her, og jeg har rettet to feil i innloggingen. Ett problem er at jeg ikke får kjørt testene lokalt. De stopper med en feilmelding om databasen, og jeg har prøvd å installere på nytt uten resultat. Har du et råd, eller vet du hvem jeg kan spørre? Vi kan gjerne snakke om det i morgen.\n\nHilsen Olena"
+ },
+ {
+  "id": "W028",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei, Silje!\n\nJeg har lært mye de siste ukene, blant annet hvordan vi ruller ut nye versjoner. Jeg har levert tre små oppgaver, og alle er godkjent. Men en ting er vanskelig: det gamle systemet har nesten ingen dokumentasjon, og jeg bruker ofte en hel dag på å forstå en funksjon. Ellers går alt bra. Vi ses i morgen.\n\nHilsen Maksym"
+ },
+ {
+  "id": "W029",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei Silje,\n\nfør møtet vil jeg kort si hva jeg har gjort. Jeg har satt meg inn i kodebasen og levert en liten endring i rapporten. Det som er vanskelig, er at jeg bruker veldig lang tid på code review, fordi jeg ikke vet hva jeg skal se etter. Hvordan pleier du å gjøre det? Jeg vil gjerne ha noen tips i morgen.\n\nMvh Andrii"
+ },
+ {
+  "id": "W030",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei Silje,\n\nangående møtet i morgen: kan vi flytte det fra klokka ni til klokka elleve? Jeg har time hos tannlegen om morgenen og rekker ikke å komme før. Jeg har jobbet med rapporten denne uka og kan vise den for deg når jeg kommer. Gi meg beskjed om det passer. Jeg tar med bærbar maskin, så kan vi sitte hvor som helst. Takk skal du ha.\n\nMvh Oleksandr"
+ },
+ {
+  "id": "W031",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei!\n\nJeg har jobbet her i tre uker nå. Først var det introduksjon, så fikk jeg maskin og tilganger, og etterpå begynte jeg med små oppgaver. Forrige uke var jeg på et kurs om sikkerhet, som var ganske nyttig. Denne uka har jeg mest testet den nye appen på forskjellige telefoner. Jeg har også ryddet på pulten og bestilt en ny skjerm. Vi ses i morgen.\n\nHilsen Taras"
+ },
+ {
+  "id": "W032",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei, Silje.\n\nDet har vært tre fine uker. Jeg har fått tilgang til alt, deltatt på standup og skrevet mine første tester. Jeg har også hjulpet med en demo for kunden. Noen ting får jeg ikke helt til ennå, og jeg hadde gjerne hatt noen råd fra deg når vi møtes i morgen. Takk for hjelpen så langt, og ha en fin kveld.\n\nMed hilsen Danylo"
+ },
+ {
+  "id": "W033",
+  "exercise": "it-2d-write",
+  "task": "be.raad",
+  "text": "Hei, Silje.\n\nTre uker er gått, og jeg trives godt. Jeg har levert en ny søkefunksjon sammen med Amina, og i går viste vi den for kunden. De var fornøyde. Jeg lurte på om du har tenkt å bli med på julebordet? Jeg kan hjelpe med å bestille, hvis noen trenger det. Vi ses i morgen klokka ti på møterommet.\n\nHilsen Pavlo"
+ },
+ {
+  "id": "W034",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Notat\n\nDette kunne vært gjort bedre: oppgavene ble estimert feil, testmiljøet var tregt, og to personer var syke. Det som gikk bra, var at demoen likevel ble holdt, og at kunden likte den nye menyen. Neste sprint begynner på mandag og varer i to uker. Notatet ligger i teamets wiki, og alle kan legge til kommentarer der. Neste planlegging holdes i det lille møterommet klokka ni."
+ },
+ {
+  "id": "W035",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Retrospektiv — sprint 21\n\nBra: Den nye kundeportalen ble levert i tide.\n\nKunne vært bedre: Tre feil ble funnet av kunden og ikke av oss.\n\nEndring: Hver oppgave skal testes av en annen enn den som skrev koden. Vi valgte dette fordi man lett overser sine egne feil, og alle tre feilene var av den typen. Notatet ligger nå i wikien."
+ },
+ {
+  "id": "W036",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Sprint 22\n\nLevert: ny forside, filter i søket og tre feilrettinger. Ikke levert: eksport til PDF, som flyttes.\n\nBlokkeringer: ventet på design i to dager.\n\nEndring: Design skal være klart før planleggingen. Neste planlegging er mandag klokka ti i det store møterommet. Husk å oppdatere tavla før helgen. Spørsmål kan sendes til Ingrid. Husk å lese notatet før møtet, takk."
+ },
+ {
+  "id": "W037",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Retrospektiv — sprint 21\n\nBra: Appen ble lansert uten store feil, og kunden sendte en hyggelig melding.\n\nKunne vært bedre: Flere møter startet for sent, og noen kom uforberedt.\n\nEndring til neste sprint: Møtene skal starte presist, og saklisten skal sendes ut dagen før. Ingrid har ansvaret for å sende den, og vi begynner allerede mandag. Listen ligger i wikien. Lenken er lagt ut."
+ },
+ {
+  "id": "W038",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Sprint 22\n\nDemoen gikk fint, men standupen har blitt for lang. Den tar ofte en halvtime, fordi folk diskuterer løsninger der.\n\nTil neste sprint blir detaljene tatt etter møtet, bare av dem det gjelder. Poenget er at resten av teamet skal slippe å sitte og høre på ting de ikke trenger. Vi prøver dette i to uker og ser hvordan det går for alle sammen."
+ },
+ {
+  "id": "W039",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Sprint 22\n\nSøkefunksjonen ble ferdig, men testene feilet flere ganger rett før levering, og noen måtte jobbe sent torsdag kveld.\n\nTil neste sprint skal testene kjøres automatisk for hver endring. Dette ble valgt på møtet etter en lang diskusjon, og alle var enige om at det var den beste endringen. Kristian setter det opp på bygge-serveren i løpet av mandag morgen."
+ },
+ {
+  "id": "W040",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Notat fra retrospektivet\n\nIntegrasjonen med Vipps virker nå. Det gikk dårligere med dokumentasjonen, som ikke ble skrevet.\n\nVi ble enige om at en oppgave ikke regnes som ferdig før teksten i wikien er oppdatert. Amina har ansvaret for malen, og Kristian skal se over den. Endringen gjelder fra neste sprint, og vi ser på den igjen om en måned. Malen legges i mappa for sprinten."
+ },
+ {
+  "id": "W041",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Retrospektiv\n\nFeilen i betalingen er rettet. Vi hadde for mange avbrytelser fra support.\n\nNeste sprint skal en person ha vakt for support hver dag. Grunnen til det er at det er en god idé. Listen over hvem som har vakt, legges på tavla, og Amina begynner på mandag. Telefonnummeret til vakta skrives øverst på tavla, slik at support finner det."
+ },
+ {
+  "id": "W042",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Retrospektiv — sprint 21\n\nBra: Migreringen er ferdig, og alle brukere er flyttet til det nye systemet.\n\nKunne vært bedre: Vi informerte kundene for sent om nedetiden.\n\nTil neste sprint: Varsel skal sendes en uke før. Nina skriver teksten, og Kristian sender den. Fristen settes i kalenderen, slik at den ikke blir glemt. Spørsmål om dette kan sendes til Nina. Alle får en kopi."
+ },
+ {
+  "id": "W043",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Retrospektiv\n\nAlt i alt en rolig sprint. Ett problem var at oppgaver kom inn midt i perioden fra salgsavdelingen.\n\nDerfor skal nye ønsker nå legges i backloggen og vente til neste planlegging. Det ble valgt for at teamet skal rekke det som er lovet, i stedet for å begynne på alt samtidig. Ingrid holder øye med tavla og sier fra til salgsavdelingen."
+ },
+ {
+  "id": "W044",
+  "exercise": "it-3d-write",
+  "task": "begrunne.handling",
+  "text": "Notat\n\nRapporten til Fjordhandel ble levert. Estimatene var derimot altfor lave, og to oppgaver må flyttes.\n\nDet er bestemt at store oppgaver skal deles opp. Vi valgte det fordi det er en vanlig metode i smidig utvikling, og mange team gjør det sånn. Kristian lager et eksempel til neste planlegging. Eksempelet legges i wikien, og vi går gjennom det sammen mandag morgen klokka ni."
+ },
+ {
+  "id": "W045",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Notat fra sprint 20\n\nBra: Alle tre feilene i appen ble rettet, og vurderingen i appbutikken har gått opp.\n\nKunne vært bedre: Code review tok for lang tid. En endring ble liggende i seks dager uten at noen så på den.\n\nEndring: Hver morgen skal det spørres i standupen om noe venter på review. Det er valgt fordi det ikke krever et nytt verktøy."
+ },
+ {
+  "id": "W046",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Hei alle sammen!\n\nSprinten er over, og det må feires. Derfor er det bestilt pizza til fredag klokka tre i kantina. Gi beskjed hvis du har allergier eller ikke spiser kjøtt. Det blir også kake fra Ingrid, som har bursdag denne uka. Håper alle kan komme, det har vi fortjent nå! Ta gjerne med egen kopp, og skriv dere på lista ved kaffemaskinen."
+ },
+ {
+  "id": "W047",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Retrospektiv — sprint 18\n\nDette gikk bra: Samarbeidet i teamet var godt, og alle bidro. Oppgavene ble i hovedsak gjort som planlagt, og stemningen var positiv.\n\nDette kunne vært bedre: Kommunikasjonen kan alltid forbedres, og planleggingen bør bli litt mer nøyaktig.\n\nTil neste sprint: Det skal snakkes mer sammen underveis. Vi valgte dette fordi god kommunikasjon er viktig for alle prosjekter."
+ },
+ {
+  "id": "W048",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Notat\n\nNoe gikk bra og noe gikk mindre bra, som vanlig. Vi jobbet hardt, og det meste er gjort. Noen ting tok lengre tid enn vi trodde, men det løste seg til slutt.\n\nEndringen til neste gang er at oppgavene skal deles opp i mindre deler. Da blir det lettere å estimere dem, og lettere å se hvor langt vi har kommet."
+ },
+ {
+  "id": "W049",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Sprint 19, notat\n\nDet som gikk bra, var at søket ble mye raskere. Før tok det fire sekunder, nå tar det under ett.\n\nDet som gikk dårlig: en endring ble rullet ut fredag ettermiddag, og varslene sluttet å virke i helgen. Det ble oppdaget først mandag.\n\nNeste gang skal ingenting rulles ut etter klokka tolv på fredager. Grunnen er at ingen følger med i helgen."
+ },
+ {
+  "id": "W050",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Retrospektiv\n\nDet har vært problemer i denne sprinten. Databasen ble full natt til onsdag, og nettsiden var nede i tre timer. I tillegg ble en oppgave glemt fordi den ikke var lagt inn på tavla.\n\nVi ble enige om at diskplassen skal overvåkes, og at det skal sendes varsel når den er åtti prosent full, slik at dette ikke skjer igjen."
+ },
+ {
+  "id": "W051",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Retrospektiv\n\nAmina skrev ferdig eksporten til Excel, og kunden har allerede tatt den i bruk. Det var veldig bra.\n\nMen to av oppgavene ble ikke ferdige, fordi vi ventet fire dager på tilgang til kundens database.\n\nVi ble enige om at tilgang skal bestilles før sprinten starter. Da slipper vi å stå og vente, og estimatene blir riktigere. Vi ses på mandag."
+ },
+ {
+  "id": "W052",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Retrospektiv — sprint 18\n\nBra: Den nye betalingssiden ble lansert torsdag, to dager før planen. Ingen kunder har meldt om feil.\n\nKunne vært bedre: Testmiljøet var nede hele mandagen fordi et sertifikat hadde gått ut. Vi mistet nesten en arbeidsdag.\n\nTil neste sprint: Datoen for sertifikater skal legges inn i kalenderen. Vi valgte dette fordi det samme skjedde i mars, og det er enkelt å gjøre."
+ },
+ {
+  "id": "W053",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Sprint 19\n\nDenne sprinten ble mye levert. Innloggingen med BankID ble ferdig, rapportene ble oppdatert, og den gamle serveren ble endelig slått av. Kunden var fornøyd med demoen. Alt i alt en veldig god periode for oss.\n\nTil neste sprint skal vi begynne å skrive flere tester. Det ble valgt fordi vi ønsker høyere kvalitet på koden framover. Ingrid lager en plan for dette."
+ },
+ {
+  "id": "W054",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Retrospektiv\n\nEt retrospektiv er et møte der teamet ser tilbake på sprinten. Det holdes hver andre uke. Alle skriver lapper om hva som gikk bra og hva som kan forbedres. Etterpå stemmes det over den viktigste endringen. Det er viktig at alle tør å si hva de mener, ellers har møtet liten verdi. Møtet varer vanligvis en time og ledes av en i teamet."
+ },
+ {
+  "id": "W055",
+  "exercise": "it-3d-write",
+  "task": "fortelle.hendelse",
+  "text": "Plan for sprint 19\n\nI neste sprint skal den nye profilsiden lages. Designet leveres av Nina mandag. Deretter skal API-et utvides, og siden skal testes på mobil. Kristian skal informere kunden. Målet er at alt blir ferdig innen to uker, slik at det kan vises på demoen. Oppgavene fordeles i morgen tidlig. Ingrid bestiller møterom til demoen. Rommet er ledig hele ettermiddagen."
+ },
+ {
+  "id": "W056",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Når man søker jobb i IT i Norge, trenger man en CV og en søknad. Mange firmaer har en teknisk oppgave. Intervjuet er vanligvis to runder, først med leder og så med teamet.\n\nI mitt hjemland, Polen, ligner prosessen, men det går raskere. I tillegg er det vanlig å nevne ønsket lønn allerede i CV-en, noe som sjelden skjer her.\n\nJeg mener at det norske systemet er bedre, selv om det tar lengre tid. To runder gjør at begge sider rekker å finne ut om de passer sammen, og da slutter færre etter noen måneder. Det vanskeligste er språket på intervjuet. Mitt råd er å øve på å fortelle om prosjektene sine høyt. Vil man ha hjemmekontor, kan man spørre: «Kunne det være mulig å jobbe hjemmefra på fredager?»"
+ },
+ {
+  "id": "W057",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "For å få IT-jobb i Norge må man ha en kort CV med kulepunkter. Søknaden skal være konkret. Etter søknaden kommer intervjuet, og noen ganger en programmeringsoppgave som man løser hjemme.\n\nI Brasil skriver man lengre CV, og man forteller mer om seg selv og familien. Folk er mer åpne og spøker mye på intervju. Her er det roligere.\n\nJeg synes at man bør lage en CV på norsk og ikke på engelsk. Jeg synes også at intervjuet er vanskeligst. Til slutt vil jeg si at man ikke må gi opp, for mange får nei flere ganger før de får ja. Et høflig spørsmål om lønn er: «Jeg lurte på om lønnen kan diskuteres.» Om hjemmekontor kan man si: «Jeg håpet på to dager hjemme.»"
+ },
+ {
+  "id": "W058",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Å søke IT-jobb i Norge begynner vanligvis på nettet. Man sender CV og søknad, og hvis firmaet er interessert, blir man invitert til intervju. Ofte må man også ha referanser.\n\nI Iran må man ofte ta en skriftlig prøve, og utdanningen fra et kjent universitet betyr veldig mye. I stedet for det spør man her mer om hvordan du samarbeider.\n\nJeg synes referansene er en god ordning, for en tidligere kollega kan fortelle det som ikke står i noen CV. Men for en innvandrer er det vanskeligst å få den første norske referansen. Derfor bør en venn prøve praksis eller frivillig arbeid først. Når det gjelder hjemmekontor, kan man si: «Jeg lurte på hvordan dere pleier å jobbe, er det rom for hjemmekontor?» Da virker man interessert og ikke kravstor."
+ },
+ {
+  "id": "W059",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Kjære venn! Du skrev at du vil komme til Norge og søke jobb i IT. Så bra! Her er det du må gjøre. Lag en CV. Skriv en søknad til hver stilling. Øv deg på intervju. Vær presis, og kle deg pent, men ikke for pent.\n\nSpør om lønn sånn: «Jeg håpet på 600 000.» Spør om hjemmekontor sånn: «Jeg lurte på om det ville være mulig å jobbe hjemmefra.»\n\nHjemme hos oss er det annerledes på noen punkter: CV-en er lengre, intervjuet er kortere, og man begynner gjerne uken etter. I Norge har folk ofte tre måneder oppsigelsestid. Ha med deg vitnemål og navn på referanser. Ring meg når du lander, så tar vi en kaffe og ser på papirene sammen."
+ },
+ {
+  "id": "W060",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "I Norge søker man jobb gjennom Finn eller LinkedIn. CV-en er kort, og søknaden viser motivasjon. Intervjuet er uformelt, men arbeidsgiveren har lest alt nøye og stiller detaljerte spørsmål.\n\nI Tyrkia er prosessen mer hierarkisk. Man møter ofte HR først, så en tekniker, og til slutt direktøren. Derfor kan det ta flere uker.\n\nEtter min mening er det norske intervjuet bedre enn det tyrkiske. Det vanskeligste er lønnsforhandlingen. Jeg vil anbefale en venn å lese om firmaet før intervjuet og å tenke på noen spørsmål. Om lønn kan man si: «Hva tenker dere om lønnen?» Og om hjemmekontor: «Har dere en fast ordning for hjemmekontor?» Man bør også huske å takke for samtalen. Det er også lurt å sjekke e-posten ofte etter intervjuet."
+ },
+ {
+  "id": "W061",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Slik søker man jobb i IT i Norge. Først finner man en annonse på Finn.no. Deretter skriver man en CV, som vanligvis er på én eller to sider, og en søknad. Så sender man dette før fristen. Hvis firmaet er interessert, ringer de og avtaler et intervju.\n\nI mitt hjemland sender man CV på e-post eller gjennom en egen nettside. Man legger ofte ved bilde og vitnemål. Intervjuet foregår på kontoret, og det varer omtrent en time.\n\nEn venn som skal søke jobb i Norge, kan begynne med å lage en profil på nettet. Et eksempel på et høflig spørsmål om lønn er: «Jeg lurte på hva lønnen er.» Et eksempel om hjemmekontor er: «Er det mulig å jobbe hjemme?» Etter intervjuet får man svar på telefon eller e-post."
+ },
+ {
+  "id": "W062",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "I Norge finner mange jobb på Finn.no eller gjennom folk de kjenner. CV-en skal være kort og ryddig, og søknaden må handle om akkurat den stillingen. På intervjuet snakker man ganske uformelt, og ofte får man en oppgave etterpå.\n\nI Ukraina er det annerledes. Der sender man ofte bare CV uten søknad, og man skriver mer om utdanning. Intervjuet er også mer strengt, og sjefen stiller spørsmålene mens kandidaten svarer.\n\nDet vanskeligste i Norge synes jeg er søknaden. Grunnen er at man må vise motivasjon uten å skryte, og den balansen er ny for meg. På mitt språk ville det samme høres svakt ut. Mitt råd til en venn er å spørre en nordmann om å lese teksten først. Om lønn kan man si: «Jeg lurte på hva lønnsnivået er for denne stillingen.»"
+ },
+ {
+  "id": "W063",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Da jeg kom til Norge, begynte jeg på norskkurs. Etter et halvt år søkte jeg på min første jobb. Jeg sendte CV og søknad til mange firmaer og ventet lenge. Til slutt fikk jeg et intervju i et lite firma i Drammen.\n\nPå intervjuet møtte jeg to personer. De spurte om utdanningen min og om Java. Jeg fortalte om et prosjekt fra universitetet i Nepal. Etter en uke fikk jeg en oppgave som jeg leverte på tre dager. Så ringte lederen og tilbød meg stillingen.\n\nNå har jeg jobbet der i ett år. Vi har standup hver morgen, og jeg har hjemmekontor to dager. Til en venn sier jeg: Du kan spørre «Kunne jeg få jobbe hjemmefra?» når du har vært der en stund."
+ },
+ {
+  "id": "W064",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "Norge har mange IT-bedrifter i Oslo, Bergen og Trondheim. De trenger utviklere, testere og folk som kan drift. CV, søknad og intervju er de tre delene av prosessen. Mange firmaer jobber smidig og har code review. Kjennskap til skytjenester er en fordel.\n\nI India er IT-bransjen enormt stor. Det finnes tusenvis av firmaer, og mange studenter blir ansatt direkte fra universitetet. Arbeidsdagene er lengre enn i Norge, og hjemmekontor ble vanlig etter pandemien.\n\nNår man spør om lønn, kan man bruke «ville» eller «kunne», for eksempel: «Kunne du si noe om lønnen?» Man kan også si: «Jeg håpet på 550 000.» Tilbakemelding kommer vanligvis etter en eller to uker, og så begynner opplæringen. Deretter får man vite hvilken dag man skal begynne."
+ },
+ {
+  "id": "W065",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "I Norge er det vanlig å skrive en kort CV og en søknad på én side. Arbeidsgiveren vil se hva du har gjort, ikke bare hvor du har studert. På intervjuet er det kaffe og en rolig tone.\n\nHjemme hos meg i Georgia får mange jobb gjennom slekt og venner. CV-en er mindre viktig, og man ringer ofte direkte til sjefen.\n\nEtter min mening er intervjuet det vanskeligste her, fordi stillheten forvirrer meg. Nordmenn venter når du tenker, og jeg begynner å prate for mye for å fylle pausen. Derfor råder jeg en venn til å forberede tre eksempler og stoppe når eksempelet er ferdig. Og om lønn kan man si: «Jeg håpet på rundt 580 000, er det noe vi kan snakke om?» Det er høflig og likevel tydelig."
+ },
+ {
+  "id": "W066",
+  "exercise": "it-g1-essay",
+  "task": "mening.grunngi",
+  "text": "I Norge søker man jobb på internett. Man skriver CV og søknad, og så venter man på svar. Hvis man er heldig, får man komme på intervju. Der snakker man om erfaring og ferdigheter, og man får spørsmål om hvorfor man søkte.\n\nI hjemlandet mitt, Vietnam, er det ganske likt, men det er mange flere søkere på hver stilling. Intervjuet er mer formelt, og man har alltid på seg dress eller pene klær.\n\nDet vanskeligste for meg er å snakke norsk på intervjuet. Jeg synes det er veldig vanskelig. Mitt råd til en venn er å være forberedt og komme i god tid. Man kan spørre om lønn på denne måten: «Kan du si litt om lønnen?» og om hjemmekontor: «Ville det være mulig å jobbe hjemmefra noen ganger?»"
+ },
+ {
+  "id": "W067",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Da jeg flyttet til Tromsø, visste jeg ingenting om mørketiden. I desember var jeg så trøtt at jeg kom for sent på jobb flere ganger. Til slutt snakket jeg med Kari på kontoret. Hun anbefalte lyslampe og en tur midt på dagen.\n\nDet hjalp mye. Jeg har lært at problemer som virker private, også kan tas opp på jobb, og at folk gjerne deler det de selv gjør.\n\nPå Filippinene er det sol hele året, og man snakker sjelden med kolleger om at man er sliten, fordi det kan virke som man er lat. Her ble det sett på som helt vanlig. Lederen min lot meg til og med begynne en time senere i to måneder. Til en nyansatt i nord vil jeg si: ikke vent til januar med å be om hjelp. Samtidig må man komme seg ut."
+ },
+ {
+  "id": "W068",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Hva er viktig når man begynner i en ny jobb? Jeg mener at det viktigste er en god leder. En god leder gir begrunnelse for oppgavene, viser tillit og har tid til spørsmål. Uten det står den nyansatte fast.\n\nDerfor bør alle firmaer ha en plan for de første ukene. Planen bør si hvem som gir tilgang, hvem man kan spørre, og hva man skal lære først. Gradvis opplæring er bedre enn alt på en gang.\n\nI mitt hjemland, Bangladesh, finnes det sjelden en slik plan. Den nye må finne ut av ting selv. I Norge er det bedre, etter det jeg har hørt. Samtidig må den ansatte også ta ansvar. Mitt råd er å skrive dagbok over det man lærer, for da ser man at man har kommet i gang."
+ },
+ {
+  "id": "W069",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Da jeg var ny i jobben min, hadde jeg et problem med tilgangene. Jeg kunne ikke logge inn i systemet, og derfor kunne jeg ikke begynne på oppgavene mine. Det var litt stressende for meg. Så hjalp en kollega meg.\n\nSiden da har jeg lært mye. Jeg kan systemet bedre, og jeg har blitt tryggere. Jeg har også blitt bedre i norsk.\n\nI hjemlandet mitt, Serbia, er arbeidskulturen annerledes. Folk tar lange pauser og snakker mye sammen, men de jobber også til sent på kvelden. I Norge går man hjem klokka fire, og det er viktig å ha fritid. Lederen er ikke så streng, og man har mer tillit. Mitt råd til en som er ny, er å komme i gang gradvis og ikke være redd for å be om hjelp."
+ },
+ {
+  "id": "W070",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "På det første kurset mitt i Norge sto jeg ofte fast. Alt var nytt: språket, datamaskinene og måten å lære på. Noen ganger ba jeg om hjelp, andre ganger ikke. Det var en vanskelig tid, men også en fin tid.\n\nEtter hvert har jeg lært at man må øve hver dag. Jeg har lært både norsk og litt programmering, og i fjor fikk jeg meg en jobb.\n\nSammenlignet med Afghanistan er skolen i Norge veldig annerledes. Her sier man du til læreren, og det er lov å være uenig. Læreren gir en begrunnelse for det vi gjør. Jeg likte ikke dette i starten, men nå synes jeg det er bra. Til en ny elev vil jeg si: møt opp hver gang, gjør leksene, og finn en venn i klassen som du kan øve med."
+ },
+ {
+  "id": "W071",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Da jeg var ny på et lager i Ski, forsto jeg ikke systemet for plukking. Den andre dagen sendte jeg feil varer til en butikk i Bergen. Lederen ringte, og jeg ble veldig flau. En kollega, Marit, viste meg at jeg hadde skannet hylla og ikke varen.\n\nSiden da har jeg lært å sjekke to ganger og å spørre før jeg gjetter. Jeg har ikke sendt feil siden den uka, og nå lærer jeg opp nye selv.\n\nI hjemlandet mitt skjuler man ofte feil, fordi man er redd for å miste jobben. Her sa Marit bare: «Fint at vi fant det.» Det var uvant. Jeg har derfor fått mer tillit til kollegene mine. Til en nyansatt vil jeg si: Si fra samme dag, for da er feilen fortsatt liten."
+ },
+ {
+  "id": "W072",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Mitt første norskkurs var på kveldstid. Jeg hadde jobbet hele dagen og sovnet nesten i timen. Jeg klarte ikke å følge med, og etter tre uker ville jeg slutte. Læreren la merke til det og spurte hva som var galt. Hun flyttet meg til en gruppe på lørdager.\n\nEtter det gikk det mye bedre. Jeg besto prøven på B1 i juni, og jeg har lært at det lønner seg å si fra når noe ikke passer, i stedet for å bare forsvinne.\n\nHjemme i Eritrea spør man sjelden læreren om å få bytte. Læreren bestemmer, og elevene følger. Her forventes det at man har en mening selv. I tillegg er det mer gruppearbeid. Mitt råd til en som er ny, er å snakke med læreren tidlig, før man har gitt opp inni seg."
+ },
+ {
+  "id": "W073",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Jeg har aldri hatt store problemer når jeg har vært ny. Jeg liker nye steder, og jeg lærer fort. Da jeg begynte i jobben i Stavanger, gikk alt veldig greit fra første dag. Folk var hyggelige, og systemene virket.\n\nSiden da har jeg lært litt mer om produktet, men det meste kunne jeg fra før. Jeg har perfektum og preteritum å bruke når jeg forteller, men det er ikke så mye å fortelle.\n\nKulturen her ligner på den i Danmark, der jeg kommer fra. Vi har flat struktur begge steder, og tillit er vanlig. Det eneste er at nordmenn går mer på ski og snakker mer om hytta. Mitt råd til en nyansatt er å slappe av, smile og ikke tenke så mye på det. I tillegg bør man lære seg navnene til folk."
+ },
+ {
+  "id": "W074",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Å være ny i en jobb er vanskelig for mange. Man har ikke tilgang til alt, man kjenner ikke folkene, og man vet ikke hvordan ting gjøres. Mange står fast og tør ikke å be om hjelp. Derfor er det viktig med en god opplæring og en fadder.\n\nEtter hvert lærer man rutinene. Har man lært noe i en jobb, kan man ofte bruke det i den neste. Kunnskap bygges gradvis, og tillit tar tid.\n\nKulturen er forskjellig fra land til land. I Norge har man flat struktur, mens andre land har mer hierarki. I hjemlandet mitt er det viktig å vise respekt for eldre kolleger. I Norge handler respekt mer om å holde avtaler. Et råd til en som er ny, er å spørre tidlig, skrive ned svarene og samtidig være tålmodig med seg selv."
+ },
+ {
+  "id": "W075",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Jeg begynte som utvikler i et konsulentfirma i fjor. En gang slettet jeg en mappe på en felles disk, og ingen hadde brukt Git der. Jeg var helt sjokkert og visste ikke hva jeg skulle gjøre. Jeg satt lenge og tenkte på det.\n\nSiden da har jeg vært mye mer forsiktig. Jeg tar alltid en kopi før jeg endrer noe, og jeg leser to ganger før jeg trykker.\n\nI mitt hjemland, Egypt, er det mer avstand mellom sjef og ansatt. I Norge spiser sjefen lunsj sammen med alle, og man kan spørre ham om hva som helst. Samtidig forventes det at man jobber selvstendig. Mitt råd til en nyansatt er å bruke god tid på å lese dokumentasjonen og å ta det gradvis i begynnelsen."
+ },
+ {
+  "id": "W076",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Jeg var nyansatt i et lite webfirma. Den første uka skulle jeg endre en tekst på en kundes nettside, men jeg endret filen rett på serveren. Siden ble helt hvit i tjue minutter. Jeg sto fast og svettet. Sjefen, Jon, kom og la tilbake den gamle versjonen.\n\nHan forklarte hvorfor vi alltid jobber lokalt først. Siden da har jeg brukt Git til alt, og jeg har selv laget en kort sjekkliste som de neste nyansatte fikk.\n\nI mitt hjemland, Russland, ville sjefen sannsynligvis ha kjeftet foran alle. Jon tok det rolig og sa at han selv hadde gjort noe verre en gang. Etter hvert forsto jeg at tillit betyr mye her. Rådet mitt er enkelt: be om en testserver første dag, og spør hvis det ikke finnes noen."
+ },
+ {
+  "id": "W077",
+  "exercise": "it-g2-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Nå jobber jeg i en bedrift som lager programmer for skoler. Jeg har vært der i to år. Hver morgen har vi standup, og hver andre fredag har vi demo. Jeg skriver mest backend i Python og har ansvar for en database.\n\nJeg har god kontakt med teamet. Vi spiser lunsj sammen og har en kanal for spørsmål. Når noen står fast, hjelper vi hverandre. Nyansatte får tilgang til systemene den første dagen og en kollega som følger dem opp.\n\nI hjemlandet mitt, Litauen, er det litt mer formelt, men forskjellen er ikke stor i IT. I begge land bruker man de samme verktøyene. Til en som er ny, vil jeg anbefale å lese koden, stille spørsmål og komme i gang med en liten oppgave først. Etter hvert blir alt lettere, og derfor trenger man ikke å stresse."
+ },
+ {
+  "id": "W078",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Jeg har jobbet i tre forskjellige firmaer. Det første brukte fossefallsmetoden med en lang plan. Det andre brukte Kanban. Det tredje, der jeg er nå, har sprinter som Nordly Tech, med estimering, standup og code review.\n\nI det første firmaet ble en beslutning tatt av sjefen. I det andre ble den tatt i møter. Nå tas den av produkteieren. Oppgavene følges opp på en digital tavle, og alle kan se status.\n\nJeg liker best der jeg er nå. Kollegene er hyggelige, det er god kaffe, og kontoret ligger sentralt. Det som kunne vært bedre, er parkeringen og ventilasjonen. Mitt forslag er derfor at det kjøpes inn vifter til sommeren. I tillegg kunne det vært flere møterom, og de burde kunne bestilles i kalenderen."
+ },
+ {
+  "id": "W079",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Jeg har jobbet i en nettbutikk med bare to utviklere. Vi hadde ingen faste møter, og oppgavene kom rett fra sjefen. Det ble gjort slik fordi vi satt ved siden av hverandre og kunne snakke når som helst, så møter virket unødvendige.\n\nHos Nordly Tech estimeres oppgavene, og det er en klar tilnærming. Hos oss ble ingenting estimert, og derfor visste sjefen aldri når noe ble ferdig.\n\nDet gode var at små feil ble rettet samme dag. Likevel mener jeg at en enkel liste burde vært innført. Når alt ligger i hodet til sjefen, endres prioriteten hver gang en kunde ringer, og halvferdige oppgaver blir liggende. En liste hadde gjort det synlig hva som må vente, slik at han måtte ta en beslutning."
+ },
+ {
+  "id": "W080",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Vi er fire studenter som lager en app til bacheloroppgaven. Arbeidet deles i perioder på én uke. Oppgavene skrives på en tavle, og hver velger selv. Det gjøres slik fordi vi har forskjellige timeplaner og sjelden sitter sammen.\n\nVi har ikke daglig status, i motsetning til Scrum hos Nordly Tech. I stedet skrives det en kort melding i chatten. Sprintene estimeres heller ikke.\n\nDet fungerer bra at alle får jobbe når det passer. Problemet er at to personer noen ganger løser den samme oppgaven. Derfor mener jeg at hver oppgave bør merkes med navn før noen begynner. Det koster ti sekunder og kan spare en hel kveld. I tillegg bør koden gjennomgås av minst én annen, så vi får oversikt over hverandres deler."
+ },
+ {
+  "id": "W081",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "På skolen jobber vi med prosjekter i grupper. Læreren gir oppgaven, og så lages det en plan. Planen deles i uker, og ansvaret fordeles. Status tas opp hver fredag. Til slutt leveres en rapport, og det holdes en presentasjon.\n\nScrum hos Nordly Tech har kortere møter og en produkteier. Hos oss er læreren en slags produkteier. Sprintene deres varer i to uker, mens våre prosjekter varer i åtte.\n\nDet fungerer bra at alle vet hva de skal gjøre, og at planen er skrevet ned. Men blokkeringer blir ikke alltid sagt fra om, og noen gjør mer enn andre. Et forslag er at vi har standup to ganger i uka. Et annet er at oppgavene gjøres mindre. I tillegg bør karakteren settes individuelt, og derfor bør alle skrive hva de har gjort."
+ },
+ {
+  "id": "W082",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Arbeidet hos oss organiseres slik. Klokka åtte leses alle e-poster. Deretter fordeles sakene av vaktlederen. Før lunsj løses de enkle sakene, og etter lunsj de vanskelige. Alt registreres i systemet, og klokka fire sendes en rapport til ledelsen.\n\nSammenlignet med Scrum hos Nordly Tech er dette mer som en fast rutine. Vi har ingen sprint og ingen demo. Backloggen er bare listen med åpne saker.\n\nStatus følges opp hver dag. Mye blir gjort, og kundene får svar innen ett døgn. Systemet er gammelt og tregt, og det bør byttes ut. Et nytt system er allerede bestilt og skal tas i bruk til våren. Så snart det er på plass, får alle et kurs. Dermed blir hverdagen enklere, og vi får bedre oversikt over sakene."
+ },
+ {
+  "id": "W083",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Scrum er en smidig metode som brukes i mange IT-firmaer. Arbeidet deles i sprinter, og hver sprint varer vanligvis i to uker. Oppgavene ligger i en backlog og estimeres av teamet. Hver dag holdes en standup, der status og blokkeringer tas opp.\n\nHos Nordly Tech brukes Scrum. Teamet har en produkteier som prioriterer oppgavene, og resultatet vises i en demo. Etterpå holdes et retrospektiv.\n\nDer jeg studerer, brukes også en type Scrum. Vi har sprinter, en tavle og møter. Noen ting fungerer bra, og andre ting kunne vært gjort bedre. Tavla oppdateres ikke alltid, og møtene blir noen ganger utsatt. Det bør følges opp av gruppelederen. I tillegg bør det lages en oversikt over fristene, og den bør henges opp i grupperommet."
+ },
+ {
+  "id": "W084",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Der jeg jobber, organiseres arbeidet med Kanban. Oppgavene legges på en tavle med tre kolonner: å gjøre, pågår og ferdig. Hver person tar en oppgave fra toppen. Når den er ferdig, flyttes den, og så tas den neste.\n\nSammenlignet med Scrum hos Nordly Tech har vi ingen sprinter og ingen estimater. Vi har heller ikke retrospektiv. Standup holdes to ganger i uka i stedet for hver dag.\n\nDet som fungerer bra, er at det er lett å ha oversikt over status. Det som kunne vært gjort bedre, er at oppgavene ofte blir liggende lenge i midten. Jeg foreslår at det settes en grense på to oppgaver per person. Jeg foreslår også at vi begynner med retrospektiv. Dermed blir prosessen mer lik den hos Nordly Tech, og så snart den er innført, kan den følges opp av lederen."
+ },
+ {
+  "id": "W085",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Jeg jobber på IT-support for et sykehus. Alle henvendelser registreres i et saksystem og får en prioritet fra en til fire. Grunnen til at vi gjør det slik, er at en feil på en operasjonsstue ikke kan vente på samme kø som en skriver.\n\nSammenlignet med Scrum hos Nordly Tech planlegger vi nesten ingenting to uker fram, fordi vi ikke vet hva som går i stykker i morgen. Vi har likevel et kort møte hver morgen, der status tas opp.\n\nDet som fungerer bra, er at ingen saker blir borte. Men det som kunne vært bedre, er at kunnskap ofte blir hos én person. Jeg foreslår at løsningen skrives ned når en sak lukkes. Da kan nattvakten finne den selv, og vi slipper å ringe og vekke folk."
+ },
+ {
+  "id": "W086",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "I firmaet mitt utvikles det programvare for transport. Vi jobber i sprinter på tre uker, og backloggen prioriteres av en produkteier. Tre uker er valgt fordi testing av utstyret i lastebilene tar lang tid, og to uker ble for kort.\n\nEllers ligner det på Scrum hos Nordly Tech: standup, demo og retrospektiv. Forskjellen er at vår demo holdes for sjåførene og ikke bare for lederne, siden det er de som bruker appen.\n\nPlanleggingen fungerer godt. Men blokkeringer blir ofte tatt opp for sent, så snart fristen nærmer seg. Mitt forslag er at alle skriver dem i en egen kanal med en gang de oppstår. Poenget er at den som kan hjelpe, ser det samme dag og ikke først neste morgen. Dermed får vi også bedre oversikt over hva som stopper oss oftest."
+ },
+ {
+  "id": "W087",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "Jeg jobber på et verksted som reparerer telefoner og datamaskiner. Kunden leverer inn utstyret i skranken, og det får en lapp med nummer. Så legges det i en hylle. Teknikeren tar det neste nummeret, finner feilen og ringer kunden med en pris.\n\nDet ligner litt på Scrum hos Nordly Tech, fordi hylla er en slags backlog. Men vi estimerer ikke, og vi har ingen sprinter. Status følges opp i et system på datamaskinen.\n\nDet fungerer bra at alt er merket, slik at ingenting blir borte. Det som kunne vært bedre, er delelageret. Noen ganger er en skjerm tom på lager, og da må den bestilles fra utlandet. Derfor foreslår jeg to ting: en ny hylle ved vinduet og en liste over deler. I tillegg bør skranken males, for den ser gammel ut."
+ },
+ {
+  "id": "W088",
+  "exercise": "it-g3-essay",
+  "task": "begrunne.handling",
+  "text": "I mitt team planlegges arbeidet i sprinter på to uker. Mandag velges oppgavene fra backloggen og estimeres i poeng. Hver morgen holdes standup, og etter sprinten vises resultatet for kunden. Dette gjøres fordi det er slik Scrum fungerer, og ledelsen har bestemt at alle team skal bruke Scrum.\n\nDet er nesten det samme som hos Nordly Tech. En forskjell er at vi har en egen testperson, og at demoen holdes på torsdager.\n\nPlanleggingen fungerer bra, og vi har god oversikt. Møtene kunne derimot vært kortere. Jeg foreslår at standupen begrenses til ti minutter, og at det settes på en klokke. Så snart tiden er ute, avsluttes møtet. Retrospektivet bør også flyttes til ettermiddagen. Dette kan vi ta en beslutning om på neste møte."
+ },
+ {
+  "id": "W089",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Vi skulle lage et system for vaktlister på en kafé der kona mi jobber. Lederen brukte hele søndagen på å sette opp listen på papir, og det ble ofte feil. Derfor tok jeg på meg å lage noe enkelt.\n\nFørst satt jeg en kveld med lederen og kartla hva hun trengte. Så laget jeg en første versjon, der de ansatte kunne melde inn når de ikke kunne jobbe. Vi testet den i to uker, rettet en feil med helligdager og rullet den ut til alle.\n\nNå tar vaktlisten en halvtime i stedet for en dag. Jeg er fornøyd med at den er så enkel. Det jeg ville gjort annerledes, er å spørre de ansatte tidligere, for de savnet varsler på mobilen, og det måtte jeg legge til etterpå, noe som tok lang tid."
+ },
+ {
+  "id": "W090",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "På studiet laget vi en chatbot for biblioteket. Studentene stilte de samme spørsmålene hver dag, og bibliotekarene hadde bedt om hjelp. Vi var tre i gruppa.\n\nVi begynte med å samle hundre vanlige henvendelser. Deretter delte vi dem i temaer og skrev svar sammen med en bibliotekar. Etter det koblet vi boten til nettsiden og lot ti studenter prøve den. Mange spurte på engelsk, så vi måtte utvide.\n\nTil slutt ble boten tatt i bruk i september, og den svarer nå på omtrent halvparten av spørsmålene. Jeg synes resultatet er bra for et studentprosjekt, men vi brukte for mye tid på designet. Neste gang ville jeg testet svarene tidligere, slik at vi oppdaget språkproblemet før de siste to ukene og kunne sove om natten."
+ },
+ {
+  "id": "W091",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Det beste prosjektet jeg vet om, er Linux. Det startet som en hobby og brukes i dag over hele verden. Mange tusen utviklere bidrar, og hver endring må godkjennes før den tas inn.\n\nJeg bruker Linux både hjemme og på studiet. Jeg liker at systemet er åpent, og at man kan endre det selv. Feilmeldingene er noen ganger vanskelige, men det finnes mye hjelp på nettet.\n\nFor å lære mer har jeg lest om historien og sett noen videoer. Jeg synes alle studenter bør prøve det, slik at de forstår hvordan en datamaskin virker. Likevel er det ikke for alle. Derfor bruker mange Windows i stedet. I tillegg er det viktig å ta sikkerhetskopi før man installerer noe nytt, ellers kan man miste filene sine."
+ },
+ {
+  "id": "W092",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Jeg har lyst til å lage et prosjekt neste år. Ideen er en app som viser ledige vaskeriplasser i studentboligen, for at folk skal slippe å gå ned med skittentøy og så snu igjen.\n\nFørst skal jeg snakke med noen naboer. Så skal jeg skrive brukerhistorier og lage en enkel skisse. Deretter vil jeg undersøke om maskinene kan sende signaler. Hvis de ikke kan det, må brukerne selv trykke på en knapp.\n\nJeg håper at appen blir ferdig til høsten, og at boligselskapet vil godkjenne den. Hvis den virker, kan den utvides til andre bygg. Jeg har ikke begynt ennå, fordi jeg har eksamen, men jeg gleder meg. Samtidig er jeg litt redd for at ingen kommer til å bruke den, og derfor vil jeg spørre først."
+ },
+ {
+  "id": "W093",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Forrige år flyttet vi arkivet i en borettslagsforening fra permer til nettet. Grunnen var at ingen fant noe når det oppsto en tvist, og kjelleren var fuktig.\n\nJeg ledet arbeidet. Først sorterte vi papirene og kastet det som var for gammelt. Deretter skannet to naboer alt i løpet av tre helger. Så lagde jeg en mappestruktur og ga styret tilgang. Til slutt holdt jeg et kort kurs.\n\nResultatet er at styret finner et vedtak på et par minutter. Likevel er det et svakt punkt: filnavnene ble skrevet forskjellig av de to som skannet. Jeg ville derfor bestemt en regel for navn før vi begynte, og ikke etterpå. Å rette tusen filer for hånd er ikke noe jeg anbefaler til andre."
+ },
+ {
+  "id": "W094",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "I jobben min hadde vi et prosjekt om en ny nettside. Den gamle var treg og så utdatert ut, og derfor ville ledelsen ha en ny før en messe i mars.\n\nVi begynte med å samle innhold. Så valgte vi et publiseringsverktøy, og designeren laget skisser. Etter det bygde vi sidene og flyttet tekstene over. Testingen tok en uke, og vi fant mange ødelagte lenker.\n\nSiden ble lansert to dager før messen. Den er mye raskere enn før, og vi får flere henvendelser gjennom skjemaet. Alle var fornøyde. Det var et travelt, men fint prosjekt, og jeg lærte mye om verktøyet. Sjefen kjøpte kake til oss fredagen etter, og siden har vi oppdatert innholdet hver måned uten problemer. Klubben har takket oss, og vi fikk hver vår billett til en kamp."
+ },
+ {
+  "id": "W095",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Hjemme ville vi spare strøm, fordi regningen i januar var forferdelig. Jeg foreslo å måle forbruket og styre varmen automatisk.\n\nVi startet med å kjøpe tre billige sensorer. Så skrev jeg et lite program som hentet strømprisen hver kveld. I neste steg koblet jeg til ovnene på soverommene. Den første uka skrudde programmet av varmen midt på natten, og vi våknet i ni grader. Jeg la inn en laveste temperatur, slik at det ikke kunne skje igjen.\n\nNå har anlegget gått i ett år, og vi har spart omtrent femten prosent. Det var verdt arbeidet, men jeg burde ha laget en enkel bryter fra starten. Samboeren min kunne nemlig ikke overstyre noe uten meg, og det skapte en del krangel før jeg fikset det."
+ },
+ {
+  "id": "W096",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Et IT-prosjekt har vanligvis flere faser. Først kommer en henvendelse fra en kunde. Deretter kartlegger teamet behovet og skriver brukerhistorier. Så utvikles løsningen i sprinter, og den testes. Når kunden har godkjent den, rulles den ut, gjerne til en liten andel først, slik at feil ikke treffer alle.\n\nEtterpå går systemet i drift. Da må teamet følge med på det og sette opp varsler. Hvis det kommer en feilmelding, må den sjekkes. Unntak bør logges.\n\nDet er viktig at alle kjenner stegene, for at prosjektet skal bli vellykket. Likevel går mange prosjekter over budsjettet. Derfor bør man planlegge godt, og samtidig være klar til å endre planen. God kommunikasjon er i tillegg avgjørende for resultatet i ethvert prosjekt. Alle prosjekter er dessuten litt forskjellige."
+ },
+ {
+  "id": "W097",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Vi skulle flytte et gammelt kundesystem til skyen. Det var mitt første store prosjekt, og jeg lærte mye av det.\n\nFørst kartla vi hvilke data vi hadde. Så ryddet vi i dem, fordi mange kunder sto to ganger. Deretter skrev vi skript for flytting og testet dem på en kopi. Etter det fant vi en feil med norske bokstaver i navnene, som vi rettet. Vi testet en gang til, og kundeansvarlig godkjente dataene.\n\nSelve flyttingen gjorde vi en lørdag natt. Vi fulgte med på loggene og varslet support på forhånd. Mandag morgen var alt i drift, og ingen data var borte. Det gamle systemet ble slått av en måned senere. Driften er nå billigere, og sikkerhetskopiene tas automatisk hver natt, slik at vi slipper å gjøre det for hånd."
+ },
+ {
+  "id": "W098",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Prosjekter er en viktig del av studiet vårt. Hvert semester får vi en oppgave, og vi jobber i grupper på fire. Noen grupper lager nettsider, andre lager apper eller analyserer data. Læreren følger med på framdriften.\n\nVanligvis starter man med en idé. Så kartlegger man behovet, skriver brukerhistorier, programmerer og tester. Til slutt leverer man en rapport og har en presentasjon. Sensoren godkjenner eller underkjenner arbeidet.\n\nResultatet kommer an på gruppa. I noen grupper gjør alle like mye, i andre ikke. Det er derfor lurt å avtale ting tidlig, slik at det ikke blir krangel. Likevel skjer det ofte. Jeg mener at skolen burde hjelpe mer, i tillegg til å gi oss en bedre mal for rapporten, for den nåværende er vanskelig å forstå."
+ },
+ {
+  "id": "W099",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Vi laget en app for en fotballklubb. Ideen kom fra treneren, fordi foreldrene ikke fikk med seg endringer i treningstidene. Alt ble sendt i en gruppechat, og meldingene forsvant.\n\nFørst snakket vi med treneren og to foreldre. Så tegnet vi skjermbildene og viste dem. Etter det programmerte vi i fire uker. Vi brukte Flutter, som var nytt for oss. Deretter testet vi appen med ett lag og rettet noen feil med varslene.\n\nTil slutt rullet vi den ut til hele klubben i august. Nå har omtrent to hundre foreldre lastet den ned. Treneren sender alle beskjeder der, og kalenderen oppdateres automatisk. Klubben har også spurt om vi kan legge til betaling av medlemsavgift, og det skal vi se på til våren sammen med kassereren."
+ },
+ {
+  "id": "W100",
+  "exercise": "it-g4-essay",
+  "task": "fortelle.erfaringer",
+  "text": "Jeg var med på å sette opp nytt trådløst nett på en skole. Hvorfor vi startet? Lærerne klaget hele tiden over at nettet falt ut.\n\nProsjektet hadde mange steg, men jeg husker ikke alt i riktig rekkefølge. Vi målte dekningen, vi bestilte utstyr, og vi monterte antenner i taket. Noen kabler måtte trekkes på nytt.\n\nJeg synes prosjektet var vellykket, for klagene sluttet nesten helt. Det som var bra, var samarbeidet med vaktmesteren, som kjente bygget godt. Det jeg ville gjort annerledes, er å gjøre monteringen i sommerferien. Vi jobbet mens elevene var der, og det ble mye støy og avbrytelser, slik at alt tok lengre tid enn planlagt. Likevel kom vi i mål til slutt. Vaktmesteren har nå fått en kopi av tegningene."
+ }
+]

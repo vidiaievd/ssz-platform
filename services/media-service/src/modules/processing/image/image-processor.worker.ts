@@ -13,6 +13,8 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service.j
 import { MEDIA_EVENT_TYPES } from '@ssz/contracts';
 import type { MediaProcessedPayload, MediaProcessingFailedPayload } from '@ssz/contracts';
 import { isPublicEntityType } from '../../../shared/application/ports/storage.port.js';
+import type { MediaAssetEntity } from '../../assets/domain/entities/media-asset.entity.js';
+import { settleGoneAsset } from '../settle-gone-asset.js';
 
 interface ProcessingJobData {
   assetId: string;
@@ -47,16 +49,18 @@ export class ImageProcessorWorker extends WorkerHost {
       data: { status: 'RUNNING', startedAt: new Date(), attempts: { increment: 1 } },
     });
 
+    let held: MediaAssetEntity | null = null;
     try {
       const asset = await this.assetRepo.findById(assetId);
       if (!asset) throw new Error(`Asset ${assetId} not found`);
+      held = asset;
 
       const isPublic = isPublicEntityType(asset.entityType);
       const originalBuffer = await this.storage.getObject(asset.storageKey.value, isPublic);
 
       const startResult = asset.startProcessing();
       if (startResult.isFail) throw new Error(`Cannot start processing: ${startResult.error}`);
-      await this.assetRepo.save(asset);
+      if (!(await this.assetRepo.updateLive(asset))) return await this.settleGone(assetId, jobId, asset);
 
       const variantInfos: Array<{ variantType: string; storageKey: string; mimeType: string; sizeBytes: bigint }> = [];
 
@@ -92,7 +96,7 @@ export class ImageProcessorWorker extends WorkerHost {
 
       const readyResult = asset.markReady(variantInfos);
       if (readyResult.isFail) throw new Error(`Cannot mark ready: ${readyResult.error}`);
-      await this.assetRepo.save(asset);
+      if (!(await this.assetRepo.updateLive(asset))) return await this.settleGone(assetId, jobId, asset);
 
       const payload: MediaProcessedPayload = {
         assetId,
@@ -114,16 +118,18 @@ export class ImageProcessorWorker extends WorkerHost {
       this.logger.log(`Image processing complete for asset ${assetId}: ${variantInfos.length} variants created`);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
+      // `undefined` — the row could not be read, which is not «deleted».
+      const asset = await this.assetRepo.findById(assetId).catch(() => undefined);
+      if (asset === null || asset?.isDeleted) return await this.settleGone(assetId, jobId, asset ?? held);
       this.logger.error(`Image processing failed for asset ${assetId}: ${reason}`);
 
       await this.prisma.processingJob
         .update({ where: { id: jobId }, data: { status: 'FAILED', lastError: reason } })
         .catch(() => undefined);
 
-      const asset = await this.assetRepo.findById(assetId).catch(() => null);
-      if (asset && !asset.isDeleted) {
+      if (asset) {
         asset.markFailed();
-        await this.assetRepo.save(asset).catch(() => undefined);
+        await this.assetRepo.updateLive(asset).catch(() => undefined);
 
         const failedPayload: MediaProcessingFailedPayload = {
           assetId,
@@ -136,5 +142,16 @@ export class ImageProcessorWorker extends WorkerHost {
 
       throw err;
     }
+  }
+
+  /** `asset` is null when its row was gone before anything was written. */
+  private async settleGone(assetId: string, jobId: string, asset: MediaAssetEntity | null): Promise<void> {
+    const variantKeys = asset === null
+      ? []
+      : IMAGE_VARIANTS.map((v) => asset.storageKey.variantKey(v.type, 'webp').value);
+    await settleGoneAsset(
+      { storage: this.storage, prisma: this.prisma, logger: this.logger },
+      { assetId, jobId, variantKeys, isPublic: isPublicEntityType(asset?.entityType ?? null) },
+    );
   }
 }

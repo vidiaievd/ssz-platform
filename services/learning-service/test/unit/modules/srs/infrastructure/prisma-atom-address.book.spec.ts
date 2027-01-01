@@ -125,6 +125,23 @@ describe('PrismaAtomAddressBook (plan 101, steps 14–15)', () => {
     });
   });
 
+  it('gives the card that stays the later dates of the two (plan 105)', async () => {
+    const { apply, of } = setup([
+      card('u1-old', 'u1', A, { reps: 1, lastRecalledAt: at(5) }),
+      card('u1-new', 'u1', K1, { reps: 5, lastRecalledAt: null }),
+      card('u2-old', 'u2', A, { reps: 9, lastRecalledAt: at(6), lastRecallMissedAt: null }),
+      card('u2-new', 'u2', K1, { reps: 2, lastRecalledAt: at(3), lastRecallMissedAt: at(7) }),
+    ]);
+
+    await apply(change(A, K1, 'linked', 10));
+    expect(of('u1-new')).toMatchObject({ contentId: K1, lastRecalledAt: at(5) });
+    expect(of('u2-old')).toMatchObject({
+      contentId: K1,
+      lastRecalledAt: at(6),
+      lastRecallMissedAt: at(7),
+    });
+  });
+
   it('swaps the ids when the card on the key loses', async () => {
     const { apply, of } = setup([
       card('old', 'u1', A, { reps: 9 }),

@@ -132,6 +132,16 @@ describe('takes', () => {
     expect(run(cfg, [{ type: 'begin' }], s).phase).toBe('review');
   });
 
+  it('a take under the minimum spends nothing, however many there are', () => {
+    const cfg = config({ takes: 1 });
+    const s = run(cfg, [{ type: 'ready' }, ...record(2), ...record(2), ...record(2)]);
+    expect(takesOf(s, 'p1')).toHaveLength(3);
+    expect(left(s, cfg, 'p1')).toBe(1);
+    const done = run(cfg, record(6), s);
+    expect(left(done, cfg, 'p1')).toBe(0);
+    expect(takesOf(run(cfg, record(6), done), 'p1')).toHaveLength(4);
+  });
+
   it('offers the newest take until the student picks another', () => {
     const cfg = config({ micCheck: false });
     let s = run(cfg, [...record(6, 'a'), ...record(7, 'b')]);
@@ -268,6 +278,14 @@ describe('restoring a draft', () => {
     expect(chosenIndex(s, cfg, 'p1')).toBe(0);
     expect(s.chosen['p2']).toBeUndefined();
     expect(s.takes['ghost']).toBeUndefined();
+  });
+
+  it('keeps a good take that follows short ones past the limit', () => {
+    const cfg = config({ takes: 1 });
+    const saved = [2, 2, 6].map((seconds, i) => ({ n: i + 1, seconds, assetId: `a${i}` }));
+    const s = run(cfg, [{ type: 'restore', takes: { p1: saved }, chosen: { p1: 2 } }]);
+    expect(chosenTake(s, cfg, 'p1')?.assetId).toBe('a2');
+    expect(left(s, cfg, 'p1')).toBe(0);
   });
 
   it('keeps the level check when the draft holds nothing', () => {

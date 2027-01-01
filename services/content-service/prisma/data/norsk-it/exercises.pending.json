@@ -469,5 +469,1130 @@
         "orphans": []
       }
     }
+  ],
+  "5D": [
+    {
+      "key": "it-5d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 5: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 5"
+        },
+        "title": "Diktat — leksjon 5",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Taras oppretter en ny gren for oppgaven.",
+            "why": "oppretter — dobbel p og dobbel t.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Søket krasjet på grunn av et utropstegn.",
+            "why": "«på grunn av» — tre ord, dobbel n i «grunn».",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Hva med å dele opp funksjonen?",
+            "why": "funksjonen — sj-lyden skrives «sj».",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Dokumentasjonen har noen kjente begrensninger.",
+            "why": "kjente — kj-lyden skrives «kj».",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Jo flere tester vi har, desto færre feil får vi.",
+            "why": "færre — med æ og dobbel r.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "6D": [
+    {
+      "key": "it-6d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 6: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 6"
+        },
+        "title": "Diktat — leksjon 6",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Unnskyld at jeg avbryter, men jeg har et spørsmål.",
+            "why": "Unnskyld — dobbel n, og d-en på slutten høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Når det gjelder mobil, er vi ikke ferdige ennå.",
+            "why": "gjelder — j-lyden skrives «gj».",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Mohammed spurte om de kunne flytte møtet.",
+            "why": "flytte — dobbel t.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Silje ba ham om å skrive et referat.",
+            "why": "«ba ham om å» — fire ord; «ham» har én m.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Nå vet alle hvem som gjør hva.",
+            "why": "hvem — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "7D": [
+    {
+      "key": "it-7d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 7: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 7"
+        },
+        "title": "Diktat — leksjon 7",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Så vidt jeg vet, har det aldri skjedd før.",
+            "why": "vidt — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Vi undersøker saken, og jeg holder deg oppdatert.",
+            "why": "holder — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Nå viser det seg at feilen er alvorlig.",
+            "why": "alvorlig — g-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Hvis vi hadde testet det, ville vi ha sett feilen.",
+            "why": "Hvis — h-en høres ikke. Verbene: hadde testet … ville ha sett.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Kan du ta deg av kunden i mellomtiden?",
+            "why": "mellomtiden — ett ord, med dobbel l.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "8D": [
+    {
+      "key": "it-8d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 8: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 8"
+        },
+        "title": "Diktat — leksjon 8",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg kommer ikke på ordet akkurat nå.",
+            "why": "ordet — t-en til slutt høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Hva fikk henne til å gi opp?",
+            "why": "Hva — h-en høres ikke. gi opp — to ord.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Det burde vi ha testet før lanseringen.",
+            "why": "burde ha testet: «ha» er kort og svakt i vanlig tale.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Den nye siden er mye enklere enn den gamle.",
+            "why": "enn — med dobbel n, for siden sammenlignes med en annen.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det tok lang tid, men det var verdt det.",
+            "why": "verdt — med dt, selv om det høres ut som «vært».",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 7,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "9D": [
+    {
+      "key": "it-9d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 9: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 9"
+        },
+        "title": "Diktat — leksjon 9",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg rekker det ikke denne uka.",
+            "why": "det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Etter min mening er det helt greit.",
+            "why": "mening — lang e, derfor bare én n.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Ikke alle er enige i det.",
+            "why": "enige — med -e, for det gjelder flere.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Kan du ta en titt på teksten min?",
+            "why": "titt — dobbel t etter kort i.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Takk for praten, vi snakkes på mandag!",
+            "why": "snakkes — med -s til slutt: Vi snakker med hverandre.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "10D": [
+    {
+      "key": "it-10d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 10: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 10"
+        },
+        "title": "Diktat — leksjon 10",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Nesten alt er i rute.",
+            "why": "rute — lang u, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Halvparten av kundene handler på mobil.",
+            "why": "halvparten — v-en høres ikke.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Som dere ser, har tallet gått ned.",
+            "why": "gått — dobbel t.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Jeg må tenke meg om litt.",
+            "why": "meg — uttales «mæi».",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det burde vi ha gjort for lenge siden.",
+            "why": "gjort — g-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "11D": [
+    {
+      "key": "it-11d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 11: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 11"
+        },
+        "title": "Diktat — leksjon 11",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Jeg beklager at jeg er sen.",
+            "why": "beklager — ett ord, med a i midten.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Du trenger ikke å gå til legen.",
+            "why": "trenger — «ng» er én lyd.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Alle ansatte har rett til ferie.",
+            "why": "rett — kort e, derfor to t-er.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "De som er syke, skal være hjemme.",
+            "why": "hjemme — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Det gjør ingenting.",
+            "why": "gjør — g-en høres ikke; ingenting — ett ord.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d5-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "12D": [
+    {
+      "key": "it-12d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 12: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 12"
+        },
+        "title": "Diktat — leksjon 12",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Unnskyld, har du et øyeblikk?",
+            "why": "øyeblikk — ett ord, med to k-er til slutt.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Jeg har vondt i ryggen.",
+            "why": "vondt — d-en høres ikke; ryggen — to g-er.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 2,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Hvem sin jakke er dette?",
+            "why": "hvem — h-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Vi ble ferdige i siste liten.",
+            "why": "liten — lang i, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Takk for praten, det var hyggelig!",
+            "why": "hyggelig — g-en til slutt høres ikke; det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "13D": [
+    {
+      "key": "it-13d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 13: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 13"
+        },
+        "title": "Diktat — leksjon 13",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Kan du holde øye med serveren?",
+            "why": "holde øye med — tre ord; øye skrives med ø og y.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 3,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Nettbutikken brøt sammen ved midnatt.",
+            "why": "brøt — lang ø, derfor bare én t; sammen — to m-er.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Det var jeg som skrev den.",
+            "why": "det — t-en høres ikke.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 0,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Hva var årsaken til feilen?",
+            "why": "hva — h-en høres ikke; årsaken — r og s smelter sammen til én lyd.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 0,
+                "why": ""
+              },
+              {
+                "id": "d4-f2",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Jeg angrer på at jeg ventet så lenge.",
+            "why": "jeg — uttales «jæi»; angrer — «ng» er én lyd.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 1,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
+  ],
+  "14D": [
+    {
+      "key": "it-14d-dict",
+      "template": "dictation",
+      "instruction": "Диктант по словам урока 14: слушайте и записывайте по одному предложению.",
+      "content": {
+        "audio": {
+          "enabled": true,
+          "source": "asset",
+          "assetId": "",
+          "title": "Diktat — leksjon 14"
+        },
+        "title": "Diktat — leksjon 14",
+        "instruction": "Lytt og skriv det du hører, setning for setning.",
+        "mode": "segments",
+        "language": "nb",
+        "segments": [
+          {
+            "id": "d1"
+          },
+          {
+            "id": "d2"
+          },
+          {
+            "id": "d3"
+          },
+          {
+            "id": "d4"
+          },
+          {
+            "id": "d5"
+          }
+        ],
+        "marking": {
+          "caseSensitive": false,
+          "punctuation": false,
+          "near": "flag",
+          "extraCost": 1
+        },
+        "settings": {
+          "attempts": 3,
+          "threshold": 80,
+          "showWordCount": false,
+          "revealKey": true,
+          "hints": true
+        }
+      },
+      "expectedAnswers": {
+        "segments": {
+          "d1": {
+            "text": "Det kan hende at jeg tar feil.",
+            "why": "hende — d-en høres ikke.",
+            "focus": [
+              {
+                "id": "d1-f1",
+                "wordIndex": 2,
+                "why": ""
+              }
+            ]
+          },
+          "d2": {
+            "text": "Fordelen er at den aldri blir sliten.",
+            "why": "fordelen — r og d smelter sammen til én lyd; sliten — lang i, derfor bare én t.",
+            "focus": [
+              {
+                "id": "d2-f1",
+                "wordIndex": 0,
+                "why": ""
+              },
+              {
+                "id": "d2-f2",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          },
+          "d3": {
+            "text": "Jeg tviler på at prisen stemmer.",
+            "why": "tviler — lang i, derfor bare én l; stemmer — to m-er.",
+            "focus": [
+              {
+                "id": "d3-f1",
+                "wordIndex": 1,
+                "why": ""
+              },
+              {
+                "id": "d3-f2",
+                "wordIndex": 5,
+                "why": ""
+              }
+            ]
+          },
+          "d4": {
+            "text": "Kunden kan skru av forslagene.",
+            "why": "skru — lang u; forslagene — r og s smelter sammen til én lyd.",
+            "focus": [
+              {
+                "id": "d4-f1",
+                "wordIndex": 2,
+                "why": ""
+              },
+              {
+                "id": "d4-f2",
+                "wordIndex": 4,
+                "why": ""
+              }
+            ]
+          },
+          "d5": {
+            "text": "Han har skrevet om hele teksten selv.",
+            "why": "selv — v-en høres ikke.",
+            "focus": [
+              {
+                "id": "d5-f1",
+                "wordIndex": 6,
+                "why": ""
+              }
+            ]
+          }
+        },
+        "orphans": []
+      }
+    }
   ]
 }

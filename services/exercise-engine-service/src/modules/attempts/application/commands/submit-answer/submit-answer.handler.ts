@@ -223,9 +223,11 @@ function describeGapResults(templateCode: string, details: unknown): GapVerdict[
   const { gaps } = details as { gaps?: unknown };
   if (!Array.isArray(gaps)) return undefined;
 
-  return gaps.map((gap) => {
-    const { gapKey, correct } = gap as { gapKey: string; correct: boolean };
-    return { gapKey, correct };
+  // A gap left empty was checked, not answered (plan 903): the learner may check half-way, and
+  // memory must not read the rest as words they got wrong. The score still counts them.
+  return gaps.flatMap((gap) => {
+    const { gapKey, correct, filled } = gap as { gapKey: string; correct: boolean; filled?: boolean };
+    return filled === false ? [] : [{ gapKey, correct }];
   });
 }
 

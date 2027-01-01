@@ -59,7 +59,7 @@ export async function linkModulesToCanDo(
   options: CanDoLinkOptions,
 ): Promise<{ targets: number; introduces: number; modulesWithoutTargets: string[] }> {
   const descriptors = await prisma.canDoDescriptor.findMany({
-    where: { cefrLevel: options.level, scope: 'GLOBAL', ownerSchoolId: null, deletedAt: null },
+    where: { cefrLevel: options.level, scope: 'GLOBAL', ownerSchoolId: null, deletedAt: null, key: null },
     select: { id: true, skill: true },
   });
 

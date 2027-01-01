@@ -65,6 +65,9 @@ def authoring_fields(doc):
     if doc.get("speechTasks"):
         out.append("- Речевая задача: " + ", ".join(
             f"`{t['task']}`" + (f" ({t['item']})" if t.get("item") else "") for t in doc["speechTasks"]))
+        for t in doc["speechTasks"]:
+            if t.get("yes"):
+                out.append(f"  - {t.get('item') or t['task']}: получилось — {t['yes']} Частично — {t['partly']}")
     return out
 
 
@@ -225,8 +228,10 @@ def r_writing(doc):
            "- Проверка: учитель (очередь проверки)" + ("; ИИ-этап разрешён автором (предпроверка, черновик оценки)"
                                                          if s.get("aiStage") else "; ИИ-этап выключен"),
            f"- Порог: {s['passScore']} баллов из {total}",
-           f"- Задание: {c['prompt']}",
-           "- Пункты:"]
+           f"- Задание: {c['prompt']}"]
+    if c["mode"] == "retell":
+        out += ["- Исходный текст:", ""] + quote_block(c["source"]) + [""]
+    out.append("- Пункты:")
     for p in c["points"]:
         out.append(f"  - {p['text']} — ключевые слова: {', '.join(k['points'][p['id']]['keywords'])}")
     out.append(f"- Слова: {', '.join(a['words']) if a.get('words') else '—'}")

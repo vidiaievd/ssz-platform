@@ -11,6 +11,9 @@ import { PRACTICE_USAGE_READER } from './practice/application/ports/practice-usa
 import { PrecheckHandler } from './practice/application/precheck/precheck.handler.js';
 import { PrismaPracticeUsageReader } from './practice/infrastructure/prisma-practice-usage.reader.js';
 import { SentenceCheckHandler } from './practice/application/sentence-check/sentence-check.handler.js';
+import { LearnerMonth } from './practice/application/learner-month.js';
+import { WordCheckAccessHandler } from './practice/application/word-check-access/word-check-access.handler.js';
+import { InternalWordChecksController } from './practice/presentation/internal-word-checks.controller.js';
 import { SENTENCE_CHECK_LIMITER } from './practice/application/ports/sentence-check.limiter.js';
 import { EXPLAINED_MEMORY } from './practice/application/ports/explained-memory.js';
 import { RedisExplainedMemory } from './practice/infrastructure/redis-explained-memory.js';
@@ -112,6 +115,10 @@ import { GetVoiceEvalRunHandler, ListVoiceEvalRunsHandler } from './voice-review
 import { VoiceEvalRunner } from './voice-review/eval/application/voice-eval-runner.js';
 import { HttpReadingCasesClient } from './voice-review/eval/infrastructure/http-reading-cases.client.js';
 import { AdminVoiceEvalsController } from './voice-review/eval/presentation/admin-voice-evals.controller.js';
+import { LiveSpeechHearing } from './speech-review/application/live-speech-hearing.js';
+import { SpeechReviewHandler } from './speech-review/application/speech-review/speech-review.handler.js';
+import { SpeechReviewConsumer } from './speech-review/presentation/speech-review.consumer.js';
+import { AdvisoryWriter } from './review-advisory/application/advisory-writer.js';
 import { ADVISORY_ATTEMPTS_CLIENT } from './review-advisory/application/ports/advisory-attempts.client.js';
 import { AdvisoryReviewHandler } from './review-advisory/application/advisory-review/advisory-review.handler.js';
 import { HttpAdvisoryAttemptsClient } from './review-advisory/infrastructure/http-advisory-attempts.client.js';
@@ -119,7 +126,7 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
 
 /**
  * Agents: `diagnostic` (plan 77), `review_draft` and `review_direct` (plan 79), `voice_review`
- * (plan 82), `practice` (plan 84), `review_advisory` (plan 91); each agent plan adds its own folder here.
+ * (plan 82), `practice` (plan 84), `review_advisory` (plan 91), `speech_review` (plan 104); each agent plan adds its own folder here.
  */
 @Module({
   imports: [GatewayModule, PronunciationModule, AccessModule],
@@ -132,6 +139,7 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     AssistController,
     InternalPrecheckController,
     InternalSentenceChecksController,
+    InternalWordChecksController,
     InternalReferenceClipsController,
     InternalTonemeChecksController,
     InternalSoundSessionsController,
@@ -218,11 +226,19 @@ import { AdvisoryRequestedConsumer } from './review-advisory/presentation/events
     // review_advisory: a suggested rating the learner confirms (plan 91, 1.8-91, step 3)
     AdvisoryReviewHandler,
     AdvisoryRequestedConsumer,
+    AdvisoryWriter,
+    // speech_review: a live answer heard by two recognizers and reviewed the same way (plan 104, К2–К3)
+    LiveSpeechHearing,
+    SpeechReviewHandler,
+    SpeechReviewConsumer,
     // voice_review of a reading aloud, from the same event (plan 82, step 8)
     VoiceReviewHandler,
     // a rehearsal before hand-in, asked by exercise-engine (plan 84, step 2), and its limits (step 3)
     PrecheckHandler,
     SentenceCheckHandler,
+    // a dictionary word's take: the learner's month, and whether to show a microphone (plan 106, К3)
+    LearnerMonth,
+    WordCheckAccessHandler,
     { provide: SENTENCE_CHECK_LIMITER, useClass: RedisSentenceCheckLimiter },
     { provide: EXPLAINED_MEMORY, useClass: RedisExplainedMemory },
     MakeReferenceClipHandler,

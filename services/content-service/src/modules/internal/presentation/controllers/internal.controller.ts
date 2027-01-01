@@ -7,6 +7,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
   UseGuards,
@@ -37,7 +38,8 @@ import { ListContentRelationsRequestDto } from '../../../content-relation/presen
 import { ContentRelationResponseDto } from '../../../content-relation/presentation/dto/responses/content-relation.response.dto.js';
 import type { ContentRelationEntity } from '../../../content-relation/domain/entities/content-relation.entity.js';
 
-import { GetPoolExerciseIdsQuery } from '../../../grammar-rule/application/queries/get-pool-exercise-ids/get-pool-exercise-ids.query.js';
+import { GetRulePoolQuery } from '../../../grammar-rule/application/queries/get-rule-pool/get-rule-pool.query.js';
+import type { RulePool } from '../../../grammar-rule/application/queries/get-rule-pool/get-rule-pool.handler.js';
 
 import { GetExerciseEnvelopeQuery } from '../../../exercise/application/queries/get-exercise-envelope/get-exercise-envelope.query.js';
 import { GetExerciseTemplateByCodeQuery } from '../../../exercise-template/application/queries/get-exercise-template-by-code/get-exercise-template-by-code.query.js';
@@ -51,6 +53,14 @@ import { InternalCreateExerciseRequestDto } from '../dto/internal-create-exercis
 import { MediaInUseRequestDto } from '../dto/media-in-use.request.dto.js';
 import { NarrateCourseCommand } from '../../application/narration/narrate-course.command.js';
 import type { CourseNarrationReport } from '../../application/narration/course-narration.types.js';
+import { NarrateCourseRequestDto } from '../dto/narrate-course.request.dto.js';
+import { GetReadableWordQuery } from '../../application/queries/get-readable-word/get-readable-word.query.js';
+import type { ReadableWord } from '../../application/queries/get-readable-word/get-readable-word.handler.js';
+import { WordLevelsRequestDto } from '../dto/word-levels.request.dto.js';
+import { GetWordLevelsQuery } from '../../application/queries/get-word-levels/get-word-levels.query.js';
+import type { WordLevel } from '../../application/queries/get-word-levels/get-word-levels.handler.js';
+import { GetGrammarCatalogQuery } from '../../../grammar-catalog/application/queries/get-grammar-catalog/get-grammar-catalog.query.js';
+import type { GrammarCatalog } from '../../../grammar-catalog/application/queries/get-grammar-catalog/get-grammar-catalog.handler.js';
 import { GetMediaInUseQuery } from '../../application/queries/get-media-in-use/get-media-in-use.query.js';
 import type { ExerciseTemplateEntity } from '../../../exercise-template/domain/entities/exercise-template.entity.js';
 import type { ExerciseTemplateDomainError } from '../../../exercise-template/domain/exceptions/exercise-template-domain.exceptions.js';
@@ -356,12 +366,10 @@ export class InternalController {
     return result.value.id;
   }
 
+  /** The rule's atoms beside its pool since plan 91, 1.8-211; the path keeps its old name. */
   @Get('grammar-rules/:id/pool-exercise-ids')
-  async getPoolExerciseIds(@Param('id') ruleId: string): Promise<{ exerciseIds: string[] }> {
-    const exerciseIds = await this.queryBus.execute<GetPoolExerciseIdsQuery, string[]>(
-      new GetPoolExerciseIdsQuery(ruleId),
-    );
-    return { exerciseIds };
+  getRulePool(@Param('id') ruleId: string): Promise<RulePool> {
+    return this.queryBus.execute<GetRulePoolQuery, RulePool>(new GetRulePoolQuery(ruleId));
   }
 
   /**
@@ -391,13 +399,20 @@ export class InternalController {
     @Query('dryRun') dryRun?: string,
     @Query('limit') limit?: string,
     @Query('force') force?: string,
+    @Body() body?: NarrateCourseRequestDto,
   ): Promise<CourseNarrationReport> {
     const parsedLimit = limit === undefined ? undefined : Number.parseInt(limit, 10);
     if (parsedLimit !== undefined && (!Number.isInteger(parsedLimit) || parsedLimit < 1)) {
       throw new BadRequestException('limit must be a positive integer');
     }
     return this.commandBus.execute(
-      new NarrateCourseCommand(courseId, { dryRun: dryRun !== 'false', limit: parsedLimit, force: force === 'true' }),
+      new NarrateCourseCommand(courseId, {
+        dryRun: dryRun !== 'false',
+        limit: parsedLimit,
+        force: force === 'true',
+        speakerVoices: body?.speakerVoices,
+        lessonIds: body?.lessonIds,
+      }),
     );
   }
 
@@ -435,6 +450,23 @@ export class InternalController {
     return result.value;
   }
 
+  /**
+   * The word behind an id for one learner — its text and language, when they may read it
+   * (plan 106, К3). The exercise engine has a card's take heard against this text. Unknown,
+   * deleted and somebody else's are one 404.
+   */
+  @Get('vocabulary-items/:id/readable')
+  async getReadableWord(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+  ): Promise<ReadableWord> {
+    const word = await this.queryBus.execute<GetReadableWordQuery, ReadableWord | null>(
+      new GetReadableWordQuery(id, userId),
+    );
+    if (word === null) throw new NotFoundException(`Vocabulary item ${id} not found`);
+    return word;
+  }
+
   // Batch variant of the route above. Learning Service uses it to enrich a due
   // SRS queue with word text in one round trip; the public equivalent is nested
   // under a list id, which an SRS card (item id only) cannot supply.
@@ -459,6 +491,16 @@ export class InternalController {
 
     if (result.isFail) throw new BadRequestException('Failed to load vocabulary items');
     return result.value;
+  }
+
+  // The level of each word, taken from its list (plan 105, step 1). Learning Service holds a
+  // learner's word cards by item id and counts them per level. Personal lists are left out.
+  @Post('vocabulary-items/levels')
+  @HttpCode(200)
+  async getWordLevels(@Body() dto: WordLevelsRequestDto): Promise<WordLevel[]> {
+    return this.queryBus.execute<GetWordLevelsQuery, WordLevel[]>(
+      new GetWordLevelsQuery(dto.vocabularyItemIds),
+    );
   }
 
   // analytics-service reports about atoms and holds only their addresses: an address
@@ -810,6 +852,19 @@ export class InternalController {
   ): Promise<GrammarAtomCatalog> {
     return this.queryBus.execute<GetGrammarAtomCatalogQuery, GrammarAtomCatalog>(
       new GetGrammarAtomCatalogQuery(courseId, language),
+    );
+  }
+
+  // The platform's grammar catalogue with the level of every atom (plan 105, step 1) — the same
+  // answer and cache as the public `grammar-catalog`. A language without one: empty `topics`.
+  @Get('grammar-catalog')
+  async getGrammarCatalog(
+    @Query('language') language?: string,
+    @Query('locale') locale = 'en',
+  ): Promise<GrammarCatalog> {
+    if (!language) throw new BadRequestException('language query parameter is required');
+    return this.queryBus.execute<GetGrammarCatalogQuery, GrammarCatalog>(
+      new GetGrammarCatalogQuery(language, locale),
     );
   }
 

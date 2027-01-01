@@ -61,6 +61,7 @@ import { SoundSessionsController } from './presentation/controllers/sound-sessio
     HandInLapsingSoundSessionsHandler,
     SoundSessionSweepJob,
   ],
-  exports: [LEARNER_SOUNDS_READER, SOUND_DRILL_READER, SOUND_TAKE_JUDGE],
+  // The payer and the discarder also serve the takes of dictionary words (plan 106, К3).
+  exports: [LEARNER_SOUNDS_READER, SOUND_DRILL_READER, SOUND_TAKE_JUDGE, RECORDING_DISCARDER, SoundSessionPayer],
 })
 export class SoundSessionsModule {}

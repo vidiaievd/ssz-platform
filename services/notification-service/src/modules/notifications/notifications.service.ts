@@ -88,7 +88,7 @@ export class NotificationsService {
   ) {}
 
   private get brand(): string {
-    return this.config?.get('email', { infer: true })?.brandName ?? 'SSZ';
+    return this.config?.get('email', { infer: true })?.brandName ?? 'Voxamica';
   }
 
   async sendWelcomeEmail(input: SendWelcomeEmailInput): Promise<void> {

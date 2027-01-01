@@ -9,7 +9,7 @@ docs/courses/norsk_it/grammatikk_atomer.md). Its closing module holds three rule
 
 and `4r`, the exercises that belong to no single rule: the mixed repetition and the essay.
 """
-from norsk_it_author import (W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun,
+from norsk_it_author import (ANSWER_IS_WELL_SAID, W_LEXIS, W_STRUCT, adj, dictation, errors, gap, listen, match, mc, noun,
                              other, rg, sa, schema, sort, speak, verb, write)
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
@@ -347,14 +347,12 @@ def texts():
                    'partner': 'Greit. Hva gjør vi videre?', 'seconds': (8, 40, 10),
                    'note': 'Modell: «Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.» Lytt etter: «da er vi enige om at», «slik at».',
                    'model': 'Da er vi enige om at vi følger med på tallene i to uker til. Etterpå ringer jeg deg, slik at vi kan bestemme neste steg sammen.'},
-              ], [(('content', 'Innhold', 'Svarer på det kunden sier, med fakta fra leksjonen.',
-                    ['Svarer ikke på det kunden sier.', 'Svarer på én eller to replikker, eller bare med stikkord.',
-                     'Svarer på alle replikkene, men kort eller med en feil i fakta.',
-                     'Svarer fullt på alle replikkene, med riktige fakta.']), 2),
-                  (('lang', 'Språk', 'Sjekker og bekrefter med faste uttrykk («Mener du at …?», «Da er vi enige om at …») og forklarer med «for at», «slik at» eller «så … at».',
-                    ['Språket gjør det vanskelig å forstå hva Kristian mener.', 'Svarer uten å sjekke eller bekrefte noe, i korte setninger.',
-                     'Ett fast uttrykk og én setning med «for at», «slik at» eller «så … at», med enkelte feil.',
-                     'To eller flere faste uttrykk og to slike setninger, riktig bygget.']), 1),
+              ], [(('content', 'Innhold', 'Hvert svar gjør det situasjonen ber om, med fakta fra leksjonen: å forklare, å spørre hva kunden mener, å gjenta med egne ord eller å oppsummere avtalen.',
+                    ['Svarer ikke på det kunden sier.', 'Svarer, men gjør ikke det situasjonen ber om, eller svarer bare med stikkord.',
+                     'Gjør noe av det situasjonen ber om, eller alt, men med en feil i fakta.',
+                     'Gjør det situasjonen ber om, lett å forstå og med riktige fakta.']), 2),
+                  (('lang', 'Språk', 'Uttrykk som passer når man sjekker, bekrefter eller forklarer (for eksempel «Mener du at …?», «Hvis jeg har forstått deg riktig, …», «Da er vi enige om at …», «for at», «slik at»), med riktig ordstilling etterpå.',
+                    ANSWER_IS_WELL_SAID), 1),
                   ('pron', 2), ('flow', 1)], 11),
     ]
     return {'4A': a, '4B': b, '4C': c, '4D': d}
@@ -377,15 +375,17 @@ def grammar():
                ('en-ord', 'Teamet trenger en ___ liste over feil.', ['oppdatert', 'oppdaterte', 'oppdaterer'], 0,
                 'En liste → oppdatert, uten -e.'),
            ], kind='grammar'),
-        gap('it-g4-form', 'Образуйте от глагола в подсказке существительное: действие (-ing / -ning) или человека (-er).', [
+        gap('it-g4-form', 'Образуйте от глагола в подсказке существительное — действие (-ing / -ning) или человека (-er) — либо причастие, которое описывает существительное.', [
             ('Nordly Tech jobber med [utvikling] av programvare.', 'Действие от «å utvikle».', 'å utvikle → utvikling.', ['utviklingen', 'utviklinga'], 'å utvikle'),
             ('Taras jobber som [utvikler] hos Nordly Tech.', 'Человек от «å utvikle».', 'å utvikle → en utvikler.', [], 'å utvikle'),
             ('Rett etter [lanseringen] ser teamet på tallene.', 'Действие от «å lansere».', 'å lansere → en lansering, lanseringen.', ['lansering', 'lanseringa'], 'å lansere'),
             ('Vi trenger en [tester] som kan gå gjennom funksjonen.', 'Человек от «å teste».', 'å teste → en tester.', [], 'å teste'),
             ('Teamet fant en god [løsning] på problemet.', 'Действие / результат от «å løse»: здесь -ning.', 'å løse → en løsning.', [], 'å løse'),
             ('Før hver sprint har teamet et møte om [planlegging].', 'Действие от «å planlegge».', 'å planlegge → planlegging.', ['planleggingen', 'planlegginga'], 'å planlegge'),
-        ], free=True, title='Fra verb til substantiv',
-            hint='Действие → -ing (у некоторых глаголов -ning). Человек → -er.'),
+            ('Kunden venter på den [bestilte] varen.', 'Причастие от «å bestille» как прилагательное: не забудьте окончание.', 'den + partisipp med -e: den bestilte varen.', [], 'å bestille → «заказанный»'),
+            ('Alle [lagrede] filer blir slettet etter et år.', 'Причастие от «å lagre» как прилагательное: множественное число.', 'lagret → flertall: lagrede (eller lagrete) filer.', ['lagrete'], 'å lagre → «сохранённые»'),
+        ], free=True, title='Fra verb til substantiv og adjektiv',
+            hint='Действие → -ing (у некоторых глаголов -ning). Человек → -er. Причастие перед существительным изменяется, как прилагательное.'),
     ]
     purpose = [
         mc('it-g4b-mc', 'for å, for at, slik at, så … at', 'Выберите единственно верный вариант: цель или следствие.',
@@ -613,8 +613,29 @@ GRAMMAR_ATOMS = {
 }
 # ─── Speech tasks (see SPEECH_TASKS in norsk_it_units.py) ────────────────────
 SPEECH_TASKS = {
-    'it-4d-status': [('begrunne.handling', 'p1'), ('forstaa.bekrefte', 'p2'), ('forstaa.bekrefte', 'p3'), ('forstaa.bekrefte', 'p4')],
-    'it-g4-essay': [('fortelle.erfaringer', None)],
+    'it-4d-status': [
+        ('begrunne.handling', 'p1',
+         'Sier at ikke alle kundene fikk endringen med en gang, og forklarer hvorfor det ble gjort slik.',
+         'Sier hvem som fikk endringen, eller hva som ble gjort, men gir ingen grunn.'),
+        ('forstaa.bekrefte', 'p2',
+         'Sjekker først hva kunden mener, og svarer så på det.',
+         'Sjekker hva kunden mener, men svarer ikke etterpå, eller sjekker først når svaret er gitt.'),
+        ('forstaa.bekrefte', 'p3',
+         'Sier med egne ord hva kunden ønsker, slik at kunden kan si om det er riktig forstått.',
+         'Viser til ønsket, men så generelt at kunden ikke vet om det er forstått, eller gjentar bare kundens egne ord.'),
+        ('forstaa.bekrefte', 'p4',
+         'Oppsummerer hva de to er enige om å gjøre videre. Avtalen og neste steg kan være det samme.',
+         'Sier hva som skjer videre, men ikke at det er noe de er enige om, eller sier at de er enige, uten å si om hva.'),
+    ],
+    'it-g4-essay': [
+        ('fortelle.erfaringer', None,
+         'Forteller om ett prosjekt fra start til resultat, slik at leseren kan følge stegene, og vurderer det: hva som var bra, '
+         'eller hva som burde vært gjort annerledes.',
+         'Stegene er med, men uten egen vurdering, eller fortellingen hopper over starten eller resultatet.'),
+    ],
+}
+NO_SPEECH_TASK = {
+    'it-4b-write': 'fast format (brukerhistorie og kriterier); begrunnelsen er bare én setning',
 }
 CATALOG = {
     '4:participle-adjective': 'nb:adjective.participle',
@@ -643,6 +664,8 @@ ITEM_TARGETS = {
         's4': ['4:person-from-verb'],
         's5': ['4:noun-from-verb'],
         's6': ['4:noun-from-verb'],
+        's7': ['4:participle-adjective'],
+        's8': ['4:participle-adjective'],
     },
     'it-g4c-sort': {f'i{n}': ['4c:linking-s'] for n in range(1, 11)},
     'it-g4c-build': {

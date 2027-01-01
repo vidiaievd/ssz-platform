@@ -15,6 +15,16 @@ export interface PayerUnknown {
   detail: string;
 }
 
+/** Who pays, and what the payer allows one learner a month. */
+export interface PayerTerms {
+  /** The school whose `ai.practice` pays; null — the learner's own plan. */
+  schoolId: string | null;
+  /** The school's own ceiling, before its plan's; null — none, or the learner pays. */
+  perLearnerMonthlyCredits: number | null;
+}
+
+const OWN_PLAN: PayerTerms = { schoolId: null, perLearnerMonthlyCredits: null };
+
 /**
  * Who pays for a pronunciation session (plan 86, step 14.1, Q32): the learner's school when its
  * learners may check with a model (`ai-precheck` switched on, as the 6g sentence drill reads
@@ -43,27 +53,41 @@ export class SoundSessionPayer {
    * it for a probe — no course, no content owner to prefer.
    */
   async forLearner(userId: string): Promise<Result<string | null, PayerUnknown>> {
+    return (await this.termsForLearner(userId)).map((terms) => terms.schoolId);
+  }
+
+  private async workspaceOf(userId: string): Promise<Result<string | null, PayerUnknown>> {
     const context = await this.organization.resolveLearnerReviewContext(userId, {
       courseId: null,
       preferredSchoolId: null,
       preferredTeacherId: null,
     });
     if (context.isFail) return this.unknown(`workspace of ${userId}`, context.error.message);
-    return this.ofSchool(context.value.schoolId);
+    return Result.ok(context.value.schoolId);
   }
 
   /** The school paying for a session whose attempt snapshotted `schoolId`; null — the learner. */
   async ofSchool(schoolId: string | null): Promise<Result<string | null, PayerUnknown>> {
-    if (schoolId === null) return Result.ok(null);
+    return (await this.termsOf(schoolId)).map((terms) => terms.schoolId);
+  }
+
+  /** `forLearner` with the ceiling the paying school sets on one learner's month (plan 106, К3). */
+  async termsForLearner(userId: string): Promise<Result<PayerTerms, PayerUnknown>> {
+    const workspace = await this.workspaceOf(userId);
+    return workspace.isFail ? Result.fail(workspace.error) : this.termsOf(workspace.value);
+  }
+
+  private async termsOf(schoolId: string | null): Promise<Result<PayerTerms, PayerUnknown>> {
+    if (schoolId === null) return Result.ok(OWN_PLAN);
     try {
       const settings = await this.settings.schoolAiPrecheck(schoolId);
-      return Result.ok(settings?.enabled ? schoolId : null);
+      return Result.ok(settings?.enabled ? { schoolId, perLearnerMonthlyCredits: settings.perLearnerMonthlyCredits ?? null } : OWN_PLAN);
     } catch (err) {
       return this.unknown(`ai-precheck of school ${schoolId}`, err instanceof Error ? err.message : String(err));
     }
   }
 
-  private unknown(what: string, detail: string): Result<string | null, PayerUnknown> {
+  private unknown(what: string, detail: string): Result<never, PayerUnknown> {
     this.logger.warn(`${what} unreadable: ${detail}`);
     return Result.fail({ code: 'PAYER_UNKNOWN', detail });
   }

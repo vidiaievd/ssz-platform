@@ -48,6 +48,7 @@ function setup(
       Promise.resolve(byAtom.get(`${type}:${atomId}`) ?? null),
     ),
     save: jest.fn(() => Promise.resolve()),
+    savePulledDue: jest.fn((_card: ReviewCard) => Promise.resolve()),
   };
   const recorded: AtomFlagEntry[] = [];
   const flags = {
@@ -58,6 +59,7 @@ function setup(
     }),
     flaggedDays: jest.fn((_u: string, _t: string, _a: string, _from: Date, _before: Date) => Promise.resolve(earlierDays)),
     recentFlags: jest.fn(() => Promise.resolve([])),
+    namedOn: jest.fn(() => Promise.resolve([])),
   };
   const commandBus = { execute: jest.fn(() => Promise.resolve(Result.ok({}))) };
   const handler = new ApplyFlaggedAtomsHandler(
@@ -82,7 +84,9 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
     expect(far.dueAt).toEqual(new Date(NOW.getTime() + DAY));
     expect(far.reps).toBe(0);
     expect(far.state).toBe('NEW');
-    expect(repo.save).toHaveBeenCalledWith(far);
+    expect(repo.savePulledDue).toHaveBeenCalledWith(far);
+    // Never the whole card: the hand-in may be rating it at this moment.
+    expect(repo.save).not.toHaveBeenCalled();
     expect(commandBus.execute).not.toHaveBeenCalled();
   });
 
@@ -92,6 +96,16 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
 
     expect(await run(payload('ai_voice', [['atom-far', true]]))).toEqual(['pulled']);
     expect(far.dueAt).toEqual(new Date(NOW.getTime() + DAY));
+    expect(commandBus.execute).not.toHaveBeenCalled();
+  });
+
+  it('takes an advisory review the learner confirmed the same way, and makes no card (plan 104, К4)', async () => {
+    const far = card('atom-far', 20);
+    const { run, recorded, commandBus } = setup([far]);
+
+    expect(await run(payload('ai_advisory', [['atom-far', true], ['atom-none', false]]))).toEqual(['pulled', 'no_card']);
+    expect(far.dueAt).toEqual(new Date(NOW.getTime() + DAY));
+    expect(recorded.map((r) => r.source)).toEqual(['ai_advisory', 'ai_advisory']);
     expect(commandBus.execute).not.toHaveBeenCalled();
   });
 
@@ -112,7 +126,7 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
 
     expect(await run(payload('ai_review', [['atom-soon', true]]))).toEqual(['already_due']);
     expect(soon.dueAt).toEqual(new Date(NOW.getTime() + 0.5 * DAY));
-    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.savePulledDue).not.toHaveBeenCalled();
   });
 
   it('records one row per atom and source a UTC day — a second rehearsal changes nothing (rule 3)', async () => {
@@ -163,7 +177,7 @@ describe('ApplyFlaggedAtomsHandler (plan 85, step 5)', () => {
 
     expect(await run(payload('teacher', [['atom-t', true]]))).toEqual(['in_targets']);
     expect(commandBus.execute).not.toHaveBeenCalled();
-    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.savePulledDue).not.toHaveBeenCalled();
   });
 
   it('never touches a suspended card, and skips atoms of other kinds', async () => {

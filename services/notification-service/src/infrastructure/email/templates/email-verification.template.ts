@@ -98,7 +98,7 @@ export function emailVerificationTemplate(
 ): { subject: string; html: string; text: string } {
   const locale = pickEmailLocale(data.locale);
   const copy = COPY[locale];
-  const brand = data.brand?.trim() || 'SSZ';
+  const brand = data.brand?.trim() || 'Voxamica';
   const subject = `${brand}: ${copy.subject}`;
   const code = data.code && /^\d{6}$/.test(data.code) ? data.code : null;
   const codeMinutes = data.codeExpiresInMinutes ?? DEFAULT_CODE_MINUTES;

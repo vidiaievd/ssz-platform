@@ -1,4 +1,5 @@
 import type { DraftWriteMeta, ReviewSubjectResult } from '../../review-draft/application/ports/review-attempts.client.js';
+import type { SpeechSubjectResult } from '../../speech-review/domain/speech-subject.js';
 import type { AdvisoryToWrite, IAdvisoryAttemptsClient } from '../application/ports/advisory-attempts.client.js';
 
 /**
@@ -12,13 +13,12 @@ export class HttpAdvisoryAttemptsClient implements IAdvisoryAttemptsClient {
     private readonly timeoutMs = 5_000,
   ) {}
 
-  async getSubject(attemptId: string): Promise<ReviewSubjectResult | null> {
-    const url = new URL(`/api/v1/internal/attempts/${attemptId}/ai-review-subject`, this.baseUrl);
-    url.searchParams.set('capability', 'review_advisory');
-    const res = await fetch(url, { headers: this.headers(), signal: AbortSignal.timeout(this.timeoutMs) });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`exercise-engine answered ${res.status} for the advisory subject of ${attemptId}`);
-    return (await res.json()) as ReviewSubjectResult;
+  getSubject(attemptId: string): Promise<ReviewSubjectResult | null> {
+    return this.subject<ReviewSubjectResult>(attemptId, 'review_advisory');
+  }
+
+  getSpeechSubject(attemptId: string): Promise<SpeechSubjectResult | null> {
+    return this.subject<SpeechSubjectResult>(attemptId, 'speech_review');
   }
 
   async putAdvisory(
@@ -34,11 +34,13 @@ export class HttpAdvisoryAttemptsClient implements IAdvisoryAttemptsClient {
             summary: advisory.summary,
             marks: advisory.marks,
             verdict: advisory.verdict,
+            ...('speech' in advisory ? { speech: advisory.speech } : {}),
+            ...('speechMarks' in advisory ? { speechMarks: advisory.speechMarks } : {}),
             ...meta,
           }
         : advisory.status === 'failed'
           ? { status: 'failed', errorCode: advisory.errorCode, ...meta }
-          : { status: 'refused', reason: advisory.reason, ...meta };
+          : { status: 'refused', reason: advisory.reason, availableAt: advisory.availableAt?.toISOString() ?? null, ...meta };
     const res = await fetch(new URL(`/api/v1/internal/attempts/${attemptId}/ai-advisory`, this.baseUrl), {
       method: 'PUT',
       headers: { ...this.headers(), 'content-type': 'application/json' },
@@ -47,8 +49,18 @@ export class HttpAdvisoryAttemptsClient implements IAdvisoryAttemptsClient {
     });
     if (res.ok) return { written: true };
     // 409 (another write landed first) and 503 are worth the retry a throw brings.
-    if (res.status === 404 || res.status === 422) return { written: false, code: await refusalCode(res) };
+    // A 400 is a body the engine cannot read: sent again it reads no better, and the learner would wait for nothing.
+    if (res.status === 400 || res.status === 404 || res.status === 422) return { written: false, code: await refusalCode(res) };
     throw new Error(`exercise-engine answered ${res.status} to the advisory review of ${attemptId}`);
+  }
+
+  private async subject<T>(attemptId: string, capability: string): Promise<T | null> {
+    const url = new URL(`/api/v1/internal/attempts/${attemptId}/ai-review-subject`, this.baseUrl);
+    url.searchParams.set('capability', capability);
+    const res = await fetch(url, { headers: this.headers(), signal: AbortSignal.timeout(this.timeoutMs) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`exercise-engine answered ${res.status} for the ${capability} subject of ${attemptId}`);
+    return (await res.json()) as T;
   }
 
   private headers(): Record<string, string> {

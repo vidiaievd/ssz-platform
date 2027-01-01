@@ -77,5 +77,11 @@ export interface IMediaAssetRepository {
   /** The not-deleted asset most recently replaced by `assetId` — what "go back" returns to. */
   findReplacedBy(assetId: string): Promise<MediaAssetEntity | null>;
   save(asset: MediaAssetEntity): Promise<void>;
+  /**
+   * For work that holds an asset for a while (a worker converting it): writes only a row that is
+   * still there and not deleted, and says whether it did. `save` would undo a deletion made in
+   * between — or create an erased row again.
+   */
+  updateLive(asset: MediaAssetEntity): Promise<boolean>;
   delete(id: string): Promise<void>;
 }

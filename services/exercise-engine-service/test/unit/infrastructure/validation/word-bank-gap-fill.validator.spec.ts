@@ -42,7 +42,7 @@ const run = (
     targetLanguage: 'no',
   });
 
-type GapDetail = { gapKey: string; correct: boolean; explanation: string | null };
+type GapDetail = { gapKey: string; correct: boolean; filled: boolean; explanation: string | null };
 const detailsOf = (result: ReturnType<typeof run>): GapDetail[] =>
   (result.value.details as { gaps: GapDetail[] }).gaps;
 
@@ -81,6 +81,7 @@ describe('WordBankGapFillValidator', () => {
     expect(details[0]).toEqual({
       gapKey: 's1#3',
       correct: false,
+      filled: true,
       explanation: '«bestilt» needs «har».',
     });
   });
@@ -95,8 +96,17 @@ describe('WordBankGapFillValidator', () => {
     expect(details[0]).toEqual({
       gapKey: 's1#3',
       correct: true,
+      filled: true,
       explanation: 'After «vil gjerne» the verb stays in the infinitive.',
     });
+  });
+
+  it('tells a gap left empty from one filled wrong — a check may be made half-way (plan 903)', () => {
+    const details = detailsOf(run([{ gapKey: 's1#3', word: 'bestilt' }, { gapKey: 's2#3', word: ' ' }]));
+    expect(details.map(({ correct, filled }) => ({ correct, filled }))).toEqual([
+      { correct: false, filled: true },
+      { correct: false, filled: false },
+    ]);
   });
 
   it('never puts an answer in the details — being wrong does not hand the word over', () => {

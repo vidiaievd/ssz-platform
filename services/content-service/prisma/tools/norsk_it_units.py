@@ -17,11 +17,21 @@ import json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from norsk_it_author import (CRIT, DATA, W_LEXIS, W_STRUCT, READ_ALOUD_REVIEW, WRITING_AI, adj, build, dictation,
                              errors, gap, listen, match, mc, noun, other, rg, sa, schema, speak,
-                             flat, lesson_text, passage, quote, speech_tasks, sync_lessons, verb, write)
+                             flat, lesson_text, passage, quote, check_speech_coverage, speech_tasks, sync_lessons, verb, write)
 import norsk_it_unit01
 import norsk_it_unit02
 import norsk_it_unit03
 import norsk_it_unit04
+import norsk_it_unit05
+import norsk_it_unit06
+import norsk_it_unit07
+import norsk_it_unit08
+import norsk_it_unit09
+import norsk_it_unit10
+import norsk_it_unit11
+import norsk_it_unit12
+import norsk_it_unit13
+import norsk_it_unit14
 
 RU_SA = 'Ответьте на вопросы по тексту {} своими словами.'
 RU_MC = 'Выберите значение слова из текста {}.'
@@ -51,6 +61,10 @@ def patch_unit1(ex, pend):
         i = next(i for i, d in enumerate(ex[sub]) if d['key'] == key)
         ex[sub].insert(i + 1, doc)
 
+    def rubric(doc, criterion, desc, levels):
+        next(r for r in doc['content']['rubric'] if r['id'] == criterion)['desc'] = desc
+        doc['expectedAnswers']['rubric'][criterion]['levels'] = levels
+
     # The author allows the AI stage on every free-form task (exercises.md §7)
     for docs in ex.values():
         for d in docs:
@@ -79,6 +93,21 @@ def patch_unit1(ex, pend):
         rows['content']['rows'].append({'id': '8', 'text': 'Søkeren bør kjenne arbeidsflyten med pull requests.'})
     rows['expectedAnswers']['rows']['8'] = {'answer': 'c-riktig', 'why': 'Det er et av kravene i annonsen.',
                                             'quote': 'har brukt Git og forstår vanlig arbeidsflyt med pull requests'}
+
+    # 1A — the speaking task had no language criterion, so a review by the words alone could give no mark
+    # but «Innhold» (plan 104, §6)
+    speak_1a = find('1A', 'it-1a-speak')
+    if not any(r['id'] == 'lang' for r in speak_1a['content']['rubric']):
+        speak_1a['content']['rubric'].insert(1, {
+            'id': 'lang', 'name': 'Språk', 'desc': 'Svarer i hele setninger med riktig ordstilling.', 'weight': 1,
+            'studentVisible': True})
+    levels = speak_1a['expectedAnswers']['rubric']
+    levels['lang'] = {'levels': [
+        'Feilene gjør svaret vanskelig å forstå.', 'Svarer med enkeltord eller stikkord, ikke i en setning.',
+        'Hele setninger, med enkelte feil i ordstilling eller verbtid.',
+        'Hele setninger med riktig ordstilling, også når svaret har to deler.']}
+    speak_1a['expectedAnswers']['rubric'] = {r['id']: levels[r['id']] for r in speak_1a['content']['rubric']}
+    speak_1a['content']['settings']['passScore'] = 11
 
     # 1B — the stress note: «erfaring» is stressed on the second syllable (NAOB and NB Uttale)
     focus = find('1B', 'it-1b-read')['expectedAnswers']['prompts']['p1']['focus']
@@ -150,13 +179,18 @@ def patch_unit1(ex, pend):
          '«god til å», «vant til å» + infinitiv, «bidra med».'),
     ):
         interview['expectedAnswers']['prompts'][pid].update(note=f'Modell: «{model}» Lytt etter: {listen_for}', model=model)
-    lang = next(r for r in interview['content']['rubric'] if r['id'] == 'lang')
-    lang['desc'] = ('Riktig verbtid (har jobbet / jobbet) og ordstilling, høflige former, faste uttrykk om egen kompetanse '
-                    '(har erfaring med, er vant til å, er god til å).')
-    interview['expectedAnswers']['rubric']['lang']['levels'] = [
-        'Mange feil som gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling; ingen faste uttrykk.',
-        'Noen feil, men de forstyrrer ikke forståelsen; ett fast uttrykk om egen kompetanse.',
-        'Få feil; to eller flere faste uttrykk og høflige former brukt naturlig.']
+    # Each answer is marked by itself, so every level must be reachable in one answer (finding 1.8-206).
+    rubric(interview, 'content',
+           'Svarer på spørsmålet med noe konkret fra egen erfaring. På det siste spørsmålet: spør Silje om noe konkret.',
+           ['Svarer ikke på det Silje spør om.', 'Svarer, men bare med ord som kunne passet for alle.',
+            'Sier noe konkret, men svarer bare på en del av spørsmålet.',
+            'Svarer på hele spørsmålet og sier noe konkret, eller spør om noe konkret når det er det situasjonen ber om.'])
+    rubric(interview, 'lang',
+           'Riktig verbtid (har jobbet / jobbet) og ordstilling, og uttrykk som passer i et intervju '
+           '(for eksempel «har erfaring med», «er vant til å», «er god til å»).',
+           ['Feilene gjør svaret vanskelig å forstå.', 'Gjennomgående feil i verbtid eller ordstilling.',
+            'Lett å forstå, men uten et uttrykk som passer i et intervju, eller med enkelte feil i verbtid eller ordstilling.',
+            'Minst ett uttrykk som passer i et intervju, med riktig verbtid og ordstilling; få andre feil. Andre uttrykk enn eksemplene teller også.'])
 
     # 1D — the dates follow the story (deadline 20 August, so the start is in the autumn)
     call = find('1D', 'it-1d-call')
@@ -166,6 +200,11 @@ def patch_unit1(ex, pend):
     call['expectedAnswers']['prompts']['p3']['note'] = (
         'Modell: «Det er dessverre litt vanskelig, fordi jeg har oppsigelsestid. Ville det være mulig å begynne '
         '1. oktober?» Lytt etter: myk avvisning («dessverre litt vanskelig») + høflig motforslag med «ville/kunne».')
+    rubric(call, 'polite',
+           'Høflige former som passer i situasjonen, for eksempel «kunne» og «ville», «jeg lurte på om» eller «jeg håpet på» når man ber om noe, og takk når man får noe.',
+           ['Direkte krav eller avvisning («Jeg vil ha …», «Nei.»).', 'Vennlig, men uten en høflig form der situasjonen krever det.',
+            'En høflig form, men med feil, eller den passer ikke helt i situasjonen.',
+            'Minst én høflig form som passer i situasjonen, også en annen enn eksemplene, brukt riktig.'])
     find('1D', 'it-1d-write')['expectedAnswers']['points']['p2']['keywords'] = [
         'takker ja', 'takker gjerne ja', 'ja til stillingen', 'aksepterer', 'tar imot tilbudet']
     # 1D — the comma stands before the name, not after it: «Hei, Silje!» (Språkrådet)
@@ -224,20 +263,20 @@ def patch_unit1(ex, pend):
              [('om', 'subjunksjon'), ('han', 'subjekt'), ('ikke', 'adverbial'), ('hadde', 'verbal'), ('fått', 'verbal'),
               ('beskjeden', 'sluttfelt')], ['hadde ikke', 'at'],
              'Вопрос «да/нет» вводится om; ikke встаёт перед глаголом: om han ikke hadde fått beskjeden.',
-             {3: 'В придаточном ikke стоит ПЕРЕД глаголом.'}),
+             {2: 'В придаточном ikke стоит ПЕРЕД глаголом.'}),
             ('«Hvor mye ferie gir stillingen?»',
              [('hvor mye ferie', 'subjunksjon'), ('stillingen', 'subjekt'), ('gir', 'verbal')], ['om', 'gir stillingen'],
              'Вопросительное слово само вводит придаточное, без om и без инверсии: hvor mye ferie stillingen gir.',
-             {2: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
+             {1: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
             ('«Er det mulig å se på lønnen en gang til?»',
              [('om', 'subjunksjon'), ('det', 'subjekt'), ('var', 'verbal'), ('mulig', 'sluttfelt'),
               ('å se på lønnen', 'sluttfelt'), ('en gang til', 'sluttfelt')], ['er det', 'at'],
              'После «Jeg lurte på» вежливее сдвинуть время: er → var. Порядок: om + det + var.',
-             {1: 'Вопрос «да/нет» вводится om, а не at.'}),
+             {0: 'Вопрос «да/нет» вводится om, а не at.'}),
             ('«Når kan jeg begynne?»',
              [('når', 'subjunksjon'), ('jeg', 'subjekt'), ('kunne', 'verbal'), ('begynne', 'verbal')], ['kunne jeg', 'om'],
              'når + подлежащее + глагол: når jeg kunne begynne. kan → kunne делает вопрос мягче.',
-             {2: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
+             {1: 'Подлежащее идёт перед глаголом — инверсии нет.'}),
         ])
     correct = errors(
         'it-g1-err', 'В каждой фразе одна ошибка в вежливой конструкции. Найдите и исправьте её.',
@@ -464,8 +503,8 @@ def unit2():
             ('Silje vil at folk skal [trives] på jobben.', 'Глагол из урока 1: «чувствовать себя хорошо».'),
         ], distractors=['stemningen', 'fristen']),
         speak('it-2b-speak', 'dialogue', 'Lunsjprat med teamet',
-              'Обед с командой: ответьте коллегам устно, о себе. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.',
-              'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv.', [
+              'Обед с командой: ответьте коллегам устно, о себе, и поддержите разговор. Следите за временем глагола: что было однажды — preteritum, опыт «до сих пор» — perfektum.',
+              'Du spiser lunsj med teamet. Svar muntlig på spørsmålene om deg selv, og hold praten i gang.', [
                   {'label': 'Hvor er du fra?', 'situation': 'Lunsj i kantina, første uke i ny jobb.',
                    'partner': 'Så, hvor er du fra opprinnelig?', 'seconds': (5, 30, 10),
                    'note': 'Modell: «Jeg er opprinnelig fra …, men jeg har bodd i Norge i … år.» Lytt etter: «har bodd … i» (perfektum om noe som varer fram til nå).',
@@ -486,7 +525,7 @@ def unit2():
                   (('lang', 'Språk og verbtid', 'Perfektum om erfaring fram til nå, preteritum om avsluttet tid.',
                     ['Verbtiden gjør svaret vanskelig å forstå.', 'Blander perfektum og preteritum gjennomgående.',
                      'Riktig verbtid i de fleste setningene; noen feil i form.',
-                     'Riktig valg av perfektum og preteritum, riktig partisipp.']), 1),
+                     'Riktig verbtid for det svaret handler om, og riktig form.']), 1),
                   ('pron', 2), ('flow', 1)], 11),
     ]
     c = [
@@ -649,13 +688,15 @@ def unit2():
                ('«I 2019» — bestemt tidspunkt', 'Jeg ___ Git på studiet i 2019.', ['lærte', 'har lært', 'har lærte'], 0,
                 'Et årstall er et bestemt tidspunkt → preteritum.', {1: 'Perfektum kan ikke stå sammen med «i 2019».'}),
            ], kind='grammar'),
-        gap('it-g2-form', 'Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке.', [
+        gap('it-g2-form', 'Впишите глагол в нужной форме: perfektum или preteritum. Инфинитив дан в подсказке. В двух последних предложениях добавьте и наречие — важно, куда оно встанет.', [
             ('Jeg har [lært] mye om systemet så langt.', '«Så langt» → perfektum: нужна форма причастия.', 'å lære — har lært.', [], 'å lære'),
             ('På mandag [satte] vi opp utviklingsmiljøet.', '«På mandag» — определённое время → preteritum.', 'å sette — satte — har satt.', [], 'å sette'),
             ('Du har [stilt] gode spørsmål i standup-møtene til nå.', '«Til nå» → perfektum: нужна форма причастия.', 'å stille — stilte — har stilt.', [], 'å stille'),
             ('I går [optimaliserte] jeg en treg spørring.', '«I går» → preteritum.', 'å optimalisere — optimaliserte.', [], 'å optimalisere'),
             ('Vi har [sett] god fremgang hos deg så langt.', '«Så langt» → perfektum: нужна форма причастия.', 'å se — så — har sett.', [], 'å se'),
             ('Jeg [begynte] hos Nordly Tech for tre uker siden.', '«For tre uker siden» → preteritum.', 'å begynne — begynte — har begynt.', [], 'å begynne'),
+            ('Jeg har [allerede] [lært] mange nye navn.', 'Наречие стоит сразу после har, потом причастие.', 'har + adverb + partisipp.', [], 'уже + å lære — два слова'),
+            ('Vi har [ikke] [møtt] den nye sjefen ennå.', 'Наречие стоит сразу после har, потом причастие.', 'har + adverb + partisipp.', [], 'не + å møte — два слова'),
         ], free=True, title='Sett verbet i riktig form',
             hint='«Så langt», «til nå», «allerede» → perfektum. «I går», «på mandag», «for … siden» → preteritum.'),
         errors('it-g2-err', 'В каждом предложении одна ошибка во времени глагола. Найдите и исправьте её.',
@@ -764,7 +805,7 @@ def unit3():
              '«Vi jobber smidig, altså agile — mer presist bruker vi Scrum.»', 'mer presist bruker vi Scrum'),
             ('Hva kjennetegner fossefallsmetoden?', [['planlagt', 'planlegges', 'planlegger', 'plan'], ['starten', 'steg', 'detalj']],
              'Alt blir planlagt i detalj fra starten, og man følger planen steg for steg.',
-             'Taras forteller om sitt forrige firma.', 'planlagt i detalj'),
+             'Taras forteller om sitt forrige firma.', 'alt planlagt i detalj helt fra starten'),
             ('Hvor lang er en sprint hos Nordly Tech?', [['to uker', '2 uker']], 'To uker.', '«… hos oss er en sprint to uker.»',
              'en sprint to uker'),
             ('Hva skjer etter hver sprint?', [['kunden', 'kunde'], ['vist', 'vises', 'viser', 'ser', 'justerer', 'tilbakemeldingene', 'tilbakemelding']],
@@ -1005,7 +1046,7 @@ def unit3():
             ('Nå [er] alle feilene ferdig rettet, og vi kan lansere.', 'Исправление позади, важен результат сейчас: være или bli?', 'Resultatet nå: er + partisipp.', [], 'результат уже есть: å være или å bli?'),
             ('Innloggingen [blir] testet akkurat nå, så du må vente litt.', 'Действие идёт прямо сейчас: være или bli?', 'Handlingen pågår: blir + partisipp.', [], 'действие ещё идёт: å være или å bli?'),
         ], free=True, title='Sett verbet i passiv',
-            hint='Rutine/regel → s-passiv (estimeres, må testes). Konkret hendelse → ble + partisipp (ble rettet). Ferdig resultat → er + partisipp.'),
+            hint='Rutine/regel → s-passiv (skrives, må skrives). Konkret hendelse → ble + partisipp (ble skrevet). Ferdig resultat → er + partisipp.'),
         errors('it-g3-err', 'В каждом предложении одна ошибка в пассиве. Найдите и исправьте её.',
                'После «ble» и «er» — причастие; после модального глагола — форма на -s; деятель вводится предлогом «av».',
                'Passiv — finn feilen.', [
@@ -1200,6 +1241,8 @@ ITEM_TARGETS = {
         's4': ['2:perfect-vs-preterite'],
         's5': ['2:perfect-vs-preterite', '2:perfect-form'],
         's6': ['2:perfect-vs-preterite'],
+        's7': ['2:perfect-word-order', '2:perfect-form'],
+        's8': ['2:perfect-word-order', '2:perfect-form'],
     },
     'it-g3-form': {
         's1': ['3:s-passive', '3:s-or-bli'],
@@ -1231,16 +1274,24 @@ CONTEXT = {
 WORD_TARGETS = {}
 
 # What the learner does with the language in a free task — a function of the level guide
-# (references/speech_map.md of the course skill): exercise → [(function, prompt id or None for the
-# whole task)]. Plan 103 reads it as the exercise's `speechTasks`; the seed ignores it until then.
+# (references/speech_map.md of the course skill): exercise → [(function, prompt id or None for a written
+# task, what "done" looks like, what "half done" looks like)]. The seed writes them as the exercise's
+# `speechTasks`; the AI marks a function by the two descriptions and by nothing else (plan 104, Р13).
 SPEECH_TASKS = {}
+
+# Free tasks, or single prompts of them (`<exercise> <prompt>`), that show no function of their own, with
+# the reason. The build stops on a free task that is in neither table, so none is left unmarked by accident.
+NO_SPEECH_TASK = {}
 
 
 # Units with a file of their own bring their part of the tables above.
-UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04}
+UNIT_FILES = {1: norsk_it_unit01, 2: norsk_it_unit02, 3: norsk_it_unit03, 4: norsk_it_unit04,
+              5: norsk_it_unit05, 6: norsk_it_unit06, 7: norsk_it_unit07, 8: norsk_it_unit08,
+              9: norsk_it_unit09, 10: norsk_it_unit10, 11: norsk_it_unit11,
+              12: norsk_it_unit12, 13: norsk_it_unit13, 14: norsk_it_unit14}
 for _unit in UNIT_FILES.values():
     for _table in ('AUTHORING', 'GRAMMAR_ATOMS', 'CATALOG', 'FOCUS', 'ITEM_TARGETS', 'CONTEXT', 'WORD_TARGETS',
-                   'SPEECH_TASKS'):
+                   'SPEECH_TASKS', 'NO_SPEECH_TASK'):
         _own = getattr(_unit, _table)
         _twice = set(_own) & set(globals()[_table])
         if _twice:
@@ -1341,6 +1392,7 @@ def patch_speech_tasks(ex, pend):
         if key not in docs:
             raise SystemExit(f'speech tasks for unknown exercise {key}')
         docs[key]['speechTasks'] = speech_tasks(docs[key], rows)
+    check_speech_coverage(docs.values(), NO_SPEECH_TASK)
 
 
 def merged(n, base, own):

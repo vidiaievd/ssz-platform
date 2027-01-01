@@ -64,24 +64,27 @@ function makeHandler(overrides: {
 }
 
 describe('SetParagraphTranslationsHandler', () => {
-  it('replaces translations for a TEXT-kind lesson variant', async () => {
-    const lesson = makeLesson(LessonKind.TEXT);
-    const variant = makeVariant(lesson.id);
-    const { handler, translationRepo } = makeHandler({ lesson, variant });
+  it.each([LessonKind.TEXT, LessonKind.DIALOGUE])(
+    'replaces translations for a %s',
+    async (kind) => {
+      const lesson = makeLesson(kind);
+      const variant = makeVariant(lesson.id);
+      const { handler, translationRepo } = makeHandler({ lesson, variant });
 
-    const result = await handler.execute(
-      new SetParagraphTranslationsCommand(OWNER_ID, variant.id, [
+      const result = await handler.execute(
+        new SetParagraphTranslationsCommand(OWNER_ID, variant.id, [
+          { paragraphIndex: 0, translation: 'First.' },
+          { paragraphIndex: 1, translation: 'Second.' },
+        ]),
+      );
+
+      expect(result.isOk).toBe(true);
+      expect(translationRepo.replaceForVariant).toHaveBeenCalledWith(variant.id, [
         { paragraphIndex: 0, translation: 'First.' },
         { paragraphIndex: 1, translation: 'Second.' },
-      ]),
-    );
-
-    expect(result.isOk).toBe(true);
-    expect(translationRepo.replaceForVariant).toHaveBeenCalledWith(variant.id, [
-      { paragraphIndex: 0, translation: 'First.' },
-      { paragraphIndex: 1, translation: 'Second.' },
-    ]);
-  });
+      ]);
+    },
+  );
 
   it('rejects when the variant belongs to a non-TEXT lesson', async () => {
     const lesson = makeLesson(LessonKind.VIDEO);

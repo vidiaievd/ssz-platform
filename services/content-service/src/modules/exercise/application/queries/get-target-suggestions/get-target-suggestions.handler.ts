@@ -86,7 +86,11 @@ export class GetTargetSuggestionsHandler implements IQueryHandler<
       this.targetRepo.findCandidateAtoms(query.exerciseId),
       this.targetRepo.findByExerciseId(query.exerciseId),
     ]);
-    const addressed = new Set(existing.map((target) => target.itemKey));
+    const addressed = new Set(
+      existing
+        .filter((target) => target.atomType !== AtomType.SPEECH_TASK)
+        .map((target) => target.itemKey),
+    );
 
     const documentItems = itemsOf(
       exercise.templateCode,

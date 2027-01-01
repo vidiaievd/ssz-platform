@@ -32,6 +32,8 @@ import { SENTENCE_CHECK_LIMITER, type ISentenceCheckLimiter } from '../ports/sen
 import { EXPLAINED_MEMORY, type IExplainedMemory } from '../ports/explained-memory.js';
 import { SOUND_SESSION_LIMITER, type ISoundSessionLimiter } from '../../../sound-session/application/ports/sound-session.limiter.js';
 import { SOUND_SESSION_SURFACE } from '../../../sound-session/domain/sound-session.js';
+import { WORD_CHECK_SURFACE } from '../../domain/word-check.js';
+import { LearnerMonth } from '../learner-month.js';
 import { SentenceCheckCommand, type SentenceCheckRequest } from './sentence-check.command.js';
 
 /** Where a sentence try is paid from: the pronunciation drill, not the rehearsal (plan 86, step 6g). */
@@ -40,7 +42,8 @@ export const SENTENCE_CHECK_SURFACE = 'pronunciation_drill';
 /**
  * Why no try was made, on purpose: `language_not_supported` (no sound inventory), `attempt_limit`
  * (the learner's tries of this sentence today are spent), `session_limit` (a session's takes are
- * spent, step 14.1), `pool_empty`, `not_available`, `no_speech` (plan 95, step 13a: under
+ * spent, step 14.1), `learner_limit` (a word's take: the learner's month at the school is spent,
+ * plan 106), `pool_empty`, `not_available`, `no_speech` (plan 95, step 13a: under
  * `MIN_SPEECH_MS` of voice in the take once its silence is cut — Azure is not asked); with a
  * target (step 13.3) `target_not_scored` (not a sound atom of the language, or its family is not
  * scored in that context — the toneme is `toneme-checks`') and `target_not_in_sentence`.
@@ -51,6 +54,7 @@ export type SentenceCheckRefusal =
   | 'language_not_supported'
   | 'attempt_limit'
   | 'session_limit'
+  | 'learner_limit'
   | 'pool_empty'
   | 'not_available'
   | 'no_speech'
@@ -72,7 +76,7 @@ export type SentenceCheckOutcome =
       envelope: TakeEnvelope | null;
       aiCallIds: string[];
     }
-  /** `periodEnd` on `pool_empty`, when the gate knew it: when the allowance renews, ISO (plan 96, step 5). */
+  /** `periodEnd` on `pool_empty`, when the gate knew it, and on `learner_limit`: when the allowance renews, ISO (plan 96, step 5). */
   | { status: 'refused'; reason: SentenceCheckRefusal; retryAfterMs: number | null; periodEnd?: string }
   | { status: 'failed'; errorCode: string; aiCallIds: string[] };
 
@@ -94,6 +98,10 @@ export type SentenceCheckOutcome =
  * `pronunciation_session` and counted against the session's takes, not the sentence's tries: a
  * word in its frame is said again on purpose. `explain: false` (a session's diagnostic, step 14.2)
  * measures and remarks without the model.
+ *
+ * A dictionary word's take (`wordCheck`, plan 106) is heard the same way from its own surface,
+ * `word_check`, and is the one that counts against the learner's monthly credits at the school:
+ * cards come by the hundred, and a drill's daily tries per sentence do not bound them.
  */
 @CommandHandler(SentenceCheckCommand)
 export class SentenceCheckHandler implements ICommandHandler<SentenceCheckCommand, SentenceCheckOutcome> {
@@ -108,6 +116,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     private readonly languages: ExplanationLanguage,
     private readonly explainer: SoundExplainer,
     @Inject(EXPLAINED_MEMORY) private readonly memory: IExplainedMemory,
+    private readonly month: LearnerMonth,
   ) {}
 
   async execute({ request }: SentenceCheckCommand): Promise<SentenceCheckOutcome> {
@@ -115,6 +124,10 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     const target = request.target ? soundTargetOf(request.language, request.sentence, request.target) : null;
     if (typeof target === 'string') return { status: 'refused', reason: target, retryAfterMs: null };
 
+    if (request.wordCheck) {
+      const spent = await this.month.spent(payerOf(request), request.userId, request.wordCheck.perLearnerMonthlyCredits);
+      if (spent) return { status: 'refused', reason: 'learner_limit', retryAfterMs: null, periodEnd: spent.periodEnd };
+    }
     if (request.sessionId !== null) {
       if (!(await this.sessions.take(request.sessionId))) return { status: 'refused', reason: 'session_limit', retryAfterMs: null };
     } else {
@@ -129,7 +142,7 @@ export class SentenceCheckHandler implements ICommandHandler<SentenceCheckComman
     const context: CallContext = {
       payer: payerOf(request),
       actor: { userId: request.userId, role: 'student' },
-      surface: request.sessionId !== null ? SOUND_SESSION_SURFACE : SENTENCE_CHECK_SURFACE,
+      surface: surfaceOf(request),
       subject: request.exerciseId ? { exerciseId: request.exerciseId, checkId: randomUUID() } : null,
     };
     const call = await this.gateway.callSpeech(PRACTICE_VOICE.code, context, {
@@ -270,6 +283,12 @@ function isOfTarget(finding: SoundToExplain, target: SoundTarget): boolean {
 function worthExplaining(finding: SoundToExplain, target: SoundTarget, verdict: TargetVerdict): boolean {
   if (!isOfTarget(finding, target)) return true;
   return verdict.measured && !verdict.passed && !target.explained.includes(verdict.weakest.key!);
+}
+
+/** What the ledger tells the takes apart by. */
+function surfaceOf(request: SentenceCheckRequest): string {
+  if (request.sessionId !== null) return SOUND_SESSION_SURFACE;
+  return request.wordCheck ? WORD_CHECK_SURFACE : SENTENCE_CHECK_SURFACE;
 }
 
 /** The school when there is one, else the learner under their own plan. */

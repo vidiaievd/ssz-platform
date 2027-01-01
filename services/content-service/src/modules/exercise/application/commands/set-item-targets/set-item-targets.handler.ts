@@ -1,6 +1,8 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { itemsOf } from '@ssz/shared-kernel/exercise-items';
+import { AtomType, SPEECH_TASKS_PER_ITEM } from '../../../domain/value-objects/atom-type.vo.js';
+import { takesSpeechTasks } from '../../../domain/services/takes-speech-tasks.js';
 import { SetItemTargetsCommand } from './set-item-targets.command.js';
 import { Result } from '../../../../../shared/kernel/result.js';
 import { ExerciseDomainError } from '../../../domain/exceptions/exercise-domain.exceptions.js';
@@ -68,7 +70,19 @@ export class SetItemTargetsHandler implements ICommandHandler<
       seen.add(fingerprint);
     }
 
-    const atoms = await this.targetRepo.describeAtoms(command.targets);
+    const speech = command.targets.filter((t) => t.atomType === AtomType.SPEECH_TASK);
+    if (speech.length > SPEECH_TASKS_PER_ITEM) {
+      return Result.fail(ExerciseDomainError.TOO_MANY_SPEECH_TASKS);
+    }
+    if (speech.length > 0 && !takesSpeechTasks(exercise.templateCode, exercise.authoringContent)) {
+      return Result.fail(ExerciseDomainError.SPEECH_TASK_NOT_ALLOWED);
+    }
+
+    const atoms = await this.targetRepo.describeAtoms(
+      command.targets,
+      undefined,
+      exercise.ownerSchoolId,
+    );
     const living = new Set(atoms.map((atom) => `${atom.atomType}:${atom.atomId}`));
     for (const target of command.targets) {
       if (!living.has(`${target.atomType}:${target.atomId}`)) {
@@ -78,6 +92,16 @@ export class SetItemTargetsHandler implements ICommandHandler<
       }
     }
 
+    // An editor that does not know about criteria sends a target without them; that must not
+    // wipe what the course was written with.
+    const stored =
+      speech.length === 0 ? [] : await this.targetRepo.findByExerciseId(command.exerciseId);
+    const storedCriteria = new Map(
+      stored
+        .filter((t) => t.atomType === AtomType.SPEECH_TASK && t.itemKey === command.itemKey)
+        .map((t) => [t.atomId, t.criteria]),
+    );
+
     const entities: ExerciseItemTarget[] = [];
     for (const target of command.targets) {
       const result = ExerciseItemTarget.create({
@@ -86,6 +110,8 @@ export class SetItemTargetsHandler implements ICommandHandler<
         atomType: target.atomType,
         atomId: target.atomId,
         role: target.role,
+        criteria:
+          target.criteria === undefined ? storedCriteria.get(target.atomId) : target.criteria,
         createdByUserId: command.userId,
       });
       if (result.isFail) return Result.fail(result.error);
